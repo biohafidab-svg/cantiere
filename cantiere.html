@@ -182,10 +182,10 @@ table.pv td{border-bottom-color:rgba(var(--ln),.08)}
    MAPPA DEL CODICE: cerca «===== [» per saltare da una parte all'altra
    ====================================================================== */
 const OWN=window.__CANT_HTML||('<!DOCTYPE html>\n'+document.documentElement.outerHTML); /* copia pulita per «manda app» (la prepara il guscio) */
-const VER='0.6.0';
+const VER='0.8.0';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){if(LS.fermo)return;try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
 const toast=t=>{if(/⚠|✗/.test(t))suona('errore');const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200);};
 const uid=(p='x')=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const oggi=()=>new Date().toISOString().slice(0,10);
@@ -194,7 +194,7 @@ const oggi=()=>new Date().toISOString().slice(0,10);
 let CFG=LS.get('cant-cfg',null);
 if(window.__CANT_INJ&&(!CFG||CFG.inj!==window.__CANT_INJ.tk)){const j=window.__CANT_INJ;CFG={url:j.u||'',prog:j.p,me:j.id,inj:j.tk,tk:j.tk,pk:j.pk||null};LS.set('cant-cfg',CFG);}
 const salvaCFG=()=>LS.set('cant-cfg',CFG);
-let PREF=Object.assign({voce:false,carattere:'normale',vz:'naturale',sil:1.5,cuffie:false,trad:true},LS.get('cant-pref',{}));const salvaPREF=()=>LS.set('cant-pref',PREF);
+const PREFNUOVO=localStorage.getItem('cant-pref')==null;let PREF=Object.assign({voce:false,carattere:'normale',vz:'naturale',sil:1.5,cuffie:false,trad:true},LS.get('cant-pref',{}));const salvaPREF=()=>{LS.set('cant-pref',PREF);try{memSalva();}catch(e){}};
 let ADMIN=LS.get('cant-admin',false);
 
 /* ---------------- dati (specchio del server) ---------------- */
@@ -327,9 +327,9 @@ async function manda(){const T=$('#t');const testo=T.value.trim();if(!testo)retu
  let x=capisci(testo);
  const tl=testo.match(/ · ([^·]+)$/);if(tl&&x){const lv=DNA().lavori.find(l=>norm(l.nome)===norm(tl[1].trim()));if(lv)x.lav=lv.id;}
  if(!x&&!chiave())x=capisciLargo(testo);
- if(x){const r=esegui(x,testo);return r;}
- if(chiave()){return chiediAI(testo);}
- cap('Non ho capito. Prova con un tasto qui sotto, oppure metti la tua chiave AI nel menu per farmi capire frasi libere.',{tipo:'scegli',opz:suggerimenti().map(s=>[s,s])});}
+ if(x){reg(testo,'regole',x.f);const r=esegui(x,testo);return r;}
+ if(chiave()){reg(testo,'ai');return chiediAI(testo);}
+ reg(testo,'non capito');cap('Non ho capito. Prova con un tasto qui sotto, oppure metti la tua chiave AI nel menu per farmi capire frasi libere.',{tipo:'scegli',opz:suggerimenti().map(s=>[s,s])});}
 
 /* ---------------- Capitano con AI (Gemini, chiave per persona) ---------------- */
 const chiave=()=>LS.get('cant-gem','');
@@ -353,6 +353,9 @@ function capisciPre(l){l=l.replace(/[.!?]+$/,'').trim();
  if(/^(modalita|inizia|iniziamo|apri|facciamo|siamo in|passa a|passa alla)?\s*(la\s+|una\s+)?riunione$/.test(l))return {f:'riu',on:true};
  if(DNA()&&/\b(quadro|situazione)\s+generale\b|^quadro$/.test(l)&&(RIU||!chiave()))return {f:'quadro'};
  if(RIU&&DNA()&&isCapo()&&/^(come va|come siamo|come siamo messi|a che punto siamo|situazione|quadro)\b/.test(l)&&l.split(' ').length<=5)return {f:'quadro'};
+ if(DNA()&&/^(mostra|mostrami|apri|fammi vedere|vedi|evidenzia|dove passa)\b.*\b(disegn[oi]|schem[ai]|piant[ae]|booklet|cav[oi])\b|^(disegn[oi]|schem[ai]|piant[ae]|booklet)\b/.test(l))return {f:'dis'};
+ {const pg=progTrova(l);if(pg)return {f:'prog',id:pg.id};}
+ if(/^(i miei |che |quali )?(progetti|cantieri)( ho| aperti| ci sono)?$/.test(l))return {f:'progetti'};
  if(!chiave()&&/\b(crea|creiamo|creare|nuovo|nuova)\b.{0,24}\b(cantiere|progetto)\b/.test(l))return {f:'crea'};
  return null;}
 function eseguiPre(x,testo){
@@ -361,6 +364,9 @@ function eseguiPre(x,testo){
   if(RIU)return cap('🧭 <b>Modalità riunione.</b> Parlo del quadro generale, non delle singole '+uPlur().toLowerCase()+'. Per finire: «fine riunione».',DNA()?{tipo:'riu',q:quadro()}:null);
   return cap('Riunione finita. Il riepilogo è pronto in anteprima: scegli tu stile e a chi mandarlo.',DNA()?{tipo:'doc',f:{lav:null}}:null);}
  if(x.f==='quadro')return cap('',{tipo:'riu',q:quadro()});
+ if(x.f==='prog'){const p=progLista().find(p=>p.id===x.id);cap('🔀 Passo a <b>«'+esc(p?p.nome:x.id)+'»</b>…');setTimeout(()=>progPassa(x.id),VS?1500:500);return true;}
+ if(x.f==='progetti'){apriSheet('progetti');return true;}
+ if(x.f==='dis')return disChat(testo);
  if(x.f==='crea'){if(!isCapo())return cap('Un cantiere nuovo lo crea il capo.');return cap('Per creare un cantiere parlando serve la chiave AI. Senza chiave si fa con la griglia.',{tipo:'apri',v:'crea',t:'🏗 Crea da zero'});}
  return undefined;}
 /* quadro generale per la riunione: tutti i numeri li calcola l'app */
@@ -385,7 +391,7 @@ function abilitaPer(testo){const d=DNA(),A=(d&&d.abilita)||[];if(!A.length)retur
  const su=A.filter(a=>!(a.parole||[]).length||a.parole.some(p=>p&&l.includes(norm(p)))),giu=A.filter(a=>!su.includes(a));
  return (su.map(a=>a.nome+': '+a.testo).join(' | ')||'nessuna caricata')+(giu.length?` (altre, si caricano quando servono: ${giu.map(a=>a.nome).join(', ')})`:'');}
 /* crea cantiere a dialogo: la AI passa solo quello che il capo ha detto; il resto lo fa `creaDNA`. Niente viene creato: si finisce nell'anteprima. */
-function crDaAI(a){const pre={nave:'nave',palazzo:'palazzo',altro:'vuoto'}[a.tipo];let z=CRZ&&CRZ._ai?CRZ:crNuovo(pre||'vuoto');if(pre&&z.tipoCantiere!==CRPRE[pre].tipoCantiere)z=Object.assign(crNuovo(pre),{id:z.id,nome:z.nome});
+function crDaAI(a){const pre={nave:'nave',palazzo:'palazzo',drydock:'drydock',altro:'vuoto'}[a.tipo];let z=CRZ&&CRZ._ai?CRZ:crNuovo(pre||'vuoto');if(pre&&z.tipoCantiere!==CRPRE[pre].tipoCantiere)z=Object.assign(crNuovo(pre),{id:z.id,nome:z.nome});
  const S=(k,v)=>{if(v!=null&&v!=='')z[k]=v;};S('nome',a.nome);if(a.sigla)z.id=String(a.sigla).replace(/[^\w-]/g,'').slice(0,20);if(!z.id&&z.nome)z.id=norm(z.nome).replace(/[^a-z0-9]/g,'').slice(0,12).toUpperCase();
  S('un',a.unita);S('unp',a.unita_plurale);
  [['l1','livello1'],['l2','livello2']].forEach(([k,p])=>['nome','sigla','plurale','valori'].forEach(f=>{const v=a[p+'_'+f];if(v!=null&&v!=='')z[k][f==='sigla'?'breve':f]=String(v);}));
@@ -400,7 +406,7 @@ function crDaAI(a){const pre={nave:'nave',palazzo:'palazzo',altro:'vuoto'}[a.tip
  PEND={o,c,nome:'creato a dialogo'};cap(`🏗 <b>${esc(o.nome)}</b> · ${esc(riass)}`,{tipo:'crea'});
  return 'Bozza pronta, mostrata con due tasti (Anteprima e controllo / Griglia). NIENTE è stato creato: lo conferma la persona. '+riass+'. Scrivi una riga su cosa hai capito e chiedi se manca qualcosa.';}
 const TOOLCREA={name:'crea_cantiere',description:'Solo capo: prepara la BOZZA di un cantiere nuovo dalla descrizione a parole (livelli, quante unità, numeri, eccezioni, numeri saltati, pari/dispari). Passa SOLO quello che la persona ha detto. Se poi aggiunge o corregge, richiamalo con i soli cambi. Non crea niente: mostra l\'anteprima.',parameters:{type:'OBJECT',properties:{
- tipo:{type:'STRING',enum:['nave','palazzo','altro']},nome:{type:'STRING'},sigla:{type:'STRING',description:'nome corto senza spazi'},unita:{type:'STRING',description:'come si chiama una unità, es. Cabina'},unita_plurale:{type:'STRING'},
+ tipo:{type:'STRING',enum:['nave','palazzo','drydock','altro'],description:'drydock = lavori di modifica su una nave, solo in alcuni ponti e zone'},nome:{type:'STRING'},sigla:{type:'STRING',description:'nome corto senza spazi'},unita:{type:'STRING',description:'come si chiama una unità, es. Cabina'},unita_plurale:{type:'STRING'},
  livello1_nome:{type:'STRING'},livello1_sigla:{type:'STRING'},livello1_plurale:{type:'STRING'},livello1_valori:{type:'STRING',description:'es. «6-10» oppure «Nord=N, Sud=S»; l\'ordine conta per i numeri'},
  due_livelli:{type:'BOOLEAN'},livello2_nome:{type:'STRING'},livello2_sigla:{type:'STRING'},livello2_plurale:{type:'STRING'},livello2_valori:{type:'STRING'},
  per_casella:{type:'NUMBER',description:'quante unità in ogni incrocio livello1 × livello2'},eccezioni:{type:'ARRAY',items:{type:'OBJECT',properties:{livello1:{type:'STRING'},livello2:{type:'STRING'},quante:{type:'NUMBER',description:'0 = lì non c\'è niente'}},required:['livello1','quante']}},
@@ -418,14 +424,14 @@ let STORIA=[],AIX=0,AIW=null;
 async function chiediAI(testo){const k=chiave();const wait=cap('<span class="mut">● ● ●</span>'),gen=AIX;AIW=wait;sfera('pensa');
  STORIA.push({role:'user',parts:[{text:testo}]});STORIA=STORIA.slice(-12);
  try{for(let giro=0;giro<4;giro++){
-   const j=await gemini({systemInstruction:{parts:[{text:costituzione(testo)}]},contents:STORIA,tools:[{functionDeclarations:TOOLS[0].functionDeclarations.concat(isCapo()?[TOOLCREA]:[])}],generationConfig:{temperature:0.2}},{su:(m,p)=>{wait.testo=`<span class="mut">● ● ● ${p?'Google è pieno: riprovo ('+p+' di 3)…':'provo il modello di riserva…'}</span>`;if(gen===AIX)ridisegna(wait);}});
+   const j=await gemini({systemInstruction:{parts:[{text:costituzione(testo)}]},contents:STORIA,tools:[{functionDeclarations:TOOLS[0].functionDeclarations.concat(isCapo()?[TOOLCREA]:[])}],generationConfig:{temperature:0.2,thinkingConfig:{thinkingLevel:'low'}}},{max:GMAX,su:(m,p)=>{wait.testo=`<span class="mut">● ● ● ${p?'Google è pieno: riprovo ('+p+' di 3)…':'provo il modello di riserva…'}</span>`;if(gen===AIX)ridisegna(wait);}});
    if(gen!==AIX){STORIA=STORIA.filter((x,i)=>i<STORIA.length-1||x.role!=='user');return;}
    const parts=(j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[];STORIA.push({role:'model',parts});
    const calls=parts.filter(p=>p.functionCall);const txt=parts.filter(p=>p.text).map(p=>p.text).join('').trim();
-   if(!calls.length){togli(wait);sfera('riposo');if(txt){cap(colora(esc(txt).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>')));leggi(txt);}return;}
+   if(!calls.length){togli(wait);sfera('riposo');if(txt){regR(txt);cap(colora(esc(txt).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>')));leggi(txt);}return;}
    const resp=[];for(const c of calls){resp.push({functionResponse:{name:c.functionCall.name,response:{risultato:strumento(c.functionCall.name,c.functionCall.args||{},testo)}}});}
    STORIA.push({role:'user',parts:resp});}
-  togli(wait);sfera('riposo');}catch(e){if(gen!==AIX)return;togli(wait);sfera('riposo');STORIA=STORIA.filter((x,i)=>i<STORIA.length-1||x.role!=='user');cap('⚠ '+esc(String(e.message||e).slice(0,220))+' <span class="mut">I tasti e le frasi semplici funzionano lo stesso.</span>');}}
+  togli(wait);sfera('riposo');}catch(e){if(gen!==AIX)return;togli(wait);sfera('riposo');STORIA=STORIA.filter((x,i)=>i<STORIA.length-1||x.role!=='user');regE(e);const x=DNA()?capisciLargo(testo):null;cap('⚠ '+esc(String(e.message||e).slice(0,220))+(x?' <span class="mut">Intanto ti rispondo con le regole dell\'app.</span>':' <span class="mut">I tasti e le frasi semplici funzionano lo stesso.</span>'));if(x)esegui(x,testo);}}
 const togli=m=>{CH=CH.filter(x=>x!==m);const e=flow.querySelector(`[data-m="${m.id}"]`);if(e)e.remove();salvaCH();};
 
 /* ---------------- primo giorno: «prende confidenza» ---------------- */
@@ -704,7 +710,7 @@ async function riservaApri(txt,pw){let f;try{f=JSON.parse(txt);}catch(e){throw n
 
 /* ===== [ST] STILE «LED»: tema, pannello ◐, colori dei lavori, animazioni, sfera viva ===== */
 const BUS='<svg width="10" height="10" viewBox="0 0 24 24" style="vertical-align:-1px"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 8.5 13.4 13.4 8.5 15.5 10.6 10.6Z" fill="currentColor"/></svg>';
-let ASP=Object.assign({tema:'led',gl:1,bo:1,sfera:'raggi',zH:30,zC:230,mic:1,su:1,vib:1,vol:.5,sst:'morbido',sera:1},LS.get('cant-asp',{}));const salvaASP=()=>LS.set('cant-asp',ASP);
+let ASP=Object.assign({tema:'led',gl:1,bo:1,sfera:'raggi',zH:30,zC:230,mic:1,su:1,vib:1,vol:.5,sst:'morbido',sera:1},LS.get('cant-asp',{}));const salvaASP=()=>{LS.set('cant-asp',ASP);try{memSalva();}catch(e){}};
 const eGiorno=()=>{const t=ASP.tema;if(t==='giorno')return true;if(t==='ora'){const h=new Date().getHours();return h>=7&&h<18;}if(t==='tel')return !!(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches);return false;};
 function aspApplica(){const R=document.documentElement;R.classList.toggle('giorno',eGiorno());R.style.setProperty('--gl',ASP.gl);R.style.setProperty('--bo',ASP.bo);const c=$('#sfH');if(c){c.style.width=c.style.height=ASP.zH+'px';}
  const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=eGiorno()?'#f3f1ec':'#000000';}
@@ -898,6 +904,7 @@ function cartaVoce(c){try{const un=uPlur().toLowerCase();
  if(c.tipo==='lez'){const z=DB.lez&&DB.lez[c.lid];return z?`Segnato: ${z.testo}.`:'';}
  if(c.tipo==='doc')return 'Ho preparato l\'anteprima del documento: la trovi sullo schermo.';
  if(c.tipo==='riu')return c.q.testo;
+ if(c.tipo==='dis')return 'Ho trovato il disegno '+perVoce(c.nome)+(c.cn?', con il cavo '+perVoce(c.cn)+' evidenziato':'')+'. È sullo schermo.';
  }catch(e){}return '';}
 const msgVoce=m=>((m.k==='col'?`Messaggio da ${nomeP(m.da)}: `:'')+perVoce(String(m.tr||m.testo||'').replace(/@[\wÀ-ú]+\s*/g,''))+' '+(m.card?cartaVoce(m.card):'')).trim();
 
@@ -1064,24 +1071,30 @@ async function provaMic(su){const R=[],SR=srC();R.push([SR?1:-1,SR?'Il browser s
 
 /* ===== [G] GEMINI (v0.4.1): riprova da solo, modello di riserva, errori in italiano ===== */
 const GM1='gemini-flash-latest',GM2='gemini-flash-lite-latest';
-let GTEMPO=1,GULT=null;
+let GTEMPO=1,GULT=null,GMAX=25000;const GPENS=LS.get('cant-pens',{});/* GPENS[modello]=0: questo modello non vuole «thinkingConfig» */
 const gUrl=(m,k)=>`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent?key=${encodeURIComponent(k)}`;
 function aiErr(u){const s=u?u.st:0,tx=(u&&u.tx)||'';
  if(!s)return 'Non arrivo a Google: controlla la rete.';
  if([500,502,503,504].includes(s))return 'I server di Google adesso sono troppo pieni. Ho riprovato da solo, anche col modello di riserva. Riprova tra qualche minuto.';
- if(s===429)return 'Hai finito le richieste gratis di questo minuto (o di oggi). Aspetta un po\' e riprova.';
+ if(s===429){const m=tx.match(/retry(?:Delay"?\s*:\s*"|\s+in\s+)(\d+(?:\.\d+)?)s/i),sec=m?Math.ceil(+m[1]):0;return 'Hai finito le richieste gratis di questo minuto (o di oggi). '+(sec?'Riprova tra '+(sec>90?Math.ceil(sec/60)+' minuti':sec+' secondi')+'.':'Aspetta un minuto e riprova.');}
  if(s===404)return 'Questo modello non esiste più: scegline un altro in ☰ → Impostazioni → Modelli.';
  if(s===400&&/API key/i.test(tx)||s===401||s===403)return 'La chiave AI non è valida o non è permessa: controllala in ☰ → Impostazioni.';
  return 'Errore della AI (codice '+s+').';}
 /* o.solo = prova un modello solo, senza riprove · o.su(modello,tentativo) = avvisa mentre aspetta */
 async function gemini(body,o){o=o||{};const k=chiave();if(!k)throw new Error('Manca la chiave AI: mettila in ☰ → Impostazioni.');
  const M=o.solo?[o.solo]:[PREF.modello||GM1];if(!o.solo){const ris=PREF.modello2||GM2;if(ris&&ris!=='no'&&ris!==M[0])M.push(ris);}
- let ult=null;
+ if(navigator.onLine===false)throw Object.assign(new Error('Sei senza rete: la AI non può rispondere.'),{ai:{st:0},rete:1});
+ let ult=null;const fine=o.max?Date.now()+o.max:0,tardi=()=>Object.assign(new Error('Google non ha risposto in '+Math.round(o.max/1000)+' secondi.'),{ai:ult,tempo:1});
+ const pens=!!(body.generationConfig&&body.generationConfig.thinkingConfig),corpo=m=>{if(!pens||GPENS[m]!==0)return JSON.stringify(body);const g=Object.assign({},body.generationConfig);delete g.thinkingConfig;return JSON.stringify(Object.assign({},body,{generationConfig:g}));};
+ const chiedi=async m=>{const ac=fine&&window.AbortController?new AbortController():null,t=ac?setTimeout(()=>ac.abort(),Math.max(50,fine-Date.now())):0;try{return await fetch(gUrl(m,k),{method:'POST',headers:{'Content-Type':'application/json'},body:corpo(m),signal:ac?ac.signal:undefined});}finally{clearTimeout(t);}};
  for(let i=0;i<M.length;i++){const m=M[i],prove=o.solo?1:i?2:4;
   for(let p=0;p<prove;p++){if(p){o.su&&o.su(m,p);await pausa([1000,3000,6000][p-1]*GTEMPO);}else if(i)o.su&&o.su(m,0);
-   let r;try{r=await fetch(gUrl(m,k),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});}catch(e){ult={st:0,m};continue;}
+   if(fine&&Date.now()>=fine)throw tardi();
+   let r;try{r=await chiedi(m);}catch(e){ult={st:0,m};if(fine&&Date.now()>=fine)throw tardi();continue;}
    if(r.ok){GULT={m,t:Date.now(),riserva:i>0};return await r.json();}
-   ult={st:r.status,tx:(await r.text()).slice(0,300),m};
+   ult={st:r.status,tx:(await r.text()).slice(0,2000),m};
+   /* il nome del campo «thinkingConfig» cambia tra i modelli: se il modello lo rifiuta, riprovo subito senza e me lo ricordo */
+   if(r.status===400&&pens&&GPENS[m]!==0&&!/API key/i.test(ult.tx)){GPENS[m]=0;LS.set('cant-pens',GPENS);p--;continue;}
    if(![0,500,502,503,504].includes(r.status))break;}
   if(ult&&[400,401,403].includes(ult.st))break;}
  throw Object.assign(new Error(aiErr(ult)),{ai:ult});}
@@ -1177,6 +1190,7 @@ function carta(m){const c=m.card;try{
   ${viva&&c.dom&&!c.dom.scelta?`<div class="box warn" style="margin-bottom:0"><b>«${esc(lavNomeIn(nuovi,c.dom.b))}» deve aspettare:</b><div><button class="chip" data-a="lavDom" data-v="solo" data-id="${m.id}">solo «${esc(lavNomeIn(nuovi,c.nuovoId))}»</button><button class="chip" data-a="lavDom" data-v="anche" data-id="${m.id}">anche «${esc(lavNomeIn(nuovi,c.dom.a))}»</button></div></div>`
    :viva?`<div class="box warn" style="margin-bottom:0"><b>Cosa cambia</b>${df.R.map(x=>`<div style="font-size:13px;margin-top:3px">${esc(x)}</div>`).join('')||'<div class="mut">niente</div>'}${df.pers.length?`<div class="mut" style="margin-top:4px">Tocca: ${df.pers.map(nomeP).map(esc).join(', ')}</div>`:''}<div class="mut" style="margin-top:4px">Si può annullare dallo storico.</div></div>${ctrlHTML(R)}`:''}
   ${fatto?'<div style="margin-top:6px"><span class="bdg g">✓ salvato · versione nuova</span></div>':no?'<div style="margin-top:6px"><span class="bdg r">annullato</span></div>':`<div class="act"><button class="p" data-a="lavOk" data-id="${m.id}" ${ctrlBlocca(R)||(c.dom&&!c.dom.scelta)?'disabled':''}>✓ Applica</button>${icB('matita','Modifica',`data-a="lavApri" data-id="${m.id}"`)}<button data-a="annulla" data-id="${m.id}">Annulla</button></div>`}</div>`;}
+ if(c.tipo==='dis')return `<div class="act"><button class="p" data-a="disApri" data-id="${m.id}">📐 Apri il disegno</button></div>`;
  if(c.tipo==='riu')return quadroHTML(c.q);
  if(c.tipo==='crea')return `<div class="act"><button class="p" data-a="creaAnt" data-id="${m.id}">Anteprima e controllo</button><button data-a="creaGri" data-id="${m.id}">Griglia</button></div>`;
  if(c.tipo==='riass'){const V=riassVoci(c),vive=c.stato==='chiuso'?0:V.filter(v=>!v[1]).length;
@@ -1204,6 +1218,7 @@ flow.addEventListener('click',e=>{
  if(a==='trad'&&m){traduciMsg(m,1);return;}
  if((a==='riassOk'||a==='riassNo')&&m){riassDecidi(m,a==='riassOk');return;}
  if(a==='assDim'&&m){gioSet(m.card.pid,null);m.card.giorno=0;ridisegna(m);toast('Dimenticata: la prossima volta te lo chiedo');return;}
+ if(a==='disApri'&&m){DISV={id:m.card.did,cavo:m.card.cavo||null,z:1};PILA=[];apriSheet('disegno');return;}
  if(a==='creaAnt'){if(!PEND)return toast('La bozza non c\'è più: ridimmela');PILA=[];apriSheet('progetto');return;}
  if(a==='creaGri'){PILA=[];apriSheet('crea');return;}
  if(a==='annulla'&&m){m.card.stato='no';ridisegna(m);return;}
@@ -1319,7 +1334,7 @@ const TOOLS=[{functionDeclarations:[
  {name:'materiale',description:'Aggiunge materiale da ordinare.',parameters:{type:'OBJECT',properties:{cosa:{type:'STRING'},quantita:{type:'NUMBER'},unita:{type:'STRING'}},required:['cosa','quantita']}},
  {name:'impara',description:'Salva una cosa imparata. tipo=piccola (parole, abitudini) o regola (regola di lavoro: va approvata dal capo).',parameters:{type:'OBJECT',properties:{testo:{type:'STRING'},tipo:{type:'STRING',enum:['piccola','regola']}},required:['testo','tipo']}}]}];
 function filtroAI(a){const f={};if(LAV(a.lavoro))f.lav=a.lavoro;if(a.livello1)f.l1=String(a.livello1).replace(/^\D+/,'')||a.livello1;if(a.livello2)f.l2=String(a.livello2).replace(/^\D+/,'')||a.livello2;if(a.tipo)f.tipo=a.tipo;if(a.operaio){const p=trovaPers(a.operaio);if(p)f.op=[p];}if(STATI[a.stato])f.st=[a.stato];return f;}
-function strumento(n,a,testo){const d=DNA();
+function strumento(n,a,testo){const d=DNA();regS(n);
  try{if(n==='crea_cantiere')return isCapo()?crDaAI(a||{}):'Solo il capo può creare un cantiere.';if(!d)return 'Non c\'è ancora un progetto: si può solo crearne uno.';
   if(n==='rapportino'){const righe=(a.righe||[]).filter(r=>U(r.unita)).map(r=>({u:String(r.unita),s:r.stato==='manca'?'manca':'fatta',nota:r.nota||''}));const sbagliate=(a.righe||[]).filter(r=>!U(r.unita)).map(r=>r.unita);
    if(!righe.length)return 'Nessuna unità valida: '+sbagliate.join(', ')+' non esistono nel progetto. Chiedi di ricontrollare i numeri.';
@@ -1832,11 +1847,11 @@ SH.doc=()=>{const d=DNA();if(!d)return ['📄 PDF e documenti','<span class="mut
 
 /* ===== [M] MENU ☰ E PANNELLI DELLA MADRE ===== */
 SH.menu=()=>{const me=ME();const d=DNA();const m=d?mie():null;const nMat=Object.values(DB.mat||{}).filter(x=>x.stato!=='ordinato'&&(isCapo()||x.chi===CFG.me)).length;
- let h=`<div class="sec">Io</div>${voce('mansione','👷','La mia mansione',me?(me.mansioni||[]).filter(LAV).map(lavNome).join(', ')||'nessuna':'')}${d?voce('mie','🚪',uMie(),m.sub):''}${voce('mat','📦','Materiale da ordinare',nMat+' in lista')}${voce('tasca','🎧','Modalità tasca','telefono in tasca: parli e senti')}`;
- if(d)h+=`<div class="sec">Cantiere</div>${voce('unita','🗂',uPlur()+' con i filtri','scegli, segna fatte'+(isCapo()?', assegna':''))}${voce('grafiche','📊','Grafiche','avanzamento, stati, mappa')}${voce('doc','📄','PDF e documenti','anteprima, stili, a chi mandarlo')}`;
+ let h=`<div class="sec">Io</div>${voce('progetti','🔀','Progetti',(()=>{const L=progLista(),a=L.find(p=>p.att);return (a?a.nome:CFG.prog)+(L.length>1?' · altri '+(L.length-1):'');})())}${voce('mansione','👷','La mia mansione',me?(me.mansioni||[]).filter(LAV).map(lavNome).join(', ')||'nessuna':'')}${d?voce('mie','🚪',uMie(),m.sub):''}${voce('mat','📦','Materiale da ordinare',nMat+' in lista')}${voce('tasca','🎧','Modalità tasca','telefono in tasca: parli e senti')}`;
+ if(d)h+=`<div class="sec">Cantiere</div>${voce('unita','🗂',uPlur()+' con i filtri','scegli, segna fatte'+(isCapo()?', assegna':''))}${voce('grafiche','📊','Grafiche','avanzamento, stati, mappa')}${voce('doc','📄','PDF e documenti','anteprima, stili, a chi mandarlo')}${voce('disegni','📐','Disegni e cavi',Object.keys(LS.get(disK(),{})).length+' disegni')}`;
  if(isCapo()){const nP=Object.keys(PERS()).length;const nZ=Object.values(DB.lez||{}).filter(z=>z.stato==='proposta').length,a=DB.agg||{};
   h+=`<div class="sec">Cervello madre</div>${voce('progetto','📦','Progetto',d?`${esc(d.nome)} · ${d.elenco.length} ${uPlur().toLowerCase()}`:'vuoto · importa')}${d?voce('lavori','🔧','Lavori e ordine',d.lavori.length+' lavori'):''}${voce('persone','👥','Persone e mansioni',nP+' persone')}${voce('lezioni','🧠','Cose imparate',nZ?nZ+' da approvare':'')}${voce('storico','↩','Storico e annulla','chi, quando, cosa c\'era prima')}${voce('agg','🔄','Aggiornamenti dell\'app',a.prova?'in prova: '+esc(a.prova.ver):a.cur&&a.cur.ver!=='base'?'per tutti: '+esc(a.cur.ver):'versione '+VER)}`;}
- h+=`<div class="sec">Impostazioni</div>${voce('imp','⚙️','Capitano, voce, chiave AI','')}${ADMIN||conAuth()?'':voce('admin','🔑','Amministratore','password')}`;
+ h+=`<div class="sec">Impostazioni</div>${voce('imp','⚙️','Capitano, voce, chiave AI','')}${voce('registro','🧾','Registro per le correzioni',REG.length+' frasi'+(REG.some(x=>x.ko)?' · '+REG.filter(x=>x.ko).length+' 👎':''))}${ADMIN||conAuth()?'':voce('admin','🔑','Amministratore','password')}`;
  h+=`<div class="mut" style="margin-top:18px;text-align:center">Cantiere v${VER}${window.__CANT_AGG?' · aggiornata':''}</div>`;return ['☰ Menu',h,()=>{$('#shC').onclick=e=>{const b=e.target.closest('[data-go]');if(!b)return;if(b.dataset.go==='tasca'){apriSheet(null);return tascaSu();}apriSheet(b.dataset.go);};}];};
 
 /* ---- progetto: importa / anteprima / esporta / versione prima ---- */
@@ -1869,6 +1884,7 @@ SH.progetto=()=>{const d=DNA();let h='';
    Niente parte da solo: il risultato passa dall'anteprima e controllo di «Progetto», come un file importato. */
 const CRPRE={nave:{tipoCantiere:'nave',un:'Cabina',unp:'Cabine',l1:{nome:'Ponte',breve:'DK',plurale:'Ponti',valori:'6-10'},l2on:true,l2:{nome:'Zona',breve:'MVZ',plurale:'Zone',valori:'1-4'},per:10,modello:'{1}{n}',cifre:3,primo:1,riparte:'l1',lati:true,pari:'DX',lavori:'Cablaggio\nFrutti\nCollaudo'},
  palazzo:{tipoCantiere:'palazzo',un:'Appartamento',unp:'Appartamenti',l1:{nome:'Palazzina',breve:'Pal',plurale:'Palazzine',valori:'A, B'},l2on:true,l2:{nome:'Piano',breve:'P',plurale:'Piani',valori:'0-3'},per:4,modello:'{1}{2}-{n}',cifre:2,primo:1,riparte:'cella',lati:false,pari:'DX',lavori:'Tubazioni\nSanitari\nCollaudo'},
+ drydock:{tipoCantiere:'drydock',un:'Cabina',unp:'Cabine',l1:{nome:'Ponte',breve:'DK',plurale:'Ponti',valori:'7, 9'},l2on:true,l2:{nome:'Zona',breve:'MVZ',plurale:'Zone',valori:'2-3'},per:8,modello:'{1}{n}',cifre:3,primo:1,riparte:'l1',lati:true,pari:'DX',lavori:'Smontaggio\nCavi nuovi\nRimontaggio\nCollaudo',regole:['Lavoro di drydock: si lavora solo nei ponti e nelle zone in elenco, il resto non si tocca.','I disegni possono arrivare dopo: se un disegno manca dillo, non inventare.']},
  vuoto:{tipoCantiere:'cantiere',un:'Unità',unp:'Unità',l1:{nome:'Livello',breve:'L',plurale:'Livelli',valori:'1-3'},l2on:false,l2:{nome:'Zona',breve:'Z',plurale:'Zone',valori:'1-2'},per:5,modello:'{1}{n}',cifre:2,primo:1,riparte:'l1',lati:false,pari:'DX',lavori:'Lavoro'}};
 const crNuovo=k=>Object.assign({id:'',nome:'',ecc:{},tipo:'',catena:true,salta:[],togli:[]},clona(CRPRE[k||'nave']));
 let CRZ=null,CRAP='nomi',CRVD=-1;
@@ -1887,13 +1903,13 @@ function creaDNA(z){const V1=crValori(z.l1.valori),V2=z.l2on?crValori(z.l2.valor
  const liv=[{k:'l1',nome:z.l1.nome||'Livello 1',breve:z.l1.breve||'',plurale:z.l1.plurale||z.l1.nome||'Livelli'}];if(z.l2on)liv.push({k:'l2',nome:z.l2.nome||'Livello 2',breve:z.l2.breve||'',plurale:z.l2.plurale||z.l2.nome||'Livelli'});
  const us=new Set(),lav=[];for(const nome of String(z.lavori||'').split(/[\n,;]+/).map(x=>x.trim()).filter(Boolean).slice(0,30)){const id=crSlug(nome,us);lav.push({id,nome,dopo:z.catena&&lav.length?[lav[lav.length-1].id]:[],parole:[norm(nome)]});}
  const o={formato:'cantiere-progetto',versione:1,id:String(z.id||'').replace(/[^\w-]/g,'').slice(0,20),nome:z.nome||z.id||'',tipoCantiere:z.tipoCantiere||'cantiere',creato:oggi(),fonte:'creato da zero nella piattaforma',livelli:liv,unita:{nome:z.un||'Unità',plurale:z.unp||z.un||'Unità'},
-  elenco:el,tipi:z.tipo?[{k:z.tipo,n:el.length}]:[],lavori:lav,vocabolario:{},regole:[],abilita:[],disegni:{},ricetta:Object.assign(clona(z),{ecc:Object.entries(z.ecc||{})})};delete o.ricetta._mio;delete o.ricetta._ai;Object.defineProperty(o,'_saltati',{value:saltati,enumerable:false});
+  elenco:el,tipi:z.tipo?[{k:z.tipo,n:el.length}]:[],lavori:lav,vocabolario:{},regole:(z.regole||[]).slice(),abilita:[],disegni:{},ricetta:Object.assign(clona(z),{ecc:Object.entries(z.ecc||{})})};delete o.ricetta._mio;delete o.ricetta._ai;Object.defineProperty(o,'_saltati',{value:saltati,enumerable:false});
  if(z.lati)o.lati={SN:'sinistra',DX:'destra'};return o;}
 function crRiass(o,z){const V1=crValori(z.l1.valori),per={};for(const r of o.elenco)(per[r[1]]=per[r[1]]||[]).push(r[0]);return V1.map(a=>{const x=per[a.v]||[];return [((z.l1.breve||z.l1.nome)+' '+a.v).trim(),x.length,x.length?x[0]+(x.length>1?' … '+x[x.length-1]:''):'—'];});}
 SH.crea=()=>{if(!CRZ)CRZ=crNuovo(DNA()&&DNA().ricetta?null:'nave');if(DNA()&&DNA().ricetta&&!CRZ._mio){const r=clona(DNA().ricetta);r.ecc=Array.isArray(r.ecc)?Object.fromEntries(r.ecc):(r.ecc||{});r.salta=r.salta||[];r.togli=r.togli||[];CRZ=Object.assign(crNuovo('vuoto'),r,{_mio:1});}
  const z=CRZ,V1=crValori(z.l1.valori),V2=z.l2on?crValori(z.l2.valori):[{v:'',s:''}],o=creaDNA(z),c=controlla(o),inp=(k,v,ph,t)=>`<input data-cz="${k}" value="${esc(v==null?'':v)}" placeholder="${esc(ph||'')}" ${t||''}>`,
   sez=(k,t,sub,corpo)=>`<details class="box" data-ca="${k}" ${CRAP===k?'open':''}><summary><h4>${t} <small>${esc(sub)} ▾</small></h4></summary>${corpo}</details>`,ch=(on,a,t)=>`<button class="chip ${on?'on':''}" ${a}>${t}</button>`;
- let h=`<div class="mut">Parti da:</div>${ch(z.tipoCantiere==='nave','data-cpre="nave"','🚢 Nave')}${ch(z.tipoCantiere==='palazzo','data-cpre="palazzo"','🏢 Palazzo')}${ch(z.tipoCantiere==='cantiere','data-cpre="vuoto"','⬜ Altro')}`;
+ let h=`<div class="mut">Parti da:</div>${ch(z.tipoCantiere==='nave','data-cpre="nave"','🚢 Nave')}${ch(z.tipoCantiere==='palazzo','data-cpre="palazzo"','🏢 Palazzo')}${ch(z.tipoCantiere==='drydock','data-cpre="drydock"','🛠 Drydock')}${ch(z.tipoCantiere==='cantiere','data-cpre="vuoto"','⬜ Altro')}`;
  h+=sez('nomi','1 · Nomi',(z.nome||'senza nome')+' · '+z.unp,`<div class="lbl">Nome del progetto</div>${inp('nome',z.nome,'es. Palazzo via Roma')}<div class="lbl">Sigla corta (senza spazi)</div>${inp('id',z.id,'es. ROMA12')}
   <div class="lbl">Come si chiama una unità · al plurale</div><div class="act">${inp('un',z.un,'Cabina')}${inp('unp',z.unp,'Cabine')}</div>`);
  const livH=(k,L)=>`<div class="lbl">Nome · sigla · plurale</div><div class="act">${inp(k+'.nome',L.nome,'Ponte')}${inp(k+'.breve',L.breve,'DK','style="max-width:74px"')}${inp(k+'.plurale',L.plurale,'Ponti')}</div><div class="lbl">Quali (es. «6-10» oppure «Nord=N, Sud=S»)</div>${inp(k+'.valori',L.valori,'6-10')}`;
@@ -1994,6 +2010,177 @@ SH.dna=()=>{const d0=DNA();if(!d0)return ['🧬 Modifica il progetto','<div clas
    if(a==='via'){EDD=null;EDG={sel:{},num:'',campo:'tipo',val:''};EDN={};apriSheet(null);return;}
    if(a==='salva'){if(edSalva()){EDG={sel:{},num:'',campo:'tipo',val:''};EDN={};apriSheet(null);toast('💾 Progetto aggiornato (si può annullare dallo Storico)');}}};}];};
 
+/* ===== [P] PIÙ PROGETTI (v0.7.0): un progetto attivo alla volta; gli altri restano «parcheggiati» su questo telefono.
+   Ogni progetto è un cantiere suo sul server (/piattaforma/<sigla>/): le regole Firebase non cambiano e i dati non si mescolano. ===== */
+const PKEYS=['cant-cfg','cant-auth','cant-capo','cant-admin','cant-db','cant-coda','cant-chat','cant-visti','cant-giorno','cant-firma','cant-riserva','cant-file','cant-f','cant-fs','cant-doc','cant-riu','cant-avvisi'];
+const pKey=(id,k)=>'cant-p:'+id+':'+k;
+const progReg=()=>LS.get('cant-progetti',{});
+const pNorm=x=>norm(x).replace(/[^a-z0-9]/g,'');
+function progSegna(){if(!CFG||!CFG.me)return;const R=progReg(),d=DNA(),me=ME();R[CFG.prog]={nome:d?d.nome:CFG.prog,capo:!!isCapo(),chi:me?me.nome:'',t:Date.now()};LS.set('cant-progetti',R);}
+function progLista(){const R=progReg(),att=CFG&&CFG.me?CFG.prog:null,out=[];let camb=false;
+ for(const [id,x] of Object.entries(R)){const qui=id===att,park=localStorage.getItem(pKey(id,'cant-cfg'))!=null;if(!qui&&!park){delete R[id];camb=true;continue;}
+  let coda=0;if(!qui)try{coda=(JSON.parse(localStorage.getItem(pKey(id,'cant-coda'))||'[]')||[]).length;}catch(e){}
+  out.push({id,nome:x.nome||id,capo:!!x.capo,chi:x.chi||'',att:qui,coda,t:x.t||0});}
+ if(camb)LS.set('cant-progetti',R);return out.sort((a,b)=>(b.att-a.att)||a.nome.localeCompare(b.nome));}
+/* sposta le chiavi del progetto attivo nel parcheggio (prima tolgo, poi metto: così non serve il doppio dello spazio) */
+function progParcheggia(){if(!CFG||!CFG.me)return;const id=CFG.prog;for(const k of PKEYS){const v=localStorage.getItem(k);localStorage.removeItem(k);if(v==null)localStorage.removeItem(pKey(id,k));else localStorage.setItem(pKey(id,k),v);}}
+function progPrendi(id){for(const k of PKEYS){const v=localStorage.getItem(pKey(id,k));localStorage.removeItem(pKey(id,k));if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,v);}}
+function progRicarica(msg){LS.fermo=true;if(msg)try{sessionStorage.setItem('cant-passato',msg);}catch(e){}location.reload();}
+function progPassa(id){const x=progLista().find(p=>p.id===id);if(!x){toast('Progetto non trovato');return false;}if(x.att){toast('Sei già su «'+x.nome+'»');return false;}
+ progSegna();LS.fermo=true;try{zitto();}catch(e){}progParcheggia();progPrendi(id);progRicarica('🔀 Ora sei su «'+x.nome+'»');return true;}
+/* apre la prima pagina per creare o collegare un altro progetto; quello di adesso resta parcheggiato */
+function progNuovo(){const nv={da:CFG.prog,url:CFG.url||'',api:CFG.api||'',auth:localStorage.getItem('cant-auth'),nome:(ME()||{}).nome||''};progSegna();LS.fermo=true;progParcheggia();localStorage.setItem('cant-nuovo',JSON.stringify(nv));progRicarica();}
+/* «passa al drydock», «torna a C6322», «vai sul palazzo» */
+function progTrova(l){const m=String(l).replace(/[.!?]+$/,'').trim().match(/^(?:passa|passiamo|vai|andiamo|cambia|torna|torniamo|apri)\s+(?:al|allo|alla|all|a|sul|sulla|su|il|la|lo|nel|in)?\s*(?:progetto|cantiere)?\s*(.+)$/);if(!m)return null;
+ const q=pNorm(m[1]);if(q.length<2)return null;const L=progLista().filter(p=>!p.att);
+ return L.find(p=>pNorm(p.id)===q||pNorm(p.nome)===q)||L.find(p=>{const n=pNorm(p.nome),i=pNorm(p.id);return n.includes(q)||i.includes(q)||(i.length>2&&q.includes(i));})||null;}
+/* persone di un progetto parcheggiato che qui non ci sono ancora (stesso nome = c'è già) */
+function progPersone(){const qui=new Set(Object.values(PERS()).map(p=>pNorm(p.nome))),out=[];
+ for(const pr of progLista().filter(p=>!p.att&&p.capo)){let db=null;try{db=JSON.parse(localStorage.getItem(pKey(pr.id,'cant-db'))||'null');}catch(e){}if(!db||!db.pers)continue;
+  const ln=new Map(((db.dna||{}).lavori||[]).map(l=>[l.id,l.nome]));
+  for(const p of Object.values(db.pers)){const k=pNorm(p.nome);if(!k||qui.has(k))continue;qui.add(k);
+   const man=(p.mansioni||[]).map(m=>ln.get(m)).filter(Boolean),mie=DNA()?DNA().lavori.filter(l=>man.some(n=>norm(n)===norm(l.nome))).map(l=>l.id):[];
+   out.push({nome:p.nome,lingua:p.lingua||'it',da:pr.nome,manN:man,mansioni:mie});}}
+ return out;}
+let PGS=null;
+SH.progetti=()=>{progSegna();const L=progLista(),altro=L.find(p=>!p.att);
+ if(PGS){const P=progPersone();return ['👥 Prendi persone',`<div class="mut">Persone degli altri tuoi progetti che qui non ci sono. Tocca chi vuoi aggiungere. Le mansioni passano solo se qui c'è un lavoro con lo stesso nome. Ognuno riceve un link nuovo per questo progetto.</div>
+  ${P.length?P.map((p,i)=>`<button class="it" data-pgp="${i}"><span style="font-size:20px">${PGS.has(i)?'☑':'☐'}</span><span class="t"><b>${esc(p.nome)}</b><span>da ${esc(p.da)}${p.manN.length?' · '+esc(p.manN.join(', '))+(p.mansioni.length<p.manN.length?' (qui: '+(p.mansioni.map(lavNome).join(', ')||'nessuna')+')':''):''}</span></span></button>`).join(''):'<div class="box">Non c\'è nessuno da prendere.</div>'}
+  <button class="big" data-pgk="1">＋ Aggiungi ${PGS.size||''}</button><button class="big2" data-pgx="1">Annulla</button>`,
+  ()=>{$('#shC').onclick=e=>{let b;if(b=e.target.closest('[data-pgp]')){const i=+b.dataset.pgp;PGS.has(i)?PGS.delete(i):PGS.add(i);return disegnaSheet();}
+   if(e.target.closest('[data-pgx]')){PGS=null;return disegnaSheet();}
+   if(e.target.closest('[data-pgk]')){if(!PGS.size)return toast('Tocca almeno una persona');const up={},nomi=[];for(const i of PGS){const p=P[i];if(!p)continue;const id=uid('p');up['pers/'+id]={nome:p.nome,ruolo:'op',mansioni:p.mansioni,lingua:p.lingua};up['inviti/'+gettone()]=id;nomi.push(p.nome.split(' ')[0]);}
+    fai('Aggiunte '+nomi.length+' persone da un altro progetto: '+nomi.join(', '),up,{k:'pers'});PGS=null;toast('💾 Aggiunte: ora manda i link da 👥 Persone');return apriSheet('persone');}};}];}
+ return ['🔀 Progetti',`<div class="mut">Lavori su un progetto alla volta. Gli altri restano su questo telefono e i dati non si mescolano.</div>
+  ${L.map(p=>`<button class="it" data-pg="${esc(p.id)}"><span style="font-size:20px">${p.att?'●':'○'}</span><span class="t"><b>${esc(p.nome)}</b><span>${esc(p.id)}${p.capo?' · capo':''}${p.att?' · sei qui':''}${p.coda?' · '+p.coda+' cose ancora da mandare':''}</span></span></button>`).join('')}
+  <button class="big2" data-pgn="1">＋ Aggiungi un altro progetto</button>${isCapo()&&L.some(p=>!p.att&&p.capo)?'<button class="big2" data-pgc="1">👥 Prendi persone da un altro progetto</button>':''}
+  ${altro?`<div class="mut" style="margin-top:6px">Anche a voce o scritto: «passa a ${esc(altro.nome)}».</div>`:'<div class="mut" style="margin-top:6px">Il capo crea un cantiere nuovo; un operaio apre il link dell\'altro cantiere: si aggiunge qui da solo.</div>'}`,
+  ()=>{$('#shC').onclick=e=>{const b=e.target.closest('[data-pg]');if(b)return progPassa(b.dataset.pg);if(e.target.closest('[data-pgc]')){PGS=new Set();return disegnaSheet();}
+   if(e.target.closest('[data-pgn]')&&confirm('Apro la prima pagina per creare o collegare un altro progetto.\nQuesto resta qui: ci torni con un tasto.'))progNuovo();};}];};
+/* ===== [RG] REGISTRO per le correzioni (v0.7.0): le ultime frasi, come sono state capite, gli errori. Resta sul telefono; si scarica in un file SENZA chiavi. ===== */
+let REG=LS.get('cant-reg',[]);const regSalva=()=>{REG=REG.slice(-200);LS.set('cant-reg',REG);};
+function reg(frase,come,f){REG.push({t:Date.now(),p:CFG?CFG.prog:'',v:VER,q:String(frase).slice(0,300),come,f:f||''});regSalva();}
+const regU=()=>REG[REG.length-1];
+function regS(n){const u=regU();if(u&&u.come==='ai'){(u.s=u.s||[]).push(n);regSalva();}}
+function regR(t){const u=regU();if(u&&u.come==='ai'){u.r=String(t).slice(0,200);regSalva();}}
+function regE(e){const u=regU();if(u){u.err=String((e&&e.message)||e).slice(0,200);regSalva();}}
+function regFile(){const d=DNA(),me=ME();return {formato:'cantiere-registro',fatto:new Date().toISOString(),versione:VER,aDistanza:window.__CANT_AGG||null,progetto:CFG?CFG.prog:'',ruolo:isCapo()?'capo':'operaio',lingua:me?me.lingua||'it':'',
+  cantiere:d?{tipo:d.tipoCantiere,livelli:d.livelli.map(l=>l.nome),unita:d.unita,lavori:d.lavori.map(l=>({id:l.id,nome:l.nome,parole:l.parole||[]})),quante:d.elenco.length,esempio:d.elenco.slice(0,3).map(r=>r[0])}:null,
+  ai:{chiave:chiave()?'sì':'no',modello:PREF.modello||GM1,riserva:PREF.modello2||GM2,ultimo:GULT,senzaThinking:Object.keys(GPENS)},rete:NLOG.slice(-20),microfono:MLOG.slice(-20),telefono:navigator.userAgent,
+  nota:'Niente chiavi qui dentro. Le frasi sono quelle scritte o dette: controlla che non ci siano cose private prima di mandarlo.',frasi:REG.slice()};}
+SH.registro=()=>{const L=REG.slice().reverse(),ora=t=>new Date(t).toLocaleString('it-IT',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'}),giu=REG.filter(x=>x.ko).length;
+ return ['🧾 Registro per le correzioni',`<div class="mut">Le ultime ${REG.length} frasi e come le ho capite. Tocca 👎 dove ho sbagliato, poi scarica il file e dallo a chi sistema l'app. Dentro non ci sono chiavi.</div>
+  <button class="big" data-rgf="1">📤 Scarica il registro${giu?' ('+giu+' 👎)':''}</button>
+  ${L.length?L.map((x,i)=>`<div class="it" style="align-items:flex-start"><span class="t"><b>${esc(x.q)}</b><span>${ora(x.t)} · ${esc(x.p)} · ${x.come==='ai'?'AI'+(x.s?' → '+esc(x.s.join(', ')):''):esc(x.come)+(x.f?' → '+esc(x.f):'')}${x.err?' · ⚠ '+esc(x.err):''}${x.r?'<br>«'+esc(x.r)+'»':''}${x.nota?'<br>✎ '+esc(x.nota):''}</span></span><button class="chip ${x.ko?'on':''}" data-rg="${REG.length-1-i}">👎</button></div>`).join(''):'<div class="box">Ancora niente: scrivi o di\' qualcosa al Capitano.</div>'}
+  ${L.length?'<button class="big2" data-rgx="1" style="color:var(--ko)">🗑 Svuota il registro</button>':''}`,
+  ()=>{$('#shC').onclick=e=>{const b=e.target.closest('[data-rg]');if(b){const x=REG[+b.dataset.rg];if(!x)return;x.ko=!x.ko;if(x.ko){const n=prompt('Cosa doveva fare? (puoi lasciare vuoto)',x.nota||'');if(n!=null)x.nota=n.trim().slice(0,200);}regSalva();return disegnaSheet();}
+   if(e.target.closest('[data-rgf]'))return scarica('cantiere-registro-'+(CFG?CFG.prog:'')+'-'+oggi()+'.json',JSON.stringify(regFile(),null,1),'application/json');
+   if(e.target.closest('[data-rgx]')&&confirm('Svuotare il registro su questo telefono?')){REG=[];regSalva();disegnaSheet();}};}];};
+/* ===== [MM] MEMORIA DELLA PERSONA (v0.8.0): preferenze e aspetto in copia sul server, in /mem/<persona> (la legge solo lei). MAI la chiave AI. ===== */
+const memU=()=>radice()&&CFG&&CFG.me?radice()+'/mem/'+encodeURIComponent(CFG.me)+'.json':'';
+let MEMT=0,MEMOK=null;
+function memSalva(){if(!memU()||LS.fermo)return;clearTimeout(MEMT);MEMT=setTimeout(async()=>{try{const r=await fb(memU(),{...JH,method:'PUT',body:JSON.stringify({t:Date.now(),pref:PREF,asp:ASP})});MEMOK=r.ok;}catch(e){}},memSalva.ms||2500);}
+async function memLeggi(){if(!memU())return;try{const r=await fb(memU());MEMOK=r.ok;if(!r.ok)return;const j=await r.json();if(!j){if(!PREFNUOVO)memSalva();return;}
+  if(PREFNUOVO&&!memLeggi.fatto){memLeggi.fatto=1;Object.assign(PREF,j.pref||{});LS.set('cant-pref',PREF);Object.assign(ASP,j.asp||{});LS.set('cant-asp',ASP);try{aspApplica();}catch(e){}cap('🧠 Ho ritrovato le tue <b>preferenze</b> dal telefono di prima (voce, carattere, stile, suoni). La chiave AI no: quella resta solo sul telefono, rimettila in ☰ → Impostazioni.');}}catch(e){}}
+
+/* ===== [PU] PULIZIA DEI DATI VECCHI: i giorni li decide il capo (cfg/pul, 0 = mai). Ognuno toglie i SUOI messaggi; il capo anche rapportini chiusi e storico. ===== */
+const pulG=()=>+((DB.cfg||{}).pul||0);
+async function pulisci(forza){const g=pulG();if(!g||!radice()||!ONLINE||!CFG||!CFG.me)return 0;const k='cant-pul:'+CFG.prog;if(!forza&&LS.get(k,'')===oggi())return 0;LS.set(k,oggi());
+ const lim=Date.now()-g*864e5,via=[];
+ for(const [id,m] of Object.entries((DB.msg||{})[CFG.me]||{}))if((m.t||0)<lim)via.push('msg/'+CFG.me+'/'+id);
+ if(isCapo()){for(const [id,r] of rapTutti())if(r.stato!=='attesa'&&(r.t||0)<lim)via.push('rap/'+r.chi+'/'+id);for(const [id,l] of Object.entries(DB.log||{}))if((l.t||0)<lim)via.push('log/'+id);}
+ let n=0;for(const p of via.slice(0,300)){try{const r=await fb(radice()+'/'+fis(p)+'.json',{...JH,method:'PUT',body:'null'});if(!r.ok)break;setP(DB,p,null);n++;}catch(e){break;}}
+ if(n)salvaDB();LS.set('cant-pul-n:'+CFG.prog,{n,t:Date.now(),da:via.length});return n;}
+
+/* ===== [BK] COPIE DI SICUREZZA: dal telefono del capo, una all'ora, le ultime 48 (in /_file/<cantiere>/bk/h0…h47) ===== */
+async function bkFai(forza){if(!isCapo()||!fileU('x')||!ONLINE||!DNA())return false;const k='cant-bk:'+CFG.prog,ora=Math.floor(Date.now()/36e5);if(!forza&&LS.get(k,0)===ora)return false;
+ const d={};for(const x of ['dna','pers','st','ass','mat','lez','cfg','stili'])if(DB[x]!=null)d[x]=DB[x];
+ try{const r=await fb(fileU('bk/h'+(ora%48)),{...JH,method:'PUT',body:JSON.stringify({t:Date.now(),v:VER,d:JSON.stringify(d)})});if(r.ok){LS.set(k,ora);return true;}bkFai.err=r.status;}catch(e){bkFai.err=0;}return false;}
+let BKL=null;
+SH.copie=()=>{const conta=x=>{try{const d=JSON.parse(x.d);let f=0;for(const o of Object.values(d.st||{}))for(const s of Object.values(o))if(s&&s.s==='fatta')f++;return f+' fatte · '+Object.keys(d.pers||{}).length+' persone';}catch(e){return '';}};
+ const L=BKL?Object.entries(BKL).sort((a,b)=>b[1].t-a[1].t):null;
+ return ['💾 Copie di sicurezza',`<div class="mut">Il telefono del capo, quando l'app è aperta, salva una copia all'ora. Restano le ultime 48. «Ripristina» rimette stati, assegnazioni e materiale di quel momento (si può annullare dallo Storico).</div>
+  <button class="big2" data-bk="ora">💾 Fai una copia adesso</button><div id="bkL">${!L?'<div class="mut">Leggo…</div>':L.length?L.map(([k,x])=>`<div class="it"><span class="t"><b>${new Date(x.t).toLocaleString('it-IT',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</b><span>${conta(x)} · v${esc(x.v||'')}</span></span><button class="chip" data-bkr="${k}">Ripristina</button></div>`).join(''):'<div class="box">Ancora nessuna copia. Se resta così, sul server mancano le regole nuove (☰ → Impostazioni → «Copia le regole»).</div>'}</div>`,
+  ()=>{const leggi=async()=>{try{const r=await fb(fileU('bk'));BKL=r.ok?((await r.json())||{}):{};}catch(e){BKL={};}if($('#bkL'))disegnaSheet();};if(!BKL)leggi();
+   $('#shC').onclick=async e=>{const b=e.target.closest('[data-bkr]');if(e.target.closest('[data-bk]')){toast(await bkFai(true)?'💾 Copia fatta':'⚠ Copia non riuscita'+(bkFai.err?' (server '+bkFai.err+': mancano le regole nuove?)':''));BKL=null;return disegnaSheet();}
+    if(b&&BKL[b.dataset.bkr]&&confirm('Rimettere stati, assegnazioni e materiale di questa copia?')){const x=BKL[b.dataset.bkr],d=JSON.parse(x.d);fai('Ripristinata la copia di sicurezza del '+new Date(x.t).toLocaleString('it-IT'),{st:d.st||null,ass:d.ass||null,mat:d.mat||null},{k:'bk'});toast('↩ Copia ripristinata');apriSheet(null);}};}];};
+
+/* ===== [DS] DISEGNI E CAVI (v0.8.0): immagini in /_file/<cantiere>/dis/img/<id>, elenco e cavi in dis/_i/<id>. Leggono i membri, scrive il capo (regole già presenti). ===== */
+let DISI=null,DISV=null;const DISM={},COLC=['#ff3b30','#34c759','#0a84ff','#ffcc00','#bf5af2','#ff9f0a'];
+const disK=()=>'cant-disi:'+(CFG?CFG.prog:'');
+async function disIndice(forza){if(DISI&&!forza)return DISI;DISI=LS.get(disK(),{});if(!fileU('x')||navigator.onLine===false)return DISI;
+ try{const r=await fb(fileU('dis/_i'));if(r.ok){DISI=(await r.json())||{};LS.set(disK(),DISI);}}catch(e){}return DISI;}
+async function disImg(id){if(DISM[id])return DISM[id];const r=await fb(fileU('dis/img/'+id));if(!r.ok)throw new Error('server '+r.status);const v=await r.json();if(!v)throw new Error('immagine non trovata');DISM[id]=v;return v;}
+async function disMetti(id,o,img){if(!isCapo())throw new Error('lo fa solo il capo');if(!fileU('x'))throw new Error('serve il server');
+ if(img){const r=await fb(fileU('dis/img/'+id),{...JH,method:'PUT',body:JSON.stringify(img)});if(!r.ok)throw new Error('il server non ha preso l\'immagine ('+r.status+')');DISM[id]=img;}
+ const r=await fb(fileU('dis/_i/'+id),{...JH,method:'PUT',body:JSON.stringify(o)});if(!r.ok)throw new Error('server '+r.status);
+ if(!o){try{await fb(fileU('dis/img/'+id),{...JH,method:'PUT',body:'null'});}catch(e){}delete DISM[id];}
+ DISI=DISI||LS.get(disK(),{});if(o)DISI[id]=o;else delete DISI[id];LS.set(disK(),DISI);return id;}
+function disRiduci(file,max){return new Promise((ok,ko)=>{const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{const k=Math.min(1,(max||1800)/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok({img:c.toDataURL('image/jpeg',.72),w:c.width,h:c.height});};im.onerror=()=>ko(new Error('non è un\'immagine'));im.src=u;});}
+const disPieno=v=>v!=null&&v!=='';
+function disDove(o){const d=DNA();if(!d)return '';const L1=d.livelli[0],L2=d.livelli[1],p=[];if(disPieno(o.l1))p.push((L1.breve||L1.nome)+' '+o.l1);if(L2&&disPieno(o.l2))p.push((L2.breve||L2.nome)+' '+o.l2);if(o.tipo)p.push('tipo '+o.tipo);if(o.u)p.push(uNome().toLowerCase()+' '+o.u);return p.join(' · ');}
+/* quale disegno per questa frase: 1) il nome di un cavo  2) un numero di unità (disegno suo → del suo tipo → della sua zona → del suo livello)  3) le parole del nome */
+function disTrova(testo,I){const l=norm(testo),L=Object.entries(I||{});if(!L.length)return null;
+ for(const [id,o] of L)for(const [k,c] of Object.entries(o.cavi||{})){const n=norm(c.nome).replace(/[^a-z0-9 ]/g,' ').trim();if(n.length>=2&&(' '+l.replace(/[^a-z0-9 ]/g,' ')+' ').includes(' '+n+' '))return {id,cavo:k};}
+ const ix=indice();let r=null;if(ix)for(const t of String(testo).split(/[\s,;]+/)){const w=t.replace(/[.!?:]+$/,'');r=ix.m.get(w)||ix.m.get(w.toUpperCase());if(r)break;}
+ const q=l.replace(/\b(mostra|mostrami|apri|fammi|vedere|vedi|evidenzia|il|lo|la|i|le|un|del|della|dello|dei|di|disegno|disegni|schema|schemi|pianta|piante|booklet|per|favore)\b/g,' ').replace(/\s+/g,' ').trim();
+ let best=null,bs=0;for(const [id,o] of L){let s=0;const nn=norm(o.nome);
+  if(r){if(o.u)s=String(o.u)===String(r[0])?100:0;else if(o.tipo)s=o.tipo===r[3]?50:0;else if(disPieno(o.l1)&&String(o.l1)===String(r[1]))s=disPieno(o.l2)?(String(o.l2)===String(r[2])?30:0):20;}
+  if(!s&&!r&&q.length>=2&&(nn.includes(q)||q.split(' ').every(w=>nn.includes(w))))s=10;
+  if(s>bs){bs=s;best=id;}}
+ return best?{id:best,cavo:null}:null;}
+function disChat(testo){(async()=>{const I=await disIndice(true),n=Object.keys(I).length,t=disTrova(testo,I);
+  if(t){const o=I[t.id],c=t.cavo&&o.cavi[t.cavo];return cap('📐 <b>'+esc(o.nome)+'</b>'+(c?' · cavo <b>'+esc(c.nome)+'</b> evidenziato':'')+(disDove(o)?' <span class="mut">'+esc(disDove(o))+'</span>':''),{tipo:'dis',did:t.id,cavo:t.cavo||null,nome:o.nome,cn:c?c.nome:''});}
+  if(!n)return cap(isCapo()?'Non ci sono ancora disegni. Caricali da ☰ → Disegni e cavi.':'Il capo non ha ancora caricato disegni.',isCapo()?{tipo:'apri',v:'disegni',t:'📐 Disegni e cavi'}:null);
+  cap('Non trovo un disegno per questo. Ne ho '+n+': guarda l\'elenco.',{tipo:'apri',v:'disegni',t:'📐 Disegni e cavi'});})();return true;}
+/* pagine di un PDF → disegni. IN PROVA: il lettore PDF si scarica dalla rete la prima volta; da qui non è stato possibile provarlo. */
+async function disPdf(file){if(!window.pdfjsLib){await new Promise((ok,ko)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';s.onload=ok;s.onerror=()=>ko(new Error('non riesco a scaricare il lettore PDF (serve la rete)'));document.head.appendChild(s);});window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';}
+ const pdf=await window.pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise,q=prompt('Il PDF ha '+pdf.numPages+' pagine. Quali prendo? (es. 1-5 oppure 3,7,9 · massimo 40 alla volta)','1-'+Math.min(5,pdf.numPages));if(!q)return 0;
+ const P=crValori(q).map(x=>+x.v).filter(n=>n>=1&&n<=pdf.numPages).slice(0,40),base=file.name.replace(/\.pdf$/i,'');let n=0;
+ for(const k of P){toast('Pagina '+k+'…');const pg=await pdf.getPage(k),v0=pg.getViewport({scale:1}),vp=pg.getViewport({scale:Math.min(3,1800/Math.max(v0.width,v0.height))}),c=document.createElement('canvas');c.width=Math.round(vp.width);c.height=Math.round(vp.height);await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
+  await disMetti(uid('d'),{nome:base+' · pag. '+k,l1:'',l2:'',tipo:'',u:'',w:c.width,h:c.height,t:Date.now(),cavi:{}},c.toDataURL('image/jpeg',.72));n++;}
+ return n;}
+SH.disegni=()=>{const I=DISI||LS.get(disK(),{}),L=Object.entries(I).sort((a,b)=>String(a[1].nome).localeCompare(String(b[1].nome),'it',{numeric:true})),foto=JSON.stringify(I);
+ return ['📐 Disegni e cavi',`${fileU('x')?'':'<div class="box warn">I disegni stanno sul server: senza server non si possono caricare.</div>'}
+  ${isCapo()?`<button class="big" data-dn="img">＋ Aggiungi un disegno (foto o immagine)</button><button class="big2" data-dn="pdf">📕 Prendi le pagine da un PDF <span class="mut">(in prova)</span></button>`:''}
+  <div class="sec" id="disL">${L.length} disegni</div>${L.map(([id,o])=>`<button class="it" data-dv="${id}"><span style="font-size:20px">📐</span><span class="t"><b>${esc(o.nome)}</b><span>${esc(disDove(o)||'tutto il cantiere')}${Object.keys(o.cavi||{}).length?' · '+Object.keys(o.cavi).length+' cavi':''}</span></span></button>`).join('')||'<div class="mut">Ancora nessuno.</div>'}
+  <div class="mut" style="margin-top:8px">In chat: «mostra disegno ${esc(DNA()?uPrimo():'')}», «evidenzia cavo …».</div>`,
+  ()=>{disIndice(true).then(J=>{if($('#disL')&&JSON.stringify(J)!==foto)disegnaSheet();});
+   $('#shC').onclick=e=>{const v=e.target.closest('[data-dv]'),n=e.target.closest('[data-dn]');if(v){DISV={id:v.dataset.dv,z:1};return apriSheet('disegno');}if(!n)return;
+    const pdf=n.dataset.dn==='pdf',f=$('#fIn');f.value='';f.accept=pdf?'application/pdf,.pdf':'image/*';f.onchange=async()=>{const fl=f.files[0];if(!fl)return;try{
+      if(pdf){toast('Apro il PDF…');const k=await disPdf(fl);toast(k?'📕 Prese '+k+' pagine: ora dai un nome e un posto a ognuna':'Niente preso');return disegnaSheet();}
+      const r=await disRiduci(fl);DISV={nuovo:Object.assign(r,{nome:fl.name.replace(/\.[a-z0-9]+$/i,''),l1:'',l2:'',tipo:'',u:''})};apriSheet('disegno');}catch(err){toast('⚠ '+(err.message||err));}};f.click();};}];};
+SH.disegno=()=>{const V=DISV||{},I=DISI||LS.get(disK(),{}),d=DNA(),capo=isCapo();
+ const campi=o=>`<div class="lbl">Nome</div><input id="dsN" value="${esc(o.nome||'')}"><div class="lbl">${esc(d.livelli[0].nome)} <span class="mut">(vuoto = tutti)</span></div><input id="ds1" value="${esc(o.l1==null?'':o.l1)}">${d.livelli[1]?`<div class="lbl">${esc(d.livelli[1].nome)} <span class="mut">(vuoto = tutte)</span></div><input id="ds2" value="${esc(o.l2==null?'':o.l2)}">`:''}<div class="lbl">Tipo <span class="mut">(vale per ${uTutte().toLowerCase()} di quel tipo)</span></div><input id="dsT" value="${esc(o.tipo||'')}"><div class="lbl">Solo per ${esc(uNome().toLowerCase())} numero</div><input id="dsU" value="${esc(o.u||'')}">`;
+ const leggi=o=>Object.assign(o,{nome:$('#dsN').value.trim()||'Disegno',l1:$('#ds1').value.trim(),l2:$('#ds2')?$('#ds2').value.trim():'',tipo:$('#dsT').value.trim(),u:$('#dsU').value.trim()});
+ if(V.nuovo){const o=V.nuovo;return ['📐 Disegno nuovo',`<img src="${o.img}" alt="" style="width:100%;border-radius:10px;border:1px solid rgba(var(--ln),.2)"><div class="mut">A cosa serve questo disegno? Riempi solo quello che serve: il Capitano lo mostra quando chiedono quel posto, quel tipo o quel numero.</div>${campi(o)}<button class="big" data-ds="ok">💾 Salva il disegno</button><button class="big2" data-ds="no">Annulla</button>`,
+  ()=>{$('#shC').onclick=async e=>{const b=e.target.closest('[data-ds]');if(!b)return;if(b.dataset.ds==='no'){DISV=null;return apriSheet('disegni');}leggi(o);toast('Carico…');
+    try{const id=await disMetti(uid('d'),{nome:o.nome,l1:o.l1,l2:o.l2,tipo:o.tipo,u:o.u,w:o.w,h:o.h,t:Date.now(),cavi:{}},o.img);DISV={id,z:1};toast('💾 Disegno salvato');disegnaSheet();}catch(err){toast('⚠ '+(err.message||err));}};}];}
+ const o=I[V.id];if(!o)return ['📐 Disegno','<div class="box">Questo disegno non c\'è più.</div>',()=>{}];
+ if(V.dati&&capo)return ['✎ '+o.nome,`${campi(o)}<button class="big" data-ds="ok">💾 Salva</button><button class="big2" data-ds="via" style="color:var(--ko)">🗑 Elimina il disegno</button><button class="big2" data-ds="no">Annulla</button>`,
+  ()=>{$('#shC').onclick=async e=>{const b=e.target.closest('[data-ds]');if(!b)return;const k=b.dataset.ds;try{
+    if(k==='ok'){await disMetti(V.id,leggi(Object.assign({},o)));toast('💾 Salvato');}
+    if(k==='via'){if(!confirm('Eliminare questo disegno e i suoi cavi?'))return;await disMetti(V.id,null);DISV=null;return apriSheet('disegni');}
+    V.dati=0;disegnaSheet();}catch(err){toast('⚠ '+(err.message||err));}};}];
+ const C=Object.entries(o.cavi||{}),pl=(pt,col,w,op)=>`<polyline points="${pt.map(p=>Math.round(p[0]*1000)+','+Math.round(p[1]*1000)).join(' ')}" fill="none" stroke="${col}" stroke-width="${w}" stroke-opacity="${op}" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`;
+ return ['📐 '+o.nome,`<div class="mut">${esc(disDove(o)||'tutto il cantiere')}</div><div class="act sm"><button data-dz="-">－</button><button data-dz="+">＋</button>${capo&&!V.tr?'<button data-dt="1">✏️ Traccia un cavo</button><button data-dd="1">✎ Dati</button>':''}</div>
+  ${V.tr?`<div class="box">Tocca il disegno <b>punto per punto</b> lungo il cavo. Punti: <b>${V.tr.length}</b><div class="act"><button data-dtu="1">↩ Togli l'ultimo</button><button class="p" data-dts="1">💾 Salva il cavo</button><button data-dtx="1">Annulla</button></div></div>`:''}
+  <div id="dvW" style="overflow:auto;max-height:60vh;border:1px solid rgba(var(--ln),.2);border-radius:10px;background:#fff"><div id="dvB" style="position:relative;width:${(V.z||1)*100}%;aspect-ratio:${o.w||4}/${o.h||3}"><img id="dvI" alt="" src="${DISM[V.id]||''}" style="width:100%;height:100%;display:block"><svg id="dvS" viewBox="0 0 1000 1000" preserveAspectRatio="none" style="position:absolute;left:0;top:0;width:100%;height:100%">${C.map(([k,c])=>pl(c.pt,c.col||COLC[0],V.cavo===k?7:3,V.cavo&&V.cavo!==k?.3:1)).join('')}${V.tr&&V.tr.length?pl(V.tr,'#00b7ff',5,1)+V.tr.map(p=>`<circle cx="${Math.round(p[0]*1000)}" cy="${Math.round(p[1]*1000)}" r="6" fill="#00b7ff"/>`).join(''):''}</svg></div></div>
+  <div class="lbl">Cavi${C.length?' <span class="mut">tocca per evidenziare</span>':' <span class="mut">nessuno tracciato'+(capo?': «✏️ Traccia un cavo»':'')+'</span>'}</div>${C.map(([k,c])=>`<button class="chip ${V.cavo===k?'on':''}" data-dc="${k}"><span style="color:${c.col}">━</span> ${esc(c.nome)}</button>`).join('')}${capo&&V.cavo&&o.cavi[V.cavo]?'<button class="chip" data-dcx="1" style="color:var(--ko)">🗑 Togli questo cavo</button>':''}
+  <button class="big2" data-dl="1">← Tutti i disegni</button>`,
+  ()=>{if(!DISM[V.id])disImg(V.id).then(s=>{const i=$('#dvI');if(i&&DISV&&DISV.id===V.id)i.src=s;}).catch(err=>toast('⚠ Disegno non scaricato: '+(err.message||err)));
+   const re=()=>{const w=$('#dvW'),sc=$('#shC'),a=w?[w.scrollLeft,w.scrollTop]:[0,0],b=sc?sc.scrollTop:0;disegnaSheet();const w2=$('#dvW'),s2=$('#shC');if(w2){w2.scrollLeft=a[0];w2.scrollTop=a[1];}if(s2)s2.scrollTop=b;};
+   $('#shC').onclick=async e=>{const g=s=>e.target.closest(s);let b;
+    if(V.tr&&g('#dvS')){const r=$('#dvS').getBoundingClientRect();V.tr.push([(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]);return re();}
+    if(b=g('[data-dz]')){V.z=Math.max(1,Math.min(6,(V.z||1)+(b.dataset.dz==='+'?1:-1)));return re();}
+    if(g('[data-dl]')){DISV=null;return apriSheet('disegni');}
+    if(b=g('[data-dc]')){V.cavo=V.cavo===b.dataset.dc?null:b.dataset.dc;return re();}
+    if(!capo)return;
+    if(g('[data-dt]')){V.tr=[];V.cavo=null;return re();}if(g('[data-dd]')){V.dati=1;return disegnaSheet();}
+    if(g('[data-dtu]')){V.tr.pop();return re();}if(g('[data-dtx]')){V.tr=null;return re();}
+    try{if(g('[data-dts]')){if(V.tr.length<2)return toast('Tocca almeno due punti sul disegno');const n=Object.keys(o.cavi||{}).length,nome=(prompt('Nome del cavo (es. dorsale luci, W12)','')||'').trim()||'Cavo '+(n+1),q=Object.assign({},o,{cavi:Object.assign({},o.cavi||{})}),k=uid('c');
+      q.cavi[k]={nome:nome.slice(0,60),col:COLC[n%COLC.length],pt:V.tr.map(p=>[+p[0].toFixed(3),+p[1].toFixed(3)])};await disMetti(V.id,q);V.tr=null;V.cavo=k;toast('💾 Cavo salvato');return re();}
+     if(g('[data-dcx]')&&confirm('Togliere questo cavo dal disegno?')){const q=Object.assign({},o,{cavi:Object.assign({},o.cavi)});delete q.cavi[V.cavo];await disMetti(V.id,q);V.cavo=null;return re();}}catch(err){toast('⚠ '+(err.message||err));}};}];};
 /* ---- persone ---- */
 let EDP=null;
 const b64u=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
@@ -2124,7 +2311,7 @@ SH.imp=()=>['⚙️ Impostazioni',`<div class="sec">Capitano</div><div class="lb
  ${chiave()?`<details ${IMPM?'open':''} data-im="1" style="margin-top:8px"><summary class="mut">Modelli ▾ · uso <b>${esc(PREF.modello||GM1)}</b></summary>${modelli().map(m=>`<div class="rr"><span style="font-size:12.5px;word-break:break-all">${esc(m)}</span><span style="white-space:nowrap"><button class="chip ${(PREF.modello||GM1)===m?'on':''}" data-mu="${esc(m)}">Usa</button><button class="chip ${(PREF.modello2||GM2)===m?'on':''}" data-mr="${esc(m)}">Riserva</button><button class="chip" data-mp="${esc(m)}">Prova</button></span></div>`).join('')}<div class="act"><button data-k="modelli">🔄 Leggi i modelli della mia chiave</button></div><div class="mut">Se Google è troppo pieno il Capitano riprova da solo (1, 3, 6 secondi) e poi passa al modello di riserva.</div></details>`:''}
  <details style="margin-top:10px"><summary class="mut">Come si fa una chiave (gratis)</summary><div class="mut" style="margin-top:6px">1. Apri <b>aistudio.google.com</b> col tuo account Google.<br>2. Tocca «Get API key» → «Create API key».<br>3. Copia la chiave e incollala qui sopra.</div></details>
  <div class="sec">🛡 Server e sicurezza</div><div class="mut">${!radice()?'Nessun server: l\'app lavora solo su questo telefono.':'Server: <b>'+esc(String(CFG.url||'').replace(/^https:\/\//,''))+'</b><br>'+(ONLINE?'<span style="color:var(--gr)">● collegato</span>':'<span style="color:var(--acc)">● senza rete</span>')+' · protezione '+(conAuth()?'<b style="color:var(--gr)">accesa</b>':'<b style="color:var(--ko)">spenta</b>')}</div>
- <div class="act sm"><button data-k="prot">Protezione</button><button data-k="rete">Rete</button><button data-k="mic">Microfono</button></div><div id="sicR"></div>
+ <div class="act sm"><button data-k="prot">Protezione</button><button data-k="rete">Rete</button><button data-k="mic">Microfono</button></div><div id="sicR"></div>${isCapo()&&radice()?`<div class="lbl">🧹 Togli da solo i dati più vecchi di <span class="mut">(messaggi, rapportini chiusi, storico)</span></div>${[[0,'Mai'],[30,'30 giorni'],[60,'60'],[90,'90']].map(x=>`<button class="chip ${pulG()===x[0]?'on':''}" data-pul="${x[0]}">${x[1]}</button>`).join('')}<div class="act sm"><button data-copie="1">💾 Copie di sicurezza</button></div>`:''}
  ${isCapo()?`<details style="margin-top:8px"><summary class="chip">Cambia server ▾</summary><div class="lbl">Indirizzo del database Firebase</div><input id="srv" value="${esc(CFG.url||'')}" placeholder="https://…firebaseio.com"><div class="mut">Cartella usata: /piattaforma/${esc(CFG.prog)}</div><div class="act"><button class="p" data-k="srv">Salva server</button></div></details>
  <details style="margin-top:8px"><summary class="chip">🚚 Passa a un server nuovo (protetto) ▾</summary><div class="mut" style="margin-top:6px">Incolla qui la configurazione del progetto Firebase nuovo (il blocco «firebaseConfig»). Porto di là progetto, persone e stili. I lavori fatti ripartono da zero. Poi rimandi il link a ogni persona.</div><textarea id="nCfg" rows="4" placeholder="const firebaseConfig = { apiKey: … databaseURL: … }"></textarea><div class="act"><button class="p" data-k="nuovo">🚚 Passa al server nuovo</button></div></details>
  <div class="sec">Indirizzo web dell'app</div><div class="mut">Se l'app sta su un indirizzo web (es. GitHub Pages) agli operai mandi solo un link.</div><input id="web" value="${esc((DB.cfg||{}).web||'')}" placeholder="${esc(webApp()||'https://…/cantiere.html')}"><div class="act"><button class="p" data-k="web">Salva indirizzo</button></div>`:''}
@@ -2132,7 +2319,7 @@ SH.imp=()=>['⚙️ Impostazioni',`<div class="sec">Capitano</div><div class="lb
  ${isCapo()?'<div class="act"><button data-k="regole">📋 Copia le regole per Firebase</button></div>':''}<div class="sec">Aspetto</div><div class="act"><button data-k="asp">◐ Tema, bagliore, sfera</button><button data-k="suoni">🔊 Suoni e vibrazione</button></div>
  <div class="sec">Questo telefono</div><div class="mut">Versione ${esc(VER)}${window.__CANT_AGG?' (arrivata a distanza)':''}</div><div class="act"><button data-k="pulisci">Pulisci la chat</button>${window.__CANT_AGG?'<button data-k="base">↩ Usa la versione del file</button>':''}<button data-k="reset" style="color:var(--ko)">Scollega</button></div>`,
  ()=>{$('#shC').onclick=async e=>{const c=e.target.closest('[data-car]'),s=e.target.closest('[data-sw]'),k=e.target.closest('[data-k]');
-  if(c){PREF.carattere=c.dataset.car;salvaPREF();disegnaSheet();}{const lu=e.target.closest('[data-lun]');if(lu){PREF.lun=lu.dataset.lun;salvaPREF();return disegnaSheet();}if(e.target.closest('[data-riu]')){apriSheet(null);eseguiPre({f:'riu',on:!RIU});return;}}if(e.target.closest('[data-iv]>summary')){IMPV=!IMPV;return;}if(e.target.closest('[data-im]>summary')){IMPM=!IMPM;return;}
+  if(c){PREF.carattere=c.dataset.car;salvaPREF();disegnaSheet();}{const pu=e.target.closest('[data-pul]');if(pu){scrivi({'cfg/pul':+pu.dataset.pul});toast(+pu.dataset.pul?'🧹 Da oggi tolgo i dati più vecchi di '+pu.dataset.pul+' giorni':'Pulizia spenta');return disegnaSheet();}if(e.target.closest('[data-copie]')){BKL=null;return apriSheet('copie');}}{const lu=e.target.closest('[data-lun]');if(lu){PREF.lun=lu.dataset.lun;salvaPREF();return disegnaSheet();}if(e.target.closest('[data-riu]')){apriSheet(null);eseguiPre({f:'riu',on:!RIU});return;}}if(e.target.closest('[data-iv]>summary')){IMPV=!IMPV;return;}if(e.target.closest('[data-im]>summary')){IMPM=!IMPM;return;}
   const mu=e.target.closest('[data-mu]'),mr=e.target.closest('[data-mr]'),mp=e.target.closest('[data-mp]');
   if(mu){PREF.modello=mu.dataset.mu;salvaPREF();return disegnaSheet();}
   if(mr){PREF.modello2=(PREF.modello2||GM2)===mr.dataset.mr?'no':mr.dataset.mr;salvaPREF();return disegnaSheet();}
@@ -2171,7 +2358,9 @@ SH.imp=()=>['⚙️ Impostazioni',`<div class="sec">Capitano</div><div class="lb
 function avvio(){const S=$('#start');
  /* link personale: …/cantiere.html#CANT1:… (lo manda il capo) */
  const hh=(location.hash||'').match(/CANT1:([\w\-+\/=%]+)/);
- if(hh){try{const j=leggiCodice(hh[1]);const altro=CFG&&CFG.me&&(CFG.me!==j.id||CFG.prog!==j.p||(j.u&&CFG.url!==j.u));
+ if(hh){try{const j=leggiCodice(hh[1]);{const qui=CFG&&CFG.me,parc=localStorage.getItem(pKey(j.p,'cant-cfg'))!=null;
+   if((qui&&CFG.prog!==j.p)||(!qui&&parc)){if(qui)progSegna();LS.fermo=true;if(qui)progParcheggia();if(parc)progPrendi(j.p);location.reload();return false;}}
+   const altro=CFG&&CFG.me&&(CFG.me!==j.id||CFG.prog!==j.p||(j.u&&CFG.url!==j.u));
    if(!altro||confirm('Questo link è per un\'altra persona o un altro cantiere. Vuoi usare questo telefono con il link nuovo?')){
     if(!CFG||altro||CFG.tk!==j.tk){if(altro){['cant-db','cant-coda','cant-chat','cant-visti','cant-admin','cant-file','cant-capo'].forEach(x=>localStorage.removeItem(x));DB={};CODA=[];CH=[];VISTI=null;PRIMO=true;ADMIN=false;CAPOF=false;}
      CFG={url:j.u,prog:j.p,me:j.id,tk:j.tk,api:j.api||'',pk:j.pk||(CFG&&!altro&&CFG.pk)||null};salvaCFG();}
@@ -2179,32 +2368,34 @@ function avvio(){const S=$('#start');
    history.replaceState(null,'',location.pathname+location.search);}catch(e){toast('Link non valido');}}
  if(CFG&&CFG.me){S.style.display='none';return true;}
  S.style.display='block';const w=$('#stC');
- const pag={scelta:()=>`<canvas class="viva" width="240" height="240" style="width:84px;height:84px"></canvas><h2 style="margin:6px 0;letter-spacing:.14em">CAPITANO</h2><div class="mut">Una chat per tutto il cantiere.</div>
-  <button class="big" data-s="crea">👑 Sono il capo: creo il cantiere</button><button class="big2" data-s="cod">🔗 Ho un codice di accesso</button><button class="big2" data-s="ris">🔐 Ho la chiave di riserva</button><div class="mut" style="margin-top:14px;font-size:12.5px">Usavi già l'app da un altro indirizzo o dal file? I tuoi dati di accesso sono rimasti là. Entra con la <b>chiave di riserva</b> (capo) o con il <b>tuo link</b> (operaio).</div>`,
-  crea:()=>`<h3>👑 Nuovo cantiere</h3><div class="lbl">Nome breve del cantiere (es. C6322)</div><input id="sP" placeholder="C6322"><div class="lbl">Il tuo nome</div><input id="sN" placeholder="Nome e cognome">
-  <div class="lbl">Password amministratore (almeno 4)</div><input id="sW" type="password"><div class="lbl">Server Firebase <span class="mut">(facoltativo: senza, l'app resta solo su questo telefono)</span></div><textarea id="sU" rows="3" placeholder="incolla il blocco «firebaseConfig» (server protetto) oppure solo l'indirizzo https://…"></textarea>
+ const pag={scelta:()=>`<canvas class="viva" width="240" height="240" style="width:84px;height:84px"></canvas><h2 style="margin:6px 0;letter-spacing:.14em">CAPITANO</h2><div class="mut">Una chat per tutto il cantiere.</div>${progLista().map(p=>`<button class="big" data-s="torna" data-id="${esc(p.id)}">↩ Torna a «${esc(p.nome)}»</button>`).join('')}
+  <button class="${progLista().length?'big2':'big'}" data-s="crea">👑 Sono il capo: creo il cantiere</button><button class="big2" data-s="cod">🔗 Ho un codice di accesso</button><button class="big2" data-s="ris">🔐 Ho la chiave di riserva</button><div class="mut" style="margin-top:14px;font-size:12.5px">Usavi già l'app da un altro indirizzo o dal file? I tuoi dati di accesso sono rimasti là. Entra con la <b>chiave di riserva</b> (capo) o con il <b>tuo link</b> (operaio).</div>`,
+  crea:()=>`<h3>👑 Nuovo cantiere</h3><div class="lbl">Nome breve del cantiere (es. C6322)</div><input id="sP" placeholder="C6322"><div class="lbl">Il tuo nome</div><input id="sN" placeholder="Nome e cognome" value="${esc((LS.get('cant-nuovo',null)||{}).nome||'')}">
+  <div class="lbl">Password amministratore (almeno 4)</div><input id="sW" type="password"><div class="lbl">Server Firebase <span class="mut">(facoltativo: senza, l'app resta solo su questo telefono)</span></div><textarea id="sU" rows="3" placeholder="${(LS.get('cant-nuovo',null)||{}).url?'lascia vuoto: stesso server di «'+esc(LS.get('cant-nuovo',{}).da)+'»':'incolla il blocco «firebaseConfig» (server protetto) oppure solo l\'indirizzo https://…'}"></textarea>
   <button class="big" data-s="vai">Crea</button><button class="big2" data-s="scelta">← Indietro</button>`,
   cod:()=>`<h3>🔗 Codice di accesso</h3><div class="mut">Te lo manda il capo.</div><textarea id="sC" rows="4" placeholder="CANT1:…" style="margin-top:10px"></textarea><button class="big" data-s="entra">Entra</button><button class="big2" data-s="scelta">← Indietro</button>`,
   ris:()=>`<h3>🔐 Chiave di riserva</h3><div class="mut">Scegli il file «cantiere-riserva-….json» e scrivi la sua password. Torni capo su questo telefono e puoi di nuovo firmare gli aggiornamenti. Il telefono vecchio perde l'accesso.</div><button class="big2" data-s="risF">📂 Scegli il file <span id="risN"></span></button><div class="lbl">Password del file</div><input id="risP" type="password"><button class="big" data-s="risOk">Entra come capo</button><button class="big2" data-s="scelta">← Indietro</button>`};
  let cur='scelta',risT='';const go=k=>{cur=k;w.innerHTML=pag[k]();};go('scelta');
  w.onclick=async e=>{const b=e.target.closest('[data-s]');if(!b)return;const k=b.dataset.s;
   if(pag[k])return go(k);
-  if(k==='vai'){const p=$('#sP').value.trim().replace(/[^\w-]/g,''),n=$('#sN').value.trim(),pw=$('#sW').value,c=leggiConfig($('#sU').value);
-   if(!p||!n||pw.length<4)return toast('Compila nome cantiere, nome e password (almeno 4)');if(p==='_file')return toast('Scegli un altro nome');
+  if(k==='vai'){const p=$('#sP').value.trim().replace(/[^\w-]/g,''),n=$('#sN').value.trim(),pw=$('#sW').value,nv=LS.get('cant-nuovo',null);let c=leggiConfig($('#sU').value);
+   if(!p||!n||pw.length<4)return toast('Compila nome cantiere, nome e password (almeno 4)');if(progReg()[p]&&localStorage.getItem(pKey(p,'cant-cfg'))!=null)return toast('Hai già un progetto con questa sigla: scegline un\'altra');
+   if(nv&&nv.url&&!$('#sU').value.trim()){c={url:nv.url,api:nv.api};if(nv.auth)try{localStorage.setItem('cant-auth',nv.auth);AUTH=JSON.parse(nv.auth);}catch(e){}}if(p==='_file')return toast('Scegli un altro nome');
    const id=uid('p');CFG={url:c.url,prog:p,me:id,api:c.api};ADMIN=true;DB={};let es='';
    try{es=await cantiereCrea();}catch(err){CFG=null;return toast('⚠ Non riesco a collegare il server: '+(err.message||err));}
    if(es&&es!=='esiste'){CFG=null;return toast('⚠ '+es);}
    salvaCFG();LS.set('cant-admin',!es);if(es==='esiste'){toast('Il cantiere esiste già: entra con la password dal menu');ADMIN=false;}
    const upd={['pers/'+id]:{nome:n,ruolo:'capo',mansioni:[],lingua:'it'}};if(!es)upd.adm={h:await sha(p+'|'+pw)};
-   scrivi(upd);S.style.display='none';parti();}
-  if(k==='entra'){try{const j=leggiCodice($('#sC').value);CFG={url:j.u,prog:j.p,me:j.id,tk:j.tk,api:j.api||'',pk:j.pk||null};salvaCFG();S.style.display='none';parti();}catch(err){toast('Codice non valido');}}
+   localStorage.removeItem('cant-nuovo');scrivi(upd);S.style.display='none';parti();}
+  if(k==='torna'){LS.fermo=true;localStorage.removeItem('cant-nuovo');progPrendi(b.dataset.id);return location.reload();}
+  if(k==='entra'){try{const j=leggiCodice($('#sC').value);if(localStorage.getItem(pKey(j.p,'cant-cfg'))!=null){LS.fermo=true;progPrendi(j.p);return location.reload();}localStorage.removeItem('cant-nuovo');CFG={url:j.u,prog:j.p,me:j.id,tk:j.tk,api:j.api||'',pk:j.pk||null};salvaCFG();S.style.display='none';parti();}catch(err){toast('Codice non valido');}}
   if(k==='risF'){const f=$('#fIn');f.value='';f.accept='.json,application/json';f.onchange=async()=>{const fl=f.files[0];if(!fl)return;risT=await fl.text();$('#risN').textContent='✓ '+fl.name;};f.click();}
   if(k==='risOk'){if(!risT)return toast('Prima scegli il file');toast('Controllo…');try{await riservaApri(risT,$('#risP').value);S.style.display='none';parti();setTimeout(()=>cap('🔐 <b>Bentornato capo.</b> Questo telefono ora firma gli aggiornamenti e il telefono vecchio non entra più. Il file di riserva usato non vale più: <b>fanne subito uno nuovo</b>.',{tipo:'apri',v:'agg',t:'🔐 Fai il file nuovo'}),1200);}catch(err){toast('⚠ '+(err.message||err));}}};
  return false;}
 function controllaAccesso(){if(conAuth())return true;/* col server protetto lo decide il server (vedi «legami») */
  if(CFG&&CFG.tk&&DB.inviti&&!ADMIN&&DB.inviti[CFG.tk]!==CFG.me){bloccato();return false;}return true;}
 async function parti(){setTimeout(aggOk,4000);try{if((location.protocol==='https:'||location.hostname==='localhost')&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(e){}
- disegnaTutto();stato();aggiornaBarra();
+ disegnaTutto();stato();aggiornaBarra();setTimeout(()=>{memLeggi();bkFai();pulisci();},parti.ms||5000);setInterval(()=>{bkFai();pulisci();},10*60000);progSegna();setTimeout(progSegna,6000);try{const pm=sessionStorage.getItem('cant-passato');if(pm){sessionStorage.removeItem('cant-passato');setTimeout(()=>toast(pm),700);}}catch(e){}
  if(conAuth()&&!await legami()){bloccato();return;}
  ascolta();if(!CH.length&&!PRIMO)benvenuto();setInterval(()=>{if(ONLINE)controllaAccesso();},15000);
  if(!radice()){PRIMO=false;if(VISTI==null){VISTI={};salvaV();}if(!CH.length)benvenuto();}}
@@ -2215,17 +2406,17 @@ function avvisi(){if(!CFG||!CFG.me||!ME())return;const g=oggi(),V=LS.get('cant-a
   if(pk&&!cm)una('madre',()=>cap('🔑 <b>La chiave madre non è su questo indirizzo.</b> Se prima aprivi l\'app da un altro indirizzo o dal file, è rimasta là. Usa la chiave di riserva o creane una nuova.',{tipo:'apri',v:'agg',t:'🔑 Sistema la chiave'}));
   else if(cm&&!LS.get('cant-riserva',0))una('ris',()=>cap('🔐 <b>Da questo indirizzo non hai ancora salvato la chiave di riserva.</b> Senza, se perdi il telefono perdi il ruolo di capo.',{tipo:'apri',v:'agg',t:'🔐 Salva la chiave di riserva'}));}}
 window.addEventListener('load',()=>{aspApplica();sferaParti();if(avvio())parti();setTimeout(avvisi,6000);});
-window.CANT={quadro,abilitaPer,crDaAI,riu:()=>RIU,pend:()=>PEND,edDiff,edGruppo,edd:()=>EDD,creaDNA,crValori,crz:()=>CRZ,capisci,capisciLargo,scheda,costituzione,uF,preparaAss,autoProva,controlla,leggiPacchetto,DB:()=>DB,CH:()=>CH,manda:t=>{T.value=t;manda();},VER,
+window.CANT={memLeggi,memSalva,memOk:()=>MEMOK,pulisci,bkFai,disMetti,disIndice,disTrova,disv:()=>DISV,aiErr,reg:()=>REG,regFile,progLista,progPassa,progNuovo,progTrova,progPersone,gMax:x=>{GMAX=x;},gPens:()=>GPENS,quadro,abilitaPer,crDaAI,riu:()=>RIU,pend:()=>PEND,edDiff,edGruppo,edd:()=>EDD,creaDNA,crValori,crz:()=>CRZ,capisci,capisciLargo,scheda,costituzione,uF,preparaAss,autoProva,controlla,leggiPacchetto,DB:()=>DB,CH:()=>CH,manda:t=>{T.value=t;manda();},VER,
  /* per le prove automatiche */ sha,sha256js,hex,enc,verifica,firmaFai,chiaveMadre,docCrea,docPDF,docCSV,docSVG,righeF,statoU,haGiro,lavDaFrase,linkPersona,apri:apriSheet,FG:()=>FG,cfg:()=>CFG,campi,aggLeggi,
  provaProtezione,gvErr:()=>GVERR,provaMic,percheRete,gemini,webApp,gTempo:x=>{GTEMPO=x;},gUlt:()=>GULT,nlog:()=>NLOG,mlog:()=>MLOG,avvisi,desk,online:()=>ONLINE,canali:()=>ESS.map(e=>e.readyState),ascoltaServer:()=>ascolta(),sfera,sferaStato:()=>SF,suona,suoni:()=>SUL,toni:()=>SUn,vs:()=>VS&&{modo:VS.modo,st:VS.st,occ:VS.occ,fare:VS.fare.length,min:VS.min},tascaSu,tascaTasto,chiama,vsChiudi,parla,siNo,perVoce,cartaVoce,pref:()=>PREF,micLivello:()=>MICL,lavCol,asp:()=>ASP,uid:()=>mioUid(),capo:()=>isCapo(),riservaCrea};
 
 /* regole di sicurezza da incollare in Firebase (le stesse del file regole-firebase.json) */
-const REGOLE="{\n \"rules\": {\n  \".read\": false,\n  \".write\": false,\n  \"piattaforma\": {\n   \"_file\": {\n    \"$c\": {\n     \"agg\": {\n      \".read\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/uid/'+auth.uid).exists()\",\n      \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/capi/'+auth.uid).exists()\"\n     },\n     \"und\": {\n      \".read\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/capi/'+auth.uid).exists()\",\n      \"$i\": {\n       \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/uid/'+auth.uid).exists()\"\n      }\n     },\n     \"doc\": {\n      \"$i\": {\n       \".read\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/uid/'+auth.uid).exists()\",\n       \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/uid/'+auth.uid).exists() && !data.exists()\"\n      }\n     },\n     \"dis\": {\n      \".read\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/uid/'+auth.uid).exists()\",\n      \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/capi/'+auth.uid).exists()\"\n     }\n    }\n   },\n   \"$c\": {\n    \"amm\": {\n     \".read\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/capi/'+auth.uid).exists()\",\n     \"capi\": {\n      \"$uid\": {\n       \".write\": \"auth!=null && (root.child('piattaforma/'+$c+'/amm/capi/'+auth.uid).exists() || ($uid===auth.uid && !root.child('piattaforma/'+$c+'/amm/capi').exists()) || ($uid===auth.uid && newData.isString() && root.child('piattaforma/'+$c+'/amm/rec/'+newData.val()).exists()))\"\n      }\n     },\n     \"uid\": {\n      \"$uid\": {\n       \".read\": \"auth!=null && $uid===auth.uid\",\n       \".write\": \"auth!=null && (root.child('piattaforma/'+$c+'/amm/capi/'+auth.uid).exists() || ($uid===auth.uid && newData.child('t').isString() && root.child('piattaforma/'+$c+'/amm/inviti/'+newData.child('t').val()).val()===newData.child('p').val()))\"\n      }\n     },\n     \"inviti\": {\n      \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/capi/'+auth.uid).exists()\"\n     },\n     \"rec\": {\n      \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/capi/'+auth.uid).exists()\"\n     },\n     \"adm\": {\n      \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/capi/'+auth.uid).exists()\"\n     }\n    },\n    \"pub\": {\n     \".read\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/uid/'+auth.uid).exists()\",\n     \"dna\": {\n      \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/capi/'+auth.uid).exists()\"\n     },\n     \"ass\": {\n      \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/capi/'+auth.uid).exists()\"\n     },\n     \"agg\": {\n      \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/capi/'+auth.uid).exists()\"\n     },\n     \"stili\": {\n      \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/capi/'+auth.uid).exists()\"\n     },\n     \"cfg\": {\n      \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/capi/'+auth.uid).exists()\"\n     },\n     \"pers\": {\n      \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/capi/'+auth.uid).exists()\",\n      \"$pid\": {\n       \"ver\": {\n        \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/uid/'+auth.uid+'/p').val()===$pid\"\n       },\n       \"aggKo\": {\n        \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/uid/'+auth.uid+'/p').val()===$pid\"\n       }\n      }\n     },\n     \"st\": {\n      \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/capi/'+auth.uid).exists()\",\n      \"$u\": {\n       \"$l\": {\n        \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/uid/'+auth.uid).exists() && newData.exists() && newData.child('chi').val()===root.child('piattaforma/'+$c+'/amm/uid/'+auth.uid+'/p').val() && newData.child('conf').val()===0 && (!data.exists() || data.child('conf').val()!==1)\"\n       }\n      }\n     },\n     \"mat\": {\n      \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/capi/'+auth.uid).exists()\",\n      \"$m\": {\n       \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/uid/'+auth.uid).exists() && !data.exists() && newData.child('chi').val()===root.child('piattaforma/'+$c+'/amm/uid/'+auth.uid+'/p').val()\"\n      }\n     },\n     \"lez\": {\n      \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/capi/'+auth.uid).exists()\",\n      \"$z\": {\n       \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/uid/'+auth.uid).exists() && !data.exists() && newData.child('da').val()===root.child('piattaforma/'+$c+'/amm/uid/'+auth.uid+'/p').val() && (newData.child('tipo').val()==='piccola' || newData.child('stato').val()==='proposta')\"\n      }\n     }\n    },\n    \"rap\": {\n     \".read\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/capi/'+auth.uid).exists()\",\n     \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/capi/'+auth.uid).exists()\",\n     \"$pid\": {\n      \".read\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/uid/'+auth.uid+'/p').val()===$pid\",\n      \"$r\": {\n       \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/uid/'+auth.uid+'/p').val()===$pid && !data.exists() && newData.child('stato').val()==='attesa'\"\n      }\n     }\n    },\n    \"msg\": {\n     \"$pid\": {\n      \".read\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/uid/'+auth.uid+'/p').val()===$pid\",\n      \"$m\": {\n       \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/uid/'+auth.uid).exists() && !data.exists() && newData.child('da').val()===root.child('piattaforma/'+$c+'/amm/uid/'+auth.uid+'/p').val()\"\n      }\n     }\n    },\n    \"log\": {\n     \".read\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/capi/'+auth.uid).exists()\",\n     \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/capi/'+auth.uid).exists()\",\n     \"$l\": {\n      \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/uid/'+auth.uid).exists() && !data.exists() && newData.child('chi').val()===root.child('piattaforma/'+$c+'/amm/uid/'+auth.uid+'/p').val()\"\n     }\n    }\n   }\n  }\n }\n}";
+const REGOLE="{\n \"rules\": {\n  \".read\": false,\n  \".write\": false,\n  \"piattaforma\": {\n   \"_file\": {\n    \"$c\": {\n     \"agg\": {\n      \".read\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/uid/'+auth.uid).exists()\",\n      \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/capi/'+auth.uid).exists()\"\n     },\n     \"und\": {\n      \".read\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/capi/'+auth.uid).exists()\",\n      \"$i\": {\n       \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/uid/'+auth.uid).exists()\"\n      }\n     },\n     \"doc\": {\n      \"$i\": {\n       \".read\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/uid/'+auth.uid).exists()\",\n       \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/uid/'+auth.uid).exists() && !data.exists()\"\n      }\n     },\n     \"dis\": {\n      \".read\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/uid/'+auth.uid).exists()\",\n      \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/capi/'+auth.uid).exists()\"\n     },\n     \"bk\": {\n      \".read\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/capi/'+auth.uid).exists()\",\n      \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/capi/'+auth.uid).exists()\"\n     }\n    }\n   },\n   \"$c\": {\n    \"amm\": {\n     \".read\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/capi/'+auth.uid).exists()\",\n     \"capi\": {\n      \"$uid\": {\n       \".write\": \"auth!=null && (root.child('piattaforma/'+$c+'/amm/capi/'+auth.uid).exists() || ($uid===auth.uid && !root.child('piattaforma/'+$c+'/amm/capi').exists()) || ($uid===auth.uid && newData.isString() && root.child('piattaforma/'+$c+'/amm/rec/'+newData.val()).exists()))\"\n      }\n     },\n     \"uid\": {\n      \"$uid\": {\n       \".read\": \"auth!=null && $uid===auth.uid\",\n       \".write\": \"auth!=null && (root.child('piattaforma/'+$c+'/amm/capi/'+auth.uid).exists() || ($uid===auth.uid && newData.child('t').isString() && root.child('piattaforma/'+$c+'/amm/inviti/'+newData.child('t').val()).val()===newData.child('p').val()))\"\n      }\n     },\n     \"inviti\": {\n      \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/capi/'+auth.uid).exists()\"\n     },\n     \"rec\": {\n      \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/capi/'+auth.uid).exists()\"\n     },\n     \"adm\": {\n      \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/capi/'+auth.uid).exists()\"\n     }\n    },\n    \"pub\": {\n     \".read\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/uid/'+auth.uid).exists()\",\n     \"dna\": {\n      \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/capi/'+auth.uid).exists()\"\n     },\n     \"ass\": {\n      \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/capi/'+auth.uid).exists()\"\n     },\n     \"agg\": {\n      \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/capi/'+auth.uid).exists()\"\n     },\n     \"stili\": {\n      \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/capi/'+auth.uid).exists()\"\n     },\n     \"cfg\": {\n      \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/capi/'+auth.uid).exists()\"\n     },\n     \"pers\": {\n      \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/capi/'+auth.uid).exists()\",\n      \"$pid\": {\n       \"ver\": {\n        \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/uid/'+auth.uid+'/p').val()===$pid\"\n       },\n       \"aggKo\": {\n        \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/uid/'+auth.uid+'/p').val()===$pid\"\n       }\n      }\n     },\n     \"st\": {\n      \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/capi/'+auth.uid).exists()\",\n      \"$u\": {\n       \"$l\": {\n        \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/uid/'+auth.uid).exists() && newData.exists() && newData.child('chi').val()===root.child('piattaforma/'+$c+'/amm/uid/'+auth.uid+'/p').val() && newData.child('conf').val()===0 && (!data.exists() || data.child('conf').val()!==1)\"\n       }\n      }\n     },\n     \"mat\": {\n      \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/capi/'+auth.uid).exists()\",\n      \"$m\": {\n       \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/uid/'+auth.uid).exists() && !data.exists() && newData.child('chi').val()===root.child('piattaforma/'+$c+'/amm/uid/'+auth.uid+'/p').val()\"\n      }\n     },\n     \"lez\": {\n      \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/capi/'+auth.uid).exists()\",\n      \"$z\": {\n       \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/uid/'+auth.uid).exists() && !data.exists() && newData.child('da').val()===root.child('piattaforma/'+$c+'/amm/uid/'+auth.uid+'/p').val() && (newData.child('tipo').val()==='piccola' || newData.child('stato').val()==='proposta')\"\n      }\n     }\n    },\n    \"rap\": {\n     \".read\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/capi/'+auth.uid).exists()\",\n     \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/capi/'+auth.uid).exists()\",\n     \"$pid\": {\n      \".read\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/uid/'+auth.uid+'/p').val()===$pid\",\n      \"$r\": {\n       \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/uid/'+auth.uid+'/p').val()===$pid && !data.exists() && newData.child('stato').val()==='attesa'\"\n      }\n     }\n    },\n    \"msg\": {\n     \"$pid\": {\n      \".read\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/uid/'+auth.uid+'/p').val()===$pid\",\n      \"$m\": {\n       \".write\": \"(auth!=null && root.child('piattaforma/'+$c+'/amm/uid/'+auth.uid).exists() && !data.exists() && newData.child('da').val()===root.child('piattaforma/'+$c+'/amm/uid/'+auth.uid+'/p').val()) || (auth!=null && root.child('piattaforma/'+$c+'/amm/uid/'+auth.uid+'/p').val()===$pid && !newData.exists())\"\n      }\n     }\n    },\n    \"log\": {\n     \".read\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/capi/'+auth.uid).exists()\",\n     \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/capi/'+auth.uid).exists()\",\n     \"$l\": {\n      \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/uid/'+auth.uid).exists() && !data.exists() && newData.child('chi').val()===root.child('piattaforma/'+$c+'/amm/uid/'+auth.uid+'/p').val()\"\n     }\n    },\n    \"mem\": {\n     \"$pid\": {\n      \".read\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/uid/'+auth.uid+'/p').val()===$pid\",\n      \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/uid/'+auth.uid+'/p').val()===$pid\"\n     }\n    }\n   }\n  }\n }\n}";
 </script>
 <script id="cant-boot">
 /* GUSCIO: sceglie quale versione far partire (quella del file, o una più nuova firmata e già controllata).
    Dopo 2 avvii falliti torna da solo alla versione del file. Questo pezzo NON si aggiorna a distanza: tienilo piccolo. */
-(function(){var W=window,D=document,L=localStorage;W.__CANT_BASE='0.6.0';
+(function(){var W=window,D=document,L=localStorage;W.__CANT_BASE='0.8.0';
  var html='<!DOCTYPE html>\n'+D.documentElement.outerHTML,code=D.getElementById('cant-js').textContent,a=null,h=null;
  try{a=JSON.parse(L.getItem('cant-agg')||'null');h=L.getItem('cant-agg-html');}catch(e){}
  var nv=function(v){return String(v||'').split('.').map(function(x){return parseInt(x,10)||0;});},piu=function(x,y){x=nv(x);y=nv(y);for(var i=0;i<4;i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0);}return false;};
