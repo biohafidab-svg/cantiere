@@ -132,6 +132,15 @@ table.pv td{border-bottom-color:rgba(var(--ln),.08)}
 @media (prefers-reduced-motion:reduce){.stk .p i,.tube .p i,.bar i,.arc,.line,.area{transition:none}.pulse,.dot.on{animation:none}}
 
 /* v0.4 · schermo di tasca e chiamata, tasto 🔊, originale dei messaggi tradotti, prova dei suoni */
+#cbar{display:none;align-items:center;gap:8px;padding:6px 10px;border-bottom:1px solid rgba(var(--ln),.14);font-size:12px;color:var(--m)}#cbar.on{display:flex}
+#cbar i{width:8px;height:8px;border-radius:50%;background:var(--gr);flex:none;animation:bl 1.4s infinite}#cbar b{color:var(--tx);font-weight:600;letter-spacing:.14em;font-size:11px}#cbT{white-space:nowrap}#cbT.poco{color:var(--ko)}
+#cbS{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ass)}
+#cbar button{border:1px solid rgba(var(--ln),.25);background:none;color:var(--tx);border-radius:99px;padding:7px 11px;font:inherit;font-size:13px;flex:none}#cbMu{display:inline-flex;align-items:center;padding:7px 9px}#cbMu.on{border-color:var(--ko);color:var(--ko)}#cbX{border-color:var(--ko);color:var(--ko)}
+/* v0.4.2 · tasti delle schede più piccoli; quelli con solo il simbolo sono tondi */
+#flow .act{gap:8px;align-items:center}#flow .act button{flex:0 1 auto;min-width:0;padding:7px 15px;font-size:14px;border-radius:99px}
+.act button.ic,#flow .act button.ic{flex:none;padding:0;width:40px;height:40px;min-width:0;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:var(--tx);border-color:rgba(var(--ln),.32);-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+.act button.ic.p{border-color:var(--tx);box-shadow:0 0 calc(8px*var(--gl)) rgba(var(--ln),.28)}.act button.ic svg{width:20px;height:20px;flex:none;pointer-events:none}
+.act.sm button{min-width:0;padding:8px 6px;font-size:13px}
 #go,#barra{-webkit-touch-callout:none}#go{-webkit-tap-highlight-color:transparent}
 #voce{position:fixed;inset:0;z-index:35;background:#000;color:#eee;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:18px;text-align:center;user-select:none;-webkit-user-select:none;touch-action:none}
 #voce.on{display:flex}html.giorno #voce{background:var(--bg);color:var(--tx)}
@@ -150,6 +159,7 @@ table.pv td{border-bottom-color:rgba(var(--ln),.08)}
 <div id="cant-ui">
 <div id="app">
  <header><canvas id="sfH" class="viva" width="120" height="120"></canvas><div class="tt"><b id="hT">CAPITANO</b><div id="hS"><span class="dot"></span>…</div></div><button id="asp" aria-label="aspetto"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button><button id="mb" aria-label="menu">☰</button></header>
+ <div id="cbar"><i></i><b>CHIAMATA</b><span id="cbT"></span><span id="cbS"></span><button id="cbMu" aria-label="microfono"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button><button id="cbX">Chiudi</button></div>
  <div id="flow"></div><div id="sugg"></div>
  <div id="wrapB"><div id="barra"><div class="in"><button id="att" aria-label="allega">＋</button><textarea id="t" rows="1" placeholder="Scrivi al Capitano o @collega…"></textarea></div><button id="go">🎙</button></div>
   <div id="recbar"><span class="rd"></span><span id="rt">0:00</span><span id="rtx" style="color:#cfd3da;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:45%"></span><span class="hint" id="rh">← annulla · ↑ chiama</span></div>
@@ -164,11 +174,11 @@ table.pv td{border-bottom-color:rgba(var(--ln),.08)}
 </div>
 <script type="text/plain" id="cant-js">
 /* ======================================================================
-   CANTIERE · piattaforma v0.4.1 — app vuota: il progetto si importa
+   CANTIERE · piattaforma v0.4.2 — app vuota: il progetto si importa
    MAPPA DEL CODICE: cerca «===== [» per saltare da una parte all'altra
    ====================================================================== */
 const OWN=window.__CANT_HTML||('<!DOCTYPE html>\n'+document.documentElement.outerHTML); /* copia pulita per «manda app» (la prepara il guscio) */
-const VER='0.4.1';
+const VER='0.4.2';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
@@ -300,8 +310,8 @@ function mandaCollega(testo){const tags=[...testo.matchAll(/@([\wÀ-ú]+)/g)].ma
 
 /* ---------------- invio messaggi ---------------- */
 async function manda(){const T=$('#t');const testo=T.value.trim();if(!testo)return;T.value='';aggiornaBarra();suona('manda');
- if(/^@capo\b/i.test(testo)){const capi=Object.entries(PERS()).filter(([id,p])=>p.ruolo==='capo'&&id!==CFG.me).map(([id])=>id);io(testo);const upd={};const k=uid('k');capi.forEach(d=>upd[`msg/${d}/${k}`]={da:CFG.me,t:Date.now(),testo:testo.replace(/^@capo\s*/i,''),lin:miaLin()});scrivi(upd);return cap(capi.length?'📤 Mandato al capo.':'Non c\'è nessun capo tra le persone.');}
- io(testo);if(norm(testo)==='ok'||norm(testo)==='no')return;
+ if(/^@capo\b/i.test(testo)){const capi=Object.entries(PERS()).filter(([id,p])=>p.ruolo==='capo'&&id!==CFG.me).map(([id])=>id);if(!manda.muto)io(testo);const upd={};const k=uid('k');capi.forEach(d=>upd[`msg/${d}/${k}`]={da:CFG.me,t:Date.now(),testo:testo.replace(/^@capo\s*/i,''),lin:miaLin()});scrivi(upd);return cap(capi.length?'📤 Mandato al capo.':'Non c\'è nessun capo tra le persone.');}
+ if(!manda.muto)io(testo);if(norm(testo)==='ok'||norm(testo)==='no')return;
  if(!DNA()){return cap(isCapo()?'Il cantiere è ancora vuoto. Prima importa il progetto.':'Il capo non ha ancora caricato il progetto. Puoi già scrivere ai colleghi con @.',isCapo()?{tipo:'import'}:null);}
  let x=capisci(testo);
  const tl=testo.match(/ · ([^·]+)$/);if(tl&&x){const lv=DNA().lavori.find(l=>norm(l.nome)===norm(tl[1].trim()));if(lv)x.lav=lv.id;}
@@ -325,17 +335,18 @@ function costituzione(){const me=ME();return `Sei il Capitano, assistente di can
 Rispondi in italiano${me&&me.lingua&&me.lingua!=='it'?' (ma se la persona scrive in un\'altra lingua, rispondi nella sua lingua)':''}, corto e chiaro. ${CARATT[PREF.carattere]||''}
 Regole: non inventare mai ${uPlur().toLowerCase()} o dati: usa solo gli strumenti. Le azioni che cambiano dati preparano una SCHEDA che la persona conferma con un tasto: dillo in una riga, non ripetere la scheda. Non consigliare lavori sotto tensione. Se non sei sicuro scrivi «⚠ da verificare». Un operaio non può assegnare lavori. Non riferire a un operaio cosa hanno scritto altri.
 ${scheda()}`;}
-let STORIA=[];
-async function chiediAI(testo){const k=chiave();const wait=cap('<span class="mut">● ● ●</span>');sfera('pensa');
+let STORIA=[],AIX=0,AIW=null;
+async function chiediAI(testo){const k=chiave();const wait=cap('<span class="mut">● ● ●</span>'),gen=AIX;AIW=wait;sfera('pensa');
  STORIA.push({role:'user',parts:[{text:testo}]});STORIA=STORIA.slice(-12);
  try{for(let giro=0;giro<4;giro++){
-   const j=await gemini({systemInstruction:{parts:[{text:costituzione()}]},contents:STORIA,tools:TOOLS,generationConfig:{temperature:0.2}},{su:(m,p)=>{wait.testo=`<span class="mut">● ● ● ${p?'Google è pieno: riprovo ('+p+' di 3)…':'provo il modello di riserva…'}</span>`;ridisegna(wait);}});
+   const j=await gemini({systemInstruction:{parts:[{text:costituzione()}]},contents:STORIA,tools:TOOLS,generationConfig:{temperature:0.2}},{su:(m,p)=>{wait.testo=`<span class="mut">● ● ● ${p?'Google è pieno: riprovo ('+p+' di 3)…':'provo il modello di riserva…'}</span>`;if(gen===AIX)ridisegna(wait);}});
+   if(gen!==AIX){STORIA=STORIA.filter((x,i)=>i<STORIA.length-1||x.role!=='user');return;}
    const parts=(j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[];STORIA.push({role:'model',parts});
    const calls=parts.filter(p=>p.functionCall);const txt=parts.filter(p=>p.text).map(p=>p.text).join('').trim();
    if(!calls.length){togli(wait);sfera('riposo');if(txt){cap(colora(esc(txt).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>')));leggi(txt);}return;}
    const resp=[];for(const c of calls){resp.push({functionResponse:{name:c.functionCall.name,response:{risultato:strumento(c.functionCall.name,c.functionCall.args||{},testo)}}});}
    STORIA.push({role:'user',parts:resp});}
-  togli(wait);sfera('riposo');}catch(e){togli(wait);sfera('riposo');STORIA=STORIA.filter((x,i)=>i<STORIA.length-1||x.role!=='user');cap('⚠ '+esc(String(e.message||e).slice(0,220))+' <span class="mut">I tasti e le frasi semplici funzionano lo stesso.</span>');}}
+  togli(wait);sfera('riposo');}catch(e){if(gen!==AIX)return;togli(wait);sfera('riposo');STORIA=STORIA.filter((x,i)=>i<STORIA.length-1||x.role!=='user');cap('⚠ '+esc(String(e.message||e).slice(0,220))+' <span class="mut">I tasti e le frasi semplici funzionano lo stesso.</span>');}}
 const togli=m=>{CH=CH.filter(x=>x!==m);const e=flow.querySelector(`[data-m="${m.id}"]`);if(e)e.remove();salvaCH();};
 
 /* ---------------- primo giorno: «prende confidenza» ---------------- */
@@ -791,9 +802,11 @@ const msgVoce=m=>((m.k==='col'?`Messaggio da ${nomeP(m.da)}: `:'')+perVoce(Strin
 /* ---- sessione di voce ---- */
 let VS=null;
 const VO=$('#voce');
-function vsUI(k,tu,cp){if(!VS)return;if(k){VS.st=k;if(k!=='parla')sfera(k);}
- $('#vcS').textContent=VS.muto?'Microfono chiuso':({riposo:VS.modo==='tasca'?'Tieni premuto lo schermo per parlare':'',ascolta:'Ti ascolto…',pensa:'Penso…',parla:''})[VS.st]||'';
- if(tu!=null)$('#vcU').textContent=tu;if(cp!=null)$('#vcC').textContent=cp;$('#vcMu').classList.toggle('on',!!VS.muto);}
+function vsUI(k,tu,cp){if(!VS)return;if(k){VS.st=k;if(k!=='parla')sfera(k);if(k==='ascolta'&&tu==null)VS.tu='';}if(tu!=null)VS.tu=tu;
+ const st=VS.muto?'Microfono chiuso':({riposo:VS.modo==='tasca'?'Tieni premuto lo schermo per parlare':'',ascolta:'Ti ascolto…',pensa:'Penso…',parla:''})[VS.st]||'';
+ /* chiamata: si resta nella chat, c'è solo la riga in alto */
+ if(VS.modo==='chiamata'){$('#cbS').textContent=VS.muto?st:VS.st==='parla'?'Parlo…':st+(VS.st==='ascolta'&&VS.tu?' '+VS.tu:'');$('#cbMu').classList.toggle('on',!!VS.muto);return;}
+ $('#vcS').textContent=st;if(tu!=null)$('#vcU').textContent=tu;if(cp!=null)$('#vcC').textContent=cp;}
 const vsDi=async t=>{if(!VS||!t)return;vsUI('parla',null,t);await parla(t);};
 const vsErr=()=>suona('errore',{vib:[70,60,70,60,70]});
 const vsFatto=()=>{try{ASP.vib&&navigator.vibrate&&navigator.vibrate([180]);}catch(e){}};
@@ -805,10 +818,11 @@ async function vsFrase(testo){const d=DNA();
  if(mg){const capo=norm(mg[1])==='capo',pid=capo?null:trovaPers(mg[1]);if(capo||pid)testo='@'+(capo?'capo':nomeP(pid).split(' ')[0])+' '+mg[2].trim();}
  const x=d?capisci(testo):null;
  if(d&&!x&&!chiave()){io(testo);cap('Non ho capito. A voce, senza chiave AI, capisco le frasi semplici: «8002 fatta», «cosa mi manca?».');return {dire:'Non ho capito. Prova con una frase semplice.'};}
+ if(/^@/.test(testo.trim())||(x&&(x.f==='mat'||x.f==='impara')))io(testo);
  if(/^@/.test(testo.trim()))return {dire:`Messaggio per ${testo.trim().split(/\s+/)[0].slice(1)}: ${testo.trim().replace(/^@\S+\s*/,'')}.`,conf:{tipo:'cmd',testo}};
  if(x&&x.f==='mat')return {dire:`Materiale da ordinare: ${x.qta} ${x.cosa}.`,conf:{tipo:'cmd',testo}};
  if(x&&x.f==='impara')return {dire:`Devo ricordare: ${x.testo}.`,conf:{tipo:'cmd',testo}};
- const prima=new Set(CH.map(m=>m.id));VS.pend=null;T.value=testo;await manda();if(!VS)return {dire:''};
+ const prima=new Set(CH.map(m=>m.id));VS.pend=null;VS.inFrase=true;T.value=testo;try{await manda();}finally{if(VS)VS.inFrase=false;}if(!VS)return {dire:''};
  const dire=[];let conf=null;
  for(const m of CH.filter(m=>!prima.has(m.id)&&m.k==='cap')){const c=m.card;if(m.testo)dire.push(perVoce(m.testo));if(!c)continue;
   if(['rap','ass','lav'].includes(c.tipo)&&c.stato==='bozza'){const R=controllore(c),ko=R.find(r=>r[0]<0),w=R.find(r=>r[0]===0);dire.push(cartaVoce(c));
@@ -819,7 +833,7 @@ async function vsFrase(testo){const d=DNA();
   else dire.push(cartaVoce(c));}
  if(VS.pend){dire.push(VS.pend.dire);conf={tipo:'cmd',testo:VS.pend.testo};VS.pend=null;}
  const D=dire.filter(Boolean).join(' ')||'Va bene.';if(conf)conf.dire=conf.tipo==='card'?cartaVoce(CH.find(m=>m.id===conf.mid).card):D;return {dire:D,conf};}
-async function vsEsegui(conf){if(conf.tipo==='cmd'){const s=VS;VS=null;try{T.value=conf.testo;await manda();}finally{VS=s;}return true;}
+async function vsEsegui(conf){if(conf.tipo==='cmd'){const s=VS;VS=null;manda.muto=1;try{T.value=conf.testo;await manda();}finally{VS=s;manda.muto=0;}return true;}
  const m=CH.find(x=>x.id===conf.mid),c=m&&m.card;if(!c||c.stato!=='bozza'||ctrlBlocca(controllore(c)))return false;
  if(c.tipo==='rap')mandaRap(m);else if(c.tipo==='ass')applicaAss(m);else if(c.tipo==='lav'){if(!isCapo())return false;salvaLavori(c.nuovi,c.cosa);c.stato='fatto';ridisegna(m);}else return false;return true;}
 function vsAnnulla(conf){const m=conf.tipo==='card'&&CH.find(x=>x.id===conf.mid);if(m&&m.card.stato==='bozza'){m.card.stato='no';ridisegna(m);}}
@@ -834,7 +848,7 @@ async function vsDialogo(testo){if(!VS)return;VS.occ=true;vsUI('pensa',testo,'')
   for(let giro=0;giro<5&&VS;giro++){
    if(r.conf&&!r.conf.dire)r.conf.dire=r.dire;
    if(!r.conf){await vsDi(r.dire);break;}
-   if(VS.modo==='chiamata'&&r.conf.tipo!=='scegli'){VS.fare.push(r.conf);await vsDi(r.dire+' Lo confermi alla fine della chiamata.');break;}
+   if(VS.modo==='chiamata'&&r.conf.tipo!=='scegli'){VS.fare.push(r.conf);if(r.conf.tipo==='cmd')cap('🕓 '+esc(r.dire)+' <span class="mut">Lo confermi alla fine della chiamata.</span>');await vsDi(r.dire+' Lo confermi alla fine della chiamata.');break;}
    await vsDi(r.dire+(r.conf.tipo==='scegli'?'':' Confermi? Sì, no, oppure cambia.'));if(!VS)return;
    const a=await vsRisposta(r.conf);if(!VS||!a)return;
    if(a.k==='si'){const ok=await vsEsegui(r.conf);if(ok)vsFatto();else vsErr();await vsDi(ok?'Fatto.':'Non sono riuscito: guarda lo schermo.');break;}
@@ -856,7 +870,7 @@ function vsBlocca(s){try{navigator.wakeLock&&navigator.wakeLock.request('screen'
 function vsLibera(s){try{s.wl&&s.wl.release();}catch(e){}if(s.au)try{s.au.pause();URL.revokeObjectURL(s.au.src);['play','pause','nexttrack','previoustrack'].forEach(k=>navigator.mediaSession.setActionHandler(k,null));}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(VS&&!document.hidden)vsBlocca(VS);});
 function vsApri(modo){if(VS)return false;if(!srC()){toast('⚠ Su questo telefono il browser non ascolta la voce. Serve Chrome e un indirizzo https (o l\'app).');return false;}
- aspChiudi();apriSheet(null);VS={modo,fare:[],coda:[],vuoti:0,t0:Date.now(),st:'riposo',occ:false,muto:false};VO.className='on '+modo;const c=$('#sfV');c.style.width=c.style.height=ASP.zC+'px';
+ aspChiudi();apriSheet(null);VS={modo,fare:[],coda:[],vuoti:0,t0:Date.now(),st:'riposo',occ:false,muto:false,tu:''};if(modo==='tasca')VO.className='on tasca';else{$('#cbar').classList.add('on');$('#cbT').textContent='';$('#cbS').textContent='';}const c=$('#sfV');c.style.width=c.style.height=ASP.zC+'px';
  $('#vcM').textContent=modo==='tasca'?'TASCA':'CHIAMATA';$('#vcT').textContent='';$('#vcU').textContent=$('#vcC').textContent='';$('#vcX').textContent=modo==='tasca'?'Tieni premuto per uscire':'📴 Chiudi';vsBlocca(VS);vsUI('riposo');return true;}
 async function tascaSu(){if(!vsApri('tasca'))return;suona('chiama');VS.occ=true;await vsDi('Modalità tasca accesa. Tieni premuto lo schermo per parlare.');if(VS){VS.occ=false;vsUI('riposo');vsCoda();}}
 function tascaTasto(){if(!VS||VS.modo!=='tasca')return;if(ASC)return ASC.stop();if(VS.occ)return zitto();tascaAscolta();}
@@ -867,14 +881,14 @@ async function tascaAscolta(){VS.occ=true;vsUI('ascolta','','');const a=await as
 let VHP=null;
 VO.addEventListener('pointerdown',e=>{if(!VS||VS.modo!=='tasca')return;e.preventDefault();const x=!!e.target.closest('#vcX');clearTimeout(VHP);VO.classList.add(x?'esce':'preme');VHP=setTimeout(()=>{VO.classList.remove('esce','preme');if(VS)x?vsChiudi():tascaTasto();},x?1000:500);});
 ['pointerup','pointercancel','pointerleave'].forEach(k=>VO.addEventListener(k,()=>{clearTimeout(VHP);VO.classList.remove('esce','preme');}));
-VO.addEventListener('click',e=>{if(!VS||VS.modo!=='chiamata')return;if(e.target.closest('#vcX'))return vsChiudi();if(e.target.closest('#vcMu')){VS.muto=!VS.muto;if(VS.muto){zitto();ASC&&ASC.stop();}vsUI();}});
+$('#cbar').addEventListener('click',e=>{if(!VS||VS.modo!=='chiamata')return;if(e.target.closest('#cbX'))return vsChiudi();if(e.target.closest('#cbMu')){VS.muto=!VS.muto;if(VS.muto){zitto();ASC&&ASC.stop();}vsUI();}});
 VO.addEventListener('contextmenu',e=>e.preventDefault());
 
 /* ---- chiamata: ascolta → risponde → ascolta…, con sottotitoli e limite di minuti deciso dalla madre ---- */
 const chMin=()=>Math.max(.2,Math.min(30,+((DB.cfg||{}).chMin)||5));
 async function chiama(){if(!vsApri('chiamata'))return;const s=VS;s.min=chMin();suona('chiama');
- s.tk=setInterval(()=>{if(VS!==s)return clearInterval(s.tk);const sec=Math.floor((Date.now()-s.t0)/1000),resta=s.min*60-sec;$('#vcT').textContent=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')+' / '+s.min+':00';
-  if(resta<=30&&!s.avv){s.avv=1;suona('attesa');$('#vcT').classList.add('poco');}if(resta<=0)vsChiudi('tempo');},500);
+ s.tk=setInterval(()=>{if(VS!==s)return clearInterval(s.tk);const sec=Math.floor((Date.now()-s.t0)/1000),resta=s.min*60-sec;$('#cbT').textContent=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')+' / '+s.min+':00';
+  if(resta<=30&&!s.avv){s.avv=1;suona('attesa');$('#cbT').classList.add('poco');}if(resta<=0)vsChiudi('tempo');},500);
  s.occ=true;if(!chiave())cap('📞 Chiamata <b>senza chiave AI</b>: capisco solo le frasi semplici («8002 fatta», «cosa mi manca?»). La chiave si mette in ☰ → Impostazioni.');await vsDi(chiave()?'Dimmi.':'Dimmi. Senza chiave AI capisco solo le frasi semplici.');if(VS!==s)return;s.occ=false;
  while(VS===s){if(s.muto){await new Promise(r=>setTimeout(r,300));continue;}
   if(s.coda.length){await vsDi(s.coda.shift());continue;}
@@ -883,15 +897,15 @@ async function chiama(){if(!vsApri('chiamata'))return;const s=VS;s.min=chMin();s
   if(!a.t){s.vuoti++;if(s.vuoti===3)await vsDi('Ci sei ancora?');if(s.vuoti>=5)return vsChiudi('silenzio');continue;}
   s.vuoti=0;if(/^(chiudi|ciao|basta|fine|a posto)( la chiamata| capitano| cosi)?$/.test(norm(a.t).replace(/[.,!?]/g,'').trim()))return vsChiudi();
   await vsDialogo(a.t);}}
-function vsChiudi(perche){const s=VS;if(!s)return;VS=null;clearInterval(s.tk);clearTimeout(VHP);zitto();ASC&&ASC.stop();vsLibera(s);VO.className='';$('#vcT').classList.remove('poco');sfera('riposo');suona('chiudi');
+function vsChiudi(perche){const s=VS;if(!s)return;VS=null;clearInterval(s.tk);clearTimeout(VHP);zitto();ASC&&ASC.stop();vsLibera(s);VO.className='';$('#cbar').classList.remove('on');$('#cbT').classList.remove('poco');if(s.inFrase){AIX++;if(AIW){togli(AIW);AIW=null;}}sfera('riposo');suona('chiudi');
  const motivo={tempo:`Tempo finito (${s.min} min).`,network:'Rete debole: ho chiuso. Puoi scrivere: i messaggi partono quando torna la rete.',silenzio:'Non sentivo più niente.'}[perche]||micErr(perche);
  if(s.modo==='tasca'){if(motivo)cap('🎧 Tasca spenta. '+esc(motivo));else toast('🎧 Tasca spenta');return;}
  const sec=Math.round((Date.now()-s.t0)/1000);
- cap(`📴 <b>Chiamata finita</b> · ${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}${motivo?'. '+esc(motivo):''}${s.fare.length?'':' Niente da confermare.'}`,s.fare.length?{tipo:'riass',voci:s.fare.map(f=>f.tipo==='card'?{mid:f.mid}:{cmd:f.testo,dire:f.dire}),stato:'attesa'}:null);}
+ cap(`📴 <b>Chiamata finita</b> · ${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}${motivo?'. '+esc(motivo):'.'}${s.fare.length?'':' Niente da confermare.'}`,s.fare.length?{tipo:'riass',voci:s.fare.map(f=>f.tipo==='card'?{mid:f.mid}:{cmd:f.testo,dire:f.dire}),stato:'attesa'}:null);}
 /* riassunto dopo la chiamata: niente è stato applicato, si conferma qui */
 function riassVoci(c){return c.voci.map(v=>{if(v.mid){const m=CH.find(x=>x.id===v.mid),k=m&&m.card;return k?[cartaVoce(k),k.stato==='bozza'?'':k.stato==='no'?'no':'ok']:['scheda non più in chat','no'];}return [v.dire||v.cmd,v.fatto?'ok':v.no?'no':''];});}
 async function riassDecidi(m,ok){const c=m.card;for(const v of c.voci){if(v.mid){const x=CH.find(y=>y.id===v.mid);if(!x||x.card.stato!=='bozza')continue;if(ok)await vsEsegui({tipo:'card',mid:v.mid});else vsAnnulla({tipo:'card',mid:v.mid});}
-  else if(!v.fatto&&!v.no){if(ok){T.value=v.cmd;await manda();v.fatto=1;}else v.no=1;}}
+  else if(!v.fatto&&!v.no){if(ok){manda.muto=1;try{T.value=v.cmd;await manda();}finally{manda.muto=0;}v.fatto=1;}else v.no=1;}}
  c.stato='chiuso';ridisegna(m);}
 
 /* ---- lingue: traduce il telefono di chi legge (con la SUA chiave AI); l'originale resta apribile ---- */
@@ -994,11 +1008,22 @@ async function percheRete(){const R=[],on=navigator.onLine;R.push([on?1:-1,on?'I
  R.push([CODA.length?0:1,CODA.length?CODA.length+' modifiche aspettano di partire':'Nessuna modifica in attesa']);
  if(!NLOG.length)R.push([1,'Nessuna caduta da quando hai aperto l\'app']);else NLOG.slice(-8).reverse().forEach(x=>R.push([0,new Date(x.t).toLocaleTimeString('it-IT')+' · '+x.k+(x.x?' ('+x.x+')':'')]));return R;}
 
+/* simboli a linea sottile, bianco su nero: niente faccine colorate sui tasti delle schede */
+const svgI=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const IC={lente:svgI('<circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.6-4.6"/>'),foglio:svgI('<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>'),giu:svgI('<path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 20h14"/>'),matita:svgI('<path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/>'),occhio:svgI('<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>')};
+const icB=(k,nome,attr,p)=>`<button class="ic${p?' p':''}" ${attr} data-n="${nome}" aria-label="${nome}">${IC[k]}</button>`;
+/* tieni premuto un tasto con solo il simbolo: compare il suo nome (e quel tocco non lo fa partire) */
+let NPT=null,NPL=0;
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-n]');clearTimeout(NPT);if(!b)return;NPT=setTimeout(()=>{NPL=Date.now();toast(b.dataset.n);},450);},true);
+['pointerup','pointercancel'].forEach(k=>document.addEventListener(k,()=>clearTimeout(NPT),true));
+document.addEventListener('click',e=>{if(Date.now()-NPL<900&&e.target.closest('[data-n]')){e.stopPropagation();e.preventDefault();NPL=0;}},true);
+document.addEventListener('contextmenu',e=>{if(e.target.closest('[data-n]'))e.preventDefault();});
+
 /* ===== [C] CARTE NELLA CHAT (schede con bordo) e azioni dei tasti ===== */
 function riga(m){const tag=s=>esc(s).replace(/(@[\wÀ-ú]+)/g,'<b style="color:var(--ass)">$1</b>');
  if(m.k==='me')return `<div class="me" data-m="${m.id}">${m.html?m.testo:tag(m.testo)}</div>`;
  const AU=window.speechSynthesis?`<button class="au" data-a="leggi" data-id="${m.id}" aria-label="leggi ad alta voce">🔊</button>`:'';
- if(m.k==='col')return `<div class="col" data-m="${m.id}"><div class="who" style="color:${colore(m.da)}">👷 ${esc(nomeP(m.da))}${AU}</div>${m.tr?`${tag(m.tr)}<details class="orig"><summary>🌐 originale · ${esc(linNome(m.lin))}</summary>${tag(m.testo)}</details>`:tag(m.testo)+(m.lin&&m.lin!==miaLin()?`<div><button class="chip" data-a="trad" data-id="${m.id}">🌐 Traduci</button></div>`:'')}${m.doc?`<div class="act"><button class="p" data-a="docScarica" data-v="${esc(m.doc)}">⬇ Scarica il documento</button></div>`:''}</div>`;
+ if(m.k==='col')return `<div class="col" data-m="${m.id}"><div class="who" style="color:${colore(m.da)}">👷 ${esc(nomeP(m.da))}${AU}</div>${m.tr?`${tag(m.tr)}<details class="orig"><summary>🌐 originale · ${esc(linNome(m.lin))}</summary>${tag(m.testo)}</details>`:tag(m.testo)+(m.lin&&m.lin!==miaLin()?`<div><button class="chip" data-a="trad" data-id="${m.id}">🌐 Traduci</button></div>`:'')}${m.doc?`<div class="act">${icB('giu','Scarica il documento',`data-a="docScarica" data-v="${esc(m.doc)}"`,1)}</div>`:''}</div>`;
  if(m.k==='day')return `<div class="day">${esc(m.testo)}</div>`;
  return `<div class="cap" data-m="${m.id}"><div class="who">${BUS} CAPITANO${AU}</div>${m.testo?m.testo:''}${m.card?carta(m):''}</div>`;}
 
@@ -1041,15 +1066,15 @@ function carta(m){const c=m.card;try{
   ${fatto?`<div style="margin-top:6px"><span class="bdg g">✓ assegnate ${c.unita.length} · ${esc(nomeP(c.pid))} avvisato</span></div>`:no?'<div style="margin-top:6px"><span class="bdg r">annullata</span></div>':`<div class="act"><button class="p" data-a="assOk" data-id="${m.id}" ${c.unita.length&&!ctrlBlocca(R)?'':'disabled'}>✓ Applica</button><button data-a="annulla" data-id="${m.id}">Annulla</button></div>`}</div>`;}
  if(c.tipo==='scegli')return `<div>${c.opz.map(o=>`<button class="chip" data-a="dici" data-v="${esc(o[1])}">${esc(o[0])}</button>`).join('')}</div>`;
  if(c.tipo==='graf')return `<div class="box"><h4>📊 ${esc(c.titolo)} <small>${esc(c.sub||'')}</small></h4>${barre(c.righe)}</div>`;
- if(c.tipo==='g')return graficaHTML(c.g,c.f||{})+`<div class="act"><button data-a="gApri" data-id="${m.id}">🔎 Cambia filtri e grafico</button><button data-a="gDoc" data-id="${m.id}">📄 Mettilo in un PDF</button></div>`;
+ if(c.tipo==='g')return graficaHTML(c.g,c.f||{})+`<div class="act">${icB('lente','Filtri e grafico',`data-a="gApri" data-id="${m.id}"`)}${icB('foglio','Mettilo in un PDF',`data-a="gDoc" data-id="${m.id}"`)}</div>`;
  if(c.tipo==='doc'){const doc=docCrea(c.f||{},Object.assign({},DOCC,c.c||{}),1);
   return `<div class="box"><h4>📄 ${esc(doc.titolo)} <small>${doc.n} ${uPlur().toLowerCase()} · anteprima</small></h4><div class="pgmini">${docSVG(doc,0)}</div><div class="mut" style="margin-top:6px">Niente parte da solo: scegli tu stile, colonne e a chi mandarlo.</div>
-  <div class="act"><button class="p" data-a="docApri" data-id="${m.id}">🎨 Apri anteprima e stili</button><button data-a="docPdf" data-id="${m.id}">⬇ PDF</button></div></div>`;}
+  <div class="act">${icB('occhio','Anteprima e stili',`data-a="docApri" data-id="${m.id}"`,1)}${icB('giu','Scarica il PDF',`data-a="docPdf" data-id="${m.id}"`)}</div></div>`;}
  if(c.tipo==='lav'){const fatto=c.stato==='fatto',no=c.stato==='no',viva=!fatto&&!no;let nuovi=c.nuovi;const R=controllore({tipo:'lav',nuovi}),df=viva?diffLavori(lavNorm(DNA().lavori),nuovi):null;
   return `<div class="box ${fatto?'ok':no?'no':''}"><h4>🔧 Lavori e ordine <small>${esc(c.cosa||'')}</small></h4>${schemaLav(nuovi,c.nuovoId)}
   ${viva&&c.dom&&!c.dom.scelta?`<div class="box warn" style="margin-bottom:0"><b>«${esc(lavNomeIn(nuovi,c.dom.b))}» deve aspettare:</b><div><button class="chip" data-a="lavDom" data-v="solo" data-id="${m.id}">solo «${esc(lavNomeIn(nuovi,c.nuovoId))}»</button><button class="chip" data-a="lavDom" data-v="anche" data-id="${m.id}">anche «${esc(lavNomeIn(nuovi,c.dom.a))}»</button></div></div>`
    :viva?`<div class="box warn" style="margin-bottom:0"><b>Cosa cambia</b>${df.R.map(x=>`<div style="font-size:13px;margin-top:3px">${esc(x)}</div>`).join('')||'<div class="mut">niente</div>'}${df.pers.length?`<div class="mut" style="margin-top:4px">Tocca: ${df.pers.map(nomeP).map(esc).join(', ')}</div>`:''}<div class="mut" style="margin-top:4px">Si può annullare dallo storico.</div></div>${ctrlHTML(R)}`:''}
-  ${fatto?'<div style="margin-top:6px"><span class="bdg g">✓ salvato · versione nuova</span></div>':no?'<div style="margin-top:6px"><span class="bdg r">annullato</span></div>':`<div class="act"><button class="p" data-a="lavOk" data-id="${m.id}" ${ctrlBlocca(R)||(c.dom&&!c.dom.scelta)?'disabled':''}>✓ Applica</button><button data-a="lavApri" data-id="${m.id}">✏️ Modifica</button><button data-a="annulla" data-id="${m.id}">Annulla</button></div>`}</div>`;}
+  ${fatto?'<div style="margin-top:6px"><span class="bdg g">✓ salvato · versione nuova</span></div>':no?'<div style="margin-top:6px"><span class="bdg r">annullato</span></div>':`<div class="act"><button class="p" data-a="lavOk" data-id="${m.id}" ${ctrlBlocca(R)||(c.dom&&!c.dom.scelta)?'disabled':''}>✓ Applica</button>${icB('matita','Modifica',`data-a="lavApri" data-id="${m.id}"`)}<button data-a="annulla" data-id="${m.id}">Annulla</button></div>`}</div>`;}
  if(c.tipo==='riass'){const V=riassVoci(c),vive=c.stato==='chiuso'?0:V.filter(v=>!v[1]).length;
   return `<div class="box ${vive?'':'ok'}"><h4>📞 Riassunto della chiamata <small>${vive?vive+' da confermare':'chiuso'}</small></h4>${V.map(v=>`<div class="rr"><span style="font-size:13.5px">${esc(v[0])}</span><span class="bdg ${v[1]==='ok'?'g':v[1]==='no'?'r':'y'}">${v[1]==='ok'?'✓ fatto':v[1]==='no'?'annullato':'in attesa'}</span></div>`).join('')}
   ${vive?`<div class="mut" style="margin-top:6px">Durante la chiamata non ho cambiato niente.</div><div class="act"><button class="p" data-a="riassOk" data-id="${m.id}">✓ Conferma tutto (${vive})</button><button data-a="riassNo" data-id="${m.id}">✗ Niente</button></div>`:''}</div>`;}
@@ -1197,8 +1222,8 @@ function strumento(n,a,testo){const d=DNA();
   if(n==='lavori'){if(!isCapo())return 'Rifiutato: solo il capo.';const x=lavDaAI(a);if(x.err)return 'Non fatto: '+x.err;esegui(x,testo);return 'Scheda «cosa cambia» mostrata: la persona conferma con Applica.';}
   if(n==='mie_unita'){const c=mie();cap('',c);return c.sub;}
   if(n==='info_unita'){const r=U(a.unita);if(!r)return 'Non esiste: '+a.unita;return `${r[0]}: ${uDove(r)}, tipo ${r[3]||'?'}${r[4]?', lato '+((d.lati||{})[r[4]]||r[4]):''}. Lavori: ${d.lavori.map(l=>{const s=st(r[0],l.id);const z=ass(r[0],l.id);return l.nome+'='+(s?s.s+(s.conf?'':' (da confermare)'):'da fare')+(z?' ['+nomeP(z)+']':'');}).join('; ')}`;}
-  if(n==='materiale'){if(VS){VS.pend={testo:`servono ${a.quantita} ${a.cosa}${a.unita?' per '+a.unita:''}`,dire:`Materiale da ordinare: ${a.quantita} ${a.cosa}.`};return 'Preparato: la persona conferma a voce.';}esegui({f:'mat',cosa:a.cosa,qta:a.quantita,u:a.unita||''});return 'Aggiunto.';}
-  if(n==='impara'){if(VS){VS.pend={testo:(a.tipo==='regola'?'regola: ':'ricorda: ')+a.testo,dire:`Devo ricordare: ${a.testo}.`};return 'Preparato: la persona conferma a voce.';}impara(a.testo,a.tipo);return 'Fatto.';}
+  if(n==='materiale'){if(VS&&VS.inFrase){VS.pend={testo:`servono ${a.quantita} ${a.cosa}${a.unita?' per '+a.unita:''}`,dire:`Materiale da ordinare: ${a.quantita} ${a.cosa}.`};return 'Preparato: la persona conferma a voce.';}esegui({f:'mat',cosa:a.cosa,qta:a.quantita,u:a.unita||''});return 'Aggiunto.';}
+  if(n==='impara'){if(VS&&VS.inFrase){VS.pend={testo:(a.tipo==='regola'?'regola: ':'ricorda: ')+a.testo,dire:`Devo ricordare: ${a.testo}.`};return 'Preparato: la persona conferma a voce.';}impara(a.testo,a.tipo);return 'Fatto.';}
  }catch(e){return 'Errore: '+e.message;}return 'Strumento sconosciuto';}
 
 /* ===== [E] EVENTI DAL SERVER → CHAT, e [A] AGGIORNAMENTI A DISTANZA (firmati) ===== */
@@ -1850,7 +1875,7 @@ SH.imp=()=>['⚙️ Impostazioni',`<div class="sec">Capitano</div><div class="lb
  ${chiave()?`<details ${IMPM?'open':''} data-im="1" style="margin-top:8px"><summary class="mut">Modelli ▾ · uso <b>${esc(PREF.modello||GM1)}</b></summary>${modelli().map(m=>`<div class="rr"><span style="font-size:12.5px;word-break:break-all">${esc(m)}</span><span style="white-space:nowrap"><button class="chip ${(PREF.modello||GM1)===m?'on':''}" data-mu="${esc(m)}">Usa</button><button class="chip ${(PREF.modello2||GM2)===m?'on':''}" data-mr="${esc(m)}">Riserva</button><button class="chip" data-mp="${esc(m)}">Prova</button></span></div>`).join('')}<div class="act"><button data-k="modelli">🔄 Leggi i modelli della mia chiave</button></div><div class="mut">Se Google è troppo pieno il Capitano riprova da solo (1, 3, 6 secondi) e poi passa al modello di riserva.</div></details>`:''}
  <details style="margin-top:10px"><summary class="mut">Come si fa una chiave (gratis)</summary><div class="mut" style="margin-top:6px">1. Apri <b>aistudio.google.com</b> col tuo account Google.<br>2. Tocca «Get API key» → «Create API key».<br>3. Copia la chiave e incollala qui sopra.</div></details>
  <div class="sec">🛡 Server e sicurezza</div><div class="mut">${!radice()?'Nessun server: l\'app lavora solo su questo telefono.':'Server: <b>'+esc(String(CFG.url||'').replace(/^https:\/\//,''))+'</b><br>'+(ONLINE?'<span style="color:var(--gr)">● collegato</span>':'<span style="color:var(--acc)">● senza rete</span>')+' · protezione '+(conAuth()?'<b style="color:var(--gr)">accesa</b>':'<b style="color:var(--ko)">spenta</b>')}</div>
- <div class="act"><button data-k="prot">🧪 Prova la protezione</button><button data-k="rete">🔍 Perché senza rete?</button><button data-k="mic">🧪 Prova microfono</button></div><div id="sicR"></div>
+ <div class="act sm"><button data-k="prot">Protezione</button><button data-k="rete">Rete</button><button data-k="mic">Microfono</button></div><div id="sicR"></div>
  ${isCapo()?`<details style="margin-top:8px"><summary class="chip">Cambia server ▾</summary><div class="lbl">Indirizzo del database Firebase</div><input id="srv" value="${esc(CFG.url||'')}" placeholder="https://…firebaseio.com"><div class="mut">Cartella usata: /piattaforma/${esc(CFG.prog)}</div><div class="act"><button class="p" data-k="srv">Salva server</button></div></details>
  <details style="margin-top:8px"><summary class="chip">🚚 Passa a un server nuovo (protetto) ▾</summary><div class="mut" style="margin-top:6px">Incolla qui la configurazione del progetto Firebase nuovo (il blocco «firebaseConfig»). Porto di là progetto, persone e stili. I lavori fatti ripartono da zero. Poi rimandi il link a ogni persona.</div><textarea id="nCfg" rows="4" placeholder="const firebaseConfig = { apiKey: … databaseURL: … }"></textarea><div class="act"><button class="p" data-k="nuovo">🚚 Passa al server nuovo</button></div></details>
  <div class="sec">Indirizzo web dell'app</div><div class="mut">Se l'app sta su un indirizzo web (es. GitHub Pages) agli operai mandi solo un link.</div><input id="web" value="${esc((DB.cfg||{}).web||'')}" placeholder="${esc(webApp()||'https://…/cantiere.html')}"><div class="act"><button class="p" data-k="web">Salva indirizzo</button></div>`:''}
@@ -1949,7 +1974,7 @@ const REGOLE="{\n \"rules\": {\n  \".read\": false,\n  \".write\": false,\n  \"p
 <script id="cant-boot">
 /* GUSCIO: sceglie quale versione far partire (quella del file, o una più nuova firmata e già controllata).
    Dopo 2 avvii falliti torna da solo alla versione del file. Questo pezzo NON si aggiorna a distanza: tienilo piccolo. */
-(function(){var W=window,D=document,L=localStorage;W.__CANT_BASE='0.4.1';
+(function(){var W=window,D=document,L=localStorage;W.__CANT_BASE='0.4.2';
  var html='<!DOCTYPE html>\n'+D.documentElement.outerHTML,code=D.getElementById('cant-js').textContent,a=null,h=null;
  try{a=JSON.parse(L.getItem('cant-agg')||'null');h=L.getItem('cant-agg-html');}catch(e){}
  if(a&&h&&a.ver&&a.ver!==W.__CANT_BASE&&!a.off&&(a.ko||0)<2){try{
