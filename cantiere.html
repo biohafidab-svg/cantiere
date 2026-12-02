@@ -132,6 +132,7 @@ table.pv td{border-bottom-color:rgba(var(--ln),.08)}
 @media (prefers-reduced-motion:reduce){.stk .p i,.tube .p i,.bar i,.arc,.line,.area{transition:none}.pulse,.dot.on{animation:none}}
 
 /* v0.4 · schermo di tasca e chiamata, tasto 🔊, originale dei messaggi tradotti, prova dei suoni */
+#go,#barra{-webkit-touch-callout:none}#go{-webkit-tap-highlight-color:transparent}
 #voce{position:fixed;inset:0;z-index:35;background:#000;color:#eee;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:18px;text-align:center;user-select:none;-webkit-user-select:none;touch-action:none}
 #voce.on{display:flex}html.giorno #voce{background:var(--bg);color:var(--tx)}
 #voce .vt{position:absolute;top:calc(14px + env(safe-area-inset-top));left:0;right:0;display:flex;justify-content:center;gap:12px;font-size:12px;letter-spacing:.2em;color:var(--m)}#voce .vt b{font-weight:600}#vcT.poco{color:var(--ko)}
@@ -163,11 +164,11 @@ table.pv td{border-bottom-color:rgba(var(--ln),.08)}
 </div>
 <script type="text/plain" id="cant-js">
 /* ======================================================================
-   CANTIERE · piattaforma v0.4 — app vuota: il progetto si importa
+   CANTIERE · piattaforma v0.4.1 — app vuota: il progetto si importa
    MAPPA DEL CODICE: cerca «===== [» per saltare da una parte all'altra
    ====================================================================== */
 const OWN=window.__CANT_HTML||('<!DOCTYPE html>\n'+document.documentElement.outerHTML); /* copia pulita per «manda app» (la prepara il guscio) */
-const VER='0.4.0';
+const VER='0.4.1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
@@ -179,7 +180,7 @@ const oggi=()=>new Date().toISOString().slice(0,10);
 let CFG=LS.get('cant-cfg',null);
 if(window.__CANT_INJ&&(!CFG||CFG.inj!==window.__CANT_INJ.tk)){const j=window.__CANT_INJ;CFG={url:j.u||'',prog:j.p,me:j.id,inj:j.tk,tk:j.tk,pk:j.pk||null};LS.set('cant-cfg',CFG);}
 const salvaCFG=()=>LS.set('cant-cfg',CFG);
-let PREF=Object.assign({voce:false,carattere:'normale',vz:'chiara',sil:1.5,cuffie:false,trad:true},LS.get('cant-pref',{}));const salvaPREF=()=>LS.set('cant-pref',PREF);
+let PREF=Object.assign({voce:false,carattere:'normale',vz:'naturale',sil:1.5,cuffie:false,trad:true},LS.get('cant-pref',{}));const salvaPREF=()=>LS.set('cant-pref',PREF);
 let ADMIN=LS.get('cant-admin',false);
 
 /* ---------------- dati (specchio del server) ---------------- */
@@ -289,7 +290,7 @@ function trovaUnita(t){const out=[];const re=/\b([A-Za-z]?\d[\w.\-]*)\b/g;let m;
 function grafico(lav,f){const d=DNA();lav=lav||(ME()&&(ME().mansioni||[])[0])||d.lavori[0].id;const rows=d.elenco.filter(r=>inFiltro(r,f));const per={};
  for(const r of rows){const k=f&&f.l1!=null?r[2]:r[1];(per[k]=per[k]||[0,0])[1]++;if(fatta(r[0],lav))per[k][0]++;}
  const L=d.livelli[f&&f.l1!=null?1:0];const tot=rows.length,ok=rows.filter(r=>fatta(r[0],lav)).length;
- return {tipo:'graf',titolo:lavNome(lav),sub:`${ok}/${tot} · ${tot?Math.round(ok/tot*100):0}%${f&&f.l1!=null?' · '+(d.livelli[0].breve||'')+' '+f.l1:''}`,righe:Object.entries(per).sort((a,b)=>a[0]>b[0]?1:-1).map(([k,v])=>[`${L.breve||L.nome} ${k}`,v[1]?Math.round(v[0]/v[1]*100):0,`${v[0]}/${v[1]}`])};}
+ return {tipo:'graf',titolo:lavNome(lav),sub:`${ok}/${tot} · ${tot?Math.round(ok/tot*100):0}%${f&&f.l1!=null?' · '+(d.livelli[0].breve||'')+' '+f.l1:''}`,righe:Object.entries(per).sort((a,b)=>natur(a[0],b[0])).map(([k,v])=>[`${L.breve||L.nome} ${k}`,v[1]?Math.round(v[0]/v[1]*100):0,`${v[0]}/${v[1]}`])};}
 function mandaCollega(testo){const tags=[...testo.matchAll(/@([\wÀ-ú]+)/g)].map(m=>norm(m[1]));const P=Object.entries(PERS());let dest=[];
  if(tags.includes('tutti'))dest=P.map(([id])=>id).filter(id=>id!==CFG.me);else dest=P.filter(([id,p])=>tags.includes(norm(p.nome.split(' ')[0]))).map(([id])=>id);
  if(!dest.length)return cap('Non trovo la persona: scegli con chi parlare.',{tipo:'scegli',opz:P.filter(([id])=>id!==CFG.me).map(([id,p])=>['@'+p.nome.split(' ')[0],testo.replace(/@[\wÀ-ú]+/,'@'+p.nome.split(' ')[0])])});
@@ -328,14 +329,13 @@ let STORIA=[];
 async function chiediAI(testo){const k=chiave();const wait=cap('<span class="mut">● ● ●</span>');sfera('pensa');
  STORIA.push({role:'user',parts:[{text:testo}]});STORIA=STORIA.slice(-12);
  try{for(let giro=0;giro<4;giro++){
-   const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(PREF.modello||'gemini-flash-latest')}:generateContent?key=${encodeURIComponent(k)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({systemInstruction:{parts:[{text:costituzione()}]},contents:STORIA,tools:TOOLS,generationConfig:{temperature:0.2}})});
-   if(!r.ok){const e=await r.text();throw new Error(r.status+' '+e.slice(0,120));}
-   const j=await r.json();const parts=(j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[];STORIA.push({role:'model',parts});
+   const j=await gemini({systemInstruction:{parts:[{text:costituzione()}]},contents:STORIA,tools:TOOLS,generationConfig:{temperature:0.2}},{su:(m,p)=>{wait.testo=`<span class="mut">● ● ● ${p?'Google è pieno: riprovo ('+p+' di 3)…':'provo il modello di riserva…'}</span>`;ridisegna(wait);}});
+   const parts=(j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[];STORIA.push({role:'model',parts});
    const calls=parts.filter(p=>p.functionCall);const txt=parts.filter(p=>p.text).map(p=>p.text).join('').trim();
    if(!calls.length){togli(wait);sfera('riposo');if(txt){cap(colora(esc(txt).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>')));leggi(txt);}return;}
    const resp=[];for(const c of calls){resp.push({functionResponse:{name:c.functionCall.name,response:{risultato:strumento(c.functionCall.name,c.functionCall.args||{},testo)}}});}
    STORIA.push({role:'user',parts:resp});}
-  togli(wait);sfera('riposo');}catch(e){togli(wait);sfera('riposo');cap('⚠ Non riesco a parlare con la AI ('+esc(String(e.message||e).slice(0,90))+'). I tasti e le frasi semplici funzionano lo stesso.');}}
+  togli(wait);sfera('riposo');}catch(e){togli(wait);sfera('riposo');STORIA=STORIA.filter((x,i)=>i<STORIA.length-1||x.role!=='user');cap('⚠ '+esc(String(e.message||e).slice(0,220))+' <span class="mut">I tasti e le frasi semplici funzionano lo stesso.</span>');}}
 const togli=m=>{CH=CH.filter(x=>x!==m);const e=flow.querySelector(`[data-m="${m.id}"]`);if(e)e.remove();salvaCH();};
 
 /* ---------------- primo giorno: «prende confidenza» ---------------- */
@@ -364,21 +364,25 @@ const T=$('#t'),GO=$('#go');
 function aggiornaBarra(){T.style.height='auto';T.style.height=Math.min(120,T.scrollHeight)+'px';const t=T.value.trim()!=='';GO.textContent=t?'➤':'🎙';GO.dataset.m=t?'manda':'mic';$('#sugg').style.display=t?'none':'';}
 T.addEventListener('input',aggiornaBarra);T.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();manda();}});
 $('#sugg').onclick=e=>{const b=e.target.closest('button');if(!b)return;T.value=b.textContent;aggiornaBarra();if(/ $/.test(b.textContent)){T.focus();return;}manda();};
-let REC=null,R0=0,X0=0,Y0=0,RST='',RTK=null,RTX='';
-GO.addEventListener('pointerdown',e=>{if(GO.dataset.m==='manda'){e.preventDefault();manda();return;}e.preventDefault();try{GO.setPointerCapture(e.pointerId);}catch(_){}X0=e.clientX;Y0=e.clientY;R0=Date.now();RST='rec';RTX='';
- GO.classList.add('rec');sfera('ascolta');suona('ascolta');micApri();$('#recbar').style.display='flex';$('#su').style.display='flex';$('#rtx').textContent='';
+let ORE=null,R0=0,X0=0,Y0=0,RST='',RTK=null,RTX='';
+/* «Sito desktop»: tenendo premuto si apriva il menu del browser */
+['#go','#barra','#recbar'].forEach(q=>{const e=$(q);e&&e.addEventListener('contextmenu',ev=>ev.preventDefault());});
+GO.addEventListener('pointerdown',e=>{if(GO.dataset.m==='manda'){e.preventDefault();manda();return;}e.preventDefault();if(RST)return;try{GO.setPointerCapture(e.pointerId);}catch(_){}X0=e.clientX;Y0=e.clientY;R0=Date.now();RST='rec';RTX='';
+ GO.classList.add('rec');sfera('ascolta');suona('ascolta');$('#recbar').style.display='flex';$('#su').style.display='flex';$('#rtx').textContent='';
  RTK=setInterval(()=>{const s=Math.floor((Date.now()-R0)/1000);$('#rt').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');},250);
- const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(SR){try{REC=new SR();REC.lang=linCod(miaLin());REC.interimResults=true;REC.onerror=()=>micGuasto();REC.onresult=ev=>{MICP=performance.now();RTX=[...ev.results].map(r=>r[0].transcript).join(' ');$('#rtx').textContent=RTX;};REC.start();}catch(_){REC=null;}}});
+ ORE=orecchio({su:t=>{RTX=t;$('#rtx').textContent=t;},fine:()=>fineRec()});});
 GO.addEventListener('pointermove',e=>{if(!RST)return;const dy=Y0-e.clientY,dx=X0-e.clientX;
  if(dy>70){RST='call';GO.classList.add('call');GO.textContent='📞';$('#su').classList.add('pronto');$('#rh').textContent='lascia per chiamare';}
  else if(dx>90){RST='annulla';$('#rh').textContent='lascia per annullare';$('#recbar').style.opacity=.5;}
  else{RST='rec';GO.classList.remove('call');GO.textContent='🎙';$('#su').classList.remove('pronto');$('#rh').textContent='← annulla · ↑ chiama';$('#recbar').style.opacity=1;}});
-const fineRec=()=>{if(!RST)return;const s=RST;RST='';clearInterval(RTK);micChiudi();sfera('riposo');try{REC&&REC.stop();}catch(_){}
+const fineRec=async()=>{if(!RST)return;const s=RST,o=ORE;RST='';ORE=null;clearInterval(RTK);sfera('riposo');
  GO.classList.remove('rec','call');$('#recbar').style.display='none';$('#recbar').style.opacity=1;$('#su').style.display='none';$('#su').classList.remove('pronto');aggiornaBarra();
- if(s==='call'){chiama();return;}if(s==='annulla')return;suona('fine');
- setTimeout(()=>{if(!RTX){toast(window.SpeechRecognition||window.webkitSpeechRecognition?'Non ho sentito niente':'Su questo telefono il microfono non è disponibile nel browser');return;}T.value=RTX;manda();},350);};
+ if(s==='call'){o&&o.chiudi();chiama();return;}if(s==='annulla'){o&&o.chiudi();return;}suona('fine');
+ const a=o?await o.ferma():{t:'',err:'manca'};   /* consegna anche le parole non ancora «definitive» */
+ if(a.t){T.value=a.t;manda();return;}
+ toast(a.err?'⚠ '+micErr(a.err):'Non ho sentito niente');};
 GO.addEventListener('pointerup',fineRec);GO.addEventListener('pointercancel',fineRec);
-$('#att').onclick=()=>cap('📎 Foto e disegni arrivano nella prossima versione (parte 2: disegni).');
+$('#att').onclick=()=>toast('📎 Foto e disegni: arrivano con la parte «disegni»');
 
 /* ---------------- menu e pannelli ---------------- */
 let PILA=[];
@@ -517,7 +521,7 @@ async function svuota(){if(SVU||!radice())return;SVU=true;
    else{const b={};for(const [p,v] of Object.entries(c))b[fis(p)]=v;r=await fb(radice()+'.json',{...JH,method:'PATCH',body:JSON.stringify(b)});}
    if(r.status===400||negato(r)){CODA.shift();LS.set('cant-coda',CODA);toast(negato(r)?'⚠ Il server non permette questa modifica':'⚠ Una modifica non è stata accettata dal server');continue;}
    if(!r.ok)throw new Error(r.status);CODA.shift();LS.set('cant-coda',CODA);}
-  ONLINE=true;}catch(e){ONLINE=false;setTimeout(svuota,8000);}
+  if(!window.EventSource||ESS.some(e=>e.readyState===1))ONLINE=true;}catch(e){nlog('una modifica non è partita: riprovo',e.message||e);ONLINE=false;setTimeout(svuota,8000);}
  SVU=false;stato();}
 
 /* ---- ascolto: un flusso per ogni zona che questa persona può leggere ---- */
@@ -529,18 +533,18 @@ function metti(fp,data){const k=fp.split('/').filter(Boolean);
  setP(DB,k.join('/'),data);}
 let ESS=[];
 async function ascolta(){for(const e of ESS){try{e.close();}catch(x){}}ESS=[];if(!radice())return;
- if(conAuth()){try{await authToken();const r=await fb(radice()+'/amm/capi/'+mioUid()+'.json');const c=r.ok&&(await r.json())!=null;if(c!==CAPOF){CAPOF=c;LS.set('cant-capo',c);}ADMIN=CAPOF;}catch(e){}}
+ if(conAuth()){try{await authToken(!!(AUTH&&AUTH.api===CFG.api&&AUTH.exp<Date.now()+10*60000));const r=await fb(radice()+'/amm/capi/'+mioUid()+'.json');const c=r.ok&&(await r.json())!=null;if(c!==CAPOF){CAPOF=c;LS.set('cant-capo',c);}ADMIN=CAPOF;}catch(e){}}
  const R=rami(),url=b=>radice()+(b?'/'+b:'')+'.json';
- const prendi=async()=>{try{let ok=true,neg=false;for(const b of R){const r=await fb(url(b));if(r.ok)metti(b,await r.json());else{ok=false;if(negato(r))neg=true;}}if(neg&&conAuth()&&!await legami()){bloccato();return;}if(ok){riapplica();IDXv=null;salvaDB();ONLINE=true;dopoCambio();}}catch(e){ONLINE=false;stato();}};
+ const prendi=async()=>{try{let ok=true,neg=false;for(const b of R){const r=await fb(url(b));if(r.ok)metti(b,await r.json());else{ok=false;if(negato(r))neg=true;}}if(neg&&conAuth()&&!await legami()){bloccato();return;}if(ok){riapplica();IDXv=null;salvaDB();ONLINE=true;dopoCambio();}else nlog('il server ha risposto con un errore');}catch(e){giu('il server non risponde',e.message||e);}};
  if(window.EventSource)for(const b of R){try{const es=new EventSource(await fbUrl(url(b)));ESS.push(es);
    const su=e=>{try{const d=JSON.parse(e.data);if(e.type==='put'){metti(b+d.path,d.data);if(d.path==='/')riapplica();}else for(const [k,v] of Object.entries(d.data||{}))metti(b+d.path.replace(/\/$/,'')+'/'+k,v);
     ONLINE=true;IDXv=null;salvaDB();dopoCambio();}catch(x){}};
    es.addEventListener('put',su);es.addEventListener('patch',su);
    const rifai=()=>{clearTimeout(ascolta._r);ascolta._r=setTimeout(async()=>{if(!await legami()){bloccato();return;}ascolta();},1500);};
    es.addEventListener('auth_revoked',rifai);es.addEventListener('cancel',rifai);
-   es.onopen=()=>{ONLINE=true;stato();};es.onerror=()=>{if(es.readyState===2){ONLINE=false;stato();}};}catch(e){}}
- prendi();clearInterval(ascolta._t);ascolta._t=setInterval(()=>{if(!ONLINE)prendi();svuota();},20000);
- clearTimeout(ascolta._h);if(conAuth())ascolta._h=setTimeout(ascolta,45*60000);}
+   es.onopen=()=>{if(!ONLINE)nlog('collegato di nuovo');giu._n=0;ONLINE=true;stato();};es.onerror=()=>{if(es.readyState===2)giu('un canale è stato chiuso dal server: lo riapro',b||'tutto',1);else nlog('un canale è caduto: si riapre da solo',b||'tutto');};}catch(e){}}
+ prendi();clearInterval(ascolta._t);ascolta._t=setInterval(()=>{if(!ONLINE)prendi();svuota();},10000);
+ clearTimeout(ascolta._h);if(conAuth())ascolta._h=setTimeout(()=>{nlog('rinnovo l\'accesso prima che scada');ascolta();},Math.max(60000,Math.min(45*60000,((AUTH&&AUTH.exp)||0)-Date.now()-6*60000)));}
 
 /* ---- legare questo telefono alla persona: serve il gettone che sta nel link/codice del capo ---- */
 async function legami(){if(!conAuth()||!radice())return true;
@@ -645,12 +649,9 @@ let SF={k:'riposo',at:performance.now(),txt:''},SFc=[255,255,255],SFult=0,MIC=nu
 function sfera(k,txt){if(!SFK[k])k='riposo';if(SF.k==='agisce'&&k==='riposo'&&performance.now()-SF.at<900)return;SF={k,at:performance.now(),txt:txt||''};clearTimeout(sfera._t);
  if(k==='agisce')sfera._t=setTimeout(()=>sfera('fatto'),1100);if(k==='fatto')sfera._t=setTimeout(()=>sfera('riposo'),1500);
  const h=$('#hT');if(h)h.textContent=k==='agisce'&&txt?txt:'CAPITANO';}
-/* volume vero del microfono (se il telefono lo permette insieme al riconoscimento delle parole) */
-async function micApri(){if(!ASP.mic||MIC||!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia))return;try{const s=await navigator.mediaDevices.getUserMedia({audio:true});if(SF.k!=='ascolta'&&!micApri._prova){s.getTracks().forEach(t=>t.stop());return;}
-  const ac=new (window.AudioContext||window.webkitAudioContext)(),an=ac.createAnalyser();an.fftSize=256;ac.createMediaStreamSource(s).connect(an);MIC={s,ac,an,d:new Uint8Array(an.frequencyBinCount)};}catch(e){MIC=null;}}
-function micChiudi(){if(!MIC)return;try{MIC.s.getTracks().forEach(t=>t.stop());MIC.ac.close();}catch(e){}MIC=null;}
-/* se con il volume vero le parole non arrivano più, lo spengo da solo */
-function micGuasto(){if(MIC&&ASP.mic){ASP.mic=0;salvaASP();micChiudi();toast('Su questo telefono il volume vero disturba il microfono: l\'ho spento');}}
+/* v0.4.1: niente microfono «vero» per il logo (su Android bloccava il riconoscimento): il logo segue gli eventi dell'ascolto */
+function micApri(){}
+function micChiudi(){}
 function sfLivello(t){const k=SF.k;if(MIC&&k==='ascolta'){MIC.an.getByteFrequencyData(MIC.d);let s=0;for(let i=2;i<60;i++)s+=MIC.d[i];return MICL=Math.min(1,s/58/150);}
  if(k==='ascolta'){const fresco=Math.max(0,1-(performance.now()-MICP)/900);return MICL=Math.min(1,.18+.25*Math.abs(Math.sin(t*5))+fresco*.6*Math.abs(Math.sin(t*13)));}
  if(k==='parla'){const v=.45+.35*Math.sin(t*7.3)*Math.sin(t*2.1)+.2*Math.sin(t*17);return MICL=Math.max(0,Math.min(1,v*(Math.sin(t*1.3)>-.6?1:.15)));}return MICL=0;}
@@ -690,8 +691,7 @@ function aspHTML(){const ch=(on,attr,t)=>`<button class="chip ${on?'on':''}" ${a
   <div class="sl"><span>In alto</span><input type="range" data-ar="zH" min="18" max="56" step="1" value="${ASP.zH}"><em>${ASP.zH}</em></div>
   <div class="sl"><span>Chiamata</span><input type="range" data-ar="zC" min="120" max="340" step="2" value="${ASP.zC}"><em>${ASP.zC}</em></div>
   <div style="text-align:center"><canvas class="viva" id="sfP" width="480" height="480" style="width:${ASP.zC}px;height:${ASP.zC}px;max-width:100%"></canvas></div>
-  <div class="chs" style="justify-content:center">${[['riposo','Riposo'],['ascolta','Tu parli'],['pensa','Pensa'],['parla','Parla'],['agisce','Agisce'],['fatto','Fatto ✓']].map(s=>ch(SF.k===s[0],`data-ap2="${s[0]}"`,s[1])).join('')}</div>
-  <div class="it" style="border:0"><span class="t"><b>Segui il volume vero del microfono</b></span><button class="sw ${ASP.mic?'on':''}" data-ax="mic"></button></div>`)}
+  <div class="chs" style="justify-content:center">${[['riposo','Riposo'],['ascolta','Tu parli'],['pensa','Pensa'],['parla','Parla'],['agisce','Agisce'],['fatto','Fatto ✓']].map(s=>ch(SF.k===s[0],`data-ap2="${s[0]}"`,s[1])).join('')}</div>`)}
  ${sez('suoni','Suoni',ASP.su?(SUST.find(s=>s[0]===ASP.sst)||SUST[0])[1]:'spenti',suoniHTML(ch))}`;}
 function aspApri(){const p=$('#pan');p.innerHTML=aspHTML();p.classList.add('on');}
 function aspChiudi(){$('#pan').classList.remove('on');$('#pan').innerHTML='';sfera('riposo');micApri._prova=0;micChiudi();}
@@ -752,7 +752,9 @@ const miaLin=()=>(ME()&&ME().lingua)||'it';
 const linCod=l=>(LINGUE.find(x=>x[0]===l)||LINGUE[0])[2];
 const linNome=l=>(LINGUE.find(x=>x[0]===l)||[0,l])[1];
 /* 4 voci: il browser di solito ha una sola voce per lingua, quindi cambio tono e velocità */
-const VOCI=[['chiara','Chiara',1.15,1],['profonda','Profonda',.8,.97],['calma','Calma',1,.86],['svelta','Svelta',1.05,1.22]];
+const vociTel=l=>{try{l=l||miaLin();return (speechSynthesis.getVoices()||[]).filter(x=>x.lang&&x.lang.toLowerCase().replace('_','-').startsWith(l));}catch(e){return [];}};
+try{window.speechSynthesis&&speechSynthesis.addEventListener&&speechSynthesis.addEventListener('voiceschanged',()=>{if($('#sheet').style.display==='block'&&PILA[PILA.length-1]==='imp'&&IMPV)disegnaSheet();});}catch(e){}
+const VOCI=[['naturale','Naturale',1,1],['profonda','Profonda',.8,.97],['calma','Calma',1,.86],['svelta','Svelta',1.05,1.22]];
 const perVoce=h=>String(h||'').replace(/<br\s*\/?>/gi,'. ').replace(/<[^>]+>/g,' ').replace(/&\w+;/g,' ').replace(/[^\p{L}\p{M}\p{N}\s.,;:!?%'’«»()\/+\-@]/gu,' ').replace(/\s+/g,' ').replace(/\s+([.,;:!?])/g,'$1').trim();
 let PAR=null;
 function zitto(){try{window.speechSynthesis&&speechSynthesis.cancel();}catch(e){}if(PAR)PAR(false);}
@@ -760,21 +762,9 @@ function parla(testo,o){o=o||{};const t=perVoce(testo);return new Promise(res=>{
  zitto();let fatto=false,tm=null;const fine=v=>{if(fatto)return;fatto=true;clearTimeout(tm);if(PAR===fine)PAR=null;if(SF.k==='parla')sfera('riposo');res(v!==false);};PAR=fine;
  tm=setTimeout(()=>fine(true),2500+t.length*95);   /* su Android a volte la fine non viene segnalata */
  try{const u=new SpeechSynthesisUtterance(t),lin=o.lin||miaLin(),vz=VOCI.find(v=>v[0]===PREF.vz)||VOCI[0];u.lang=linCod(lin);u.pitch=vz[2];u.rate=vz[3];
-  const vv=(speechSynthesis.getVoices()||[]).filter(x=>x.lang&&x.lang.toLowerCase().startsWith(lin));if(vv.length)u.voice=vv[0];
+  const vv=vociTel(lin),vs=o.voce||vv.find(x=>x.name===PREF.vn)||vv[0];if(vs)u.voice=vs;
   u.onend=()=>fine(true);u.onerror=()=>fine(true);sfera('parla');speechSynthesis.speak(u);}catch(e){fine(false);}});}
 function leggi(t){if(PREF.voce&&!VS)parla(t);}
-
-/* ascolta UNA frase: finisce da sola dopo 1–2 secondi di silenzio (PREF.sil) */
-let ASC=null;
-function ascoltaFrase(o){o=o||{};return new Promise(res=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return res({t:'',err:'manca'});
- let txt='',chiuso=false,tS=null,tM=null,tX=null,r=null;const sil=(+PREF.sil||1.5)*1000;
- const fine=err=>{if(chiuso)return;chiuso=true;clearTimeout(tS);clearTimeout(tM);clearTimeout(tX);ASC=null;try{r.onresult=r.onend=r.onerror=null;r.stop();}catch(e){}micChiudi();suona('fine');res({t:txt.trim(),err:err||''});};
- tM=setTimeout(()=>fine(),o.max||9000);tX=setTimeout(()=>fine(),40000);
- try{r=new SR();r.lang=linCod(miaLin());r.interimResults=true;r.continuous=true;
-  r.onresult=ev=>{MICP=performance.now();txt=[...ev.results].map(x=>x[0].transcript).join(' ');o.su&&o.su(txt);clearTimeout(tS);clearTimeout(tM);tS=setTimeout(()=>fine(),sil);};
-  r.onerror=ev=>{const e=(ev&&ev.error)||'';if(e==='no-speech'||e==='aborted')return;if(e==='audio-capture')micGuasto();fine(e==='network'?'rete':e==='not-allowed'||e==='service-not-allowed'?'permesso':'');};
-  r.onend=()=>fine();
-  ASC={stop:()=>fine()};sfera('ascolta');suona('ascolta');micApri();r.start();}catch(e){fine('manca');}});}
 
 /* «sì» e «no» chiari, anche nella lingua della persona */
 const SIW={it:['si','ok','okay','va bene','confermo','conferma','confermato','esatto','giusto','certo','mandalo','manda','applica','fallo','perfetto'],ro:['da'],en:['yes','yeah','yep'],ar:['نعم','ايوه'],bn:['হ্যা','হ্যাঁ'],sq:['po'],uk:['так']};
@@ -865,15 +855,14 @@ function vsBlocca(s){try{navigator.wakeLock&&navigator.wakeLock.request('screen'
   ['play','pause','nexttrack','previoustrack'].forEach(k=>{try{navigator.mediaSession.setActionHandler(k,f);}catch(e){}});if(window.MediaMetadata)navigator.mediaSession.metadata=new MediaMetadata({title:'Capitano · tasca'});}catch(e){}}
 function vsLibera(s){try{s.wl&&s.wl.release();}catch(e){}if(s.au)try{s.au.pause();URL.revokeObjectURL(s.au.src);['play','pause','nexttrack','previoustrack'].forEach(k=>navigator.mediaSession.setActionHandler(k,null));}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(VS&&!document.hidden)vsBlocca(VS);});
-const srC=()=>!!(window.SpeechRecognition||window.webkitSpeechRecognition);
 function vsApri(modo){if(VS)return false;if(!srC()){toast('⚠ Su questo telefono il browser non ascolta la voce. Serve Chrome e un indirizzo https (o l\'app).');return false;}
  aspChiudi();apriSheet(null);VS={modo,fare:[],coda:[],vuoti:0,t0:Date.now(),st:'riposo',occ:false,muto:false};VO.className='on '+modo;const c=$('#sfV');c.style.width=c.style.height=ASP.zC+'px';
  $('#vcM').textContent=modo==='tasca'?'TASCA':'CHIAMATA';$('#vcT').textContent='';$('#vcU').textContent=$('#vcC').textContent='';$('#vcX').textContent=modo==='tasca'?'Tieni premuto per uscire':'📴 Chiudi';vsBlocca(VS);vsUI('riposo');return true;}
 async function tascaSu(){if(!vsApri('tasca'))return;suona('chiama');VS.occ=true;await vsDi('Modalità tasca accesa. Tieni premuto lo schermo per parlare.');if(VS){VS.occ=false;vsUI('riposo');vsCoda();}}
 function tascaTasto(){if(!VS||VS.modo!=='tasca')return;if(ASC)return ASC.stop();if(VS.occ)return zitto();tascaAscolta();}
 async function tascaAscolta(){VS.occ=true;vsUI('ascolta','','');const a=await ascoltaFrase({su:t=>vsUI(null,t)});if(!VS)return;
- if(a.err==='manca'||a.err==='permesso')return vsChiudi(a.err);
- if(!a.t){vsErr();await vsDi(a.err==='rete'?'Senza rete non riesco ad ascoltare.':'Non ho sentito niente.');if(VS){VS.occ=false;vsUI('riposo');}return;}
+ if(a.err&&a.err!=='network')return vsChiudi(a.err);
+ if(!a.t){vsErr();await vsDi(a.err==='network'?'Senza rete non riesco ad ascoltare.':'Non ho sentito niente.');if(VS){VS.occ=false;vsUI('riposo');}return;}
  await vsDialogo(a.t);}
 let VHP=null;
 VO.addEventListener('pointerdown',e=>{if(!VS||VS.modo!=='tasca')return;e.preventDefault();const x=!!e.target.closest('#vcX');clearTimeout(VHP);VO.classList.add(x?'esce':'preme');VHP=setTimeout(()=>{VO.classList.remove('esce','preme');if(VS)x?vsChiudi():tascaTasto();},x?1000:500);});
@@ -886,7 +875,7 @@ const chMin=()=>Math.max(.2,Math.min(30,+((DB.cfg||{}).chMin)||5));
 async function chiama(){if(!vsApri('chiamata'))return;const s=VS;s.min=chMin();suona('chiama');
  s.tk=setInterval(()=>{if(VS!==s)return clearInterval(s.tk);const sec=Math.floor((Date.now()-s.t0)/1000),resta=s.min*60-sec;$('#vcT').textContent=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')+' / '+s.min+':00';
   if(resta<=30&&!s.avv){s.avv=1;suona('attesa');$('#vcT').classList.add('poco');}if(resta<=0)vsChiudi('tempo');},500);
- s.occ=true;await vsDi('Dimmi.');if(VS!==s)return;s.occ=false;
+ s.occ=true;if(!chiave())cap('📞 Chiamata <b>senza chiave AI</b>: capisco solo le frasi semplici («8002 fatta», «cosa mi manca?»). La chiave si mette in ☰ → Impostazioni.');await vsDi(chiave()?'Dimmi.':'Dimmi. Senza chiave AI capisco solo le frasi semplici.');if(VS!==s)return;s.occ=false;
  while(VS===s){if(s.muto){await new Promise(r=>setTimeout(r,300));continue;}
   if(s.coda.length){await vsDi(s.coda.shift());continue;}
   vsUI('ascolta');const a=await ascoltaFrase({su:t=>vsUI(null,t),max:12000});if(VS!==s)return;if(s.muto)continue;
@@ -895,7 +884,7 @@ async function chiama(){if(!vsApri('chiamata'))return;const s=VS;s.min=chMin();s
   s.vuoti=0;if(/^(chiudi|ciao|basta|fine|a posto)( la chiamata| capitano| cosi)?$/.test(norm(a.t).replace(/[.,!?]/g,'').trim()))return vsChiudi();
   await vsDialogo(a.t);}}
 function vsChiudi(perche){const s=VS;if(!s)return;VS=null;clearInterval(s.tk);clearTimeout(VHP);zitto();ASC&&ASC.stop();vsLibera(s);VO.className='';$('#vcT').classList.remove('poco');sfera('riposo');suona('chiudi');
- const motivo={tempo:`Tempo finito (${s.min} min).`,rete:'Rete debole: ho chiuso. Puoi scrivere: i messaggi partono quando torna la rete.',permesso:'Il microfono non è permesso: controlla i permessi del sito.',manca:'Su questo telefono il browser non ascolta la voce.',silenzio:'Non sentivo più niente.'}[perche]||'';
+ const motivo={tempo:`Tempo finito (${s.min} min).`,network:'Rete debole: ho chiuso. Puoi scrivere: i messaggi partono quando torna la rete.',silenzio:'Non sentivo più niente.'}[perche]||micErr(perche);
  if(s.modo==='tasca'){if(motivo)cap('🎧 Tasca spenta. '+esc(motivo));else toast('🎧 Tasca spenta');return;}
  const sec=Math.round((Date.now()-s.t0)/1000);
  cap(`📴 <b>Chiamata finita</b> · ${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}${motivo?'. '+esc(motivo):''}${s.fare.length?'':' Niente da confermare.'}`,s.fare.length?{tipo:'riass',voci:s.fare.map(f=>f.tipo==='card'?{mid:f.mid}:{cmd:f.testo,dire:f.dire}),stato:'attesa'}:null);}
@@ -906,15 +895,104 @@ async function riassDecidi(m,ok){const c=m.card;for(const v of c.voci){if(v.mid)
  c.stato='chiuso';ridisegna(m);}
 
 /* ---- lingue: traduce il telefono di chi legge (con la SUA chiave AI); l'originale resta apribile ---- */
-async function traduci(testo,a){const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(PREF.modello||'gemini-flash-latest')}:generateContent?key=${encodeURIComponent(chiave())}`,{method:'POST',headers:{'Content-Type':'application/json'},
-  body:JSON.stringify({contents:[{parts:[{text:`Traduci in ${linNome(a)} (${a}) questo messaggio tra colleghi di cantiere. Non cambiare numeri e nomi. Scrivi solo la traduzione.\n\n${testo}`}]}],generationConfig:{temperature:0}})});
- if(!r.ok)throw new Error('AI '+r.status);const j=await r.json();return ((((j.candidates||[])[0]||{}).content||{}).parts||[]).map(p=>p.text||'').join('').trim();}
+async function traduci(testo,a){return gTesto(await gemini({contents:[{parts:[{text:`Traduci in ${linNome(a)} (${a}) questo messaggio tra colleghi di cantiere. Non cambiare numeri e nomi. Scrivi solo la traduzione.\n\n${testo}`}]}],generationConfig:{temperature:0}}));}
 function traduciMsg(m,aMano){if(!m||m.k!=='col'||m.tr||m.trK||!m.lin||m.lin===miaLin())return;if(!chiave()){if(aMano)toast('Per tradurre serve la tua chiave AI: ☰ → Impostazioni');return;}
  m.trK=1;traduci(m.testo,miaLin()).then(t=>{m.trK=0;if(t){m.tr=t;ridisegna(m);}}).catch(()=>{m.trK=0;if(aMano)toast('⚠ Traduzione non riuscita');});}
 
 /* ---- «ricorda la scelta del giorno»: se oggi hai già detto che lavoro fa una persona, non lo richiedo ---- */
 const GIO=()=>{const g=LS.get('cant-giorno',null);return g&&g.d===oggi()?g:{d:oggi(),s:{}};};
 const gioSet=(pid,lav)=>{const g=GIO();if(lav)g.s[pid]=lav;else delete g.s[pid];LS.set('cant-giorno',g);};
+
+/* ===== [O] ORECCHIO (v0.4.1): un solo modo di ascoltare, per 🎙, tasca e chiamata =====
+   - mai getUserMedia mentre si ascolta (su Android si bloccano a vicenda): il logo si muove con gli eventi del riconoscimento;
+   - a ogni pausa Android chiude l'ascolto: lo riapro da solo e unisco i pezzi;
+   - quando si ferma consegna anche il testo non ancora «definitivo»; alla fine abort() per lasciare libero il microfono;
+   - l'errore vero resta scritto (MLOG) e viene mostrato. */
+const pausa=ms=>new Promise(r=>setTimeout(r,ms));
+const MLOG=[];const mlog=k=>{if(MLOG[MLOG.length-1]!==k)MLOG.push(k);if(MLOG.length>40)MLOG.shift();};
+const MICERR={'not-allowed':'Microfono non permesso. Tocca il lucchetto vicino all\'indirizzo → Autorizzazioni → Microfono → Consenti.','service-not-allowed':'Il riconoscimento della voce di Google è spento o non permesso su questo telefono.','audio-capture':'Il microfono è occupato da un\'altra app, oppure non c\'è.','network':'Per capire le parole Chrome ha bisogno della rete: adesso non arriva.','language-not-supported':'Questa lingua non è disponibile per la voce su questo telefono.','bad-grammar':'Errore interno del riconoscimento.',manca:'Questo browser non ascolta la voce: serve Chrome su un indirizzo https.'};
+const MICGRAVI=new Set(['not-allowed','service-not-allowed','audio-capture','network','language-not-supported','bad-grammar','manca']);
+const micErr=e=>e?(MICERR[e]||'Errore del microfono')+' ['+e+']':'';
+const srC=()=>!!(window.SpeechRecognition||window.webkitSpeechRecognition);
+function orecchio(o){o=o||{};const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){mlog('manca');return {testo:()=>'',ferma:async()=>({t:'',err:'manca'}),chiudi(){}};}
+ let pezzi=[],cur='',r=null,ult=null,vivo=true,err='',giri=0,tR=null,attesa=null;
+ const testo=()=>pezzi.concat(cur?[cur]:[]).join(' ').replace(/\s+/g,' ').trim();
+ const molla=()=>{clearTimeout(tR);const x=r||ult;r=ult=null;if(x){try{x.onresult=x.onend=x.onerror=x.onaudiostart=x.onsoundstart=x.onspeechstart=null;x.abort();}catch(e){}}};
+ const parti=()=>{if(!vivo)return;try{const x=r=ult=new SR();x.lang=linCod(miaLin());x.interimResults=true;x.continuous=false;x.maxAlternatives=1;
+   x.onaudiostart=()=>{mlog('microfono aperto');MICP=performance.now();};x.onsoundstart=()=>{mlog('suono');MICP=performance.now();};x.onspeechstart=()=>{mlog('voce');MICP=performance.now();};
+   x.onresult=ev=>{mlog('parole');MICP=performance.now();cur=[...ev.results].map(q=>q[0].transcript).join(' ').trim();o.su&&o.su(testo());};
+   x.onerror=ev=>{const e=(ev&&ev.error)||'';mlog('errore '+e);if(e==='no-speech'||e==='aborted')return;err=e;if(MICGRAVI.has(e))vivo=false;};
+   x.onend=()=>{mlog('pausa');if(r===x)r=null;if(cur){pezzi.push(cur);cur='';}if(attesa)return attesa();if(!vivo){o.fine&&o.fine(err);return;}giri++;tR=setTimeout(parti,giri>60?800:120);};
+   mlog('parte');x.start();}catch(e){mlog('non parte');err=err||'manca';vivo=false;setTimeout(()=>o.fine&&o.fine(err),0);}};
+ parti();
+ return {testo,ferma:()=>new Promise(res=>{vivo=false;clearTimeout(tR);let tm=null;const fine=()=>{attesa=null;clearTimeout(tm);const t=testo();molla();mlog('chiuso');res({t,err:t?'':err});};
+   if(!r)return fine();attesa=fine;tm=setTimeout(fine,700);try{r.stop();}catch(e){fine();}}),
+  chiudi:()=>{vivo=false;attesa=null;molla();mlog('chiuso');}};}
+/* ascolta UNA frase: finisce da sola dopo PREF.sil secondi senza parole nuove */
+let ASC=null;
+function ascoltaFrase(o){o=o||{};return new Promise(res=>{if(!srC())return res({t:'',err:'manca'});
+ let chiuso=false,tS=null,tM=null,tX=null;const sil=(+PREF.sil||1.5)*1000;
+ const fine=async()=>{if(chiuso)return;chiuso=true;clearTimeout(tS);clearTimeout(tM);clearTimeout(tX);ASC=null;const a=await O.ferma();suona('fine');res(a);};
+ const O=orecchio({su:t=>{o.su&&o.su(t);clearTimeout(tS);clearTimeout(tM);tS=setTimeout(fine,sil);},fine:()=>fine()});
+ tM=setTimeout(fine,o.max||9000);tX=setTimeout(fine,40000);ASC={stop:fine};sfera('ascolta');suona('ascolta');});}
+/* «Sito desktop» di Chrome su un telefono: tenendo premuto si apre il menu del browser */
+const desk=()=>{const u=navigator.userAgent||'',d=navigator.userAgentData;return (navigator.maxTouchPoints||0)>1&&!/Android|Mobile|iPhone|iPad/.test(u)&&(/X11; Linux/.test(u)||(d&&d.mobile===false&&/Android/i.test(d.platform||'')));};
+async function provaMic(su){const R=[],SR=srC();R.push([SR?1:-1,SR?'Il browser sa ascoltare la voce':'Questo browser NON ascolta la voce: serve Chrome']);
+ R.push([window.isSecureContext?1:-1,window.isSecureContext?'Indirizzo sicuro (https)':'Indirizzo non sicuro: il microfono va solo da https']);
+ if(desk())R.push([0,'Sembra attivo «Sito desktop»: toglilo dal menu ⋮ di Chrome']);
+ try{const p=await navigator.permissions.query({name:'microphone'});R.push([p.state==='granted'?1:p.state==='denied'?-1:0,'Permesso del microfono: '+({granted:'dato',denied:'NEGATO',prompt:'da chiedere (te lo chiede adesso)'})[p.state]]);}catch(e){}
+ if(!SR||!window.isSecureContext)return R;
+ MLOG.length=0;const o=orecchio({su:t=>su&&su(t)});await pausa(provaMic.ms||6000);const a=await o.ferma();
+ R.push([a.t?1:a.err?-1:0,a.t?'Ho sentito: «'+a.t+'»':a.err?micErr(a.err):'In 6 secondi non ho sentito parole']);
+ R.push([0,'Passi: '+MLOG.join(' → ')]);return R;}
+
+/* ===== [G] GEMINI (v0.4.1): riprova da solo, modello di riserva, errori in italiano ===== */
+const GM1='gemini-flash-latest',GM2='gemini-flash-lite-latest';
+let GTEMPO=1,GULT=null;
+const gUrl=(m,k)=>`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent?key=${encodeURIComponent(k)}`;
+function aiErr(u){const s=u?u.st:0,tx=(u&&u.tx)||'';
+ if(!s)return 'Non arrivo a Google: controlla la rete.';
+ if([500,502,503,504].includes(s))return 'I server di Google adesso sono troppo pieni. Ho riprovato da solo, anche col modello di riserva. Riprova tra qualche minuto.';
+ if(s===429)return 'Hai finito le richieste gratis di questo minuto (o di oggi). Aspetta un po\' e riprova.';
+ if(s===404)return 'Questo modello non esiste più: scegline un altro in ☰ → Impostazioni → Modelli.';
+ if(s===400&&/API key/i.test(tx)||s===401||s===403)return 'La chiave AI non è valida o non è permessa: controllala in ☰ → Impostazioni.';
+ return 'Errore della AI (codice '+s+').';}
+/* o.solo = prova un modello solo, senza riprove · o.su(modello,tentativo) = avvisa mentre aspetta */
+async function gemini(body,o){o=o||{};const k=chiave();if(!k)throw new Error('Manca la chiave AI: mettila in ☰ → Impostazioni.');
+ const M=o.solo?[o.solo]:[PREF.modello||GM1];if(!o.solo){const ris=PREF.modello2||GM2;if(ris&&ris!=='no'&&ris!==M[0])M.push(ris);}
+ let ult=null;
+ for(let i=0;i<M.length;i++){const m=M[i],prove=o.solo?1:i?2:4;
+  for(let p=0;p<prove;p++){if(p){o.su&&o.su(m,p);await pausa([1000,3000,6000][p-1]*GTEMPO);}else if(i)o.su&&o.su(m,0);
+   let r;try{r=await fetch(gUrl(m,k),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});}catch(e){ult={st:0,m};continue;}
+   if(r.ok){GULT={m,t:Date.now(),riserva:i>0};return await r.json();}
+   ult={st:r.status,tx:(await r.text()).slice(0,300),m};
+   if(![0,500,502,503,504].includes(r.status))break;}
+  if(ult&&[400,401,403].includes(ult.st))break;}
+ throw Object.assign(new Error(aiErr(ult)),{ai:ult});}
+const gTesto=j=>((((j.candidates||[])[0]||{}).content||{}).parts||[]).map(p=>p.text||'').join('').trim();
+async function modelliLeggi(){const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200&key='+encodeURIComponent(chiave()));if(!r.ok)throw new Error(aiErr({st:r.status,tx:await r.text()}));
+ const L=((await r.json()).models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')&&/flash/.test(m.name)&&!/image|tts|audio|live|embedding|transcribe|translate|omni|banana|robotics|exp/.test(m.name)).map(m=>m.name.replace(/^models\//,''));
+ LS.set('cant-modelli',L);return L;}
+const modelli=()=>[...new Set([GM1,GM2].concat(LS.get('cant-modelli',[])).concat([PREF.modello,PREF.modello2].filter(x=>x&&x!=='no')))];
+
+/* ===== [N] RETE (v0.4.1): diario delle cadute e ripresa veloce ===== */
+const NLOG=[];const nlog=(k,x)=>{x=x==null?'':String(x);const u=NLOG[NLOG.length-1];if(u&&u.k===k&&u.x===x&&Date.now()-u.t<60000)return;NLOG.push({t:Date.now(),k,x});if(NLOG.length>40)NLOG.shift();};
+/* caduta: segno il motivo e riprovo presto (3 s, poi 6, 12… fino a 30). forza = c'è un canale chiuso da riaprire comunque */
+function giu(k,x,forza){nlog(k,x);if(ONLINE){ONLINE=false;stato();}if(forza)giu._f=1;if(giu._t)return;const n=giu._n=(giu._n||0)+1;
+ giu._t=setTimeout(()=>{giu._t=null;const f=giu._f;giu._f=0;if(navigator.onLine===false)return;if(f||!ONLINE)ascolta();},Math.min(30000,3000*Math.pow(2,n-1)));}
+window.addEventListener('online',()=>{nlog('il telefono ha di nuovo rete');if(radice())ascolta();});
+window.addEventListener('offline',()=>{nlog('il telefono ha perso la rete');ONLINE=false;stato();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden||!radice()||!CFG||!CFG.me)return;
+ const morti=ESS.some(e=>e.readyState===2),scade=conAuth()&&AUTH&&AUTH.exp<Date.now()+5*60000;if(!ONLINE||morti||scade||!ESS.length){nlog('app tornata davanti: ricollego',morti?'canale chiuso':scade?'accesso da rinnovare':'');ascolta();}else svuota();});
+async function percheRete(){const R=[],on=navigator.onLine;R.push([on?1:-1,on?'Il telefono dice: la rete c\'è':'Il telefono dice: nessuna rete']);
+ if(!radice()){R.push([0,'Nessun server impostato: l\'app lavora solo su questo telefono']);return R;}
+ R.push([1,'Server: '+String(CFG.url||'').replace(/^https:\/\//,'')]);
+ if(conAuth()){const m=AUTH&&AUTH.exp?Math.round((AUTH.exp-Date.now())/60000):null;R.push([m!=null&&m>2?1:0,m==null?'Accesso: non ancora fatto':m>0?`Accesso valido ancora ${m} minuti (si rinnova da solo)`:'Accesso scaduto: lo rinnovo adesso']);
+  try{const t0=Date.now();await authToken(m==null||m<3);R.push([1,'Rinnovo dell\'accesso: va ('+(Date.now()-t0)+' ms)']);}catch(e){R.push([-1,'Rinnovo dell\'accesso: NON va ('+(e.message||e)+')']);}}
+ try{const t0=Date.now(),r=await fb(radice()+'/'+fis('cfg')+'.json');R.push([r.ok?1:-1,r.ok?`Il server risponde (${Date.now()-t0} ms)`:`Il server risponde con errore ${r.status}${negato(r)?' (non permesso)':''}`]);}catch(e){R.push([-1,'Il server non risponde ('+(e.message||e)+')']);}
+ const ap=ESS.filter(e=>e.readyState===1).length;R.push([ESS.length&&ap===ESS.length?1:0,`Canali in ascolto: ${ap} aperti su ${ESS.length}`]);
+ R.push([CODA.length?0:1,CODA.length?CODA.length+' modifiche aspettano di partire':'Nessuna modifica in attesa']);
+ if(!NLOG.length)R.push([1,'Nessuna caduta da quando hai aperto l\'app']);else NLOG.slice(-8).reverse().forEach(x=>R.push([0,new Date(x.t).toLocaleTimeString('it-IT')+' · '+x.k+(x.x?' ('+x.x+')':'')]));return R;}
 
 /* ===== [C] CARTE NELLA CHAT (schede con bordo) e azioni dei tasti ===== */
 function riga(m){const tag=s=>esc(s).replace(/(@[\wÀ-ú]+)/g,'<b style="color:var(--ass)">$1</b>');
@@ -1114,7 +1192,7 @@ function strumento(n,a,testo){const d=DNA();
   if(n==='assegna'){if(!isCapo())return 'Rifiutato: solo il capo può assegnare.';const pid=trovaPers(a.persona||'');if(!pid)return 'Persona non trovata: '+a.persona;
    const f={};if(a.livello1)f.l1=a.livello1;if(a.livello2)f.l2=a.livello2;if(a.tipo)f.tipo=a.tipo;
    esegui({f:'ass',pid,lav:LAV(a.lavoro)?a.lavoro:null,unita:(a.unita||[]).filter(u=>U(u)).map(String),filtro:Object.keys(f).length?f:null,quante:a.quante||null},testo);return 'Scheda assegnazione mostrata (o domanda con i tasti).';}
-  if(n==='grafico'||n==='avanzamento'){const f=filtroAI(a),g=GRAF.some(x=>x[0]===a.grafico)?a.grafico:'ponti';cap('',{tipo:'g',g,f});const rows=righeF(f);return `Grafico «${g}» mostrato: ${rows.length} unità con questi filtri, avanzamento ${pct(rows,f.lav||null)}%.`;}
+  if(n==='grafico'||n==='avanzamento'){const f=filtroAI(a);if(!trovaLav(testo||'')){const mm=((ME()&&ME().mansioni)||[]).filter(LAV);if(mm.length===1)f.lav=mm[0];else delete f.lav;}const g=GRAF.some(x=>x[0]===a.grafico)?a.grafico:'ponti';cap('',{tipo:'g',g,f});const rows=righeF(f);return `Grafico «${g}» mostrato: ${rows.length} unità con questi filtri, avanzamento ${pct(rows,f.lav||null)}%.`;}
   if(n==='documento'){const f=filtroAI(a);cap('',{tipo:'doc',f});return 'Anteprima mostrata: '+righeF(f).length+' unità. La persona sceglie stile e a chi mandarla.';}
   if(n==='lavori'){if(!isCapo())return 'Rifiutato: solo il capo.';const x=lavDaAI(a);if(x.err)return 'Non fatto: '+x.err;esegui(x,testo);return 'Scheda «cosa cambia» mostrata: la persona conferma con Applica.';}
   if(n==='mie_unita'){const c=mie();cap('',c);return c.sub;}
@@ -1563,8 +1641,8 @@ async function docCondividi(F,C){const doc=docCrea(F,C),blob=await docPDF(doc);t
 async function stileDaFoto(file){const url=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(file);});
  const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url;}),k=Math.min(1,1100/Math.max(img.width,img.height)),cv=document.createElement('canvas');cv.width=Math.round(img.width*k);cv.height=Math.round(img.height*k);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
  const dati=cv.toDataURL('image/jpeg',.8).split(',')[1];
- const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(PREF.modello||'gemini-flash-latest')}:generateContent?key=${encodeURIComponent(chiave())}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{inline_data:{mime_type:'image/jpeg',data:dati}},{text:'Questa è la foto di un documento. Rispondi SOLO con JSON: {"colore":"#rrggbb del colore principale di titoli e intestazioni","intestazione":"scritta in alto, corta, o vuoto","scritte":"p se piccole, n se normali, g se grandi"}'}]}],generationConfig:{temperature:0}})});
- if(!r.ok)throw new Error(r.status);const j=await r.json(),t=(((j.candidates||[])[0]||{}).content||{}).parts||[],m=t.map(p=>p.text||'').join('').match(/\{[\s\S]*\}/);if(!m)throw new Error('risposta non leggibile');const o=JSON.parse(m[0]);
+ const j=await gemini({contents:[{parts:[{inline_data:{mime_type:'image/jpeg',data:dati}},{text:'Questa è la foto di un documento. Rispondi SOLO con JSON: {"colore":"#rrggbb del colore principale di titoli e intestazioni","intestazione":"scritta in alto, corta, o vuoto","scritte":"p se piccole, n se normali, g se grandi"}'}]}],generationConfig:{temperature:0}});
+ const t=(((j.candidates||[])[0]||{}).content||{}).parts||[],m=t.map(p=>p.text||'').join('').match(/\{[\s\S]*\}/);if(!m)throw new Error('risposta non leggibile');const o=JSON.parse(m[0]);
  return {col:/^#[0-9a-f]{6}$/i.test(o.colore||'')?o.colore.toLowerCase():'#8a1c2b',int:String(o.intestazione||'').slice(0,40),fs:['p','n','g'].includes(o.scritte)?o.scritte:'n'};}
 
 let DED=null,DEST=new Set(),DPAG=2;
@@ -1651,7 +1729,7 @@ let EDP=null;
 const b64u=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 function leggiCodice(c){c=String(c).trim().replace(/^.*CANT1:/,'');try{c=decodeURIComponent(c);}catch(e){}return JSON.parse(decodeURIComponent(escape(atob(c.replace(/-/g,'+').replace(/_/g,'/')))));}
 function invito(id){const o={u:CFG.url||'',p:CFG.prog,id,tk:invitoDi(id)||''};if(CFG.pk)o.pk=CFG.pk;if(CFG.api)o.api=CFG.api;return o;}
-const webApp=()=>((DB.cfg||{}).web||(/^https?:/.test(location.protocol)?location.href.split('#')[0].split('?')[0]:'')).trim();
+const webApp=()=>((DB.cfg||{}).web||(/^https?:/.test(location.protocol)?location.href.split('#')[0].split('?')[0].replace(/\/(index\.html)?$/,'/cantiere.html'):'')).trim();
 function mandaApp(id){const p=PERS()[id];if(!CFG.url)toast('⚠ Senza server l\'operaio non vedrà i dati: metti il server nelle impostazioni');const inj=JSON.stringify(invito(id)).replace(/</g,'\\u003c');
  const html=OWN.replace(/<script id="cant-inj">[\s\S]*?<\/script>/,()=>`<script id="cant-inj">window.__CANT_INJ=${inj};<\/script>`);
  const nome=`Cantiere-${(p.nome||'persona').split(' ')[0].replace(/[^\wÀ-ú]/g,'')}.html`;
@@ -1724,8 +1802,11 @@ SH.agg=()=>{const a=DB.agg||{},cm=chiaveMadre(),P=Object.entries(PERS()),sicuro=
  let h=`<div class="box"><b>Su questo telefono: versione ${esc(VER)}</b> <span class="mut">${window.__CANT_AGG?'(arrivata a distanza · il file è la '+esc(window.__CANT_BASE||'?')+')':'(quella del file)'}</span>
  <div class="mut" style="margin-top:4px">🔑 Chiave della madre: ${cm?'su questo telefono ✓ · impronta '+esc(impronta(cm)):CFG.pk?'non è su questo telefono (impronta '+esc(impronta(CFG.pk))+'): solo chi l\'ha creata può firmare':'non ancora creata'}</div>
  ${!cm&&!CFG.pk&&!(a.pk)?(sicuro?`<button class="big" data-ag="chiave">🔑 Crea la chiave della madre</button><div class="mut" style="margin-top:4px">Si fa una volta sola. La parte segreta resta su questo telefono: non va sul server e non finisce nei file.</div>`:'<div class="mut" style="color:var(--acc);margin-top:4px">⚠ Da qui non posso creare la chiave: apri l\'app dal suo indirizzo web (https).</div>'):''}${diversa?'<div class="mut" style="color:var(--ko)">⚠ La chiave di questo telefono non è quella che conoscono gli altri telefoni.</div>':''}</div>`;
+ if(!cm&&(CFG.pk||a.pk)&&isCapo())h+=`<div class="box warn"><b>🔑 La chiave madre non è su questo indirizzo.</b><div class="mut" style="margin-top:4px">Il telefono tiene le chiavi separate per ogni indirizzo (file, github.io…). Se l'avevi creata altrove è rimasta là. Scegli:</div>
+  <div class="lbl">1 · Usa la chiave di riserva (consigliato)</div><input id="rvP" type="password" placeholder="password del file di riserva"><div class="act"><button class="p" data-ag="risQui">📂 Scegli il file di riserva</button></div>
+  <div class="lbl">2 · Oppure</div><div class="act"><button data-ag="chiaveNuova" ${sicuro?'':'disabled'}>Crea una chiave nuova</button></div><div class="mut">Con una chiave nuova le versioni firmate con la vecchia non valgono più, e a chi ha già l'app va rimandato il link.</div></div>`;
  const quando=LS.get('cant-riserva',0);
- h+=`<details class="box" ${SH.agg._ris?'open':''} data-ris="1"><summary><h4>🔐 Chiave di riserva <small>${quando?'salvata il '+ora(quando):'<span style="color:var(--ko)">mai salvata</span>'} ▾</small></h4></summary><div class="mut">Un file protetto da una password tua. Serve se perdi o cambi telefono: ti ridà il ruolo di capo e la chiave per firmare gli aggiornamenti. Tienilo fuori da questo telefono: chiavetta, altro telefono o PC. Su Drive solo con una password lunga.</div>
+ h+=`<details class="box" ${SH.agg._ris?'open':''} data-ris="1"><summary><h4>🔐 Chiave di riserva <small>${quando?'salvata il '+ora(quando):'<span style="color:var(--ko)">mai salvata</span>'} ▾</small></h4></summary><div class="mut">Un file protetto da una password tua. Serve se perdi o cambi telefono: ti ridà il ruolo di capo e la chiave per firmare gli aggiornamenti. Tienilo fuori da questo telefono: chiavetta, altro telefono o PC; Drive solo con password lunga.</div>
  <div class="lbl">Password del file (almeno 8, ricordatela: non si può recuperare)</div><input id="rsP" type="password" placeholder="password"><button class="big2" data-ag="riserva" ${sicuro?'':'disabled'}>💾 Salva la chiave di riserva</button>${quando?'<div class="mut" style="margin-top:4px">Ogni file nuovo fa scadere quello di prima.</div>':''}</details>`;
  if(PAGG){const p=PAGG;h+=`<div class="box" style="border-color:rgba(var(--ln),.3)"><h4>📥 Versione ${esc(p.ver||'?')} <small>${p.kb} KB · ${esc(p.nome)}</small></h4>${p.err.map(x=>`<div class="rr" style="justify-content:flex-start"><span class="bdg r">✗</span><span style="font-size:13px">${esc(x)}</span></div>`).join('')}${p.ok.map(x=>`<div class="rr" style="justify-content:flex-start"><span class="bdg ${x[0]==='⚠'?'y':'g'}">${x[0]==='⚠'?'⚠':'✓'}</span><span style="font-size:13px">${esc(x.replace(/^⚠ /,''))}</span></div>`).join('')}
   ${p.err.length?'':`<div class="lbl">Cosa cambia (due parole, facoltativo)</div><input id="agN" placeholder="es. lavori modificabili e PDF" value="${esc(p.nota||'')}">
@@ -1733,7 +1814,7 @@ SH.agg=()=>{const a=DB.agg||{},cm=chiaveMadre(),P=Object.entries(PERS()),sicuro=
   <button class="big" data-ag="prova" ${cm&&ASOLO.size?'':'disabled style="opacity:.45"'}>🧪 Firma e prova su ${ASOLO.size} ${ASOLO.size===1?'telefono':'telefoni'}</button>${cm?'':'<div class="mut">Serve la chiave della madre.</div>'}`}
   <button class="big2" data-ag="via">Annulla</button>${AGGST?`<div class="mut" style="margin-top:6px">${esc(AGGST)}</div>`:''}</div>`;}
  else h+=`<button class="big" data-ag="carica">📥 Carica versione nuova (file cantiere.html)</button><div class="mut" style="margin-top:4px">È il file che ti prepara Claude. Prima lo provi su un telefono, poi lo mandi a tutti. Chat, chiave AI e scelte di ogni persona restano.</div>`;
- if(a.prova)h+=`<div class="box warn"><h4>🧪 In prova: ${esc(a.prova.ver)} <small>${ora(a.prova.t)}</small></h4><div class="mut">Su: ${(a.prova.solo||[]).map(id=>id===CFG.me?'📱 il mio telefono ('+esc(nomeP(id))+')':esc(nomeP(id))).join(', ')}${a.prova.nota?' · '+esc(a.prova.nota):''}</div><div class="act"><button class="p" data-ag="tutti">📣 Va bene: manda a tutti</button><button data-ag="noprova">✗ Togli la prova</button></div></div>`;
+ if(a.prova)h+=`<div class="box warn"><h4>🧪 In prova: ${esc(a.prova.ver)} <small>${ora(a.prova.t)}</small></h4><div class="mut">Su: ${(a.prova.solo||[]).map(id=>esc(nomeP(id))+(id===CFG.me?' (tu)':'')).join(', ')}${a.prova.nota?' · '+esc(a.prova.nota):''}</div><div class="act"><button class="p" data-ag="tutti">📣 Va bene: manda a tutti</button><button data-ag="noprova">✗ Togli la prova</button></div></div>`;
  if(a.cur)h+=`<div class="box ok"><h4>📣 Per tutti: ${a.cur.ver==='base'?'la versione del file':esc(a.cur.ver)} <small>${ora(a.cur.t)}</small></h4>${a.cur.nota?`<div class="mut">${esc(a.cur.nota)}</div>`:''}${a.cur.ver!=='base'?`<div class="act"><button data-ag="indietro">↩ Torna alla versione di prima (${a.prev&&a.prev.ver!=='base'?esc(a.prev.ver):'quella del file'})</button></div>`:''}</div>`;
  h+=`<div class="sec">Chi ha quale versione</div>${P.map(([id,p])=>{if(id===CFG.me)p=Object.assign({},p,{ver:VER});return `<div class="rr" style="border-bottom:1px solid rgba(var(--ln),.09);padding:7px 0"><span>${esc(p.nome)}${id===CFG.me?' <span class="mut">· questo telefono</span>':''}${p.aggKo?`<br><span class="mut" style="color:var(--acc)">⚠ ${esc(p.aggKo)}</span>`:''}</span><span class="bdg ${p.ver&&a.cur&&p.ver===a.cur.ver?'g':'b'}">${p.ver?'v'+esc(p.ver):'mai aperta'}</span></div>`;}).join('')}`;
  return ['🔄 Aggiornamenti dell\'app',h,()=>{$('#shC').onclick=async e=>{const s=e.target.closest('[data-as]');if(PAGG&&$('#agN'))PAGG.nota=$('#agN').value.trim();
@@ -1743,7 +1824,8 @@ SH.agg=()=>{const a=DB.agg||{},cm=chiaveMadre(),P=Object.entries(PERS()),sicuro=
   if(k==='riserva'){const pw=$('#rsP').value;if(pw.length<8)return toast('La password deve avere almeno 8 lettere o numeri');try{const t=await riservaCrea(pw),nome=`cantiere-riserva-${CFG.prog}.json`;
     try{const f=new File([t],nome,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:nome});}else scarica(nome,t,'application/json');}catch(err){scarica(nome,t,'application/json');}
     toast('🔐 File di riserva pronto: mettilo al sicuro');}catch(err){toast('⚠ '+(err.message||err));}SH.agg._ris=true;return disegnaSheet();}
-  if(k==='chiave'){try{const pk=await firmaCrea();CFG.pk=pk;salvaCFG();fai('Creata la chiave della madre per gli aggiornamenti',{'agg/pk':pk},{k:'agg'});toast('🔑 Chiave creata');}catch(err){toast('⚠ Non riesco a creare la chiave qui');}disegnaSheet();}
+  if(k==='risQui'){const pw=$('#rvP').value,f=$('#fIn');if(pw.length<1)return toast('Scrivi prima la password del file');f.value='';f.accept='.json,application/json';f.onchange=async()=>{const fl=f.files[0];if(!fl)return;toast('Controllo…');try{await riservaApri(await fl.text(),pw);toast('🔐 Chiave madre tornata su questo indirizzo');setTimeout(()=>location.reload(),900);}catch(err){toast('⚠ '+(err.message||err));}};f.click();return;}
+  if(k==='chiave'||(k==='chiaveNuova'&&confirm('Creare una chiave madre NUOVA? Le versioni firmate con la vecchia non varranno più.'))){try{const pk=await firmaCrea();CFG.pk=pk;salvaCFG();fai('Creata la chiave della madre per gli aggiornamenti',{'agg/pk':pk},{k:'agg'});toast('🔑 Chiave creata');}catch(err){toast('⚠ Non riesco a creare la chiave qui');}disegnaSheet();}
   if(k==='carica'){const f=$('#fIn');f.value='';f.accept='.html,text/html';f.onchange=async()=>{const fl=f.files[0];if(!fl)return;PAGG=aggLeggi(await fl.text(),fl.name);AGGST='';disegnaSheet();};f.click();}
   if(k==='via'){PAGG=null;AGGST='';disegnaSheet();}
   if(k==='prova'&&PAGG){AGGST='Firmo e carico…';disegnaSheet();try{const p=PAGG;await aggProva(p,[...ASOLO],p.nota);PAGG=null;AGGST='';toast('🧪 In prova');}catch(err){AGGST='⚠ '+(err.message||err);}disegnaSheet();}
@@ -1752,10 +1834,11 @@ SH.agg=()=>{const a=DB.agg||{},cm=chiaveMadre(),P=Object.entries(PERS()),sicuro=
   if(k==='indietro'&&confirm('Riportare tutti alla versione di prima?')){aggIndietro();disegnaSheet();}};}];};
 
 /* ---- impostazioni e amministratore ---- */
-let IMPV=false;
+let IMPV=false,IMPM=false;
 SH.imp=()=>['⚙️ Impostazioni',`<div class="sec">Capitano</div><div class="lbl">Carattere</div>${[['serio','🎩 Serio'],['normale','🙂 Normale'],['amico','😄 Amichevole'],['diretto','🔨 Diretto'],['maestro','🧑‍🏫 Paziente']].map(c=>`<button class="chip ${PREF.carattere===c[0]?'on':''}" data-car="${c[0]}">${c[1]}</button>`).join('')}
  <details ${IMPV?'open':''} data-iv="1" style="margin-top:6px"><summary class="it"><span class="t"><b>🗣 Voce, tasca e chiamata</b></span><span class="mut">▾</span></summary>
-  <div class="lbl">Voce</div>${VOCI.map(v=>`<button class="chip ${PREF.vz===v[0]?'on':''}" data-vz="${v[0]}">${v[1]}</button>`).join('')}<button class="chip" data-k="vprova">▶ Prova</button>
+  <div class="lbl">Voci italiane di questo telefono</div>${vociTel().length?vociTel().map((v,i)=>`<div class="rr"><span style="font-size:13px">${esc(v.name)}</span><span><button class="chip" data-vp="${i}">▶</button><button class="chip ${PREF.vn===v.name||(!vociTel().some(x=>x.name===PREF.vn)&&!i)?'on':''}" data-vn="${i}">Usa</button></span></div>`).join(''):'<div class="mut">Il telefono non mostra voci per questa lingua: uso quella di base.</div>'}
+  <div class="lbl">Tono</div>${VOCI.map(v=>`<button class="chip ${(VOCI.find(z=>z[0]===PREF.vz)||VOCI[0])[0]===v[0]?'on':''}" data-vz="${v[0]}">${v[1]}</button>`).join('')}<button class="chip" data-k="vprova">▶ Prova</button>
   <div class="it" style="border:0"><span class="t"><b>Leggi le risposte ad alta voce</b></span><button class="sw ${PREF.voce?'on':''}" data-sw="voce"></button></div>
   <div class="lbl">Fine frase dopo un silenzio di</div>${[1,1.5,2].map(n=>`<button class="chip ${+PREF.sil===n?'on':''}" data-sil="${n}">${String(n).replace('.',',')} s</button>`).join('')}
   <div class="it" style="border:0"><span class="t"><b>🌐 Traduci da solo i messaggi in altre lingue</b><span>con la tua chiave AI</span></span><button class="sw ${PREF.trad!==false?'on':''}" data-sw="trad"></button></div>
@@ -1764,16 +1847,24 @@ SH.imp=()=>['⚙️ Impostazioni',`<div class="sec">Capitano</div><div class="lb
   <div class="act"><button class="p" data-k="tasca">🎧 Accendi la modalità tasca</button></div></details>
  <div class="sec">🔑 La tua chiave AI (Gemini)</div><div class="mut">Resta solo su questo telefono. Senza chiave il Capitano capisce solo le frasi semplici e i tasti.</div>
  <input id="gk" type="password" placeholder="incolla la chiave" value="${chiave()?'••••••••':''}"><div class="act"><button class="p" data-k="salva">Salva</button>${chiave()?'<button data-k="prova">Prova</button><button data-k="togli">Togli</button>':''}</div>
+ ${chiave()?`<details ${IMPM?'open':''} data-im="1" style="margin-top:8px"><summary class="mut">Modelli ▾ · uso <b>${esc(PREF.modello||GM1)}</b></summary>${modelli().map(m=>`<div class="rr"><span style="font-size:12.5px;word-break:break-all">${esc(m)}</span><span style="white-space:nowrap"><button class="chip ${(PREF.modello||GM1)===m?'on':''}" data-mu="${esc(m)}">Usa</button><button class="chip ${(PREF.modello2||GM2)===m?'on':''}" data-mr="${esc(m)}">Riserva</button><button class="chip" data-mp="${esc(m)}">Prova</button></span></div>`).join('')}<div class="act"><button data-k="modelli">🔄 Leggi i modelli della mia chiave</button></div><div class="mut">Se Google è troppo pieno il Capitano riprova da solo (1, 3, 6 secondi) e poi passa al modello di riserva.</div></details>`:''}
  <details style="margin-top:10px"><summary class="mut">Come si fa una chiave (gratis)</summary><div class="mut" style="margin-top:6px">1. Apri <b>aistudio.google.com</b> col tuo account Google.<br>2. Tocca «Get API key» → «Create API key».<br>3. Copia la chiave e incollala qui sopra.</div></details>
- ${isCapo()?`<div class="sec">Server</div><div class="lbl">Indirizzo del database Firebase</div><input id="srv" value="${esc(CFG.url||'')}" placeholder="https://…firebaseio.com"><div class="mut">Cartella usata: /piattaforma/${esc(CFG.prog)}</div><div class="act"><button class="p" data-k="srv">Salva server</button></div><div class="mut">Protezione: ${conAuth()?'<b style="color:var(--gr)">accesa</b> (accesso per persona)':'<b style="color:var(--ko)">spenta</b> (server aperto)'}</div>${conAuth()?'':''}
+ <div class="sec">🛡 Server e sicurezza</div><div class="mut">${!radice()?'Nessun server: l\'app lavora solo su questo telefono.':'Server: <b>'+esc(String(CFG.url||'').replace(/^https:\/\//,''))+'</b><br>'+(ONLINE?'<span style="color:var(--gr)">● collegato</span>':'<span style="color:var(--acc)">● senza rete</span>')+' · protezione '+(conAuth()?'<b style="color:var(--gr)">accesa</b>':'<b style="color:var(--ko)">spenta</b>')}</div>
+ <div class="act"><button data-k="prot">🧪 Prova la protezione</button><button data-k="rete">🔍 Perché senza rete?</button><button data-k="mic">🧪 Prova microfono</button></div><div id="sicR"></div>
+ ${isCapo()?`<details style="margin-top:8px"><summary class="chip">Cambia server ▾</summary><div class="lbl">Indirizzo del database Firebase</div><input id="srv" value="${esc(CFG.url||'')}" placeholder="https://…firebaseio.com"><div class="mut">Cartella usata: /piattaforma/${esc(CFG.prog)}</div><div class="act"><button class="p" data-k="srv">Salva server</button></div></details>
  <details style="margin-top:8px"><summary class="chip">🚚 Passa a un server nuovo (protetto) ▾</summary><div class="mut" style="margin-top:6px">Incolla qui la configurazione del progetto Firebase nuovo (il blocco «firebaseConfig»). Porto di là progetto, persone e stili. I lavori fatti ripartono da zero. Poi rimandi il link a ogni persona.</div><textarea id="nCfg" rows="4" placeholder="const firebaseConfig = { apiKey: … databaseURL: … }"></textarea><div class="act"><button class="p" data-k="nuovo">🚚 Passa al server nuovo</button></div></details>
  <div class="sec">Indirizzo web dell'app</div><div class="mut">Se l'app sta su un indirizzo web (es. GitHub Pages) agli operai mandi solo un link.</div><input id="web" value="${esc((DB.cfg||{}).web||'')}" placeholder="${esc(webApp()||'https://…/cantiere.html')}"><div class="act"><button class="p" data-k="web">Salva indirizzo</button></div>`:''}
  ${ADMIN&&!conAuth()?`<div class="sec">Amministratore</div><div class="act"><button data-k="pw">Cambia password</button><button data-k="esci">Esci da amministratore</button></div>`:''}
- ${conAuth()?'<div class="sec">Protezione</div><div class="act"><button data-k="prot">🧪 Prova la protezione</button></div><div id="protR"></div>':''}${isCapo()?'<div class="act"><button data-k="regole">📋 Copia le regole per Firebase</button></div>':''}<div class="sec">Aspetto</div><div class="act"><button data-k="asp">◐ Tema, bagliore, sfera</button><button data-k="suoni">🔊 Suoni e vibrazione</button></div>
+ ${isCapo()?'<div class="act"><button data-k="regole">📋 Copia le regole per Firebase</button></div>':''}<div class="sec">Aspetto</div><div class="act"><button data-k="asp">◐ Tema, bagliore, sfera</button><button data-k="suoni">🔊 Suoni e vibrazione</button></div>
  <div class="sec">Questo telefono</div><div class="mut">Versione ${esc(VER)}${window.__CANT_AGG?' (arrivata a distanza)':''}</div><div class="act"><button data-k="pulisci">Pulisci la chat</button>${window.__CANT_AGG?'<button data-k="base">↩ Usa la versione del file</button>':''}<button data-k="reset" style="color:var(--ko)">Scollega</button></div>`,
  ()=>{$('#shC').onclick=async e=>{const c=e.target.closest('[data-car]'),s=e.target.closest('[data-sw]'),k=e.target.closest('[data-k]');
-  if(c){PREF.carattere=c.dataset.car;salvaPREF();disegnaSheet();}if(e.target.closest('[data-iv]>summary')){IMPV=!IMPV;return;}
+  if(c){PREF.carattere=c.dataset.car;salvaPREF();disegnaSheet();}if(e.target.closest('[data-iv]>summary')){IMPV=!IMPV;return;}if(e.target.closest('[data-im]>summary')){IMPM=!IMPM;return;}
+  const mu=e.target.closest('[data-mu]'),mr=e.target.closest('[data-mr]'),mp=e.target.closest('[data-mp]');
+  if(mu){PREF.modello=mu.dataset.mu;salvaPREF();return disegnaSheet();}
+  if(mr){PREF.modello2=(PREF.modello2||GM2)===mr.dataset.mr?'no':mr.dataset.mr;salvaPREF();return disegnaSheet();}
+  if(mp){const m=mp.dataset.mp,t0=Date.now();toast('Provo '+m+'…');try{await gemini({contents:[{parts:[{text:'Rispondi solo: ok'}]}]},{solo:m});toast('✓ '+m+' risponde ('+((Date.now()-t0)/1000).toFixed(1).replace('.',',')+' s)');}catch(err){toast('✗ '+m+': '+(err.message||err));}return;}
   if(s){const q=s.dataset.sw;PREF[q]=q==='trad'?PREF.trad===false:!PREF[q];salvaPREF();disegnaSheet();}
+  const vp=e.target.closest('[data-vp]'),vn=e.target.closest('[data-vn]');if(vp){parla('Ciao, sono il Capitano. Questa è la mia voce.',{voce:vociTel()[+vp.dataset.vp]});return;}if(vn){PREF.vn=(vociTel()[+vn.dataset.vn]||{}).name||'';salvaPREF();disegnaSheet();parla('Ciao, sono il Capitano.');return;}
   const vz=e.target.closest('[data-vz]'),sl=e.target.closest('[data-sil]'),cm=e.target.closest('[data-chm]');
   if(vz){PREF.vz=vz.dataset.vz;salvaPREF();disegnaSheet();parla('Ciao, sono il Capitano.');}
   if(sl){PREF.sil=+sl.dataset.sil;salvaPREF();disegnaSheet();}
@@ -1784,12 +1875,15 @@ SH.imp=()=>['⚙️ Impostazioni',`<div class="sec">Capitano</div><div class="lb
   if(a==='suoni'){apriSheet(null);ASPp.ap='suoni';aspApri();}
   if(a==='salva'){const v=$('#gk').value.trim();if(v&&!/^•+$/.test(v)){LS.set('cant-gem',v);toast('🔑 Chiave salvata solo qui');disegnaSheet();}}
   if(a==='togli'){localStorage.removeItem('cant-gem');disegnaSheet();}
-  if(a==='prova'){toast('Provo…');try{const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${PREF.modello||'gemini-flash-latest'}:generateContent?key=${encodeURIComponent(chiave())}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:'Rispondi solo: ok'}]}]})});toast(r.ok?'✓ La chiave funziona':'✗ La chiave non va ('+r.status+')');}catch(err){toast('✗ Nessuna rete');}}
+  if(a==='prova'){toast('Provo…');try{await gemini({contents:[{parts:[{text:'Rispondi solo: ok'}]}]});toast('✓ La chiave funziona'+(GULT&&GULT.riserva?' (ha risposto il modello di riserva)':''));}catch(err){toast('✗ '+(err.message||err));}}
+  if(a==='modelli'){toast('Leggo…');try{const L=await modelliLeggi();toast('✓ '+L.length+' modelli trovati');}catch(err){toast('✗ '+(err.message||err));}IMPM=true;disegnaSheet();}
+  if(a==='rete'){$('#sicR').innerHTML='<div class="mut">Controllo…</div>';const R=await percheRete();if($('#sicR'))$('#sicR').innerHTML=ctrlHTML(R).replace('<details class="ctrl"','<details open class="ctrl"').replace('🛡 Controllore','🔍 Rete');}
+  if(a==='mic'){$('#sicR').innerHTML='<div class="box"><b>🎙 Parla adesso, per 6 secondi…</b><div id="micV" class="mut" style="min-height:20px"></div></div>';const R=await provaMic(t=>{const e=$('#micV');if(e)e.textContent=t;});if($('#sicR'))$('#sicR').innerHTML=ctrlHTML(R).replace('<details class="ctrl"','<details open class="ctrl"').replace('🛡 Controllore','🎙 Microfono');}
   if(a==='srv'){CFG.url=$('#srv').value.trim();salvaCFG();const tutto={};for(const kk of ['dna','pers','adm','st','ass','rap','mat','lez','log','msg','agg','stili','cfg','inviti'])if(DB[kk])tutto[kk]=DB[kk];CODA=Object.keys(tutto).length?[tutto]:[];LS.set('cant-coda',CODA);ascolta();svuota();toast('Server salvato');}
   if(a==='asp'){apriSheet(null);aspApri();}
   if(a==='regole'){try{await navigator.clipboard.writeText(REGOLE);toast('📋 Regole copiate: incollale in Firebase → Realtime Database → Regole');}catch(err){scarica('regole-firebase.json',REGOLE,'application/json');}}
   if(a==='nuovo'){if(!confirm('Passare al server nuovo? I lavori fatti ripartono da zero.'))return;toast('Collego il server nuovo…');try{await serverNuovo($('#nCfg').value);apriSheet(null);disegnaTutto();benvenuto();cap('🚚 <b>Server nuovo collegato e protetto.</b> Ho portato progetto, persone e stili. Ora rimanda il link a ogni persona: quelli vecchi non valgono più.',{tipo:'apri',v:'persone',t:'👥 Manda i link'});}catch(err){toast('⚠ '+(err.message||err));}}
-  if(a==='prot'){$('#protR').innerHTML='<div class="mut">Provo…</div>';const R=await provaProtezione();$('#protR').innerHTML=ctrlHTML(R).replace('<details class="ctrl"','<details open class="ctrl"').replace('🛡 Controllore','🛡 Protezione');}
+  if(a==='prot'){$('#sicR').innerHTML='<div class="mut">Provo…</div>';const R=conAuth()?await provaProtezione():[[0,'Protezione spenta: questo server è aperto a chi conosce l\'indirizzo. Per proteggerlo: «Passa a un server nuovo (protetto)».']];$('#sicR').innerHTML=ctrlHTML(R).replace('<details class="ctrl"','<details open class="ctrl"').replace('🛡 Controllore','🛡 Protezione');}
   if(a==='web'){const v=$('#web').value.trim();if(v&&!/^https:\/\//.test(v))return toast('Deve iniziare con https://');fai('Indirizzo web dell\'app '+(v?'salvato':'tolto'),{'cfg/web':v||null},{k:'cfg'});toast('Salvato');disegnaSheet();}
   if(a==='pw'){const p=prompt('Nuova password amministratore (almeno 4)');if(p&&p.length>=4){scrivi({adm:{h:await sha(CFG.prog+'|'+p)}});toast('Password cambiata');}}
   if(a==='esci'){ADMIN=false;LS.set('cant-admin',false);apriSheet(null);stato();}
@@ -1810,7 +1904,7 @@ function avvio(){const S=$('#start');
  if(CFG&&CFG.me){S.style.display='none';return true;}
  S.style.display='block';const w=$('#stC');
  const pag={scelta:()=>`<canvas class="viva" width="240" height="240" style="width:84px;height:84px"></canvas><h2 style="margin:6px 0;letter-spacing:.14em">CAPITANO</h2><div class="mut">Una chat per tutto il cantiere.</div>
-  <button class="big" data-s="crea">👑 Sono il capo: creo il cantiere</button><button class="big2" data-s="cod">🔗 Ho un codice di accesso</button><button class="big2" data-s="ris">🔐 Ho la chiave di riserva</button>`,
+  <button class="big" data-s="crea">👑 Sono il capo: creo il cantiere</button><button class="big2" data-s="cod">🔗 Ho un codice di accesso</button><button class="big2" data-s="ris">🔐 Ho la chiave di riserva</button><div class="mut" style="margin-top:14px;font-size:12.5px">Usavi già l'app da un altro indirizzo o dal file? I tuoi dati di accesso sono rimasti là. Entra con la <b>chiave di riserva</b> (capo) o con il <b>tuo link</b> (operaio).</div>`,
   crea:()=>`<h3>👑 Nuovo cantiere</h3><div class="lbl">Nome breve del cantiere (es. C6322)</div><input id="sP" placeholder="C6322"><div class="lbl">Il tuo nome</div><input id="sN" placeholder="Nome e cognome">
   <div class="lbl">Password amministratore (almeno 4)</div><input id="sW" type="password"><div class="lbl">Server Firebase <span class="mut">(facoltativo: senza, l'app resta solo su questo telefono)</span></div><textarea id="sU" rows="3" placeholder="incolla il blocco «firebaseConfig» (server protetto) oppure solo l'indirizzo https://…"></textarea>
   <button class="big" data-s="vai">Crea</button><button class="big2" data-s="scelta">← Indietro</button>`,
@@ -1838,10 +1932,16 @@ async function parti(){setTimeout(aggOk,4000);try{if((location.protocol==='https
  if(conAuth()&&!await legami()){bloccato();return;}
  ascolta();if(!CH.length&&!PRIMO)benvenuto();setInterval(()=>{if(ONLINE)controllaAccesso();},15000);
  if(!radice()){PRIMO=false;if(VISTI==null){VISTI={};salvaV();}if(!CH.length)benvenuto();}}
-window.addEventListener('load',()=>{aspApplica();sferaParti();if(avvio())parti();});
+/* avvisi una volta al giorno: «Sito desktop», chiave madre che manca su questo indirizzo, chiave di riserva mai salvata da qui */
+function avvisi(){if(!CFG||!CFG.me||!ME())return;const g=oggi(),V=LS.get('cant-avvisi',{}),una=(k,f)=>{if(V[k]===g)return;V[k]=g;LS.set('cant-avvisi',V);f();};
+ if(desk())una('desk',()=>cap('⚠ Sembra attivo <b>«Sito desktop»</b>. Toglilo dal menu ⋮ di Chrome: così tenendo premuto 🎙 non si apre il menu del browser.'));
+ if(isCapo()){const pk=CFG.pk||(DB.agg||{}).pk,cm=chiaveMadre();
+  if(pk&&!cm)una('madre',()=>cap('🔑 <b>La chiave madre non è su questo indirizzo.</b> Se prima aprivi l\'app da un altro indirizzo o dal file, è rimasta là. Usa la chiave di riserva o creane una nuova.',{tipo:'apri',v:'agg',t:'🔑 Sistema la chiave'}));
+  else if(cm&&!LS.get('cant-riserva',0))una('ris',()=>cap('🔐 <b>Da questo indirizzo non hai ancora salvato la chiave di riserva.</b> Senza, se perdi il telefono perdi il ruolo di capo.',{tipo:'apri',v:'agg',t:'🔐 Salva la chiave di riserva'}));}}
+window.addEventListener('load',()=>{aspApplica();sferaParti();if(avvio())parti();setTimeout(avvisi,6000);});
 window.CANT={capisci,preparaAss,autoProva,controlla,leggiPacchetto,DB:()=>DB,CH:()=>CH,manda:t=>{T.value=t;manda();},VER,
  /* per le prove automatiche */ sha,sha256js,hex,enc,verifica,firmaFai,chiaveMadre,docCrea,docPDF,docCSV,docSVG,righeF,statoU,haGiro,lavDaFrase,linkPersona,apri:apriSheet,FG:()=>FG,cfg:()=>CFG,campi,aggLeggi,
- provaProtezione,sfera,sferaStato:()=>SF,suona,suoni:()=>SUL,toni:()=>SUn,vs:()=>VS&&{modo:VS.modo,st:VS.st,occ:VS.occ,fare:VS.fare.length,min:VS.min},tascaSu,tascaTasto,chiama,vsChiudi,parla,siNo,perVoce,cartaVoce,pref:()=>PREF,micLivello:()=>MICL,lavCol,asp:()=>ASP,uid:()=>mioUid(),capo:()=>isCapo(),riservaCrea};
+ provaProtezione,provaMic,percheRete,gemini,webApp,gTempo:x=>{GTEMPO=x;},gUlt:()=>GULT,nlog:()=>NLOG,mlog:()=>MLOG,avvisi,desk,online:()=>ONLINE,canali:()=>ESS.map(e=>e.readyState),ascoltaServer:()=>ascolta(),sfera,sferaStato:()=>SF,suona,suoni:()=>SUL,toni:()=>SUn,vs:()=>VS&&{modo:VS.modo,st:VS.st,occ:VS.occ,fare:VS.fare.length,min:VS.min},tascaSu,tascaTasto,chiama,vsChiudi,parla,siNo,perVoce,cartaVoce,pref:()=>PREF,micLivello:()=>MICL,lavCol,asp:()=>ASP,uid:()=>mioUid(),capo:()=>isCapo(),riservaCrea};
 
 /* regole di sicurezza da incollare in Firebase (le stesse del file regole-firebase.json) */
 const REGOLE="{\n \"rules\": {\n  \".read\": false,\n  \".write\": false,\n  \"piattaforma\": {\n   \"_file\": {\n    \"$c\": {\n     \"agg\": {\n      \".read\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/uid/'+auth.uid).exists()\",\n      \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/capi/'+auth.uid).exists()\"\n     },\n     \"und\": {\n      \".read\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/capi/'+auth.uid).exists()\",\n      \"$i\": {\n       \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/uid/'+auth.uid).exists()\"\n      }\n     },\n     \"doc\": {\n      \"$i\": {\n       \".read\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/uid/'+auth.uid).exists()\",\n       \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/uid/'+auth.uid).exists() && !data.exists()\"\n      }\n     },\n     \"dis\": {\n      \".read\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/uid/'+auth.uid).exists()\",\n      \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/capi/'+auth.uid).exists()\"\n     }\n    }\n   },\n   \"$c\": {\n    \"amm\": {\n     \".read\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/capi/'+auth.uid).exists()\",\n     \"capi\": {\n      \"$uid\": {\n       \".write\": \"auth!=null && (root.child('piattaforma/'+$c+'/amm/capi/'+auth.uid).exists() || ($uid===auth.uid && !root.child('piattaforma/'+$c+'/amm/capi').exists()) || ($uid===auth.uid && newData.isString() && root.child('piattaforma/'+$c+'/amm/rec/'+newData.val()).exists()))\"\n      }\n     },\n     \"uid\": {\n      \"$uid\": {\n       \".read\": \"auth!=null && $uid===auth.uid\",\n       \".write\": \"auth!=null && (root.child('piattaforma/'+$c+'/amm/capi/'+auth.uid).exists() || ($uid===auth.uid && newData.child('t').isString() && root.child('piattaforma/'+$c+'/amm/inviti/'+newData.child('t').val()).val()===newData.child('p').val()))\"\n      }\n     },\n     \"inviti\": {\n      \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/capi/'+auth.uid).exists()\"\n     },\n     \"rec\": {\n      \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/capi/'+auth.uid).exists()\"\n     },\n     \"adm\": {\n      \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/capi/'+auth.uid).exists()\"\n     }\n    },\n    \"pub\": {\n     \".read\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/uid/'+auth.uid).exists()\",\n     \"dna\": {\n      \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/capi/'+auth.uid).exists()\"\n     },\n     \"ass\": {\n      \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/capi/'+auth.uid).exists()\"\n     },\n     \"agg\": {\n      \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/capi/'+auth.uid).exists()\"\n     },\n     \"stili\": {\n      \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/capi/'+auth.uid).exists()\"\n     },\n     \"cfg\": {\n      \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/capi/'+auth.uid).exists()\"\n     },\n     \"pers\": {\n      \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/capi/'+auth.uid).exists()\",\n      \"$pid\": {\n       \"ver\": {\n        \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/uid/'+auth.uid+'/p').val()===$pid\"\n       },\n       \"aggKo\": {\n        \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/uid/'+auth.uid+'/p').val()===$pid\"\n       }\n      }\n     },\n     \"st\": {\n      \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/capi/'+auth.uid).exists()\",\n      \"$u\": {\n       \"$l\": {\n        \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/uid/'+auth.uid).exists() && newData.exists() && newData.child('chi').val()===root.child('piattaforma/'+$c+'/amm/uid/'+auth.uid+'/p').val() && newData.child('conf').val()===0 && (!data.exists() || data.child('conf').val()!==1)\"\n       }\n      }\n     },\n     \"mat\": {\n      \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/capi/'+auth.uid).exists()\",\n      \"$m\": {\n       \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/uid/'+auth.uid).exists() && !data.exists() && newData.child('chi').val()===root.child('piattaforma/'+$c+'/amm/uid/'+auth.uid+'/p').val()\"\n      }\n     },\n     \"lez\": {\n      \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/capi/'+auth.uid).exists()\",\n      \"$z\": {\n       \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/uid/'+auth.uid).exists() && !data.exists() && newData.child('da').val()===root.child('piattaforma/'+$c+'/amm/uid/'+auth.uid+'/p').val() && (newData.child('tipo').val()==='piccola' || newData.child('stato').val()==='proposta')\"\n      }\n     }\n    },\n    \"rap\": {\n     \".read\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/capi/'+auth.uid).exists()\",\n     \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/capi/'+auth.uid).exists()\",\n     \"$pid\": {\n      \".read\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/uid/'+auth.uid+'/p').val()===$pid\",\n      \"$r\": {\n       \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/uid/'+auth.uid+'/p').val()===$pid && !data.exists() && newData.child('stato').val()==='attesa'\"\n      }\n     }\n    },\n    \"msg\": {\n     \"$pid\": {\n      \".read\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/uid/'+auth.uid+'/p').val()===$pid\",\n      \"$m\": {\n       \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/uid/'+auth.uid).exists() && !data.exists() && newData.child('da').val()===root.child('piattaforma/'+$c+'/amm/uid/'+auth.uid+'/p').val()\"\n      }\n     }\n    },\n    \"log\": {\n     \".read\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/capi/'+auth.uid).exists()\",\n     \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/capi/'+auth.uid).exists()\",\n     \"$l\": {\n      \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/uid/'+auth.uid).exists() && !data.exists() && newData.child('chi').val()===root.child('piattaforma/'+$c+'/amm/uid/'+auth.uid+'/p').val()\"\n     }\n    }\n   }\n  }\n }\n}";
@@ -1849,7 +1949,7 @@ const REGOLE="{\n \"rules\": {\n  \".read\": false,\n  \".write\": false,\n  \"p
 <script id="cant-boot">
 /* GUSCIO: sceglie quale versione far partire (quella del file, o una più nuova firmata e già controllata).
    Dopo 2 avvii falliti torna da solo alla versione del file. Questo pezzo NON si aggiorna a distanza: tienilo piccolo. */
-(function(){var W=window,D=document,L=localStorage;W.__CANT_BASE='0.4.0';
+(function(){var W=window,D=document,L=localStorage;W.__CANT_BASE='0.4.1';
  var html='<!DOCTYPE html>\n'+D.documentElement.outerHTML,code=D.getElementById('cant-js').textContent,a=null,h=null;
  try{a=JSON.parse(L.getItem('cant-agg')||'null');h=L.getItem('cant-agg-html');}catch(e){}
  if(a&&h&&a.ver&&a.ver!==W.__CANT_BASE&&!a.off&&(a.ko||0)<2){try{
