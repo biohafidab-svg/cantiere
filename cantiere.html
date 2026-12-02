@@ -182,10 +182,10 @@ table.pv td{border-bottom-color:rgba(var(--ln),.08)}
    MAPPA DEL CODICE: cerca «===== [» per saltare da una parte all'altra
    ====================================================================== */
 const OWN=window.__CANT_HTML||('<!DOCTYPE html>\n'+document.documentElement.outerHTML); /* copia pulita per «manda app» (la prepara il guscio) */
-const VER='0.7.0';
+const VER='0.6.0';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){if(LS.fermo)return;try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
 const toast=t=>{if(/⚠|✗/.test(t))suona('errore');const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200);};
 const uid=(p='x')=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const oggi=()=>new Date().toISOString().slice(0,10);
@@ -327,9 +327,9 @@ async function manda(){const T=$('#t');const testo=T.value.trim();if(!testo)retu
  let x=capisci(testo);
  const tl=testo.match(/ · ([^·]+)$/);if(tl&&x){const lv=DNA().lavori.find(l=>norm(l.nome)===norm(tl[1].trim()));if(lv)x.lav=lv.id;}
  if(!x&&!chiave())x=capisciLargo(testo);
- if(x){reg(testo,'regole',x.f);const r=esegui(x,testo);return r;}
- if(chiave()){reg(testo,'ai');return chiediAI(testo);}
- reg(testo,'non capito');cap('Non ho capito. Prova con un tasto qui sotto, oppure metti la tua chiave AI nel menu per farmi capire frasi libere.',{tipo:'scegli',opz:suggerimenti().map(s=>[s,s])});}
+ if(x){const r=esegui(x,testo);return r;}
+ if(chiave()){return chiediAI(testo);}
+ cap('Non ho capito. Prova con un tasto qui sotto, oppure metti la tua chiave AI nel menu per farmi capire frasi libere.',{tipo:'scegli',opz:suggerimenti().map(s=>[s,s])});}
 
 /* ---------------- Capitano con AI (Gemini, chiave per persona) ---------------- */
 const chiave=()=>LS.get('cant-gem','');
@@ -353,8 +353,6 @@ function capisciPre(l){l=l.replace(/[.!?]+$/,'').trim();
  if(/^(modalita|inizia|iniziamo|apri|facciamo|siamo in|passa a|passa alla)?\s*(la\s+|una\s+)?riunione$/.test(l))return {f:'riu',on:true};
  if(DNA()&&/\b(quadro|situazione)\s+generale\b|^quadro$/.test(l)&&(RIU||!chiave()))return {f:'quadro'};
  if(RIU&&DNA()&&isCapo()&&/^(come va|come siamo|come siamo messi|a che punto siamo|situazione|quadro)\b/.test(l)&&l.split(' ').length<=5)return {f:'quadro'};
- {const pg=progTrova(l);if(pg)return {f:'prog',id:pg.id};}
- if(/^(i miei |che |quali )?(progetti|cantieri)( ho| aperti| ci sono)?$/.test(l))return {f:'progetti'};
  if(!chiave()&&/\b(crea|creiamo|creare|nuovo|nuova)\b.{0,24}\b(cantiere|progetto)\b/.test(l))return {f:'crea'};
  return null;}
 function eseguiPre(x,testo){
@@ -363,8 +361,6 @@ function eseguiPre(x,testo){
   if(RIU)return cap('🧭 <b>Modalità riunione.</b> Parlo del quadro generale, non delle singole '+uPlur().toLowerCase()+'. Per finire: «fine riunione».',DNA()?{tipo:'riu',q:quadro()}:null);
   return cap('Riunione finita. Il riepilogo è pronto in anteprima: scegli tu stile e a chi mandarlo.',DNA()?{tipo:'doc',f:{lav:null}}:null);}
  if(x.f==='quadro')return cap('',{tipo:'riu',q:quadro()});
- if(x.f==='prog'){const p=progLista().find(p=>p.id===x.id);cap('🔀 Passo a <b>«'+esc(p?p.nome:x.id)+'»</b>…');setTimeout(()=>progPassa(x.id),VS?1500:500);return true;}
- if(x.f==='progetti'){apriSheet('progetti');return true;}
  if(x.f==='crea'){if(!isCapo())return cap('Un cantiere nuovo lo crea il capo.');return cap('Per creare un cantiere parlando serve la chiave AI. Senza chiave si fa con la griglia.',{tipo:'apri',v:'crea',t:'🏗 Crea da zero'});}
  return undefined;}
 /* quadro generale per la riunione: tutti i numeri li calcola l'app */
@@ -389,7 +385,7 @@ function abilitaPer(testo){const d=DNA(),A=(d&&d.abilita)||[];if(!A.length)retur
  const su=A.filter(a=>!(a.parole||[]).length||a.parole.some(p=>p&&l.includes(norm(p)))),giu=A.filter(a=>!su.includes(a));
  return (su.map(a=>a.nome+': '+a.testo).join(' | ')||'nessuna caricata')+(giu.length?` (altre, si caricano quando servono: ${giu.map(a=>a.nome).join(', ')})`:'');}
 /* crea cantiere a dialogo: la AI passa solo quello che il capo ha detto; il resto lo fa `creaDNA`. Niente viene creato: si finisce nell'anteprima. */
-function crDaAI(a){const pre={nave:'nave',palazzo:'palazzo',drydock:'drydock',altro:'vuoto'}[a.tipo];let z=CRZ&&CRZ._ai?CRZ:crNuovo(pre||'vuoto');if(pre&&z.tipoCantiere!==CRPRE[pre].tipoCantiere)z=Object.assign(crNuovo(pre),{id:z.id,nome:z.nome});
+function crDaAI(a){const pre={nave:'nave',palazzo:'palazzo',altro:'vuoto'}[a.tipo];let z=CRZ&&CRZ._ai?CRZ:crNuovo(pre||'vuoto');if(pre&&z.tipoCantiere!==CRPRE[pre].tipoCantiere)z=Object.assign(crNuovo(pre),{id:z.id,nome:z.nome});
  const S=(k,v)=>{if(v!=null&&v!=='')z[k]=v;};S('nome',a.nome);if(a.sigla)z.id=String(a.sigla).replace(/[^\w-]/g,'').slice(0,20);if(!z.id&&z.nome)z.id=norm(z.nome).replace(/[^a-z0-9]/g,'').slice(0,12).toUpperCase();
  S('un',a.unita);S('unp',a.unita_plurale);
  [['l1','livello1'],['l2','livello2']].forEach(([k,p])=>['nome','sigla','plurale','valori'].forEach(f=>{const v=a[p+'_'+f];if(v!=null&&v!=='')z[k][f==='sigla'?'breve':f]=String(v);}));
@@ -404,7 +400,7 @@ function crDaAI(a){const pre={nave:'nave',palazzo:'palazzo',drydock:'drydock',al
  PEND={o,c,nome:'creato a dialogo'};cap(`🏗 <b>${esc(o.nome)}</b> · ${esc(riass)}`,{tipo:'crea'});
  return 'Bozza pronta, mostrata con due tasti (Anteprima e controllo / Griglia). NIENTE è stato creato: lo conferma la persona. '+riass+'. Scrivi una riga su cosa hai capito e chiedi se manca qualcosa.';}
 const TOOLCREA={name:'crea_cantiere',description:'Solo capo: prepara la BOZZA di un cantiere nuovo dalla descrizione a parole (livelli, quante unità, numeri, eccezioni, numeri saltati, pari/dispari). Passa SOLO quello che la persona ha detto. Se poi aggiunge o corregge, richiamalo con i soli cambi. Non crea niente: mostra l\'anteprima.',parameters:{type:'OBJECT',properties:{
- tipo:{type:'STRING',enum:['nave','palazzo','drydock','altro'],description:'drydock = lavori di modifica su una nave, solo in alcuni ponti e zone'},nome:{type:'STRING'},sigla:{type:'STRING',description:'nome corto senza spazi'},unita:{type:'STRING',description:'come si chiama una unità, es. Cabina'},unita_plurale:{type:'STRING'},
+ tipo:{type:'STRING',enum:['nave','palazzo','altro']},nome:{type:'STRING'},sigla:{type:'STRING',description:'nome corto senza spazi'},unita:{type:'STRING',description:'come si chiama una unità, es. Cabina'},unita_plurale:{type:'STRING'},
  livello1_nome:{type:'STRING'},livello1_sigla:{type:'STRING'},livello1_plurale:{type:'STRING'},livello1_valori:{type:'STRING',description:'es. «6-10» oppure «Nord=N, Sud=S»; l\'ordine conta per i numeri'},
  due_livelli:{type:'BOOLEAN'},livello2_nome:{type:'STRING'},livello2_sigla:{type:'STRING'},livello2_plurale:{type:'STRING'},livello2_valori:{type:'STRING'},
  per_casella:{type:'NUMBER',description:'quante unità in ogni incrocio livello1 × livello2'},eccezioni:{type:'ARRAY',items:{type:'OBJECT',properties:{livello1:{type:'STRING'},livello2:{type:'STRING'},quante:{type:'NUMBER',description:'0 = lì non c\'è niente'}},required:['livello1','quante']}},
@@ -422,14 +418,14 @@ let STORIA=[],AIX=0,AIW=null;
 async function chiediAI(testo){const k=chiave();const wait=cap('<span class="mut">● ● ●</span>'),gen=AIX;AIW=wait;sfera('pensa');
  STORIA.push({role:'user',parts:[{text:testo}]});STORIA=STORIA.slice(-12);
  try{for(let giro=0;giro<4;giro++){
-   const j=await gemini({systemInstruction:{parts:[{text:costituzione(testo)}]},contents:STORIA,tools:[{functionDeclarations:TOOLS[0].functionDeclarations.concat(isCapo()?[TOOLCREA]:[])}],generationConfig:{temperature:0.2,thinkingConfig:{thinkingLevel:'low'}}},{max:GMAX,su:(m,p)=>{wait.testo=`<span class="mut">● ● ● ${p?'Google è pieno: riprovo ('+p+' di 3)…':'provo il modello di riserva…'}</span>`;if(gen===AIX)ridisegna(wait);}});
+   const j=await gemini({systemInstruction:{parts:[{text:costituzione(testo)}]},contents:STORIA,tools:[{functionDeclarations:TOOLS[0].functionDeclarations.concat(isCapo()?[TOOLCREA]:[])}],generationConfig:{temperature:0.2}},{su:(m,p)=>{wait.testo=`<span class="mut">● ● ● ${p?'Google è pieno: riprovo ('+p+' di 3)…':'provo il modello di riserva…'}</span>`;if(gen===AIX)ridisegna(wait);}});
    if(gen!==AIX){STORIA=STORIA.filter((x,i)=>i<STORIA.length-1||x.role!=='user');return;}
    const parts=(j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[];STORIA.push({role:'model',parts});
    const calls=parts.filter(p=>p.functionCall);const txt=parts.filter(p=>p.text).map(p=>p.text).join('').trim();
-   if(!calls.length){togli(wait);sfera('riposo');if(txt){regR(txt);cap(colora(esc(txt).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>')));leggi(txt);}return;}
+   if(!calls.length){togli(wait);sfera('riposo');if(txt){cap(colora(esc(txt).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>')));leggi(txt);}return;}
    const resp=[];for(const c of calls){resp.push({functionResponse:{name:c.functionCall.name,response:{risultato:strumento(c.functionCall.name,c.functionCall.args||{},testo)}}});}
    STORIA.push({role:'user',parts:resp});}
-  togli(wait);sfera('riposo');}catch(e){if(gen!==AIX)return;togli(wait);sfera('riposo');STORIA=STORIA.filter((x,i)=>i<STORIA.length-1||x.role!=='user');regE(e);const x=DNA()?capisciLargo(testo):null;cap('⚠ '+esc(String(e.message||e).slice(0,220))+(x?' <span class="mut">Intanto ti rispondo con le regole dell\'app.</span>':' <span class="mut">I tasti e le frasi semplici funzionano lo stesso.</span>'));if(x)esegui(x,testo);}}
+  togli(wait);sfera('riposo');}catch(e){if(gen!==AIX)return;togli(wait);sfera('riposo');STORIA=STORIA.filter((x,i)=>i<STORIA.length-1||x.role!=='user');cap('⚠ '+esc(String(e.message||e).slice(0,220))+' <span class="mut">I tasti e le frasi semplici funzionano lo stesso.</span>');}}
 const togli=m=>{CH=CH.filter(x=>x!==m);const e=flow.querySelector(`[data-m="${m.id}"]`);if(e)e.remove();salvaCH();};
 
 /* ---------------- primo giorno: «prende confidenza» ---------------- */
@@ -1068,7 +1064,7 @@ async function provaMic(su){const R=[],SR=srC();R.push([SR?1:-1,SR?'Il browser s
 
 /* ===== [G] GEMINI (v0.4.1): riprova da solo, modello di riserva, errori in italiano ===== */
 const GM1='gemini-flash-latest',GM2='gemini-flash-lite-latest';
-let GTEMPO=1,GULT=null,GMAX=25000;const GPENS=LS.get('cant-pens',{});/* GPENS[modello]=0: questo modello non vuole «thinkingConfig» */
+let GTEMPO=1,GULT=null;
 const gUrl=(m,k)=>`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent?key=${encodeURIComponent(k)}`;
 function aiErr(u){const s=u?u.st:0,tx=(u&&u.tx)||'';
  if(!s)return 'Non arrivo a Google: controlla la rete.';
@@ -1080,18 +1076,12 @@ function aiErr(u){const s=u?u.st:0,tx=(u&&u.tx)||'';
 /* o.solo = prova un modello solo, senza riprove · o.su(modello,tentativo) = avvisa mentre aspetta */
 async function gemini(body,o){o=o||{};const k=chiave();if(!k)throw new Error('Manca la chiave AI: mettila in ☰ → Impostazioni.');
  const M=o.solo?[o.solo]:[PREF.modello||GM1];if(!o.solo){const ris=PREF.modello2||GM2;if(ris&&ris!=='no'&&ris!==M[0])M.push(ris);}
- if(navigator.onLine===false)throw Object.assign(new Error('Sei senza rete: la AI non può rispondere.'),{ai:{st:0},rete:1});
- let ult=null;const fine=o.max?Date.now()+o.max:0,tardi=()=>Object.assign(new Error('Google non ha risposto in '+Math.round(o.max/1000)+' secondi.'),{ai:ult,tempo:1});
- const pens=!!(body.generationConfig&&body.generationConfig.thinkingConfig),corpo=m=>{if(!pens||GPENS[m]!==0)return JSON.stringify(body);const g=Object.assign({},body.generationConfig);delete g.thinkingConfig;return JSON.stringify(Object.assign({},body,{generationConfig:g}));};
- const chiedi=async m=>{const ac=fine&&window.AbortController?new AbortController():null,t=ac?setTimeout(()=>ac.abort(),Math.max(50,fine-Date.now())):0;try{return await fetch(gUrl(m,k),{method:'POST',headers:{'Content-Type':'application/json'},body:corpo(m),signal:ac?ac.signal:undefined});}finally{clearTimeout(t);}};
+ let ult=null;
  for(let i=0;i<M.length;i++){const m=M[i],prove=o.solo?1:i?2:4;
   for(let p=0;p<prove;p++){if(p){o.su&&o.su(m,p);await pausa([1000,3000,6000][p-1]*GTEMPO);}else if(i)o.su&&o.su(m,0);
-   if(fine&&Date.now()>=fine)throw tardi();
-   let r;try{r=await chiedi(m);}catch(e){ult={st:0,m};if(fine&&Date.now()>=fine)throw tardi();continue;}
+   let r;try{r=await fetch(gUrl(m,k),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});}catch(e){ult={st:0,m};continue;}
    if(r.ok){GULT={m,t:Date.now(),riserva:i>0};return await r.json();}
    ult={st:r.status,tx:(await r.text()).slice(0,300),m};
-   /* il nome del campo «thinkingConfig» cambia tra i modelli: se il modello lo rifiuta, riprovo subito senza e me lo ricordo */
-   if(r.status===400&&pens&&GPENS[m]!==0&&!/API key/i.test(ult.tx)){GPENS[m]=0;LS.set('cant-pens',GPENS);p--;continue;}
    if(![0,500,502,503,504].includes(r.status))break;}
   if(ult&&[400,401,403].includes(ult.st))break;}
  throw Object.assign(new Error(aiErr(ult)),{ai:ult});}
@@ -1329,7 +1319,7 @@ const TOOLS=[{functionDeclarations:[
  {name:'materiale',description:'Aggiunge materiale da ordinare.',parameters:{type:'OBJECT',properties:{cosa:{type:'STRING'},quantita:{type:'NUMBER'},unita:{type:'STRING'}},required:['cosa','quantita']}},
  {name:'impara',description:'Salva una cosa imparata. tipo=piccola (parole, abitudini) o regola (regola di lavoro: va approvata dal capo).',parameters:{type:'OBJECT',properties:{testo:{type:'STRING'},tipo:{type:'STRING',enum:['piccola','regola']}},required:['testo','tipo']}}]}];
 function filtroAI(a){const f={};if(LAV(a.lavoro))f.lav=a.lavoro;if(a.livello1)f.l1=String(a.livello1).replace(/^\D+/,'')||a.livello1;if(a.livello2)f.l2=String(a.livello2).replace(/^\D+/,'')||a.livello2;if(a.tipo)f.tipo=a.tipo;if(a.operaio){const p=trovaPers(a.operaio);if(p)f.op=[p];}if(STATI[a.stato])f.st=[a.stato];return f;}
-function strumento(n,a,testo){const d=DNA();regS(n);
+function strumento(n,a,testo){const d=DNA();
  try{if(n==='crea_cantiere')return isCapo()?crDaAI(a||{}):'Solo il capo può creare un cantiere.';if(!d)return 'Non c\'è ancora un progetto: si può solo crearne uno.';
   if(n==='rapportino'){const righe=(a.righe||[]).filter(r=>U(r.unita)).map(r=>({u:String(r.unita),s:r.stato==='manca'?'manca':'fatta',nota:r.nota||''}));const sbagliate=(a.righe||[]).filter(r=>!U(r.unita)).map(r=>r.unita);
    if(!righe.length)return 'Nessuna unità valida: '+sbagliate.join(', ')+' non esistono nel progetto. Chiedi di ricontrollare i numeri.';
@@ -1842,11 +1832,11 @@ SH.doc=()=>{const d=DNA();if(!d)return ['📄 PDF e documenti','<span class="mut
 
 /* ===== [M] MENU ☰ E PANNELLI DELLA MADRE ===== */
 SH.menu=()=>{const me=ME();const d=DNA();const m=d?mie():null;const nMat=Object.values(DB.mat||{}).filter(x=>x.stato!=='ordinato'&&(isCapo()||x.chi===CFG.me)).length;
- let h=`<div class="sec">Io</div>${voce('progetti','🔀','Progetti',(()=>{const L=progLista(),a=L.find(p=>p.att);return (a?a.nome:CFG.prog)+(L.length>1?' · altri '+(L.length-1):'');})())}${voce('mansione','👷','La mia mansione',me?(me.mansioni||[]).filter(LAV).map(lavNome).join(', ')||'nessuna':'')}${d?voce('mie','🚪',uMie(),m.sub):''}${voce('mat','📦','Materiale da ordinare',nMat+' in lista')}${voce('tasca','🎧','Modalità tasca','telefono in tasca: parli e senti')}`;
+ let h=`<div class="sec">Io</div>${voce('mansione','👷','La mia mansione',me?(me.mansioni||[]).filter(LAV).map(lavNome).join(', ')||'nessuna':'')}${d?voce('mie','🚪',uMie(),m.sub):''}${voce('mat','📦','Materiale da ordinare',nMat+' in lista')}${voce('tasca','🎧','Modalità tasca','telefono in tasca: parli e senti')}`;
  if(d)h+=`<div class="sec">Cantiere</div>${voce('unita','🗂',uPlur()+' con i filtri','scegli, segna fatte'+(isCapo()?', assegna':''))}${voce('grafiche','📊','Grafiche','avanzamento, stati, mappa')}${voce('doc','📄','PDF e documenti','anteprima, stili, a chi mandarlo')}`;
  if(isCapo()){const nP=Object.keys(PERS()).length;const nZ=Object.values(DB.lez||{}).filter(z=>z.stato==='proposta').length,a=DB.agg||{};
   h+=`<div class="sec">Cervello madre</div>${voce('progetto','📦','Progetto',d?`${esc(d.nome)} · ${d.elenco.length} ${uPlur().toLowerCase()}`:'vuoto · importa')}${d?voce('lavori','🔧','Lavori e ordine',d.lavori.length+' lavori'):''}${voce('persone','👥','Persone e mansioni',nP+' persone')}${voce('lezioni','🧠','Cose imparate',nZ?nZ+' da approvare':'')}${voce('storico','↩','Storico e annulla','chi, quando, cosa c\'era prima')}${voce('agg','🔄','Aggiornamenti dell\'app',a.prova?'in prova: '+esc(a.prova.ver):a.cur&&a.cur.ver!=='base'?'per tutti: '+esc(a.cur.ver):'versione '+VER)}`;}
- h+=`<div class="sec">Impostazioni</div>${voce('imp','⚙️','Capitano, voce, chiave AI','')}${voce('registro','🧾','Registro per le correzioni',REG.length+' frasi'+(REG.some(x=>x.ko)?' · '+REG.filter(x=>x.ko).length+' 👎':''))}${ADMIN||conAuth()?'':voce('admin','🔑','Amministratore','password')}`;
+ h+=`<div class="sec">Impostazioni</div>${voce('imp','⚙️','Capitano, voce, chiave AI','')}${ADMIN||conAuth()?'':voce('admin','🔑','Amministratore','password')}`;
  h+=`<div class="mut" style="margin-top:18px;text-align:center">Cantiere v${VER}${window.__CANT_AGG?' · aggiornata':''}</div>`;return ['☰ Menu',h,()=>{$('#shC').onclick=e=>{const b=e.target.closest('[data-go]');if(!b)return;if(b.dataset.go==='tasca'){apriSheet(null);return tascaSu();}apriSheet(b.dataset.go);};}];};
 
 /* ---- progetto: importa / anteprima / esporta / versione prima ---- */
@@ -1879,7 +1869,6 @@ SH.progetto=()=>{const d=DNA();let h='';
    Niente parte da solo: il risultato passa dall'anteprima e controllo di «Progetto», come un file importato. */
 const CRPRE={nave:{tipoCantiere:'nave',un:'Cabina',unp:'Cabine',l1:{nome:'Ponte',breve:'DK',plurale:'Ponti',valori:'6-10'},l2on:true,l2:{nome:'Zona',breve:'MVZ',plurale:'Zone',valori:'1-4'},per:10,modello:'{1}{n}',cifre:3,primo:1,riparte:'l1',lati:true,pari:'DX',lavori:'Cablaggio\nFrutti\nCollaudo'},
  palazzo:{tipoCantiere:'palazzo',un:'Appartamento',unp:'Appartamenti',l1:{nome:'Palazzina',breve:'Pal',plurale:'Palazzine',valori:'A, B'},l2on:true,l2:{nome:'Piano',breve:'P',plurale:'Piani',valori:'0-3'},per:4,modello:'{1}{2}-{n}',cifre:2,primo:1,riparte:'cella',lati:false,pari:'DX',lavori:'Tubazioni\nSanitari\nCollaudo'},
- drydock:{tipoCantiere:'drydock',un:'Cabina',unp:'Cabine',l1:{nome:'Ponte',breve:'DK',plurale:'Ponti',valori:'7, 9'},l2on:true,l2:{nome:'Zona',breve:'MVZ',plurale:'Zone',valori:'2-3'},per:8,modello:'{1}{n}',cifre:3,primo:1,riparte:'l1',lati:true,pari:'DX',lavori:'Smontaggio\nCavi nuovi\nRimontaggio\nCollaudo',regole:['Lavoro di drydock: si lavora solo nei ponti e nelle zone in elenco, il resto non si tocca.','I disegni possono arrivare dopo: se un disegno manca dillo, non inventare.']},
  vuoto:{tipoCantiere:'cantiere',un:'Unità',unp:'Unità',l1:{nome:'Livello',breve:'L',plurale:'Livelli',valori:'1-3'},l2on:false,l2:{nome:'Zona',breve:'Z',plurale:'Zone',valori:'1-2'},per:5,modello:'{1}{n}',cifre:2,primo:1,riparte:'l1',lati:false,pari:'DX',lavori:'Lavoro'}};
 const crNuovo=k=>Object.assign({id:'',nome:'',ecc:{},tipo:'',catena:true,salta:[],togli:[]},clona(CRPRE[k||'nave']));
 let CRZ=null,CRAP='nomi',CRVD=-1;
@@ -1898,13 +1887,13 @@ function creaDNA(z){const V1=crValori(z.l1.valori),V2=z.l2on?crValori(z.l2.valor
  const liv=[{k:'l1',nome:z.l1.nome||'Livello 1',breve:z.l1.breve||'',plurale:z.l1.plurale||z.l1.nome||'Livelli'}];if(z.l2on)liv.push({k:'l2',nome:z.l2.nome||'Livello 2',breve:z.l2.breve||'',plurale:z.l2.plurale||z.l2.nome||'Livelli'});
  const us=new Set(),lav=[];for(const nome of String(z.lavori||'').split(/[\n,;]+/).map(x=>x.trim()).filter(Boolean).slice(0,30)){const id=crSlug(nome,us);lav.push({id,nome,dopo:z.catena&&lav.length?[lav[lav.length-1].id]:[],parole:[norm(nome)]});}
  const o={formato:'cantiere-progetto',versione:1,id:String(z.id||'').replace(/[^\w-]/g,'').slice(0,20),nome:z.nome||z.id||'',tipoCantiere:z.tipoCantiere||'cantiere',creato:oggi(),fonte:'creato da zero nella piattaforma',livelli:liv,unita:{nome:z.un||'Unità',plurale:z.unp||z.un||'Unità'},
-  elenco:el,tipi:z.tipo?[{k:z.tipo,n:el.length}]:[],lavori:lav,vocabolario:{},regole:(z.regole||[]).slice(),abilita:[],disegni:{},ricetta:Object.assign(clona(z),{ecc:Object.entries(z.ecc||{})})};delete o.ricetta._mio;delete o.ricetta._ai;Object.defineProperty(o,'_saltati',{value:saltati,enumerable:false});
+  elenco:el,tipi:z.tipo?[{k:z.tipo,n:el.length}]:[],lavori:lav,vocabolario:{},regole:[],abilita:[],disegni:{},ricetta:Object.assign(clona(z),{ecc:Object.entries(z.ecc||{})})};delete o.ricetta._mio;delete o.ricetta._ai;Object.defineProperty(o,'_saltati',{value:saltati,enumerable:false});
  if(z.lati)o.lati={SN:'sinistra',DX:'destra'};return o;}
 function crRiass(o,z){const V1=crValori(z.l1.valori),per={};for(const r of o.elenco)(per[r[1]]=per[r[1]]||[]).push(r[0]);return V1.map(a=>{const x=per[a.v]||[];return [((z.l1.breve||z.l1.nome)+' '+a.v).trim(),x.length,x.length?x[0]+(x.length>1?' … '+x[x.length-1]:''):'—'];});}
 SH.crea=()=>{if(!CRZ)CRZ=crNuovo(DNA()&&DNA().ricetta?null:'nave');if(DNA()&&DNA().ricetta&&!CRZ._mio){const r=clona(DNA().ricetta);r.ecc=Array.isArray(r.ecc)?Object.fromEntries(r.ecc):(r.ecc||{});r.salta=r.salta||[];r.togli=r.togli||[];CRZ=Object.assign(crNuovo('vuoto'),r,{_mio:1});}
  const z=CRZ,V1=crValori(z.l1.valori),V2=z.l2on?crValori(z.l2.valori):[{v:'',s:''}],o=creaDNA(z),c=controlla(o),inp=(k,v,ph,t)=>`<input data-cz="${k}" value="${esc(v==null?'':v)}" placeholder="${esc(ph||'')}" ${t||''}>`,
   sez=(k,t,sub,corpo)=>`<details class="box" data-ca="${k}" ${CRAP===k?'open':''}><summary><h4>${t} <small>${esc(sub)} ▾</small></h4></summary>${corpo}</details>`,ch=(on,a,t)=>`<button class="chip ${on?'on':''}" ${a}>${t}</button>`;
- let h=`<div class="mut">Parti da:</div>${ch(z.tipoCantiere==='nave','data-cpre="nave"','🚢 Nave')}${ch(z.tipoCantiere==='palazzo','data-cpre="palazzo"','🏢 Palazzo')}${ch(z.tipoCantiere==='drydock','data-cpre="drydock"','🛠 Drydock')}${ch(z.tipoCantiere==='cantiere','data-cpre="vuoto"','⬜ Altro')}`;
+ let h=`<div class="mut">Parti da:</div>${ch(z.tipoCantiere==='nave','data-cpre="nave"','🚢 Nave')}${ch(z.tipoCantiere==='palazzo','data-cpre="palazzo"','🏢 Palazzo')}${ch(z.tipoCantiere==='cantiere','data-cpre="vuoto"','⬜ Altro')}`;
  h+=sez('nomi','1 · Nomi',(z.nome||'senza nome')+' · '+z.unp,`<div class="lbl">Nome del progetto</div>${inp('nome',z.nome,'es. Palazzo via Roma')}<div class="lbl">Sigla corta (senza spazi)</div>${inp('id',z.id,'es. ROMA12')}
   <div class="lbl">Come si chiama una unità · al plurale</div><div class="act">${inp('un',z.un,'Cabina')}${inp('unp',z.unp,'Cabine')}</div>`);
  const livH=(k,L)=>`<div class="lbl">Nome · sigla · plurale</div><div class="act">${inp(k+'.nome',L.nome,'Ponte')}${inp(k+'.breve',L.breve,'DK','style="max-width:74px"')}${inp(k+'.plurale',L.plurale,'Ponti')}</div><div class="lbl">Quali (es. «6-10» oppure «Nord=N, Sud=S»)</div>${inp(k+'.valori',L.valori,'6-10')}`;
@@ -2005,72 +1994,6 @@ SH.dna=()=>{const d0=DNA();if(!d0)return ['🧬 Modifica il progetto','<div clas
    if(a==='via'){EDD=null;EDG={sel:{},num:'',campo:'tipo',val:''};EDN={};apriSheet(null);return;}
    if(a==='salva'){if(edSalva()){EDG={sel:{},num:'',campo:'tipo',val:''};EDN={};apriSheet(null);toast('💾 Progetto aggiornato (si può annullare dallo Storico)');}}};}];};
 
-/* ===== [P] PIÙ PROGETTI (v0.7.0): un progetto attivo alla volta; gli altri restano «parcheggiati» su questo telefono.
-   Ogni progetto è un cantiere suo sul server (/piattaforma/<sigla>/): le regole Firebase non cambiano e i dati non si mescolano. ===== */
-const PKEYS=['cant-cfg','cant-auth','cant-capo','cant-admin','cant-db','cant-coda','cant-chat','cant-visti','cant-giorno','cant-firma','cant-riserva','cant-file','cant-f','cant-fs','cant-doc','cant-riu','cant-avvisi'];
-const pKey=(id,k)=>'cant-p:'+id+':'+k;
-const progReg=()=>LS.get('cant-progetti',{});
-const pNorm=x=>norm(x).replace(/[^a-z0-9]/g,'');
-function progSegna(){if(!CFG||!CFG.me)return;const R=progReg(),d=DNA(),me=ME();R[CFG.prog]={nome:d?d.nome:CFG.prog,capo:!!isCapo(),chi:me?me.nome:'',t:Date.now()};LS.set('cant-progetti',R);}
-function progLista(){const R=progReg(),att=CFG&&CFG.me?CFG.prog:null,out=[];let camb=false;
- for(const [id,x] of Object.entries(R)){const qui=id===att,park=localStorage.getItem(pKey(id,'cant-cfg'))!=null;if(!qui&&!park){delete R[id];camb=true;continue;}
-  let coda=0;if(!qui)try{coda=(JSON.parse(localStorage.getItem(pKey(id,'cant-coda'))||'[]')||[]).length;}catch(e){}
-  out.push({id,nome:x.nome||id,capo:!!x.capo,chi:x.chi||'',att:qui,coda,t:x.t||0});}
- if(camb)LS.set('cant-progetti',R);return out.sort((a,b)=>(b.att-a.att)||a.nome.localeCompare(b.nome));}
-/* sposta le chiavi del progetto attivo nel parcheggio (prima tolgo, poi metto: così non serve il doppio dello spazio) */
-function progParcheggia(){if(!CFG||!CFG.me)return;const id=CFG.prog;for(const k of PKEYS){const v=localStorage.getItem(k);localStorage.removeItem(k);if(v==null)localStorage.removeItem(pKey(id,k));else localStorage.setItem(pKey(id,k),v);}}
-function progPrendi(id){for(const k of PKEYS){const v=localStorage.getItem(pKey(id,k));localStorage.removeItem(pKey(id,k));if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,v);}}
-function progRicarica(msg){LS.fermo=true;if(msg)try{sessionStorage.setItem('cant-passato',msg);}catch(e){}location.reload();}
-function progPassa(id){const x=progLista().find(p=>p.id===id);if(!x){toast('Progetto non trovato');return false;}if(x.att){toast('Sei già su «'+x.nome+'»');return false;}
- progSegna();LS.fermo=true;try{zitto();}catch(e){}progParcheggia();progPrendi(id);progRicarica('🔀 Ora sei su «'+x.nome+'»');return true;}
-/* apre la prima pagina per creare o collegare un altro progetto; quello di adesso resta parcheggiato */
-function progNuovo(){const nv={da:CFG.prog,url:CFG.url||'',api:CFG.api||'',auth:localStorage.getItem('cant-auth'),nome:(ME()||{}).nome||''};progSegna();LS.fermo=true;progParcheggia();localStorage.setItem('cant-nuovo',JSON.stringify(nv));progRicarica();}
-/* «passa al drydock», «torna a C6322», «vai sul palazzo» */
-function progTrova(l){const m=String(l).replace(/[.!?]+$/,'').trim().match(/^(?:passa|passiamo|vai|andiamo|cambia|torna|torniamo|apri)\s+(?:al|allo|alla|all|a|sul|sulla|su|il|la|lo|nel|in)?\s*(?:progetto|cantiere)?\s*(.+)$/);if(!m)return null;
- const q=pNorm(m[1]);if(q.length<2)return null;const L=progLista().filter(p=>!p.att);
- return L.find(p=>pNorm(p.id)===q||pNorm(p.nome)===q)||L.find(p=>{const n=pNorm(p.nome),i=pNorm(p.id);return n.includes(q)||i.includes(q)||(i.length>2&&q.includes(i));})||null;}
-/* persone di un progetto parcheggiato che qui non ci sono ancora (stesso nome = c'è già) */
-function progPersone(){const qui=new Set(Object.values(PERS()).map(p=>pNorm(p.nome))),out=[];
- for(const pr of progLista().filter(p=>!p.att&&p.capo)){let db=null;try{db=JSON.parse(localStorage.getItem(pKey(pr.id,'cant-db'))||'null');}catch(e){}if(!db||!db.pers)continue;
-  const ln=new Map(((db.dna||{}).lavori||[]).map(l=>[l.id,l.nome]));
-  for(const p of Object.values(db.pers)){const k=pNorm(p.nome);if(!k||qui.has(k))continue;qui.add(k);
-   const man=(p.mansioni||[]).map(m=>ln.get(m)).filter(Boolean),mie=DNA()?DNA().lavori.filter(l=>man.some(n=>norm(n)===norm(l.nome))).map(l=>l.id):[];
-   out.push({nome:p.nome,lingua:p.lingua||'it',da:pr.nome,manN:man,mansioni:mie});}}
- return out;}
-let PGS=null;
-SH.progetti=()=>{progSegna();const L=progLista(),altro=L.find(p=>!p.att);
- if(PGS){const P=progPersone();return ['👥 Prendi persone',`<div class="mut">Persone degli altri tuoi progetti che qui non ci sono. Tocca chi vuoi aggiungere. Le mansioni passano solo se qui c'è un lavoro con lo stesso nome. Ognuno riceve un link nuovo per questo progetto.</div>
-  ${P.length?P.map((p,i)=>`<button class="it" data-pgp="${i}"><span style="font-size:20px">${PGS.has(i)?'☑':'☐'}</span><span class="t"><b>${esc(p.nome)}</b><span>da ${esc(p.da)}${p.manN.length?' · '+esc(p.manN.join(', '))+(p.mansioni.length<p.manN.length?' (qui: '+(p.mansioni.map(lavNome).join(', ')||'nessuna')+')':''):''}</span></span></button>`).join(''):'<div class="box">Non c\'è nessuno da prendere.</div>'}
-  <button class="big" data-pgk="1">＋ Aggiungi ${PGS.size||''}</button><button class="big2" data-pgx="1">Annulla</button>`,
-  ()=>{$('#shC').onclick=e=>{let b;if(b=e.target.closest('[data-pgp]')){const i=+b.dataset.pgp;PGS.has(i)?PGS.delete(i):PGS.add(i);return disegnaSheet();}
-   if(e.target.closest('[data-pgx]')){PGS=null;return disegnaSheet();}
-   if(e.target.closest('[data-pgk]')){if(!PGS.size)return toast('Tocca almeno una persona');const up={},nomi=[];for(const i of PGS){const p=P[i];if(!p)continue;const id=uid('p');up['pers/'+id]={nome:p.nome,ruolo:'op',mansioni:p.mansioni,lingua:p.lingua};up['inviti/'+gettone()]=id;nomi.push(p.nome.split(' ')[0]);}
-    fai('Aggiunte '+nomi.length+' persone da un altro progetto: '+nomi.join(', '),up,{k:'pers'});PGS=null;toast('💾 Aggiunte: ora manda i link da 👥 Persone');return apriSheet('persone');}};}];}
- return ['🔀 Progetti',`<div class="mut">Lavori su un progetto alla volta. Gli altri restano su questo telefono e i dati non si mescolano.</div>
-  ${L.map(p=>`<button class="it" data-pg="${esc(p.id)}"><span style="font-size:20px">${p.att?'●':'○'}</span><span class="t"><b>${esc(p.nome)}</b><span>${esc(p.id)}${p.capo?' · capo':''}${p.att?' · sei qui':''}${p.coda?' · '+p.coda+' cose ancora da mandare':''}</span></span></button>`).join('')}
-  <button class="big2" data-pgn="1">＋ Aggiungi un altro progetto</button>${isCapo()&&L.some(p=>!p.att&&p.capo)?'<button class="big2" data-pgc="1">👥 Prendi persone da un altro progetto</button>':''}
-  ${altro?`<div class="mut" style="margin-top:6px">Anche a voce o scritto: «passa a ${esc(altro.nome)}».</div>`:'<div class="mut" style="margin-top:6px">Il capo crea un cantiere nuovo; un operaio apre il link dell\'altro cantiere: si aggiunge qui da solo.</div>'}`,
-  ()=>{$('#shC').onclick=e=>{const b=e.target.closest('[data-pg]');if(b)return progPassa(b.dataset.pg);if(e.target.closest('[data-pgc]')){PGS=new Set();return disegnaSheet();}
-   if(e.target.closest('[data-pgn]')&&confirm('Apro la prima pagina per creare o collegare un altro progetto.\nQuesto resta qui: ci torni con un tasto.'))progNuovo();};}];};
-/* ===== [RG] REGISTRO per le correzioni (v0.7.0): le ultime frasi, come sono state capite, gli errori. Resta sul telefono; si scarica in un file SENZA chiavi. ===== */
-let REG=LS.get('cant-reg',[]);const regSalva=()=>{REG=REG.slice(-200);LS.set('cant-reg',REG);};
-function reg(frase,come,f){REG.push({t:Date.now(),p:CFG?CFG.prog:'',v:VER,q:String(frase).slice(0,300),come,f:f||''});regSalva();}
-const regU=()=>REG[REG.length-1];
-function regS(n){const u=regU();if(u&&u.come==='ai'){(u.s=u.s||[]).push(n);regSalva();}}
-function regR(t){const u=regU();if(u&&u.come==='ai'){u.r=String(t).slice(0,200);regSalva();}}
-function regE(e){const u=regU();if(u){u.err=String((e&&e.message)||e).slice(0,200);regSalva();}}
-function regFile(){const d=DNA(),me=ME();return {formato:'cantiere-registro',fatto:new Date().toISOString(),versione:VER,aDistanza:window.__CANT_AGG||null,progetto:CFG?CFG.prog:'',ruolo:isCapo()?'capo':'operaio',lingua:me?me.lingua||'it':'',
-  cantiere:d?{tipo:d.tipoCantiere,livelli:d.livelli.map(l=>l.nome),unita:d.unita,lavori:d.lavori.map(l=>({id:l.id,nome:l.nome,parole:l.parole||[]})),quante:d.elenco.length,esempio:d.elenco.slice(0,3).map(r=>r[0])}:null,
-  ai:{chiave:chiave()?'sì':'no',modello:PREF.modello||GM1,riserva:PREF.modello2||GM2,ultimo:GULT,senzaThinking:Object.keys(GPENS)},rete:NLOG.slice(-20),microfono:MLOG.slice(-20),telefono:navigator.userAgent,
-  nota:'Niente chiavi qui dentro. Le frasi sono quelle scritte o dette: controlla che non ci siano cose private prima di mandarlo.',frasi:REG.slice()};}
-SH.registro=()=>{const L=REG.slice().reverse(),ora=t=>new Date(t).toLocaleString('it-IT',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'}),giu=REG.filter(x=>x.ko).length;
- return ['🧾 Registro per le correzioni',`<div class="mut">Le ultime ${REG.length} frasi e come le ho capite. Tocca 👎 dove ho sbagliato, poi scarica il file e dallo a chi sistema l'app. Dentro non ci sono chiavi.</div>
-  <button class="big" data-rgf="1">📤 Scarica il registro${giu?' ('+giu+' 👎)':''}</button>
-  ${L.length?L.map((x,i)=>`<div class="it" style="align-items:flex-start"><span class="t"><b>${esc(x.q)}</b><span>${ora(x.t)} · ${esc(x.p)} · ${x.come==='ai'?'AI'+(x.s?' → '+esc(x.s.join(', ')):''):esc(x.come)+(x.f?' → '+esc(x.f):'')}${x.err?' · ⚠ '+esc(x.err):''}${x.r?'<br>«'+esc(x.r)+'»':''}${x.nota?'<br>✎ '+esc(x.nota):''}</span></span><button class="chip ${x.ko?'on':''}" data-rg="${REG.length-1-i}">👎</button></div>`).join(''):'<div class="box">Ancora niente: scrivi o di\' qualcosa al Capitano.</div>'}
-  ${L.length?'<button class="big2" data-rgx="1" style="color:var(--ko)">🗑 Svuota il registro</button>':''}`,
-  ()=>{$('#shC').onclick=e=>{const b=e.target.closest('[data-rg]');if(b){const x=REG[+b.dataset.rg];if(!x)return;x.ko=!x.ko;if(x.ko){const n=prompt('Cosa doveva fare? (puoi lasciare vuoto)',x.nota||'');if(n!=null)x.nota=n.trim().slice(0,200);}regSalva();return disegnaSheet();}
-   if(e.target.closest('[data-rgf]'))return scarica('cantiere-registro-'+(CFG?CFG.prog:'')+'-'+oggi()+'.json',JSON.stringify(regFile(),null,1),'application/json');
-   if(e.target.closest('[data-rgx]')&&confirm('Svuotare il registro su questo telefono?')){REG=[];regSalva();disegnaSheet();}};}];};
 /* ---- persone ---- */
 let EDP=null;
 const b64u=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
@@ -2248,9 +2171,7 @@ SH.imp=()=>['⚙️ Impostazioni',`<div class="sec">Capitano</div><div class="lb
 function avvio(){const S=$('#start');
  /* link personale: …/cantiere.html#CANT1:… (lo manda il capo) */
  const hh=(location.hash||'').match(/CANT1:([\w\-+\/=%]+)/);
- if(hh){try{const j=leggiCodice(hh[1]);{const qui=CFG&&CFG.me,parc=localStorage.getItem(pKey(j.p,'cant-cfg'))!=null;
-   if((qui&&CFG.prog!==j.p)||(!qui&&parc)){if(qui)progSegna();LS.fermo=true;if(qui)progParcheggia();if(parc)progPrendi(j.p);location.reload();return false;}}
-   const altro=CFG&&CFG.me&&(CFG.me!==j.id||CFG.prog!==j.p||(j.u&&CFG.url!==j.u));
+ if(hh){try{const j=leggiCodice(hh[1]);const altro=CFG&&CFG.me&&(CFG.me!==j.id||CFG.prog!==j.p||(j.u&&CFG.url!==j.u));
    if(!altro||confirm('Questo link è per un\'altra persona o un altro cantiere. Vuoi usare questo telefono con il link nuovo?')){
     if(!CFG||altro||CFG.tk!==j.tk){if(altro){['cant-db','cant-coda','cant-chat','cant-visti','cant-admin','cant-file','cant-capo'].forEach(x=>localStorage.removeItem(x));DB={};CODA=[];CH=[];VISTI=null;PRIMO=true;ADMIN=false;CAPOF=false;}
      CFG={url:j.u,prog:j.p,me:j.id,tk:j.tk,api:j.api||'',pk:j.pk||(CFG&&!altro&&CFG.pk)||null};salvaCFG();}
@@ -2258,34 +2179,32 @@ function avvio(){const S=$('#start');
    history.replaceState(null,'',location.pathname+location.search);}catch(e){toast('Link non valido');}}
  if(CFG&&CFG.me){S.style.display='none';return true;}
  S.style.display='block';const w=$('#stC');
- const pag={scelta:()=>`<canvas class="viva" width="240" height="240" style="width:84px;height:84px"></canvas><h2 style="margin:6px 0;letter-spacing:.14em">CAPITANO</h2><div class="mut">Una chat per tutto il cantiere.</div>${progLista().map(p=>`<button class="big" data-s="torna" data-id="${esc(p.id)}">↩ Torna a «${esc(p.nome)}»</button>`).join('')}
-  <button class="${progLista().length?'big2':'big'}" data-s="crea">👑 Sono il capo: creo il cantiere</button><button class="big2" data-s="cod">🔗 Ho un codice di accesso</button><button class="big2" data-s="ris">🔐 Ho la chiave di riserva</button><div class="mut" style="margin-top:14px;font-size:12.5px">Usavi già l'app da un altro indirizzo o dal file? I tuoi dati di accesso sono rimasti là. Entra con la <b>chiave di riserva</b> (capo) o con il <b>tuo link</b> (operaio).</div>`,
-  crea:()=>`<h3>👑 Nuovo cantiere</h3><div class="lbl">Nome breve del cantiere (es. C6322)</div><input id="sP" placeholder="C6322"><div class="lbl">Il tuo nome</div><input id="sN" placeholder="Nome e cognome" value="${esc((LS.get('cant-nuovo',null)||{}).nome||'')}">
-  <div class="lbl">Password amministratore (almeno 4)</div><input id="sW" type="password"><div class="lbl">Server Firebase <span class="mut">(facoltativo: senza, l'app resta solo su questo telefono)</span></div><textarea id="sU" rows="3" placeholder="${(LS.get('cant-nuovo',null)||{}).url?'lascia vuoto: stesso server di «'+esc(LS.get('cant-nuovo',{}).da)+'»':'incolla il blocco «firebaseConfig» (server protetto) oppure solo l\'indirizzo https://…'}"></textarea>
+ const pag={scelta:()=>`<canvas class="viva" width="240" height="240" style="width:84px;height:84px"></canvas><h2 style="margin:6px 0;letter-spacing:.14em">CAPITANO</h2><div class="mut">Una chat per tutto il cantiere.</div>
+  <button class="big" data-s="crea">👑 Sono il capo: creo il cantiere</button><button class="big2" data-s="cod">🔗 Ho un codice di accesso</button><button class="big2" data-s="ris">🔐 Ho la chiave di riserva</button><div class="mut" style="margin-top:14px;font-size:12.5px">Usavi già l'app da un altro indirizzo o dal file? I tuoi dati di accesso sono rimasti là. Entra con la <b>chiave di riserva</b> (capo) o con il <b>tuo link</b> (operaio).</div>`,
+  crea:()=>`<h3>👑 Nuovo cantiere</h3><div class="lbl">Nome breve del cantiere (es. C6322)</div><input id="sP" placeholder="C6322"><div class="lbl">Il tuo nome</div><input id="sN" placeholder="Nome e cognome">
+  <div class="lbl">Password amministratore (almeno 4)</div><input id="sW" type="password"><div class="lbl">Server Firebase <span class="mut">(facoltativo: senza, l'app resta solo su questo telefono)</span></div><textarea id="sU" rows="3" placeholder="incolla il blocco «firebaseConfig» (server protetto) oppure solo l'indirizzo https://…"></textarea>
   <button class="big" data-s="vai">Crea</button><button class="big2" data-s="scelta">← Indietro</button>`,
   cod:()=>`<h3>🔗 Codice di accesso</h3><div class="mut">Te lo manda il capo.</div><textarea id="sC" rows="4" placeholder="CANT1:…" style="margin-top:10px"></textarea><button class="big" data-s="entra">Entra</button><button class="big2" data-s="scelta">← Indietro</button>`,
   ris:()=>`<h3>🔐 Chiave di riserva</h3><div class="mut">Scegli il file «cantiere-riserva-….json» e scrivi la sua password. Torni capo su questo telefono e puoi di nuovo firmare gli aggiornamenti. Il telefono vecchio perde l'accesso.</div><button class="big2" data-s="risF">📂 Scegli il file <span id="risN"></span></button><div class="lbl">Password del file</div><input id="risP" type="password"><button class="big" data-s="risOk">Entra come capo</button><button class="big2" data-s="scelta">← Indietro</button>`};
  let cur='scelta',risT='';const go=k=>{cur=k;w.innerHTML=pag[k]();};go('scelta');
  w.onclick=async e=>{const b=e.target.closest('[data-s]');if(!b)return;const k=b.dataset.s;
   if(pag[k])return go(k);
-  if(k==='vai'){const p=$('#sP').value.trim().replace(/[^\w-]/g,''),n=$('#sN').value.trim(),pw=$('#sW').value,nv=LS.get('cant-nuovo',null);let c=leggiConfig($('#sU').value);
-   if(!p||!n||pw.length<4)return toast('Compila nome cantiere, nome e password (almeno 4)');if(progReg()[p]&&localStorage.getItem(pKey(p,'cant-cfg'))!=null)return toast('Hai già un progetto con questa sigla: scegline un\'altra');
-   if(nv&&nv.url&&!$('#sU').value.trim()){c={url:nv.url,api:nv.api};if(nv.auth)try{localStorage.setItem('cant-auth',nv.auth);AUTH=JSON.parse(nv.auth);}catch(e){}}if(p==='_file')return toast('Scegli un altro nome');
+  if(k==='vai'){const p=$('#sP').value.trim().replace(/[^\w-]/g,''),n=$('#sN').value.trim(),pw=$('#sW').value,c=leggiConfig($('#sU').value);
+   if(!p||!n||pw.length<4)return toast('Compila nome cantiere, nome e password (almeno 4)');if(p==='_file')return toast('Scegli un altro nome');
    const id=uid('p');CFG={url:c.url,prog:p,me:id,api:c.api};ADMIN=true;DB={};let es='';
    try{es=await cantiereCrea();}catch(err){CFG=null;return toast('⚠ Non riesco a collegare il server: '+(err.message||err));}
    if(es&&es!=='esiste'){CFG=null;return toast('⚠ '+es);}
    salvaCFG();LS.set('cant-admin',!es);if(es==='esiste'){toast('Il cantiere esiste già: entra con la password dal menu');ADMIN=false;}
    const upd={['pers/'+id]:{nome:n,ruolo:'capo',mansioni:[],lingua:'it'}};if(!es)upd.adm={h:await sha(p+'|'+pw)};
-   localStorage.removeItem('cant-nuovo');scrivi(upd);S.style.display='none';parti();}
-  if(k==='torna'){LS.fermo=true;localStorage.removeItem('cant-nuovo');progPrendi(b.dataset.id);return location.reload();}
-  if(k==='entra'){try{const j=leggiCodice($('#sC').value);if(localStorage.getItem(pKey(j.p,'cant-cfg'))!=null){LS.fermo=true;progPrendi(j.p);return location.reload();}localStorage.removeItem('cant-nuovo');CFG={url:j.u,prog:j.p,me:j.id,tk:j.tk,api:j.api||'',pk:j.pk||null};salvaCFG();S.style.display='none';parti();}catch(err){toast('Codice non valido');}}
+   scrivi(upd);S.style.display='none';parti();}
+  if(k==='entra'){try{const j=leggiCodice($('#sC').value);CFG={url:j.u,prog:j.p,me:j.id,tk:j.tk,api:j.api||'',pk:j.pk||null};salvaCFG();S.style.display='none';parti();}catch(err){toast('Codice non valido');}}
   if(k==='risF'){const f=$('#fIn');f.value='';f.accept='.json,application/json';f.onchange=async()=>{const fl=f.files[0];if(!fl)return;risT=await fl.text();$('#risN').textContent='✓ '+fl.name;};f.click();}
   if(k==='risOk'){if(!risT)return toast('Prima scegli il file');toast('Controllo…');try{await riservaApri(risT,$('#risP').value);S.style.display='none';parti();setTimeout(()=>cap('🔐 <b>Bentornato capo.</b> Questo telefono ora firma gli aggiornamenti e il telefono vecchio non entra più. Il file di riserva usato non vale più: <b>fanne subito uno nuovo</b>.',{tipo:'apri',v:'agg',t:'🔐 Fai il file nuovo'}),1200);}catch(err){toast('⚠ '+(err.message||err));}}};
  return false;}
 function controllaAccesso(){if(conAuth())return true;/* col server protetto lo decide il server (vedi «legami») */
  if(CFG&&CFG.tk&&DB.inviti&&!ADMIN&&DB.inviti[CFG.tk]!==CFG.me){bloccato();return false;}return true;}
 async function parti(){setTimeout(aggOk,4000);try{if((location.protocol==='https:'||location.hostname==='localhost')&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(e){}
- disegnaTutto();stato();aggiornaBarra();progSegna();setTimeout(progSegna,6000);try{const pm=sessionStorage.getItem('cant-passato');if(pm){sessionStorage.removeItem('cant-passato');setTimeout(()=>toast(pm),700);}}catch(e){}
+ disegnaTutto();stato();aggiornaBarra();
  if(conAuth()&&!await legami()){bloccato();return;}
  ascolta();if(!CH.length&&!PRIMO)benvenuto();setInterval(()=>{if(ONLINE)controllaAccesso();},15000);
  if(!radice()){PRIMO=false;if(VISTI==null){VISTI={};salvaV();}if(!CH.length)benvenuto();}}
@@ -2296,7 +2215,7 @@ function avvisi(){if(!CFG||!CFG.me||!ME())return;const g=oggi(),V=LS.get('cant-a
   if(pk&&!cm)una('madre',()=>cap('🔑 <b>La chiave madre non è su questo indirizzo.</b> Se prima aprivi l\'app da un altro indirizzo o dal file, è rimasta là. Usa la chiave di riserva o creane una nuova.',{tipo:'apri',v:'agg',t:'🔑 Sistema la chiave'}));
   else if(cm&&!LS.get('cant-riserva',0))una('ris',()=>cap('🔐 <b>Da questo indirizzo non hai ancora salvato la chiave di riserva.</b> Senza, se perdi il telefono perdi il ruolo di capo.',{tipo:'apri',v:'agg',t:'🔐 Salva la chiave di riserva'}));}}
 window.addEventListener('load',()=>{aspApplica();sferaParti();if(avvio())parti();setTimeout(avvisi,6000);});
-window.CANT={reg:()=>REG,regFile,progLista,progPassa,progNuovo,progTrova,progPersone,gMax:x=>{GMAX=x;},gPens:()=>GPENS,quadro,abilitaPer,crDaAI,riu:()=>RIU,pend:()=>PEND,edDiff,edGruppo,edd:()=>EDD,creaDNA,crValori,crz:()=>CRZ,capisci,capisciLargo,scheda,costituzione,uF,preparaAss,autoProva,controlla,leggiPacchetto,DB:()=>DB,CH:()=>CH,manda:t=>{T.value=t;manda();},VER,
+window.CANT={quadro,abilitaPer,crDaAI,riu:()=>RIU,pend:()=>PEND,edDiff,edGruppo,edd:()=>EDD,creaDNA,crValori,crz:()=>CRZ,capisci,capisciLargo,scheda,costituzione,uF,preparaAss,autoProva,controlla,leggiPacchetto,DB:()=>DB,CH:()=>CH,manda:t=>{T.value=t;manda();},VER,
  /* per le prove automatiche */ sha,sha256js,hex,enc,verifica,firmaFai,chiaveMadre,docCrea,docPDF,docCSV,docSVG,righeF,statoU,haGiro,lavDaFrase,linkPersona,apri:apriSheet,FG:()=>FG,cfg:()=>CFG,campi,aggLeggi,
  provaProtezione,gvErr:()=>GVERR,provaMic,percheRete,gemini,webApp,gTempo:x=>{GTEMPO=x;},gUlt:()=>GULT,nlog:()=>NLOG,mlog:()=>MLOG,avvisi,desk,online:()=>ONLINE,canali:()=>ESS.map(e=>e.readyState),ascoltaServer:()=>ascolta(),sfera,sferaStato:()=>SF,suona,suoni:()=>SUL,toni:()=>SUn,vs:()=>VS&&{modo:VS.modo,st:VS.st,occ:VS.occ,fare:VS.fare.length,min:VS.min},tascaSu,tascaTasto,chiama,vsChiudi,parla,siNo,perVoce,cartaVoce,pref:()=>PREF,micLivello:()=>MICL,lavCol,asp:()=>ASP,uid:()=>mioUid(),capo:()=>isCapo(),riservaCrea};
 
@@ -2306,7 +2225,7 @@ const REGOLE="{\n \"rules\": {\n  \".read\": false,\n  \".write\": false,\n  \"p
 <script id="cant-boot">
 /* GUSCIO: sceglie quale versione far partire (quella del file, o una più nuova firmata e già controllata).
    Dopo 2 avvii falliti torna da solo alla versione del file. Questo pezzo NON si aggiorna a distanza: tienilo piccolo. */
-(function(){var W=window,D=document,L=localStorage;W.__CANT_BASE='0.7.0';
+(function(){var W=window,D=document,L=localStorage;W.__CANT_BASE='0.6.0';
  var html='<!DOCTYPE html>\n'+D.documentElement.outerHTML,code=D.getElementById('cant-js').textContent,a=null,h=null;
  try{a=JSON.parse(L.getItem('cant-agg')||'null');h=L.getItem('cant-agg-html');}catch(e){}
  var nv=function(v){return String(v||'').split('.').map(function(x){return parseInt(x,10)||0;});},piu=function(x,y){x=nv(x);y=nv(y);for(var i=0;i<4;i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0);}return false;};
