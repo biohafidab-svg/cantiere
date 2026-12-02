@@ -94,6 +94,15 @@ header .tt div{font-size:11px;letter-spacing:.04em;text-transform:uppercase}
 .box.ok{border-color:color-mix(in srgb,var(--gr) 45%,transparent)}.box.warn{border-color:color-mix(in srgb,var(--att) 45%,transparent)}.box.no{border-color:rgba(var(--ln),.12)}
 .box h4{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--m);font-weight:600;margin-bottom:10px}.box h4 small{letter-spacing:.04em;text-transform:none}
 .chip{border-color:rgba(var(--ln),.25);color:var(--tx)}.chip.on{border-color:var(--tx)}
+.chip.ms.on{background:color-mix(in srgb,var(--tx) 16%,transparent)}.chip.ms.on:before{content:"✓ "}.lbl .sc{color:var(--tx);font-weight:600;letter-spacing:0;text-transform:none}
+.ag .hd{display:flex;align-items:center;gap:8px}.ag .hd b{font-size:12px;letter-spacing:.16em}.ag .hd small{margin-left:auto;color:var(--m);font-size:12px}.ag .dt{width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c);flex:none}
+.ag .sb{font-size:12px;color:var(--m);display:flex;gap:10px;flex-wrap:wrap;margin:3px 0 2px}
+.ag .zt{display:flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.14em;color:var(--m);margin:9px 0 4px}.ag .zt:after{content:"";flex:1;height:1px;background:rgba(var(--ln),.12)}
+.ag .cl{display:grid;grid-template-columns:1fr 14px 1fr;gap:4px 0;align-items:start;background:linear-gradient(90deg,transparent calc(50% - 1px),rgba(var(--ln),.16) calc(50% - 1px),rgba(var(--ln),.16) calc(50% + 1px),transparent calc(50% + 1px))}
+.ag .lt{font-size:9.5px;color:var(--m);letter-spacing:.12em;text-align:center;text-transform:uppercase}
+.ag .c{display:flex;align-items:center;justify-content:space-between;gap:4px;border:1px solid color-mix(in srgb,var(--c) 60%,transparent);border-radius:9px;padding:4px 8px;font-size:14px;background:none;color:var(--tx);box-shadow:0 0 7px color-mix(in srgb,var(--c) 18%,transparent);min-height:30px;width:100%;text-align:left}
+.ag .c small{font-size:10.5px;color:var(--m)}.ag .c.ft{background:color-mix(in srgb,var(--gr) 13%,transparent);color:var(--gr)}.ag .c.bl{box-shadow:none;color:var(--m)}.ag .c.sel{outline:2px solid var(--tx);outline-offset:1px}.ag .c.x:after{content:"✕";font-size:11px;color:var(--m);margin-left:2px}
+.ag .lg{display:flex;gap:10px;flex-wrap:wrap;font-size:11.5px;color:var(--m);margin-top:8px}.ag .lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px;border:1px solid var(--c)}
 .act button{border-color:rgba(var(--ln),.25)}.act button.p{border-color:var(--tx);color:var(--tx)}
 .big{border-color:var(--tx);color:var(--tx)}.big2{border-color:rgba(var(--ln),.25)}
 .bdg{background:color-mix(in srgb,var(--c) 15%,transparent);color:var(--c)}.bdg.g{--c:var(--gr)}.bdg.y{--c:var(--att)}.bdg.b{--c:var(--ass)}.bdg.r{--c:var(--ko)}.bdg.v{--c:var(--vio)}.bdg.w{--c:var(--fat)}.bdg.n{--c:var(--m)}
@@ -246,7 +255,7 @@ html.siem #sheet .pn{background:#121417}
    MAPPA DEL CODICE: cerca «===== [» per saltare da una parte all'altra
    ====================================================================== */
 const OWN=window.__CANT_HTML||('<!DOCTYPE html>\n'+document.documentElement.outerHTML); /* copia pulita per «manda app» (la prepara il guscio) */
-const VER='0.10.1';
+const VER='0.11.0';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){if(LS.fermo)return;try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
@@ -389,7 +398,7 @@ function preparaAss(pid,lav,unita,f,quante){const p=PERS()[pid];const mans=(p&&p
   unita=(pr.length?pr:tutte).slice(0,q);perche+=(perche?' ':'')+gU('Prese le prime','Presi i primi')+` ${unita.length} `+gU('libere','liberi')+(pr.length?' dove il lavoro è pronto.':'.');
   if(!pr.length&&tutte.length&&(LAV(lav).dopo||[]).length)avviso=`il lavoro prima (${LAV(lav).dopo.map(lavNome).join(', ')}) non risulta ancora fatto lì`;}
  else{const occ=unita.filter(n=>{const a=ass(n,lav);return a&&a!==pid;});if(occ.length)avviso=`${occ.join(', ')} già di qualcun altro: se applichi, passano a ${p.nome}`;}
- return {lav,unita,perche,avviso,domande,giorno,alt:mans.filter(x=>x!==lav)};}
+ return {lav,unita,perche,avviso,domande,giorno,alt:mans.filter(x=>x!==lav),tot:f||quante?liberi(lav,f).length:null};}
 
 /* ---------------- capire i messaggi senza AI (veloce, gratis) ---------------- */
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
@@ -406,13 +415,15 @@ function mandaCollega(testo){const tags=[...testo.matchAll(/@([\wÀ-ú]+)/g)].ma
  if(tags.includes('tutti'))dest=P.map(([id])=>id).filter(id=>id!==CFG.me);else dest=P.filter(([id,p])=>tags.includes(norm(p.nome.split(' ')[0]))).map(([id])=>id);
  if(!dest.length)return cap('Non trovo la persona: scegli con chi parlare.',{tipo:'scegli',opz:P.filter(([id])=>id!==CFG.me).map(([id,p])=>['@'+p.nome.split(' ')[0],testo.replace(/@[\wÀ-ú]+/,'@'+p.nome.split(' ')[0])])});
  const upd={};const k=uid('k');for(const d of dest)upd[`msg/${d}/${k}`]={da:CFG.me,t:Date.now(),testo,lin:miaLin()};scrivi(upd);
- const un=trovaUnita(testo);if(un.length&&/(manca|rott|serve|problem|spostat|sbagliat)/.test(norm(testo))&&!isCapo())cap(`Hai scritto di ${un.join(', ')}: vuoi che lo mandi anche al capo?`,{tipo:'scegli',opz:[['📤 Sì, mandalo al capo','@capo '+testo.replace(/@[\wÀ-ú]+\s*/g,'')],['No','ok']]});
+ const un=trovaUnita(testo);if(!(un.length&&/(manca|rott|serve|problem|spostat|sbagliat)/.test(norm(testo))&&!isCapo()))return cap(`📤 Mandato a ${dest.length>1?(tags.includes('tutti')?'tutti ('+dest.length+')':dest.map(x=>nomeP(x).split(' ')[0]).join(', ')):esc(nomeP(dest[0]).split(' ')[0])}.`);cap(`Hai scritto di ${un.join(', ')}: vuoi che lo mandi anche al capo?`,{tipo:'scegli',opz:[['📤 Sì, mandalo al capo','@capo '+testo.replace(/@[\wÀ-ú]+\s*/g,'')],['No','ok']]});
  return null;}
 
 /* ---------------- invio messaggi ---------------- */
 async function manda(){const T=$('#t');const testo=T.value.trim();if(!testo)return;T.value='';aggiornaBarra();suona('manda');
  if(/^@capo\b/i.test(testo)){const capi=Object.entries(PERS()).filter(([id,p])=>p.ruolo==='capo'&&id!==CFG.me).map(([id])=>id);if(!manda.muto)io(testo);const upd={};const k=uid('k');capi.forEach(d=>upd[`msg/${d}/${k}`]={da:CFG.me,t:Date.now(),testo:testo.replace(/^@capo\s*/i,''),lin:miaLin()});scrivi(upd);return cap(capi.length?'📤 Mandato al capo.':'Non c\'è nessun capo tra le persone.');}
  if(!manda.muto)io(testo);if(norm(testo)==='ok'||norm(testo)==='no')return;
+ /* v0.11.0: un messaggio con @nome va ai colleghi anche se il progetto non c'è ancora */
+ if(/(^|\s)@[\wÀ-ú]/.test(testo))return mandaCollega(testo);
  if(!DNA()){const pre=capisciPre(norm(testo));if(pre)return eseguiPre(pre,testo);if(isCapo()&&chiave())return chiediAI(testo);return cap(isCapo()?'Il cantiere è ancora vuoto. Importa il progetto, oppure crealo da zero (☰ → Progetto).':'Il capo non ha ancora caricato il progetto. Puoi già scrivere ai colleghi con @.',isCapo()?{tipo:'import'}:null);}
  let x=capisci(testo);
  const tl=testo.match(/ · ([^·]+)$/);if(tl&&x){const lv=DNA().lavori.find(l=>norm(l.nome)===norm(tl[1].trim()));if(lv)x.lav=lv.id;}
@@ -1308,10 +1319,11 @@ function carta(m){const c=m.card;try{
  if(c.tipo==='ass'){const fatto=c.stato==='fatto',no=c.stato==='no',viva=!fatto&&!no,ff=c.filtro||{},R=viva?controllore(c):[];
   return `<div class="box ${fatto?'ok':no?'no':''}"><h4>🎯 Assegnazione <small>${c.domande?'1 domanda':'senza domande'}</small></h4>
   <div>👷 <b>${esc(nomeP(c.pid))}</b> · 🔧 <span class="chip on" style="margin:0">${esc(lavNome(c.lav))}</span>${viva?(c.alt||[]).map(a=>`<button class="chip" data-a="assLav" data-v="${a}" data-id="${m.id}">${esc(lavNome(a))}</button>`).join(''):''}</div>
-  <div style="margin-top:6px">${c.unita.length?c.unita.map(n=>`<button class="chip ${viva?'on':''}" ${viva?`data-a="assTogli" data-v="${esc(n)}" data-id="${m.id}"`:''} style="font-size:12.5px">${esc(n)}${viva?' ✕':''}</button>`).join(''):'<span class="mut">nessuna '+esc(uNome().toLowerCase())+' libera con questi filtri</span>'}</div>
+  ${c.unita.length?`<div class="ag"><div class="sb" style="margin-top:6px">${agSub(c.unita,c.lav)}${c.tot!=null?`<span>${c.tot} ${gU('libere','liberi')} con questi filtri</span>`:''}</div>${agGriglia(c.unita,c.lav,{bozza:viva,id:m.id})}</div>`:'<div class="mut" style="margin-top:6px">nessuna '+esc(uNome().toLowerCase())+' libera con questi filtri</div>'}
   ${viva?`<div style="margin-top:6px"><button class="chip" data-a="assF" data-id="${m.id}">🔎 ${esc(riassF(ff,1)||uTutte())} ${c.fap?'▴':'▾'}</button>${[4,6,10,20].map(q=>`<button class="chip ${(c.quante||6)===q?'on':''}" data-a="assQ" data-v="${q}" data-id="${m.id}">${q}</button>`).join('')}</div>${c.fap?`<div class="box" style="margin:6px 0 0">${filtriCorpo(ff,{soloCampi:1})}</div>`:''}`:''}
   ${c.perche?`<div class="mut" style="margin-top:6px">💡 ${esc(c.perche)}</div>`:''}${viva&&c.giorno?`<div><button class="chip" data-a="assDim" data-id="${m.id}">📌 scelta di oggi ✕</button></div>`:''}${c.avviso?`<div class="mut" style="margin-top:4px;color:var(--acc)">⚠ ${esc(c.avviso)}</div>`:''}${ctrlHTML(R)}
   ${fatto?`<div style="margin-top:6px"><span class="bdg g">✓ assegnate ${c.unita.length} · ${esc(nomeP(c.pid))} avvisato</span></div>`:no?'<div style="margin-top:6px"><span class="bdg r">annullata</span></div>':`<div class="act"><button class="p" data-a="assOk" data-id="${m.id}" ${c.unita.length&&!ctrlBlocca(R)?'':'disabled'}>✓ Applica</button><button data-a="annulla" data-id="${m.id}">Annulla</button></div>`}</div>`;}
+ if(c.tipo==='mie')return mieHTML(m);
  if(c.tipo==='scegli')return `<div>${c.opz.map(o=>`<button class="chip" data-a="dici" data-v="${esc(o[1])}">${esc(o[0])}</button>`).join('')}</div>`;
  if(c.tipo==='graf')return `<div class="box"><h4>📊 ${esc(c.titolo)} <small>${esc(c.sub||'')}</small></h4>${barre(c.righe)}</div>`;
  if(c.tipo==='g')return graficaHTML(c.g,c.f||{})+`<div class="act">${icB('lente','Filtri e grafico',`data-a="gApri" data-id="${m.id}"`)}${icB('foglio','Mettilo in un PDF',`data-a="gDoc" data-id="${m.id}"`)}</div>`;
@@ -1362,6 +1374,11 @@ flow.addEventListener('click',e=>{
  if(a==='assF'&&m){m.card.fap=!m.card.fap;ridisegna(m);return;}
  if(a==='assQ'&&m){m.card.quante=+v;rifaiAss(m);return;}
  if(a==='assOk'&&m){applicaAss(m);return;}
+ if(a==='mieSel'&&m){const s=m.card.sel=m.card.sel||[],i=s.indexOf(v);if(i>=0)s.splice(i,1);else{const k=agStato(v,m.card.lav);if(k==='ft'||k==='at')return toast(`${v} è già ${gU('fatta','fatto')}`);if(k==='bl')toast(`⚠ ${v}: prima va finito ${(LAV(m.card.lav).dopo||[]).map(lavNome).join(' + ')}`);s.push(v);}const sy=flow.scrollTop;ridisegna(m);flow.scrollTop=sy;return;}
+ if(a==='mieNo'&&m){m.card.sel=[];ridisegna(m);return;}
+ if(a==='mieFatte'&&m){const s=(m.card.sel||[]).slice();if(!s.length)return toast(`Tocca ${uArt()} ${uPlur().toLowerCase()} ${gU('finite','finiti')}, poi ✓ Segna fatte`);m.card.sel=[];ridisegna(m);io(`${s.join(' ')} ${gU('fatte','fatti')}`);esegui({f:'rap',righe:s.map(u=>({u,s:'fatta',nota:''})),lav:m.card.lav},s.join(' ')+' fatte');return;}
+ if(a==='mieMappa'&&m){cap('',{tipo:'g',g:'mappa',f:{lav:m.card.lav,op:[CFG.me]}});return;}
+ if(a==='miePdf'&&m){cap('',{tipo:'doc',f:{lav:m.card.lav,op:[CFG.me]}});return;}
  if(a==='gApri'&&m){FG=clona(m.card.f||{});salvaFG();GV=m.card.g;PILA=[];apriSheet('grafiche');return;}
  if(a==='gDoc'&&m){FG=clona(m.card.f||{});salvaFG();PILA=[];apriSheet('doc');return;}
  if(a==='docApri'&&m){FG=clona(m.card.f||{});salvaFG();PILA=[];apriSheet('doc');return;}
@@ -1374,7 +1391,42 @@ flow.addEventListener('click',e=>{
  if(a==='lezNo'){fai('Annullata una lezione',{[`lez/${v}/stato`]:'annullata'},{k:'lez'});ridisegnaCarte();return;}
  if(a==='matOk'){fai('Materiale ordinato',{[`mat/${v}/stato`]:'ordinato'},{k:'mat'});ridisegnaCarte();return;}});
 const ridisegnaCarte=()=>{for(const m of CH)if(m.card&&['rap','lez','mat','riass'].includes(m.card.tipo))ridisegna(m);};
-function rifaiAss(m,pre){const c=m.card,r=preparaAss(c.pid,c.lav,[],c.filtro,c.quante);c.unita=r.unita||[];c.perche=(pre||'')+(r.perche||'');c.avviso=r.avviso;ridisegna(m);}
+/* v0.11.0 · CABINE ASSEGNATE IN ORDINE: per ponte e zona, a sinistra e a destra come nel corridoio.
+   verde ✓ = fatta · colore del lavoro = pronta · grigio = aspetta un altro lavoro · rosso = da finire */
+function agStato(n,l){const s=st(n,l);if(s&&s.s==='fatta')return s.conf?'ft':'at';if(s&&s.s==='manca')return 'mc';return pronto(n,l)?'pr':'bl';}
+function agColP(l){const k=lavColK(l);return ['ok','gr'].includes(k)?'var(--ass)':lavCol(l);}
+function agConta(unita,l){const o={ft:0,at:0,mc:0,pr:0,bl:0};for(const n of unita)o[agStato(n,l)]++;return o;}
+function agZone(unita){const d=DNA(),Z=new Map();for(const n of unita){const r=U(n);const k=r?r[1]+'|'+r[2]:'?|?';if(!Z.has(k))Z.set(k,{l1:r?r[1]:'',l2:r?r[2]:'',u:[]});Z.get(k).u.push(String(n));}
+ return [...Z.values()].sort((a,b)=>natur(a.l1,b.l1)||natur(a.l2,b.l2));}
+function agDove(z){const d=DNA(),a=d.livelli[0]||{},b=d.livelli[1]||{};return `${a.breve||a.nome||''} ${z.l1}${b.nome&&z.l2!==''&&z.l2!=null?' · '+(b.breve||b.nome)+' '+z.l2:''}`.trim();}
+function agGriglia(unita,l,o){o=o||{};const d=DNA(),cp=agColP(l),la=d.lati&&Object.keys(d.lati).length===2?Object.keys(d.lati).sort((x,y)=>(/^(sn|sx|s|sin|l|port)/i.test(y)||/sinist|left|babordo/i.test(d.lati[y]))-(/^(sn|sx|s|sin|l|port)/i.test(x)||/sinist|left|babordo/i.test(d.lati[x]))):null;
+ const cella=n=>{const k=agStato(n,l),r=U(n),col=k==='ft'||k==='at'?'var(--gr)':k==='mc'?'var(--ko)':k==='pr'?cp:'rgba(127,127,127,.5)';
+  const att=o.bozza?`data-a="assTogli" data-v="${esc(n)}" data-id="${o.id}"`:o.sel?`data-a="mieSel" data-v="${esc(n)}" data-id="${o.id}"`:`data-cab="${esc(n)}"`;
+  return `<button class="c ${k==='ft'||k==='at'?'ft':k==='bl'?'bl':''} ${o.sel&&o.sel.includes(n)?'sel':''} ${o.bozza?'x':''}" style="--c:${col}" ${att}>${k==='ft'?'✓ ':k==='at'?'⏳ ':k==='mc'?'! ':''}${esc(n)} <small>${esc(r&&r[3]||'')}</small></button>`;};
+ return agZone(unita).map((z,i)=>{const sx=[],dx=[];for(const n of z.u.sort(natur)){const r=U(n);const dest=la?(r&&r[4]===la[1]?dx:sx):(+String(n).replace(/\D+/g,'').slice(-1)%2===0?dx:sx);dest.push(n);}
+  const lab=la?[d.lati[la[0]],d.lati[la[1]]]:['sinistra · dispari','destra · pari'];const h=Math.max(sx.length,dx.length);let g='';
+  for(let j=0;j<h;j++)g+=(sx[j]?cella(sx[j]):'<div></div>')+'<div></div>'+(dx[j]?cella(dx[j]):'<div></div>');
+  return `<div class="zt">${esc(agDove(z))}</div><div class="cl"><div class="lt">${esc(i?String(lab[0]).split(' ')[0]:lab[0])}</div><div></div><div class="lt">${esc(i?String(lab[1]).split(' ')[0]:lab[1])}</div>${g}</div>`;}).join('');}
+function agLeg(l){return `<div class="lg"><span><i style="--c:var(--gr);background:color-mix(in srgb,var(--gr) 30%,transparent)"></i>${gU('fatta','fatto')}</span><span><i style="--c:${agColP(l)}"></i>${gU('pronta','pronto')}</span><span><i style="--c:rgba(127,127,127,.6)"></i>aspetta un altro lavoro</span></div>`;}
+function agSub(unita,l){const o=agConta(unita,l),lv=LAV(l)||{},p=[];if(o.ft+o.at)p.push(`<span style="color:var(--gr)">${o.ft+o.at} ${gU('fatte','fatti')}</span>`);if(o.pr)p.push(`<span style="color:${agColP(l)}">${o.pr} ${gU('pronte','pronti')}</span>`);
+ if(o.bl)p.push(`<span>${o.bl} dopo ${esc((lv.dopo||[]).map(lavNome).join(' + ')||'un altro lavoro')}</span>`);if(o.mc)p.push(`<span style="color:var(--ko)">${o.mc} da finire</span>`);return p.join('');}
+/* da dove partire: la zona con più pronte (e senza niente bloccato, se c'è) */
+function agParti(unita,l){let best=null;for(const z of agZone(unita)){const q=z.u.filter(n=>agStato(n,l)==='pr').length;if(q&&(!best||q>best.q))best={z,q,tutte:q===z.u.length};}return best;}
+function mieHTML(m){const c=m.card,l=c.lav,un=c.unita||[],sel=c.sel||[],o=agConta(un,l),fin=o.ft+o.at===un.length;
+ const ora=new Date(c.t||m.t).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'});
+ return `<div class="box ag" data-lav="${esc(l)}"><div class="hd"><span class="dt" style="--c:${agColP(l)}"></span><b>${esc(lavNome(l).toUpperCase())}</b><small>${un.length} ${esc(uPlur().toLowerCase())} · ${ora}</small></div>
+ <div class="sb">${agSub(un,l)}${c.da?`<span>da ${esc(nomeP(c.da).split(' ')[0])}</span>`:''}</div>${agGriglia(un,l,{sel,id:m.id})}${agLeg(l)}
+ ${fin?`<div style="margin-top:8px"><span class="bdg g">✓ ${gU('tutte fatte','tutti fatti')}</span></div>`:`<div class="act"><button class="p" data-a="mieFatte" data-id="${m.id}">✓ Segna fatte${sel.length?' ('+sel.length+')':''}</button>${sel.length?`<button data-a="mieNo" data-id="${m.id}">✕</button>`:''}<button data-a="mieMappa" data-id="${m.id}">🗺 Mappa</button><button data-a="miePdf" data-id="${m.id}">📄 PDF</button></div>
+ <div class="mut" style="margin-top:6px;font-size:12.5px">${sel.length?'Tocca ancora per togliere, poi ✓ Segna fatte.':`Tocca ${uArt()} ${esc(uPlur().toLowerCase())} ${gU('finite','finiti')} e poi ✓ Segna fatte, oppure dimmi «${esc(un.slice(0,2).join(' '))} fatte».`}</div>`}</div>`;}
+/* arriva un'assegnazione: saluto + scheda */
+function mieArriva(x){const me=ME(),l=x.lav,un=(x.u||[]).map(String).filter(n=>U(n));if(!LAV(l)||!un.length)return push({k:'col',da:x.da,testo:x.testo,t:x.t,lin:x.lin||null});
+ const b=agParti(un,l),lv=LAV(l);let dove='';
+ if(b)dove=` Puoi partire da <b>${esc(agDove(b.z))}</b>: ${b.tutte?'lì sono tutte pronte.':`lì ${b.q>1?'ne sono pronte '+b.q:'ce n\'è una pronta'}.`}`;
+ else if((lv.dopo||[]).length)dove=` Per ora aspettano ${esc(lv.dopo.map(lavNome).join(' + '))}.`;
+ cap(`Ciao <b>${esc(me?me.nome.split(' ')[0]:'')}</b> 👋 <b>${esc(nomeP(x.da).split(' ')[0])}</b> ti ha assegnato <b>${un.length} ${esc(uPlur().toLowerCase())}</b> per ${esc(uArtL(l))}<b>${esc(lavNome(l))}</b>.${dove}`,{tipo:'mie',lav:l,unita:un,da:x.da,t:x.t,sel:[]});}
+const uArtL=l=>{const w=norm(lavNome(l)).split(/\s+/)[0]||'';return /^[aeiou]/.test(w)?'l\'':/^(s[^aeiou]|z|gn|ps|x)/.test(w)?(/i$/.test(w)?'gli ':'lo '):/a$/.test(w)?'la ':/e$/.test(w)?'le ':/i$/.test(w)?'i ':'il ';};
+function rifaiAss(m,pre){const c=m.card,prima=(c.unita||[]).join(),r=preparaAss(c.pid,c.lav,[],c.filtro,c.quante);c.unita=r.unita||[];c.tot=r.tot;c.perche=(pre||'')+(r.perche||'');c.avviso=r.avviso;
+ const sy=flow.scrollTop;ridisegna(m);flow.scrollTop=sy;if(prima===c.unita.join())toast(c.unita.length?`Stesse ${c.unita.length}: con questi filtri ${gU('vengono','vengono')} prima queste`:'Niente di libero con questi filtri');}
 
 function mandaRap(m){const c=m.card,rid=uid('r'),upd={},capo=isCapo(),t=Date.now();
  upd['rap/'+CFG.me+'/'+rid]={chi:CFG.me,lav:c.lav,righe:c.righe,stato:capo?'ok':'attesa',t,...(capo?{okDa:CFG.me}:{})};
@@ -1385,7 +1437,7 @@ function decidiRap(rid,ok){const r=rapGet(rid);if(!r)return;const upd={[`rap/${r
  for(const x of r.righe){if(ok)upd[`st/${ku(x.u)}/${r.lav}/conf`]=1;else{const s=st(x.u,r.lav);if(s&&s.rid===rid)upd[`st/${ku(x.u)}/${r.lav}`]=null;}}
  fai(`${ok?'Confermato':'Rimandato indietro'} rapportino di ${nomeP(r.chi)}`,upd,{k:'rap'});}
 function applicaAss(m){const c=m.card,upd={};for(const n of c.unita)upd[`ass/${ku(n)}/${c.lav}`]=c.pid;
- upd[`msg/${c.pid}/${uid('k')}`]={da:CFG.me,t:Date.now(),testo:`🎯 Ti ho assegnato ${c.unita.length} ${uPlur().toLowerCase()} · ${lavNome(c.lav)}: ${c.unita.join(', ')}`,ass:1,lin:'it'};
+ upd[`msg/${c.pid}/${uid('k')}`]={da:CFG.me,t:Date.now(),testo:`🎯 Ti ho assegnato ${c.unita.length} ${uPlur().toLowerCase()} · ${lavNome(c.lav)}: ${c.unita.join(', ')}`,ass:1,lav:c.lav,u:c.unita.map(String),lin:'it'};
  c.stato='fatto';c.fap=false;fai(`${gU('Assegnate','Assegnati')} a ${nomeP(c.pid)} (${lavNome(c.lav)}): ${c.unita.join(', ')}`,upd,{k:'ass'});ridisegna(m);}
 function importa(o){fai(`Importato progetto «${o.nome}» (${o.elenco.length} ${(o.unita&&o.unita.plurale||'unità').toLowerCase()})`,{dna:o},{k:'dna'});IDXv=null;setTimeout(()=>confidenza(true),300);}
 function scaricaBlob(nome,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nome;document.body.appendChild(a);a.click();a.remove();toast('⬇ '+nome);}
@@ -1436,7 +1488,7 @@ function esegui(x,testo){{const r0=eseguiPre(x,testo);if(r0!==undefined)return r
    return cap(`${esc(nome)} ha più mansioni e da qui non riesco a capire quale. <b>Quale?</b>`,{tipo:'scegli',opz:r.chiedi.map(l=>[lavNome(l),testo+' · '+lavNome(l)])});}
   if(/salva mansione/.test(testo)){const p=PERS()[x.pid];const mm=[...new Set([...(p.mansioni||[]),r.lav])];fai(`Mansione «${lavNome(r.lav)}» salvata per ${nome}`,{[`pers/${x.pid}/mansioni`]:mm},{k:'pers'});r.perche=`Ho salvato «${lavNome(r.lav)}» nella scheda di ${nome}. `+r.perche;}
   if(/ · /.test(testo)&&r.lav&&!/salva mansione/.test(testo)&&((PERS()[x.pid]||{}).mansioni||[]).length>1){gioSet(x.pid,r.lav);r.giorno=1;}
-  return cap('',{tipo:'ass',giorno:r.giorno,pid:x.pid,lav:r.lav,alt:r.alt,unita:r.unita,perche:r.perche,avviso:r.avviso,filtro:x.filtro,quante:x.quante,domande:/ · /.test(testo),stato:'bozza'});}
+  return cap('',{tipo:'ass',tot:r.tot,giorno:r.giorno,pid:x.pid,lav:r.lav,alt:r.alt,unita:r.unita,perche:r.perche,avviso:r.avviso,filtro:x.filtro,quante:x.quante,domande:/ · /.test(testo),stato:'bozza'});}
  if(x.f==='graf'){const f=Object.assign({},x.filtro||{});const m=(me&&me.mansioni||[]).filter(LAV);f.lav=x.lav||(m.length===1?m[0]:null);return cap(grafTesto(x.g||'ponti',f),{tipo:'g',g:x.g||'ponti',f});}
  if(x.f==='doc'){const f=Object.assign({},x.filtro||{});f.lav=x.lav||null;return cap('',{tipo:'doc',f});}
  if(x.f==='lav'){if(!isCapo())return cap('L\'ordine dei lavori lo cambia solo il capo.');if(x.err)return cap('⚠ '+esc(x.err),{tipo:'apri',v:'lavori',t:'🔧 Apri lavori e ordine'});
@@ -1477,18 +1529,25 @@ function zoneDaAI(a){const d=DNA();const lav=LAV(a.lavoro)?a.lavoro:(trovaLav(St
  if(!rows.length)return {err:gia?'sono già tutte fatte':isCapo()?'nessuna unità con questi filtri':'nessuna unità assegnata a te lì'};
  const dove=`${L1.map(v=>(d.livelli[0].breve||d.livelli[0].nome)+' '+v).join(', ')}${L2.length?' · '+L2.map(v=>((d.livelli[1]||{}).breve||(d.livelli[1]||{}).nome||'')+' '+v).join(', '):''}`;
  return {lav,dove,gia,righe:rows.map(r=>({u:String(r[0]),s:s0,nota:a.nota||''}))};}
-function filtroAI(a){const f={};if(LAV(a.lavoro))f.lav=a.lavoro;if(a.livello1)f.l1=String(a.livello1).replace(/^\D+/,'')||a.livello1;if(a.livello2)f.l2=String(a.livello2).replace(/^\D+/,'')||a.livello2;if(a.tipo)f.tipo=a.tipo;if(a.operaio){const p=trovaPers(a.operaio);if(p)f.op=[p];}if(STATI[a.stato])f.st=[a.stato];return f;}
+/* v0.11.0 · i filtri dell'AI si controllano sui valori veri del DNA: quelli che non esistono si tolgono e si dice all'AI */
+function filtroAI(a,scarti){scarti=scarti||[];const f={},d=DNA();
+ if(a.lavoro){const l=LAV(a.lavoro)?a.lavoro:trovaLav(String(a.lavoro));if(l)f.lav=l;else scarti.push(`lavoro «${a.lavoro}» non esiste (ci sono: ${d.lavori.map(x=>x.id+'='+x.nome).join(', ')})`);}
+ const lv=(i,k,v,nome)=>{const L=arr(v).map(String).filter(x=>x.trim());if(!L.length)return;const ok=[],no=[];for(const x of L){const y=valLiv(i,x);if(y!=null)ok.push(y);else no.push(x);}
+  if(ok.length)f[k]=ok;if(no.length)scarti.push(`${nome} ${no.join(', ')} non esiste (ci sono: ${[...new Set(d.elenco.map(r=>String(r[i])))].sort(natur).slice(0,30).join(', ')})`);};
+ lv(1,'l1',a.livello1,(d.livelli[0]||{}).nome||'livello1');lv(2,'l2',a.livello2,(d.livelli[1]||{}).nome||'livello2');lv(3,'tipo',a.tipo,'tipo');
+ if(a.operaio){const p=trovaPers(a.operaio);if(p)f.op=[p];else scarti.push(`persona «${a.operaio}» non trovata`);}if(a.stato){if(STATI[a.stato])f.st=[a.stato];else scarti.push(`stato «${a.stato}» non valido`);}return f;}
+const scartiTxt=s=>s.length?' Filtri sbagliati: '+s.join('; ')+'.':'';
 function strumento(n,a,testo){const d=DNA();regS(n);
  try{if(n==='crea_cantiere')return isCapo()?crDaAI(a||{}):'Solo il capo può creare un cantiere.';if(!d)return 'Non c\'è ancora un progetto: si può solo crearne uno.';
   if(n==='rapportino'){const righe=(a.righe||[]).filter(r=>U(r.unita)).map(r=>({u:String(r.unita),s:r.stato==='manca'?'manca':'fatta',nota:r.nota||''}));const sbagliate=(a.righe||[]).filter(r=>!U(r.unita)).map(r=>r.unita);
    if(!righe.length)return 'Nessuna unità valida: '+sbagliate.join(', ')+' non esistono nel progetto. Chiedi di ricontrollare i numeri.';
    esegui({f:'rap',righe,lav:LAV(a.lavoro)?a.lavoro:null},testo);return 'Scheda rapportino mostrata.'+(sbagliate.length?' Attenzione: non esistono '+sbagliate.join(', '):'');}
   if(n==='assegna'){if(!isCapo())return 'Rifiutato: solo il capo può assegnare.';const pid=trovaPers(a.persona||'');if(!pid)return 'Persona non trovata: '+a.persona;
-   const f={};if(a.livello1)f.l1=a.livello1;if(a.livello2)f.l2=a.livello2;if(a.tipo)f.tipo=a.tipo;
-   esegui({f:'ass',pid,lav:LAV(a.lavoro)?a.lavoro:null,unita:(a.unita||[]).filter(u=>U(u)).map(String),filtro:Object.keys(f).length?f:null,quante:a.quante||null},testo);return 'Scheda assegnazione mostrata (o domanda con i tasti).';}
-  if(n==='grafico'||n==='avanzamento'){const f=filtroAI(a);if(!trovaLav(testo||'')){const mm=((ME()&&ME().mansioni)||[]).filter(LAV);if(mm.length===1)f.lav=mm[0];else delete f.lav;}const g=GRAF.some(x=>x[0]===a.grafico)?a.grafico:'ponti';cap('',{tipo:'g',g,f});const rows=righeF(Object.assign({},f,{st:undefined}));return `Grafico «${g}» mostrato: ${rows.length} unità con questi filtri, avanzamento ${pct(rows,f.lav||null)}%.`;}
+   const sc=[],f=filtroAI({livello1:a.livello1,livello2:a.livello2,tipo:a.tipo},sc);if(sc.length)return 'Non fatto, niente mostrato.'+scartiTxt(sc)+' Chiedi quale intendeva.';
+   esegui({f:'ass',pid,lav:LAV(a.lavoro)?a.lavoro:null,unita:(a.unita||[]).filter(u=>U(u)).map(String),filtro:Object.keys(f).length?f:null,quante:a.quante||null},testo);return 'Scheda assegnazione mostrata (o domanda con i tasti).'+scartiTxt(sc);}
+  if(n==='grafico'||n==='avanzamento'){const sc=[],f=filtroAI(a,sc);if(sc.length)return 'Non mostrato.'+scartiTxt(sc)+' Chiedi quale intendeva.';if(!trovaLav(testo||'')){const mm=((ME()&&ME().mansioni)||[]).filter(LAV);if(mm.length===1)f.lav=mm[0];else delete f.lav;}const g=GRAF.some(x=>x[0]===a.grafico)?a.grafico:'ponti';cap('',{tipo:'g',g,f});const rows=righeF(Object.assign({},f,{st:undefined}));return (rows.length?`Grafico «${g}» mostrato: ${rows.length} unità con questi filtri, avanzamento ${pct(rows,f.lav||null)}%.`:`Grafico vuoto: 0 unità con questi filtri (${riassF(f)}).`)+scartiTxt(sc);}
   if(n==='segna_zone'){const x=zoneDaAI(a);if(x.err)return 'Non fatto: '+x.err;esegui({f:'rap',righe:x.righe,lav:x.lav,zona:x.dove},testo);return `Scheda mostrata: ${x.righe.length} unità (${x.dove}${x.gia?', '+x.gia+' già fatte escluse':''}). La persona conferma con il tasto.`;}
-  if(n==='documento'){const f=filtroAI(a);cap('',{tipo:'doc',f});return 'Anteprima mostrata: '+righeF(f).length+' unità. La persona sceglie stile e a chi mandarla.';}
+  if(n==='documento'){const sc=[],f=filtroAI(a,sc),q=righeF(f).length;if(sc.length)return 'Non mostrato.'+scartiTxt(sc)+' Chiedi quale intendeva.';if(!q)return 'Non mostrato: 0 unità con questi filtri ('+riassF(f)+').'+scartiTxt(sc);cap('',{tipo:'doc',f});return 'Anteprima mostrata: '+q+' unità. La persona sceglie stile e a chi mandarla.'+scartiTxt(sc);}
   if(n==='lavori'){if(!isCapo())return 'Rifiutato: solo il capo.';const x=lavDaAI(a);if(x.err)return 'Non fatto: '+x.err;esegui(x,testo);return 'Scheda «cosa cambia» mostrata: la persona conferma con Applica.';}
   if(n==='mie_unita'){const c=mie();cap('',c);return c.sub;}
   if(n==='info_unita'){const r=U(a.unita);if(!r)return 'Non esiste: '+a.unita;return `${r[0]}: ${uDove(r)}, tipo ${r[3]||'?'}${r[4]?', lato '+((d.lati||{})[r[4]]||r[4]):''}. Lavori: ${d.lavori.map(l=>{const s=st(r[0],l.id);const z=ass(r[0],l.id);return l.nome+'='+(s?s.s+(s.conf?'':' (da confermare)'):'da fare')+(z?' ['+nomeP(z)+']':'');}).join('; ')}`;}
@@ -1500,7 +1559,8 @@ function strumento(n,a,testo){const d=DNA();regS(n);
 function dopoCambio(){IDXv=null;stato();if(!CFG||!CFG.me)return;if(VISTI==null)VISTI={};const nuovi=[];
  if(!CFG.pk&&DB.agg&&DB.agg.pk){CFG.pk=DB.agg.pk;salvaCFG();}   /* prima volta: si fida della chiave che trova, poi non la cambia più */
  const giaVisto=k=>{if(VISTI[k])return true;VISTI[k]=1;return false;};const vecchio=t=>PRIMO&&Date.now()-(t||0)>3*864e5;
- for(const [k,m] of Object.entries((DB.msg||{})[CFG.me]||{})){if(!giaVisto('m'+k)&&!vecchio(m.t))nuovi.push({t:m.t,f:()=>push({k:'col',da:m.da,testo:m.testo,t:m.t,doc:m.doc||null,lin:m.lin||null})});}
+ for(const [k,m] of Object.entries((DB.msg||{})[CFG.me]||{})){if(!giaVisto('m'+k)&&!vecchio(m.t))nuovi.push({t:m.t,f:()=>m.ass&&m.u&&m.lav&&DNA()?mieArriva(m):push({k:'col',da:m.da,testo:m.testo,t:m.t,doc:m.doc||null,lin:m.lin||null})});}
+ if(!PRIMO)for(const m of CH.filter(m=>m.card&&m.card.tipo==='mie').slice(-4)){const g=JSON.stringify(agConta(m.card.unita||[],m.card.lav));if(m._g!==g){const sy=flow.scrollTop;if(m._g)ridisegna(m);m._g=g;flow.scrollTop=sy;}}
  if(isCapo())for(const [k,r] of rapTutti()){if(r.stato==='attesa'&&r.chi!==CFG.me&&!giaVisto('r'+k))nuovi.push({t:r.t,f:()=>cap(`Rapportino da <b>${esc(nomeP(r.chi))}</b>:`,{tipo:'rap',rid:k,ruolo:'capo'})});}
  for(const [k,r] of rapTutti()){if(r.chi===CFG.me&&r.stato!=='attesa'&&r.okDa!==CFG.me&&!giaVisto('e'+k+r.stato)&&!PRIMO)nuovi.push({t:Date.now(),f:()=>{for(const m of CH)if(m.card&&m.card.rid===k)ridisegna(m);cap(r.stato==='ok'?`✓ ${esc(nomeP(r.okDa))} ha confermato il tuo rapportino.`:`↩ ${esc(nomeP(r.okDa))} ha rimandato indietro il tuo rapportino: ricontrolla.`);}});}
  if(isCapo())for(const [k,z] of Object.entries(DB.lez||{})){if(z.stato==='proposta'&&!giaVisto('z'+k))nuovi.push({t:z.t,f:()=>cap(`${esc(nomeP(z.da))} mi ha insegnato una regola:`,{tipo:'lez',lid:k})});}
@@ -1521,6 +1581,8 @@ let AGGB=false;
 async function aggControlla(){if(AGGB||!CFG||!CFG.me)return;const t=aggBersaglio();if(!t||!t.ver)return;const m=aggMeta(),base=window.__CANT_BASE;
  if(t.ver==='base'||t.ver===base){if(window.__CANT_AGG&&!(m&&m.off)){LS.set('cant-agg',Object.assign({},m,{off:1}));aggPronta({ver:base||'del file',nota:'torno alla versione del file'});}return;}
  if(t.ver===VER){if(m&&m.off&&!m.mio&&m.ver===VER)LS.set('cant-agg',Object.assign({},m,{off:0}));return;}
+ /* v0.11.0: una versione più vecchia del file non si scarica mai (prima tornava la v0.6 sopra la v0.10) */
+ if(base&&vcmp(t.ver,base)<0){if(LS.get('cant-agg-vec','')!==t.ver){LS.set('cant-agg-vec',t.ver);if(isCapo())cap(`⚠ Sul server c'è la versione <b>${esc(t.ver)}</b>, più vecchia di questo file (<b>${esc(base)}</b>): la ignoro. Per pulire, scegli «versione del file».`,{tipo:'apri',v:'agg',t:'🔄 Aggiornamenti'});}return;}
  if(m&&m.ver===t.ver&&m.sha===t.sha){if(m.off&&!m.mio){m.off=0;m.ko=0;LS.set('cant-agg',m);aggPronta(t);}return;}
  if(LS.get('cant-agg-no','')===t.ver+'|'+t.sha)return;
  AGGB=true;
@@ -1592,7 +1654,8 @@ function filtriSet(f,kv){const i=kv.indexOf('|'),k=kv.slice(0,i),v=kv.slice(i+1)
  if(k==='lav'){f.lav=v||null;return;}if(v===''){delete f[k];return;}
  const a=arr(f[k]).map(String);const j=a.indexOf(v);if(j>=0)a.splice(j,1);else a.push(v);if(a.length)f[k]=a;else delete f[k];}
 function filtriCorpo(f,o){o=o||{};const d=DNA();if(!d)return '';
- const g=(k,lab,vals)=>`<div class="lbl">${esc(lab)}</div><div class="chs">${vals.map(([v,t])=>{const on=k==='lav'?(f.lav||'')===v:(v===''?!arr(f[k]).length:arr(f[k]).map(String).includes(String(v)));return `<button class="chip ${on?'on':''}" data-f="${esc(k)}|${esc(v)}">${esc(t)}</button>`;}).join('')}</div>`;
+ const g=(k,lab,vals)=>{const sc=k==='lav'?[]:vals.filter(([v])=>v!==''&&arr(f[k]).map(String).includes(String(v))).map(x=>x[1]);
+  return `<div class="lbl">${esc(lab)}${sc.length?` · <span class="sc">${sc.length>1?'scelti':'scelto'}: ${esc(sc.join(', '))}</span>`:''}</div><div class="chs">${vals.map(([v,t])=>{const on=k==='lav'?(f.lav||'')===v:(v===''?!arr(f[k]).length:arr(f[k]).map(String).includes(String(v)));return `<button class="chip ${on?'on':''} ${k!=='lav'&&v!==''?'ms':''}" data-f="${esc(k)}|${esc(v)}">${esc(t)}</button>`;}).join('')}</div>`;};
  let h='';if(!o.soloCampi)h+=g('lav','Lavoro',[['','tutti'],...d.lavori.map(l=>[l.id,l.nome])]);
  for(const c of campi())h+=g(c.k,c.nome,[['',c.k==='l2'||c.k==='tipo'?'tutti':'tutti'],...valori(c).map(v=>[String(v),etV(c,v)])]);
  if(!o.soloCampi){const P=Object.entries(PERS()).filter(([id,p])=>p.ruolo!=='capo'||(p.mansioni||[]).length);
@@ -2360,7 +2423,16 @@ function mandaApp(id){const p=PERS()[id];if(!CFG.url)toast('⚠ Senza server l\'
  const nome=`Cantiere-${(p.nome||'persona').split(' ')[0].replace(/[^\wÀ-ú]/g,'')}.html`;
  try{const f=new File([html],nome,{type:'text/html'});if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:nome,text:`App del cantiere per ${p.nome}: aprila e basta.`}).catch(()=>scarica(nome,html,'text/html'));return;}}catch(e){}
  scarica(nome,html,'text/html');}
-function linkPersona(id){return webApp()+'#CANT1:'+b64u(JSON.stringify(invito(id)));}
+function linkPersona(id){const o=invito(id);if(CFG.corto&&o.tk&&/^[\w\-]+$/.test(id)&&/^[\w\-]+$/.test(CFG.prog))return webApp()+'#'+CFG.prog+'.'+id+'.'+o.tk;return webApp()+'#CANT1:'+b64u(JSON.stringify(o));}
+/* v0.11.0 · LINK CORTO: …/cantiere.html#C6322.<persona>.<gettone>. Server e chiave pubblica stanno nel file «c6322.json» accanto all'app (niente segreti: solo indirizzo, apiKey web e chiave pubblica) */
+const cortoNome=()=>String(CFG.prog||'').toLowerCase().replace(/[^\w\-]/g,'')+'.json';
+const cortoDati=()=>{const o={p:CFG.prog,u:CFG.url||''};if(CFG.api)o.api=CFG.api;if(CFG.pk)o.pk=CFG.pk;return o;};
+async function cortoControlla(){if(!CFG||!CFG.prog||!/^https?:/.test(location.protocol))return;try{const w=webApp().replace(/[^\/]*$/,'');const r=await fetch(w+cortoNome()+'?t='+Date.now(),{cache:'no-store'});const c=r.ok?await r.json():null;const a=cortoDati();
+ const ok=!!(c&&c.p===a.p&&c.u===a.u&&(c.api||'')===(a.api||'')&&(c.pk||null)===(a.pk||null));if(ok!==!!CFG.corto){CFG.corto=ok;salvaCFG();}}catch(e){}}
+async function linkCorto(){const h=(location.hash||'').match(/^#([\w\-]{2,24})\.([\w\-]{2,40})\.([a-z0-9]{8,40})$/i);if(!h)return;
+ try{const r=await fetch(h[1].toLowerCase().replace(/[^\w\-]/g,'')+'.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const c=await r.json();
+  const o={u:c.u||'',p:c.p||h[1],id:h[2],tk:h[3]};if(c.api)o.api=c.api;if(c.pk)o.pk=c.pk;history.replaceState(null,'',location.pathname+location.search+'#CANT1:'+b64u(JSON.stringify(o)));}
+ catch(e){history.replaceState(null,'',location.pathname+location.search);setTimeout(()=>toast('Link corto: non trovo i dati del cantiere. Chiedi al capo il link lungo.'),900);}}
 function mandaLink(id){const p=PERS()[id],l=linkPersona(id),t=`App del cantiere per ${p.nome}. Apri questo link e basta:\n${l}`;
  try{if(navigator.share){navigator.share({title:'Cantiere',text:t}).catch(()=>{});return;}}catch(e){}
  try{navigator.clipboard.writeText(l);toast('🔗 Link copiato: mandalo a '+p.nome.split(' ')[0]);}catch(e){prompt('Link',l);}}
@@ -2370,7 +2442,7 @@ SH.persone=()=>{const P=Object.entries(PERS());const d=DNA();
   <div class="lbl">Ruolo</div><button class="chip ${p.ruolo!=='capo'?'on':''}" data-r="op">👷 Operaio</button><button class="chip ${p.ruolo==='capo'?'on':''}" data-r="capo">👑 Capo</button>
   <div class="lbl">Mansioni</div>${d?d.lavori.map(l=>`<button class="chip ${(p.mansioni||[]).includes(l.id)?'on':''}" data-ml="${l.id}">${(p.mansioni||[]).includes(l.id)?'✓ ':''}${esc(l.nome)}</button>`).join(''):'<span class="mut">prima importa il progetto</span>'}
   <div class="lbl">Lingua</div><select id="pLin">${[['it','Italiano'],['ro','Română'],['ar','العربية'],['en','English'],['bn','বাংলা'],['sq','Shqip'],['uk','Українська']].map(x=>`<option value="${x[0]}" ${p.lingua===x[0]?'selected':''}>${x[1]}</option>`).join('')}</select>
-  <button class="big" data-pp="salva">💾 Salva</button>${p.id&&p.id!==CFG.me?`${web?`<button class="big2" data-pp="link" style="color:var(--tx);border-color:var(--tx)">🔗 Manda il link a ${esc((p.nome||'').split(' ')[0])}</button>`:''}<button class="big2" data-pp="app">📤 Manda il file dell'app a ${esc((p.nome||'').split(' ')[0])}</button><button class="big2" data-pp="cod">🔗 Copia codice di accesso</button>${web?'':'<div class="mut" style="margin-top:4px">Se metti l\'app su un indirizzo web (☰ → Impostazioni) puoi mandare solo un link.</div>'}<button class="big2" data-pp="rev" style="color:var(--ko)">🔒 Blocca l'accesso (telefono perso)</button>`:''}<button class="big2" data-pp="no">Annulla</button>`,
+  <button class="big" data-pp="salva">💾 Salva</button>${p.id&&p.id!==CFG.me?`${web?`<button class="big2" data-pp="link" style="color:var(--tx);border-color:var(--tx)">🔗 Manda il link a ${esc((p.nome||'').split(' ')[0])}</button>`:''}${web?(CFG.corto?'<div class="mut" style="margin-top:4px">🔗 link corto attivo</div>':`<button class="big2" data-pp="corto">✂ Link più corto: scarica «${esc(cortoNome())}»</button>`):''}<button class="big2" data-pp="app">📤 Manda il file dell'app a ${esc((p.nome||'').split(' ')[0])}</button><button class="big2" data-pp="cod">🔗 Copia codice di accesso</button>${web?'':'<div class="mut" style="margin-top:4px">Se metti l\'app su un indirizzo web (☰ → Impostazioni) puoi mandare solo un link.</div>'}<button class="big2" data-pp="rev" style="color:var(--ko)">🔒 Blocca l'accesso (telefono perso)</button>`:''}<button class="big2" data-pp="no">Annulla</button>`,
   ()=>{$('#shC').onclick=e=>{const r=e.target.closest('[data-r]'),ml=e.target.closest('[data-ml]'),b=e.target.closest('[data-pp]');p.nome=$('#pNome').value.trim();p.lingua=$('#pLin').value;
    if(r){p.ruolo=r.dataset.r;disegnaSheet();}if(ml){const s=new Set(p.mansioni||[]);s.has(ml.dataset.ml)?s.delete(ml.dataset.ml):s.add(ml.dataset.ml);p.mansioni=[...s];disegnaSheet();}
    if(!b)return;const k=b.dataset.pp;
@@ -2378,6 +2450,7 @@ SH.persone=()=>{const P=Object.entries(PERS());const d=DNA();
    if(k==='salva'){if(!p.nome)return toast('Scrivi il nome');const id=p.id||uid('p'),vecchio=PERS()[id]||{};
     const up={['pers/'+id]:Object.assign({},vecchio,{nome:p.nome,ruolo:p.ruolo||'op',mansioni:p.mansioni||[],lingua:p.lingua||'it'})};if(!invitoDi(id)&&id!==CFG.me)up['inviti/'+gettone()]=id;fai(`${p.id?'Modificata':'Aggiunta'} la persona ${p.nome}`,up,{k:'pers'});EDP=null;disegnaSheet();toast('💾 Salvato');}
    if(k==='app')mandaApp(p.id);if(k==='cod')copiaCodice(p.id);if(k==='link')mandaLink(p.id);
+   if(k==='corto'){scaricaBlob(cortoNome(),new Blob([JSON.stringify(cortoDati(),null,1)],{type:'application/json'}));toast('Caricalo su GitHub accanto a cantiere.html (o mandalo a chi ti aiuta)');setTimeout(cortoControlla,60000);}
    if(k==='rev'&&confirm('Bloccare il vecchio telefono? Dovrai mandare l\'app di nuovo.')){fai(`Bloccato l'accesso di ${p.nome} (telefono perso)`,invitoNuovo(p.id),{k:'pers'});EDP=null;disegnaSheet();toast('🔒 Vecchio accesso bloccato');}};}];}
  return ['👥 Persone e mansioni',`<button class="big" data-pn="1">＋ Nuova persona</button><div class="sec">${P.length} persone</div>${P.map(([id,p])=>`<button class="it" data-pe="${id}"><span style="font-size:20px">${p.ruolo==='capo'?'👑':'👷'}</span><span class="t"><b>${esc(p.nome)}${id===CFG.me?' (tu)':''}</b><span>${(p.mansioni||[]).filter(LAV).map(lavNome).map(esc).join(', ')||'nessuna mansione'} · ${esc(p.lingua||'it')}${p.ver?' · v'+esc(p.ver):''}</span></span><span class="mut">›</span></button>`).join('')}`,
   ()=>{$('#shC').onclick=e=>{if(e.target.closest('[data-pn]')){EDP={ruolo:'op',mansioni:[],lingua:'it'};disegnaSheet();}const b=e.target.closest('[data-pe]');if(b){EDP={id:b.dataset.pe,...JSON.parse(JSON.stringify(PERS()[b.dataset.pe]))};disegnaSheet();}};}];};
@@ -2533,8 +2606,11 @@ function avvio(){const S=$('#start');
  if(hh){try{const j=leggiCodice(hh[1]);{const qui=CFG&&CFG.me,parc=localStorage.getItem(pKey(j.p,'cant-cfg'))!=null;
    if((qui&&CFG.prog!==j.p)||(!qui&&parc)){if(qui)progSegna();LS.fermo=true;if(qui)progParcheggia();if(parc)progPrendi(j.p);location.reload();return false;}}
    const altro=CFG&&CFG.me&&(CFG.me!==j.id||CFG.prog!==j.p||(j.u&&CFG.url!==j.u));
+   /* v0.11.0: il link di un'altra persona non prende mai il posto del capo su questo telefono */
+   if(altro&&(CAPOF||ADMIN||(PERS()[CFG.me]||{}).ruolo==='capo')){history.replaceState(null,'',location.pathname+location.search);const chi=(PERS()[j.id]||{}).nome||'un\'altra persona';
+    setTimeout(()=>cap(`🔒 Hai aperto il link di <b>${esc(chi)}</b>. Su questo telefono sei il capo: non cambio niente. Per provarlo usa una finestra in incognito, un altro browser o il telefono di ${esc(chi.split(' ')[0])}.`),1800);return !!(CFG&&CFG.me);}
    if(!altro||confirm('Questo link è per un\'altra persona o un altro cantiere. Vuoi usare questo telefono con il link nuovo?')){
-    if(!CFG||altro||CFG.tk!==j.tk){if(altro){['cant-db','cant-coda','cant-chat','cant-visti','cant-admin','cant-file','cant-capo'].forEach(x=>localStorage.removeItem(x));DB={};CODA=[];CH=[];VISTI=null;PRIMO=true;ADMIN=false;CAPOF=false;}
+    if(!CFG||altro||CFG.tk!==j.tk){if(altro){['cant-db','cant-coda','cant-chat','cant-visti','cant-admin','cant-file','cant-capo','cant-auth','cant-firma','cant-riserva'].forEach(x=>localStorage.removeItem(x));DB={};CODA=[];CH=[];VISTI=null;PRIMO=true;ADMIN=false;CAPOF=false;AUTH=null;}
      CFG={url:j.u,prog:j.p,me:j.id,tk:j.tk,api:j.api||'',pk:j.pk||(CFG&&!altro&&CFG.pk)||null};salvaCFG();}
     else if(j.pk&&!CFG.pk){CFG.pk=j.pk;salvaCFG();}}
    history.replaceState(null,'',location.pathname+location.search);}catch(e){toast('Link non valido');}}
@@ -2577,7 +2653,7 @@ function avvisi(){if(!CFG||!CFG.me||!ME())return;const g=oggi(),V=LS.get('cant-a
  if(isCapo()){const pk=CFG.pk||(DB.agg||{}).pk,cm=chiaveMadre();
   if(pk&&!cm)una('madre',()=>cap('🔑 <b>La chiave madre non è su questo indirizzo.</b> Se prima aprivi l\'app da un altro indirizzo o dal file, è rimasta là. Usa la chiave di riserva o creane una nuova.',{tipo:'apri',v:'agg',t:'🔑 Sistema la chiave'}));
   else if(cm&&!LS.get('cant-riserva',0))una('ris',()=>cap('🔐 <b>Da questo indirizzo non hai ancora salvato la chiave di riserva.</b> Senza, se perdi il telefono perdi il ruolo di capo.',{tipo:'apri',v:'agg',t:'🔐 Salva la chiave di riserva'}));}}
-window.addEventListener('load',()=>{aspApplica();sferaParti();if(avvio())parti();setTimeout(avvisi,6000);});
+window.addEventListener('load',async()=>{aspApplica();sferaParti();try{await linkCorto();}catch(e){}if(avvio())parti();setTimeout(avvisi,6000);if(isCapo&&CFG&&CFG.me)setTimeout(()=>{try{if(isCapo())cortoControlla();}catch(e){}},5000);});
 
 /* ===== [LIVE] v0.10 · CHIAMATA CON GEMINI LIVE (come nella SIEM) =====
    Un solo collegamento aperto (WebSocket) con un modello vocale: ascolta e risponde con la voce in un colpo solo.
@@ -2690,7 +2766,7 @@ const REGOLE="{\n \"rules\": {\n  \".read\": false,\n  \".write\": false,\n  \"p
 <script id="cant-boot">
 /* GUSCIO: sceglie quale versione far partire (quella del file, o una più nuova firmata e già controllata).
    Dopo 2 avvii falliti torna da solo alla versione del file. Questo pezzo NON si aggiorna a distanza: tienilo piccolo. */
-(function(){var W=window,D=document,L=localStorage;W.__CANT_BASE='0.10.1';
+(function(){var W=window,D=document,L=localStorage;W.__CANT_BASE='0.11.0';
  var html='<!DOCTYPE html>\n'+D.documentElement.outerHTML,code=D.getElementById('cant-js').textContent,a=null,h=null;
  try{a=JSON.parse(L.getItem('cant-agg')||'null');h=L.getItem('cant-agg-html');}catch(e){}
  var nv=function(v){return String(v||'').split('.').map(function(x){return parseInt(x,10)||0;});},piu=function(x,y){x=nv(x);y=nv(y);for(var i=0;i<4;i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0);}return false;};
