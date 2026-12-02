@@ -159,14 +159,48 @@ table.pv td{border-bottom-color:rgba(var(--ln),.08)}
 .nmr{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}.nmr button{border:1px solid rgba(var(--ln),.2);background:none;color:var(--tx);border-radius:8px;padding:4px 6px;font:inherit;font-size:12px}.nmr button.tolto{border-color:var(--ko);color:var(--ko)}
 .gr input{width:52px;padding:6px 4px;text-align:center;border-radius:8px}.gr input.ecc{border-color:var(--acc);color:var(--acc)}.gr input.zero{opacity:.45}
 #shC .act>input{flex:1;min-width:0}
+
+/* v0.9 · barra delle spie, chiamata in basso, avvisi piccoli, icone LED, testo regolabile */
+#cbar{display:none!important}
+#spie{display:flex;align-items:center;gap:4px;margin:0 10px 6px;padding:4px 6px;border:1px solid rgba(var(--ln),calc(.14*var(--bo)));border-radius:12px;font-size:11px;color:var(--m);overflow:hidden;white-space:nowrap}
+#spie .s{display:inline-flex;align-items:center;gap:4px;padding:3px 6px;border-radius:8px;border:0;background:none;color:inherit;font:inherit;flex:none}
+#spie .s svg{width:13px;height:13px}
+#spie .s.on{color:var(--tx)}#spie .s.ko{color:var(--ko)}#spie .s.spento{opacity:.45}
+#spie .s.ch{color:var(--gr);background:color-mix(in srgb,var(--gr) 10%,transparent)}#spie .s.ch.poco{color:var(--ko)}
+#spie .fl{flex:1}
+#spie .d{width:6px;height:6px;border-radius:50%;background:var(--k,var(--m));box-shadow:0 0 calc(5px*var(--gl)) var(--k,transparent);flex:none}
+#spie .mw{display:inline-flex;align-items:center;gap:1.5px;height:12px}#spie .mw i{width:2px;border-radius:1px;background:var(--gr);height:4px;animation:mw 1s ease-in-out infinite}
+#spie .mw i:nth-child(2){animation-delay:.15s}#spie .mw i:nth-child(3){animation-delay:.3s}#spie .mw i:nth-child(4){animation-delay:.45s}
+@keyframes mw{50%{height:12px}}
+#app:not(.ascolta) #spie .mw i{animation-play-state:paused}
+#cbot{display:none;padding:4px 8px calc(10px + env(safe-area-inset-bottom))}
+#app.incall #cbot{display:block}#app.incall #barra,#app.incall #sugg{display:none!important}
+#cbS{font-size:12px;color:var(--m);text-align:center;min-height:17px;margin-bottom:5px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#cbS b{color:var(--att);font-weight:500}
+#cbSw{position:relative;display:flex;align-items:center;height:54px;border:1px solid color-mix(in srgb,var(--gr) 45%,transparent);border-radius:27px;padding:0 4px 0 6px;touch-action:none;user-select:none;-webkit-user-select:none}
+#cbSw button{border:0;background:none;font:inherit;font-size:13px;padding:10px 12px;border-radius:20px;color:var(--m);display:inline-flex;align-items:center;gap:6px}
+#cbX{color:var(--ko)!important}#cbX svg{width:16px;height:16px}
+#cbMu{margin:0 auto}#cbMu.on{color:var(--ko)!important}
+#cbK{width:46px;height:46px;border-radius:50%;border:1.5px solid var(--gr);color:var(--gr);display:flex;align-items:center;justify-content:center;box-shadow:0 0 calc(12px*var(--gl)) color-mix(in srgb,var(--gr) 60%,transparent);flex:none;transition:transform .2s}
+#cbK svg{width:22px;height:22px}#cbSw.via{border-color:var(--ko)}#cbSw.via #cbK{border-color:var(--ko);color:var(--ko)}
+#go svg{width:24px;height:24px;display:block;margin:auto}
+.ev{display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px;color:var(--m);margin:4px 0;text-align:center}
+.ev svg{width:14px;height:14px;flex:none}.ev b{color:var(--tx);font-weight:500}
+.evw .box{margin-top:4px}
+.em{filter:grayscale(1) brightness(1.7) contrast(1.2) drop-shadow(0 0 calc(3px*var(--gl)) rgba(255,255,255,.55));font-style:normal}
+.giorno .em{filter:grayscale(1) brightness(.35) contrast(1.4)}
+.li{display:inline-block;width:1.05em;height:1.05em;vertical-align:-.15em;filter:drop-shadow(0 0 calc(3px*var(--gl)) currentColor)}
+.giorno .li{filter:none}
+#flow>*{zoom:var(--fs,1)}
 </style></head><body>
 <div id="cant-ui">
 <div id="app">
  <header><canvas id="sfH" class="viva" width="120" height="120"></canvas><div class="tt"><b id="hT">CAPITANO</b><div id="hS"><span class="dot"></span>…</div></div><button id="asp" aria-label="aspetto"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button><button id="mb" aria-label="menu">☰</button></header>
- <div id="cbar"><i></i><b>CHIAMATA</b><span id="cbT"></span><span id="cbS"></span><button id="cbMu" aria-label="microfono"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button><button id="cbX">Chiudi</button></div>
+ <div id="spie"></div>
  <div id="flow"></div><div id="sugg"></div>
- <div id="wrapB"><div id="barra"><div class="in"><button id="att" aria-label="allega">＋</button><textarea id="t" rows="1" placeholder="Scrivi al Capitano o @collega…"></textarea></div><button id="go">🎙</button></div>
-  <div id="recbar"><span class="rd"></span><span id="rt">0:00</span><span id="rtx" style="color:#cfd3da;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:45%"></span><span class="hint" id="rh">← annulla · ↑ chiama</span></div>
+ <div id="wrapB"><div id="barra"><div class="in"><button id="att" aria-label="allega">＋</button><textarea id="t" rows="1" placeholder="Scrivi al Capitano o @collega…"></textarea></div><button id="go"></button></div>
+  <div id="recbar"><span class="rd"></span><span id="rt">0:00</span><span id="rtx" style="color:#cfd3da;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:45%"></span><span class="hint" id="rh">↔ annulla · ↑ chiama</span></div>
+  <div id="cbot"><div id="cbS"></div><div id="cbSw"><button id="cbX"></button><button id="cbMu">muto</button><span id="cbK"></span></div></div>
   <div id="su"><span>📞</span><span class="fr">▲</span><span class="fr" style="animation-delay:.35s">▲</span></div></div>
 </div>
 <div id="sheet"><div class="sh"></div><div class="pn"><div class="ph"><button id="shB">←</button><b id="shT">Menu</b><button id="shX">✕</button></div><div class="pc" id="shC"></div></div></div>
@@ -182,7 +216,7 @@ table.pv td{border-bottom-color:rgba(var(--ln),.08)}
    MAPPA DEL CODICE: cerca «===== [» per saltare da una parte all'altra
    ====================================================================== */
 const OWN=window.__CANT_HTML||('<!DOCTYPE html>\n'+document.documentElement.outerHTML); /* copia pulita per «manda app» (la prepara il guscio) */
-const VER='0.8.0';
+const VER='0.9.0';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){if(LS.fermo)return;try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
@@ -269,6 +303,32 @@ let CH=LS.get('cant-chat',[]);const salvaCH=()=>{if(CH.length>400)CH=CH.slice(-4
 let VISTI=LS.get('cant-visti',null);const salvaV=()=>LS.set('cant-visti',VISTI);
 function push(m){m.id=m.id||uid('m');m.t=m.t||Date.now();CH.push(m);salvaCH();disegnaUltimo(m);return m;}
 const cap=(testo,card)=>push({k:'cap',testo,card});
+/* ===== [LI] v0.9 · ICONE LED: le emoji a colori diventano simboli LED (le principali disegnate, le altre in bianco luminoso) ===== */
+const LI=d=>`<svg class="li" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const LED={tel:LI('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>'),
+ telx:LI('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/><path d="M3 3l18 18"/>'),
+ riu:LI('<circle cx="12" cy="13" r="3.5"/><circle cx="12" cy="4.5" r="1.4"/><circle cx="19.5" cy="17.5" r="1.4"/><circle cx="4.5" cy="17.5" r="1.4"/>'),
+ mic:LI('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>'),
+ manda:LI('<path d="M4 12h15M13 6l6 6-6 6"/>'),
+ voce:LI('<path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/>'),
+ vocex:LI('<path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5"/>'),
+ ai:LI('<path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/>'),
+ att:LI('<path d="M12 3.5L2.5 20h19z"/><path d="M12 10v4.5M12 17.2v.3"/>'),
+ pacco:LI('<path d="M3.5 7.5L12 3l8.5 4.5v9L12 21l-8.5-4.5z"/><path d="M3.5 7.5L12 12l8.5-4.5M12 12v9"/>'),
+ giro:LI('<path d="M4 7h13l-3-3M20 17H7l3 3"/>'),
+ nuovo:LI('<path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v4.5h-4.5"/>'),
+ scudo:LI('<path d="M12 3l8 3v6c0 4.5-3.5 8-8 9-4.5-1-8-4.5-8-9V6z"/>'),
+ cuffie:LI('<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>'),
+ prova:LI('<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/>'),
+ freccia:LI('<path d="M15 6l-6 6 6 6"/>'),
+ bussola:LI('<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>')};
+const LEDE={'📴':'telx','📞':'tel','🧭':'bussola','🎙':'mic','🔊':'voce','⚠':'att','📦':'pacco','🔀':'giro','🆕':'nuovo','🛡':'scudo','🎧':'cuffie','🧪':'prova'};
+const EMO=/[\u{1F300}-\u{1FAFF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}\u{2B00}-\u{2BFF}]️?/gu;
+const NOEMO=new Set(['✓','✗','✕','☰','★','☑','☐','✎','➤','⬇','✦','✔','✏','☀','⬜']);
+function ledTesto(h){return String(h).split(/(<[^>]+>)/).map(x=>x[0]==='<'?x:x.replace(EMO,e=>{const b=e.replace('️','');if(NOEMO.has(b))return e;return LEDE[b]?LED[LEDE[b]]:`<i class="em">${e}</i>`;})).join('');}
+/* avvisi piccoli in mezzo alla chat (chiamata finita, riunione…): una riga, non un messaggio intero */
+const evento=(ic,testo,card)=>push({k:'ev',ic,testo,card});
+
 const io=testo=>push({k:'me',testo});
 
 /* ---------------- rendering ---------------- */
@@ -361,7 +421,7 @@ function capisciPre(l){l=l.replace(/[.!?]+$/,'').trim();
 function eseguiPre(x,testo){
  if(x.f==='lun'){PREF.lun=x.v;salvaPREF();return cap('Va bene: risposte <b>'+LUN[x.v][0].toLowerCase()+'</b>.');}
  if(x.f==='riu'){if(!isCapo())return cap('La modalità riunione è solo per i capi.');RIU=!!x.on;LS.set('cant-riu',RIU);stato();
-  if(RIU)return cap('🧭 <b>Modalità riunione.</b> Parlo del quadro generale, non delle singole '+uPlur().toLowerCase()+'. Per finire: «fine riunione».',DNA()?{tipo:'riu',q:quadro()}:null);
+  if(RIU)return evento('riu','<b>Riunione</b> · quadro generale · per finire: «fine riunione»',DNA()?{tipo:'riu',q:quadro()}:null);
   return cap('Riunione finita. Il riepilogo è pronto in anteprima: scegli tu stile e a chi mandarlo.',DNA()?{tipo:'doc',f:{lav:null}}:null);}
  if(x.f==='quadro')return cap('',{tipo:'riu',q:quadro()});
  if(x.f==='prog'){const p=progLista().find(p=>p.id===x.id);cap('🔀 Passo a <b>«'+esc(p?p.nome:x.id)+'»</b>…');setTimeout(()=>progPassa(x.id),VS?1500:500);return true;}
@@ -420,18 +480,22 @@ Rispondi in italiano${me&&me.lingua&&me.lingua!=='it'?' (ma se la persona scrive
 Mai scrivere il nome del progetto o del cantiere: è già sullo schermo. Niente frasi di apertura («Ecco…», «Certo…», «Ricevuto…»): comincia dai numeri. Non chiudere con una domanda, se non serve una scelta. Se mostri un grafico o una scheda non ripetere i numeri che si vedono lì: di' solo la cosa più importante che la scheda non mostra.${isCapo()?'\nCREARE UN CANTIERE: se il capo descrive un cantiere nuovo usa lo strumento crea_cantiere.':''}${RIU&&isCapo()&&DNA()?'\nMODALITÀ RIUNIONE con i responsabili: parla del quadro generale ('+DNA().livelli.map(l=>plu(l,2).toLowerCase()).join(', ')+', lavori, problemi, materiale), non delle singole unità se non te le chiedono. Ordine: avanzamento, dove siamo indietro, problemi, cosa serve. Usa SOLO questi numeri, calcolati dall\'app: '+quadro().testo:''}
 Regole: non inventare mai ${uPlur().toLowerCase()} o dati: usa solo gli strumenti. Le azioni che cambiano dati preparano una SCHEDA che la persona conferma con un tasto: dillo in una riga, non ripetere la scheda. Non consigliare lavori sotto tensione. Se non sei sicuro scrivi «⚠ da verificare». Un operaio non può assegnare lavori. Non riferire a un operaio cosa hanno scritto altri.
 ${scheda(testo)}`;}
-let STORIA=[],AIX=0,AIW=null;
+/* v0.9: la storia resta anche chiudendo l'app (per progetto) e si taglia senza spezzare le coppie «strumento chiesto / risposta» (causa degli errori 400) */
+const kStoria=()=>'cant-storia-'+((CFG&&CFG.prog)||'x');
+let STORIA=LS.get(kStoria(),[]),AIX=0,AIW=null;
+function tagliaS(S,n){S=S.slice(-n);while(S.length&&!(S[0].role==='user'&&(S[0].parts||[]).some(p=>p.text!=null)))S.shift();return S;}
+function salvaS(){try{LS.set(kStoria(),tagliaS(STORIA,16).map(x=>({role:x.role,parts:(x.parts||[]).filter(p=>p.text!=null||p.functionCall||p.functionResponse).map(p=>p.text!=null?{text:String(p.text).slice(0,1500)}:p.functionResponse?{functionResponse:{name:p.functionResponse.name,response:{risultato:String((p.functionResponse.response||{}).risultato).slice(0,1500)}}}:Object.assign({functionCall:p.functionCall},p.thoughtSignature?{thoughtSignature:p.thoughtSignature}:{}))})));}catch(e){}}
 async function chiediAI(testo){const k=chiave();const wait=cap('<span class="mut">● ● ●</span>'),gen=AIX;AIW=wait;sfera('pensa');
- STORIA.push({role:'user',parts:[{text:testo}]});STORIA=STORIA.slice(-12);
+ STORIA=tagliaS(STORIA,12);const n0=STORIA.length;STORIA.push({role:'user',parts:[{text:testo}]});
  try{for(let giro=0;giro<4;giro++){
    const j=await gemini({systemInstruction:{parts:[{text:costituzione(testo)}]},contents:STORIA,tools:[{functionDeclarations:TOOLS[0].functionDeclarations.concat(isCapo()?[TOOLCREA]:[])}],generationConfig:{temperature:0.2,thinkingConfig:{thinkingLevel:'low'}}},{max:GMAX,su:(m,p)=>{wait.testo=`<span class="mut">● ● ● ${p?'Google è pieno: riprovo ('+p+' di 3)…':'provo il modello di riserva…'}</span>`;if(gen===AIX)ridisegna(wait);}});
-   if(gen!==AIX){STORIA=STORIA.filter((x,i)=>i<STORIA.length-1||x.role!=='user');return;}
+   if(gen!==AIX){STORIA=STORIA.slice(0,n0);return;}
    const parts=(j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[];STORIA.push({role:'model',parts});
    const calls=parts.filter(p=>p.functionCall);const txt=parts.filter(p=>p.text).map(p=>p.text).join('').trim();
-   if(!calls.length){togli(wait);sfera('riposo');if(txt){regR(txt);cap(colora(esc(txt).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>')));leggi(txt);}return;}
+   if(!calls.length){togli(wait);sfera('riposo');salvaS();if(txt){regR(txt);cap(colora(esc(txt).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>')));leggi(txt);}return;}
    const resp=[];for(const c of calls){resp.push({functionResponse:{name:c.functionCall.name,response:{risultato:strumento(c.functionCall.name,c.functionCall.args||{},testo)}}});}
    STORIA.push({role:'user',parts:resp});}
-  togli(wait);sfera('riposo');}catch(e){if(gen!==AIX)return;togli(wait);sfera('riposo');STORIA=STORIA.filter((x,i)=>i<STORIA.length-1||x.role!=='user');regE(e);const x=DNA()?capisciLargo(testo):null;cap('⚠ '+esc(String(e.message||e).slice(0,220))+(x?' <span class="mut">Intanto ti rispondo con le regole dell\'app.</span>':' <span class="mut">I tasti e le frasi semplici funzionano lo stesso.</span>'));if(x)esegui(x,testo);}}
+  togli(wait);sfera('riposo');}catch(e){if(gen!==AIX)return;togli(wait);sfera('riposo');STORIA=STORIA.slice(0,n0);regE(e);const x=DNA()?capisciLargo(testo):null;cap('⚠ '+esc(String(e.message||e).slice(0,220))+(x?' <span class="mut">Intanto ti rispondo con le regole dell\'app.</span>':' <span class="mut">I tasti e le frasi semplici funzionano lo stesso.</span>'));if(x)esegui(x,testo);}}
 const togli=m=>{CH=CH.filter(x=>x!==m);const e=flow.querySelector(`[data-m="${m.id}"]`);if(e)e.remove();salvaCH();};
 
 /* ---------------- primo giorno: «prende confidenza» ---------------- */
@@ -449,7 +513,7 @@ function autoProva(){const d=DNA();const el=d.elenco;const pick=i=>el[Math.floor
 
 /* ---------------- eventi dal server → chat ---------------- */
 let PRIMO=VISTI==null;
-function stato(){const me=ME();const d=DNA();$('#hS').innerHTML=`<span class="dot ${!radice()?'':ONLINE?'on':'ko'}"></span>${esc(me?me.nome:'')}${isCapo()?' · capo':me&&me.mansioni&&me.mansioni.length?' · '+esc(me.mansioni.map(lavNome).join(', ')):''}${d?' · '+esc(d.id):''}${RIU&&isCapo()?' · riunione':''}${!radice()?' · solo telefono':ONLINE?'':' · senza rete'}`;
+function stato(){const me=ME();const d=DNA();$('#hS').innerHTML=`<span class="dot ${!radice()?'':ONLINE?'on':'ko'}"></span>${esc(me?me.nome:'')}${isCapo()?' · capo':me&&me.mansioni&&me.mansioni.length?' · '+esc(me.mansioni.map(lavNome).join(', ')):''}${d?' · '+esc(d.id):''}`;try{spie();}catch(e){}
  $('#sugg').innerHTML=suggerimenti().map(s=>`<button>${esc(s)}</button>`).join('');}
 function benvenuto(){if(CH.length){disegnaTutto();return;}const me=ME();const d=DNA();push({k:'day',testo:new Date().toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'})});
  if(!d){cap(isCapo()?`Ciao ${esc(me?me.nome:'')}. Il cantiere è <b>vuoto</b>: importa il progetto (il file che prepari tu nella piattaforma o che ti preparo io).`:'Ciao! Il capo non ha ancora caricato il progetto.',isCapo()?{tipo:'import'}:null);return;}
@@ -457,7 +521,7 @@ function benvenuto(){if(CH.length){disegnaTutto();return;}const me=ME();const d=
 
 /* ---------------- barra: manda / microfono / chiamata ---------------- */
 const T=$('#t'),GO=$('#go');
-function aggiornaBarra(){T.style.height='auto';T.style.height=Math.min(120,T.scrollHeight)+'px';const t=T.value.trim()!=='';GO.textContent=t?'➤':'🎙';GO.dataset.m=t?'manda':'mic';$('#sugg').style.display=t?'none':'';}
+function aggiornaBarra(){T.style.height='auto';T.style.height=Math.min(120,T.scrollHeight)+'px';const t=T.value.trim()!=='';GO.innerHTML=t?LED.manda:LED.mic;GO.dataset.m=t?'manda':'mic';$('#sugg').style.display=t?'none':'';}
 T.addEventListener('input',aggiornaBarra);T.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();manda();}});
 $('#sugg').onclick=e=>{const b=e.target.closest('button');if(!b)return;T.value=b.textContent;aggiornaBarra();if(/ $/.test(b.textContent)){T.focus();return;}manda();};
 let ORE=null,R0=0,X0=0,Y0=0,RST='',RTK=null,RTX='';
@@ -468,9 +532,9 @@ GO.addEventListener('pointerdown',e=>{if(GO.dataset.m==='manda'){e.preventDefaul
  RTK=setInterval(()=>{const s=Math.floor((Date.now()-R0)/1000);$('#rt').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');},250);
  ORE=orecchio({su:t=>{RTX=t;$('#rtx').textContent=t;},fine:()=>fineRec()});});
 GO.addEventListener('pointermove',e=>{if(!RST)return;const dy=Y0-e.clientY,dx=X0-e.clientX;
- if(dy>70){RST='call';GO.classList.add('call');GO.textContent='📞';$('#su').classList.add('pronto');$('#rh').textContent='lascia per chiamare';}
- else if(dx>90){RST='annulla';$('#rh').textContent='lascia per annullare';$('#recbar').style.opacity=.5;}
- else{RST='rec';GO.classList.remove('call');GO.textContent='🎙';$('#su').classList.remove('pronto');$('#rh').textContent='← annulla · ↑ chiama';$('#recbar').style.opacity=1;}});
+ if(dy>70){RST='call';GO.classList.add('call');GO.innerHTML=LED.tel;$('#su').classList.add('pronto');$('#rh').textContent='lascia per chiamare';}
+ else if(Math.abs(dx)>90){RST='annulla';$('#rh').textContent='lascia per annullare';$('#recbar').style.opacity=.5;}
+ else{RST='rec';GO.classList.remove('call');GO.innerHTML=LED.mic;$('#su').classList.remove('pronto');$('#rh').textContent='↔ annulla · ↑ chiama';$('#recbar').style.opacity=1;}});
 const fineRec=async()=>{if(!RST)return;const s=RST,o=ORE;RST='';ORE=null;clearInterval(RTK);sfera('riposo');
  GO.classList.remove('rec','call');$('#recbar').style.display='none';$('#recbar').style.opacity=1;$('#su').style.display='none';$('#su').classList.remove('pronto');aggiornaBarra();
  if(s==='call'){o&&o.chiudi();chiama();return;}if(s==='annulla'){o&&o.chiudi();return;}suona('fine');
@@ -712,7 +776,7 @@ async function riservaApri(txt,pw){let f;try{f=JSON.parse(txt);}catch(e){throw n
 const BUS='<svg width="10" height="10" viewBox="0 0 24 24" style="vertical-align:-1px"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 8.5 13.4 13.4 8.5 15.5 10.6 10.6Z" fill="currentColor"/></svg>';
 let ASP=Object.assign({tema:'led',gl:1,bo:1,sfera:'raggi',zH:30,zC:230,mic:1,su:1,vib:1,vol:.5,sst:'morbido',sera:1},LS.get('cant-asp',{}));const salvaASP=()=>{LS.set('cant-asp',ASP);try{memSalva();}catch(e){}};
 const eGiorno=()=>{const t=ASP.tema;if(t==='giorno')return true;if(t==='ora'){const h=new Date().getHours();return h>=7&&h<18;}if(t==='tel')return !!(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches);return false;};
-function aspApplica(){const R=document.documentElement;R.classList.toggle('giorno',eGiorno());R.style.setProperty('--gl',ASP.gl);R.style.setProperty('--bo',ASP.bo);const c=$('#sfH');if(c){c.style.width=c.style.height=ASP.zH+'px';}
+function aspApplica(){const R=document.documentElement;R.classList.toggle('giorno',eGiorno());R.style.setProperty('--gl',ASP.gl);R.style.setProperty('--bo',ASP.bo);R.style.setProperty('--fs',ASP.fs||1);const c=$('#sfH');if(c){c.style.width=c.style.height=ASP.zH+'px';}
  const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=eGiorno()?'#f3f1ec':'#000000';}
 setInterval(()=>{if(ASP.tema==='ora')aspApplica();},300000);
 /* ogni lavoro ha il suo colore fisso, uguale in tutta l'app (si può cambiare in «Lavori e ordine») */
@@ -782,6 +846,7 @@ function aspHTML(){const ch=(on,attr,t)=>`<button class="chip ${on?'on':''}" ${a
  return `<div class="ph"><b style="flex:1;letter-spacing:.14em;font-size:13px">◐ ASPETTO</b><button data-ax="chiudi">✕</button></div>
  ${sez('tema','Tema',({led:'LED',giorno:'Giorno',ora:'automatico a orario',tel:'come il telefono'})[ASP.tema]||'LED',`<div class="chs">${ch(ASP.tema==='led','data-at="led"','● LED')}${ch(ASP.tema==='giorno','data-at="giorno"','☀ Giorno')}${ch(ASP.tema==='ora','data-at="ora"','⟳ Chiaro 7–18')}${ch(ASP.tema==='tel','data-at="tel"','⟳ Come il telefono')}</div>
   <div class="sl"><span>Bagliore</span><input type="range" data-ar="gl" min="0" max="2.4" step="0.1" value="${ASP.gl}"></div><div class="sl"><span>Bordi</span><input type="range" data-ar="bo" min="0" max="1" step="0.05" value="${ASP.bo}"></div>
+  <div class="sl"><span>Testo chat</span><input type="range" data-ar="fs" min="0.8" max="1.5" step="0.05" value="${ASP.fs||1}"><em>${Math.round((ASP.fs||1)*100)}%</em></div>
   <button class="chip" data-ax="anima">▶ Rianima i grafici</button>`)}
  ${sez('sfera','Sfera',(SFS.find(s=>s[0]===ASP.sfera)||SFS[0])[1],`<div class="chs">${SFS.map(s=>ch(ASP.sfera===s[0],`data-as="${s[0]}"`,s[1])).join('')}</div>
   <div class="sl"><span>In alto</span><input type="range" data-ar="zH" min="18" max="56" step="1" value="${ASP.zH}"><em>${ASP.zH}</em></div>
@@ -800,7 +865,7 @@ document.addEventListener('click',e=>{if(e.target.closest('#asp')){$('#pan').cla
  if(b=g('[data-ass]')){ASP.sst=b.dataset.ass;salvaASP();suona('conferma',{forza:1});return aspApri();}
  if(b=g('[data-sp]')){suona(b.dataset.sp,{forza:1});return;}
  if(b=g('[data-ax]')){const k=b.dataset.ax;if(k==='su'||k==='vib'||k==='sera'){ASP[k]=ASP[k]?0:1;salvaASP();if(ASP[k]&&k!=='sera')suona('tocco',{forza:1});return aspApri();}if(k==='chiudi')return aspChiudi();if(k==='anima')return rianima();if(k==='mic'){ASP.mic=ASP.mic?0:1;salvaASP();return aspApri();}}});
-document.addEventListener('input',e=>{const r=e.target.closest('#pan [data-ar]');if(!r)return;const k=r.dataset.ar;ASP[k]=+r.value;salvaASP();aspApplica();const em=r.parentElement.querySelector('em');if(em)em.textContent=r.value;if(k==='zC'){const c=$('#sfP');if(c)c.style.width=c.style.height=r.value+'px';}});
+document.addEventListener('input',e=>{const r=e.target.closest('#pan [data-ar]');if(!r)return;const k=r.dataset.ar;ASP[k]=+r.value;salvaASP();aspApplica();const em=r.parentElement.querySelector('em');if(em)em.textContent=k==='fs'?Math.round(r.value*100)+'%':r.value;if(k==='zC'){const c=$('#sfP');if(c)c.style.width=c.style.height=r.value+'px';}});
 
 document.addEventListener('change',e=>{if(e.target.closest('#pan [data-ar="vol"]'))suona('tocco',{forza:1});});
 
@@ -874,7 +939,8 @@ function parlaG(t){return new Promise(res=>{zitto();let fatto=false,src=null,via
  gVoce(t).then(buf=>{if(via)return;const c=sac();src=c.createBufferSource();src.buffer=buf;src.connect(c.destination);src.onended=()=>fine(true);tm=setTimeout(()=>fine(true),buf.duration*1000+1500);sfera('parla');src.start();GVERR='';})
   .catch(e=>{if(via)return;GVERR=String(e.message||e);fine(null);});});}
 async function parla(testo,o){o=o||{};const t=perVoce(testo);if(!t)return false;
- if(PREF.vg&&chiave()&&!o.voce&&!o.telefono){const r=await parlaG(t);if(r!==null)return r;if(o.soloG)return false;if(!GVAVV){GVAVV=1;toast('Voce di Gemini non disponibile adesso: uso quella del telefono');}}
+ if(PREF.vg&&chiave()&&!o.voce&&!o.telefono){const r=await parlaG(t);if(r!==null)return r;if(o.soloG)return false;if(PREF.vtel===false)return false;if(!GVAVV){GVAVV=1;toast('Voce di Gemini non disponibile adesso: uso quella del telefono');}}
+ else if(PREF.vtel===false&&!o.voce&&!o.telefono)return false;
  return parlaTel(testo,o);}
 function parlaTel(testo,o){o=o||{};const t=perVoce(testo);return new Promise(res=>{if(!t||!window.speechSynthesis||!window.SpeechSynthesisUtterance)return res(false);
  zitto();let fatto=false,tm=null;const fine=v=>{if(fatto)return;fatto=true;clearTimeout(tm);if(PAR===fine)PAR=null;if(SF.k==='parla')sfera('riposo');res(v!==false);};PAR=fine;
@@ -914,7 +980,7 @@ const VO=$('#voce');
 function vsUI(k,tu,cp){if(!VS)return;if(k){VS.st=k;if(k!=='parla')sfera(k);if(k==='ascolta'&&tu==null)VS.tu='';}if(tu!=null)VS.tu=tu;
  const st=VS.muto?'Microfono chiuso':({riposo:VS.modo==='tasca'?'Tieni premuto lo schermo per parlare':'',ascolta:'Ti ascolto…',pensa:'Penso…',parla:''})[VS.st]||'';
  /* chiamata: si resta nella chat, c'è solo la riga in alto */
- if(VS.modo==='chiamata'){$('#cbS').textContent=VS.muto?st:VS.st==='parla'?'Parlo…':st+(VS.st==='ascolta'&&VS.tu?' '+VS.tu:'');$('#cbMu').classList.toggle('on',!!VS.muto);return;}
+ if(VS.modo==='chiamata'){const tx=VS.muto?st:VS.st==='parla'?'Parlo…':st+(VS.st==='ascolta'&&VS.tu?' '+VS.tu:'');$('#cbS').innerHTML=esc(tx)+(VS.st==='ascolta'&&VS.tu?'':(tx?' · ':'')+'scorri il tondo <b>←</b> o <b>→</b> per chiudere');$('#cbMu').classList.toggle('on',!!VS.muto);$('#cbMu').textContent=VS.muto?'microfono chiuso':'muto';$('#app').classList.toggle('ascolta',VS.st==='ascolta'||VS.st==='parla');return;}
  $('#vcS').textContent=st;if(tu!=null)$('#vcU').textContent=tu;if(cp!=null)$('#vcC').textContent=cp;}
 const vsDi=async t=>{if(!VS||!t)return;vsUI('parla',null,t);await parla(t);};
 const vsErr=()=>suona('errore',{vib:[70,60,70,60,70]});
@@ -979,7 +1045,7 @@ function vsBlocca(s){try{navigator.wakeLock&&navigator.wakeLock.request('screen'
 function vsLibera(s){try{s.wl&&s.wl.release();}catch(e){}if(s.au)try{s.au.pause();URL.revokeObjectURL(s.au.src);['play','pause','nexttrack','previoustrack'].forEach(k=>navigator.mediaSession.setActionHandler(k,null));}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(VS&&!document.hidden)vsBlocca(VS);});
 function vsApri(modo){if(VS)return false;if(!srC()){toast('⚠ Su questo telefono il browser non ascolta la voce. Serve Chrome e un indirizzo https (o l\'app).');return false;}
- aspChiudi();apriSheet(null);VS={modo,fare:[],coda:[],vuoti:0,t0:Date.now(),st:'riposo',occ:false,muto:false,tu:''};if(modo==='tasca')VO.className='on tasca';else{$('#cbar').classList.add('on');$('#cbT').textContent='';$('#cbS').textContent='';}const c=$('#sfV');c.style.width=c.style.height=ASP.zC+'px';
+ aspChiudi();apriSheet(null);VS={modo,fare:[],coda:[],vuoti:0,t0:Date.now(),st:'riposo',occ:false,muto:false,tu:''};if(modo==='tasca')VO.className='on tasca';else{$('#app').classList.add('incall');$('#cbS').textContent='';try{spie();}catch(e){}}const c=$('#sfV');c.style.width=c.style.height=ASP.zC+'px';
  $('#vcM').textContent=modo==='tasca'?'TASCA':'CHIAMATA';$('#vcT').textContent='';$('#vcU').textContent=$('#vcC').textContent='';$('#vcX').textContent=modo==='tasca'?'Tieni premuto per uscire':'📴 Chiudi';vsBlocca(VS);vsUI('riposo');return true;}
 async function tascaSu(){if(!vsApri('tasca'))return;suona('chiama');VS.occ=true;await vsDi('Modalità tasca accesa. Tieni premuto lo schermo per parlare.');if(VS){VS.occ=false;vsUI('riposo');vsCoda();}}
 function tascaTasto(){if(!VS||VS.modo!=='tasca')return;if(ASC)return ASC.stop();if(VS.occ)return zitto();tascaAscolta();}
@@ -990,14 +1056,14 @@ async function tascaAscolta(){VS.occ=true;vsUI('ascolta','','');const a=await as
 let VHP=null;
 VO.addEventListener('pointerdown',e=>{if(!VS||VS.modo!=='tasca')return;e.preventDefault();const x=!!e.target.closest('#vcX');clearTimeout(VHP);VO.classList.add(x?'esce':'preme');VHP=setTimeout(()=>{VO.classList.remove('esce','preme');if(VS)x?vsChiudi():tascaTasto();},x?1000:500);});
 ['pointerup','pointercancel','pointerleave'].forEach(k=>VO.addEventListener(k,()=>{clearTimeout(VHP);VO.classList.remove('esce','preme');}));
-$('#cbar').addEventListener('click',e=>{if(!VS||VS.modo!=='chiamata')return;if(e.target.closest('#cbX'))return vsChiudi();if(e.target.closest('#cbMu')){VS.muto=!VS.muto;if(VS.muto){zitto();ASC&&ASC.stop();}vsUI();}});
+$('#cbot').addEventListener('click',e=>{if(!VS||VS.modo!=='chiamata')return;if(e.target.closest('#cbX'))return vsChiudi();if(e.target.closest('#cbMu')){VS.muto=!VS.muto;if(VS.muto){zitto();ASC&&ASC.stop();}vsUI();}});
 VO.addEventListener('contextmenu',e=>e.preventDefault());
 
 /* ---- chiamata: ascolta → risponde → ascolta…, con sottotitoli e limite di minuti deciso dalla madre ---- */
 const chMin=()=>Math.max(.2,Math.min(30,+((DB.cfg||{}).chMin)||5));
 async function chiama(){if(!vsApri('chiamata'))return;const s=VS;s.min=chMin();suona('chiama');
- s.tk=setInterval(()=>{if(VS!==s)return clearInterval(s.tk);const sec=Math.floor((Date.now()-s.t0)/1000),resta=s.min*60-sec;$('#cbT').textContent=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')+' / '+s.min+':00';
-  if(resta<=30&&!s.avv){s.avv=1;suona('attesa');$('#cbT').classList.add('poco');}if(resta<=0)vsChiudi('tempo');},500);
+ s.tk=setInterval(()=>{if(VS!==s)return clearInterval(s.tk);const sec=Math.floor((Date.now()-s.t0)/1000),resta=s.min*60-sec;{const t=$('#cbT');if(t)t.textContent=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')+(resta<=60?' · resta '+Math.max(0,resta)+'s':'');}
+  if(resta<=30&&!s.avv){s.avv=1;suona('attesa');}{const t=$('#cbT');if(t)t.classList.toggle('poco',resta<=30);}if(resta<=0)vsChiudi('tempo');},500);
  s.occ=true;if(!chiave())cap('📞 Chiamata <b>senza chiave AI</b>: capisco solo le frasi semplici («'+esc(DNA()?uPrimo():'numero')+' '+gU('fatta','fatto')+'», «cosa mi manca?»). La chiave si mette in ☰ → Impostazioni.');await vsDi(chiave()?'Dimmi.':'Dimmi. Senza chiave AI capisco solo le frasi semplici.');if(VS!==s)return;s.occ=false;
  while(VS===s){if(s.muto){await new Promise(r=>setTimeout(r,300));continue;}
   if(s.coda.length){await vsDi(s.coda.shift());continue;}
@@ -1006,11 +1072,12 @@ async function chiama(){if(!vsApri('chiamata'))return;const s=VS;s.min=chMin();s
   if(!a.t){s.vuoti++;if(s.vuoti===3)await vsDi('Ci sei ancora?');if(s.vuoti>=5)return vsChiudi('silenzio');continue;}
   s.vuoti=0;if(/^(chiudi|ciao|basta|fine|a posto)( la chiamata| capitano| cosi)?$/.test(norm(a.t).replace(/[.,!?]/g,'').trim()))return vsChiudi();
   await vsDialogo(a.t);}}
-function vsChiudi(perche){const s=VS;if(!s)return;VS=null;clearInterval(s.tk);clearTimeout(VHP);zitto();ASC&&ASC.stop();vsLibera(s);VO.className='';$('#cbar').classList.remove('on');$('#cbT').classList.remove('poco');if(s.inFrase){AIX++;if(AIW){togli(AIW);AIW=null;}}sfera('riposo');suona('chiudi');
+function vsChiudi(perche){const s=VS;if(!s)return;VS=null;clearInterval(s.tk);clearTimeout(VHP);zitto();ASC&&ASC.stop();vsLibera(s);VO.className='';$('#app').classList.remove('incall','ascolta');try{spie();}catch(e){}if(s.inFrase){AIX++;if(AIW){togli(AIW);AIW=null;}}sfera('riposo');suona('chiudi');
  const motivo={tempo:`Tempo finito (${s.min} min).`,network:'Rete debole: ho chiuso. Puoi scrivere: i messaggi partono quando torna la rete.',silenzio:'Non sentivo più niente.'}[perche]||micErr(perche);
  if(s.modo==='tasca'){if(motivo)cap('🎧 Tasca spenta. '+esc(motivo));else toast('🎧 Tasca spenta');return;}
  const sec=Math.round((Date.now()-s.t0)/1000);
- cap(`📴 <b>Chiamata finita</b> · ${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}${motivo?'. '+esc(motivo):'.'}${s.fare.length?'':' Niente da confermare.'}`,s.fare.length?{tipo:'riass',voci:s.fare.map(f=>f.tipo==='card'?{mid:f.mid}:{cmd:f.testo,dire:f.dire}),stato:'attesa'}:null);}
+ const dur=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');LS.set('cant-ultch',{d:dur,t:Date.now()});try{spie();}catch(e){}
+ evento('telx',`<b>Chiamata finita</b> · ${dur}${motivo?' · '+esc(motivo):''}`,s.fare.length?{tipo:'riass',voci:s.fare.map(f=>f.tipo==='card'?{mid:f.mid}:{cmd:f.testo,dire:f.dire}),stato:'attesa'}:null);}
 /* riassunto dopo la chiamata: niente è stato applicato, si conferma qui */
 function riassVoci(c){return c.voci.map(v=>{if(v.mid){const m=CH.find(x=>x.id===v.mid),k=m&&m.card;return k?[cartaVoce(k),k.stato==='bozza'?'':k.stato==='no'?'no':'ok']:['scheda non più in chat','no'];}return [v.dire||v.cmd,v.fatto?'ok':v.no?'no':''];});}
 async function riassDecidi(m,ok){const c=m.card;for(const v of c.voci){if(v.mid){const x=CH.find(y=>y.id===v.mid);if(!x||x.card.stato!=='bozza')continue;if(ok)await vsEsegui({tipo:'card',mid:v.mid});else vsAnnulla({tipo:'card',mid:v.mid});}
@@ -1076,27 +1143,45 @@ const gUrl=(m,k)=>`https://generativelanguage.googleapis.com/v1beta/models/${enc
 function aiErr(u){const s=u?u.st:0,tx=(u&&u.tx)||'';
  if(!s)return 'Non arrivo a Google: controlla la rete.';
  if([500,502,503,504].includes(s))return 'I server di Google adesso sono troppo pieni. Ho riprovato da solo, anche col modello di riserva. Riprova tra qualche minuto.';
- if(s===429){const m=tx.match(/retry(?:Delay"?\s*:\s*"|\s+in\s+)(\d+(?:\.\d+)?)s/i),sec=m?Math.ceil(+m[1]):0;return 'Hai finito le richieste gratis di questo minuto (o di oggi). '+(sec?'Riprova tra '+(sec>90?Math.ceil(sec/60)+' minuti':sec+' secondi')+'.':'Aspetta un minuto e riprova.');}
+ if(s===429){const m=tx.match(/retry(?:Delay"?\s*:\s*"|\s+in\s+)(\d+(?:\.\d+)?)s/i),sec=m?Math.ceil(+m[1]):0;return (u.provati>1?'Ho provato '+u.provati+' modelli: hanno tutti finito le richieste gratis per adesso. ':'Hai finito le richieste gratis di questo minuto (o di oggi). ')+(sec?'Riprova tra '+(sec>90?Math.ceil(sec/60)+' minuti':sec+' secondi')+'.':'Aspetta un minuto e riprova.');}
  if(s===404)return 'Questo modello non esiste più: scegline un altro in ☰ → Impostazioni → Modelli.';
  if(s===400&&/API key/i.test(tx)||s===401||s===403)return 'La chiave AI non è valida o non è permessa: controllala in ☰ → Impostazioni.';
  return 'Errore della AI (codice '+s+').';}
 /* o.solo = prova un modello solo, senza riprove · o.su(modello,tentativo) = avvisa mentre aspetta */
+/* v0.9 · come la SIEM: più modelli in fila. Se uno ha finito la quota gratis (429) passo SUBITO al prossimo e me lo ricordo
+   fino all'ora che dice Google (ogni modello ha la sua quota). «Google pieno» (503): una sola riprova, poi il prossimo modello.
+   Risposte corte (maxOutputTokens) e «pensiero» basso adatto a ogni modello. Contatore delle richieste del giorno (spia ✦). */
+const GQ=LS.get('cant-gq',{});
+const GSERIE=['gemini-flash-latest','gemini-2.5-flash','gemini-flash-lite-latest','gemini-2.5-flash-lite','gemini-2.0-flash'];
+function gUso(){const d=new Date().toLocaleDateString('sv');let u=LS.get('cant-uso',null);if(!u||u.d!==d)u={d,n:0,ok:0,q:0,m:{}};return u;}
+function gConta(m,esito){const u=gUso();u.n++;u.m[m]=(u.m[m]||0)+1;if(esito==='ok')u.ok++;if(esito==='q')u.q++;u.ult=esito;LS.set('cant-uso',u);try{spie();}catch(e){}}
+function gEsaurito(m,tx){let sec=0;const a=String(tx||'').match(/retry(?:Delay"?\s*:\s*"|\s+in\s+)(\d+(?:\.\d+)?)s/i);if(a)sec=Math.ceil(+a[1]);
+ if(!sec)sec=/per\s*day|PerDay|daily/i.test(tx)?6*3600:15*60;GQ[m]=Date.now()+Math.min(sec,24*3600)*1000;LS.set('cant-gq',GQ);}
+function gLista(o){if(o.solo)return [o.solo];const ok=LS.get('cant-gok',''),M1=PREF.modello||GM1,M2=PREF.modello2||GM2;
+ let L=[M1,ok,...(M2==='no'?[]:[M2,...GSERIE,...LS.get('cant-modelli',[])])];L=L.filter((x,i)=>x&&L.indexOf(x)===i);
+ const ora=Date.now(),liberi=L.filter(m=>!(GQ[m]>ora));return liberi.length?liberi:L;}
+function gCorpo(body,m){const g=Object.assign({},body.generationConfig||{}),vuole=!!g.thinkingConfig;delete g.thinkingConfig;
+ if(vuole&&GPENS[m]!==0){if(/gemini-2\.5/.test(m))g.thinkingConfig={thinkingBudget:0};else if(!/gemini-(1|2\.0)/.test(m))g.thinkingConfig={thinkingLevel:'low'};}
+ if(g.maxOutputTokens==null)g.maxOutputTokens=body.tools?1200:900;
+ return JSON.stringify(Object.assign({},body,{generationConfig:g}));}
 async function gemini(body,o){o=o||{};const k=chiave();if(!k)throw new Error('Manca la chiave AI: mettila in ☰ → Impostazioni.');
- const M=o.solo?[o.solo]:[PREF.modello||GM1];if(!o.solo){const ris=PREF.modello2||GM2;if(ris&&ris!=='no'&&ris!==M[0])M.push(ris);}
  if(navigator.onLine===false)throw Object.assign(new Error('Sei senza rete: la AI non può rispondere.'),{ai:{st:0},rete:1});
- let ult=null;const fine=o.max?Date.now()+o.max:0,tardi=()=>Object.assign(new Error('Google non ha risposto in '+Math.round(o.max/1000)+' secondi.'),{ai:ult,tempo:1});
- const pens=!!(body.generationConfig&&body.generationConfig.thinkingConfig),corpo=m=>{if(!pens||GPENS[m]!==0)return JSON.stringify(body);const g=Object.assign({},body.generationConfig);delete g.thinkingConfig;return JSON.stringify(Object.assign({},body,{generationConfig:g}));};
- const chiedi=async m=>{const ac=fine&&window.AbortController?new AbortController():null,t=ac?setTimeout(()=>ac.abort(),Math.max(50,fine-Date.now())):0;try{return await fetch(gUrl(m,k),{method:'POST',headers:{'Content-Type':'application/json'},body:corpo(m),signal:ac?ac.signal:undefined});}finally{clearTimeout(t);}};
- for(let i=0;i<M.length;i++){const m=M[i],prove=o.solo?1:i?2:4;
-  for(let p=0;p<prove;p++){if(p){o.su&&o.su(m,p);await pausa([1000,3000,6000][p-1]*GTEMPO);}else if(i)o.su&&o.su(m,0);
+ const M=gLista(o);let ult=null,quota=0,letta=!!o.solo;const fine=o.max?Date.now()+o.max:0,tardi=()=>Object.assign(new Error('Google non ha risposto in '+Math.round(o.max/1000)+' secondi.'),{ai:ult,tempo:1});
+ const chiedi=async m=>{const ac=fine&&window.AbortController?new AbortController():null,t=ac?setTimeout(()=>ac.abort(),Math.max(50,fine-Date.now())):0;try{return await fetch(gUrl(m,k),{method:'POST',headers:{'Content-Type':'application/json'},body:gCorpo(body,m),signal:ac?ac.signal:undefined});}finally{clearTimeout(t);}};
+ for(let i=0;i<M.length;i++){const m=M[i];if(i)o.su&&o.su(m,0);
+  for(let p=0;p<2;p++){if(p){o.su&&o.su(m,p);await pausa(1500*GTEMPO);}
    if(fine&&Date.now()>=fine)throw tardi();
    let r;try{r=await chiedi(m);}catch(e){ult={st:0,m};if(fine&&Date.now()>=fine)throw tardi();continue;}
-   if(r.ok){GULT={m,t:Date.now(),riserva:i>0};return await r.json();}
+   if(r.ok){GULT={m,t:Date.now(),riserva:i>0};if(GQ[m]){delete GQ[m];LS.set('cant-gq',GQ);}if(!o.solo)LS.set('cant-gok',m);gConta(m,'ok');return await r.json();}
    ult={st:r.status,tx:(await r.text()).slice(0,2000),m};
-   /* il nome del campo «thinkingConfig» cambia tra i modelli: se il modello lo rifiuta, riprovo subito senza e me lo ricordo */
-   if(r.status===400&&pens&&GPENS[m]!==0&&!/API key/i.test(ult.tx)){GPENS[m]=0;LS.set('cant-pens',GPENS);p--;continue;}
-   if(![0,500,502,503,504].includes(r.status))break;}
-  if(ult&&[400,401,403].includes(ult.st))break;}
+   if(r.status===400&&GPENS[m]!==0&&/thinking/i.test(ult.tx)){GPENS[m]=0;LS.set('cant-pens',GPENS);p--;continue;}
+   if(r.status===429){gConta(m,'q');gEsaurito(m,ult.tx);quota++;break;}
+   gConta(m,'err');
+   if(r.status===404)break;
+   if([400,401,403].includes(r.status))throw Object.assign(new Error(aiErr(ult)),{ai:ult});
+   if(![500,502,503,504].includes(r.status))break;}
+  if(i===M.length-1&&!letta){letta=true;try{(await modelliLeggi()).forEach(x=>{if(!M.includes(x)&&!(GQ[x]>Date.now()))M.push(x);});}catch(e){}}}
+ if(quota&&(!ult||ult.st===429))ult=Object.assign({},ult,{st:429,provati:M.length});
  throw Object.assign(new Error(aiErr(ult)),{ai:ult});}
 const gTesto=j=>((((j.candidates||[])[0]||{}).content||{}).parts||[]).map(p=>p.text||'').join('').trim();
 async function modelliLeggi(){const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200&key='+encodeURIComponent(chiave()));if(!r.ok)throw new Error(aiErr({st:r.status,tx:await r.text()}));
@@ -1135,7 +1220,8 @@ document.addEventListener('click',e=>{if(Date.now()-NPL<900&&e.target.closest('[
 document.addEventListener('contextmenu',e=>{if(e.target.closest('[data-nm]'))e.preventDefault();});
 
 /* ===== [C] CARTE NELLA CHAT (schede con bordo) e azioni dei tasti ===== */
-function riga(m){const tag=s=>esc(s).replace(/(@[\wÀ-ú]+)/g,'<b style="color:var(--ass)">$1</b>');
+function riga(m){return ledTesto(riga0(m));}
+function riga0(m){if(m.k==='ev')return `<div class="evw" data-m="${m.id}"><div class="ev">${LED[m.ic]||''}<span>${m.testo}</span></div>${m.card?carta(m):''}</div>`;const tag=s=>esc(s).replace(/(@[\wÀ-ú]+)/g,'<b style="color:var(--ass)">$1</b>');
  if(m.k==='me')return `<div class="me" data-m="${m.id}">${m.html?m.testo:tag(m.testo)}</div>`;
  const AU=window.speechSynthesis?`<button class="au" data-a="leggi" data-id="${m.id}" aria-label="leggi ad alta voce">🔊</button>`:'';
  if(m.k==='col')return `<div class="col" data-m="${m.id}"><div class="who" style="color:${colore(m.da)}">👷 ${esc(nomeP(m.da))}${AU}</div>${m.tr?`${tag(m.tr)}<details class="orig"><summary>🌐 originale · ${esc(linNome(m.lin))}</summary>${tag(m.testo)}</details>`:tag(m.testo)+(m.lin&&m.lin!==miaLin()?`<div><button class="chip" data-a="trad" data-id="${m.id}">🌐 Traduci</button></div>`:'')}${m.doc?`<div class="act">${icB('giu','Scarica il documento',`data-a="docScarica" data-v="${esc(m.doc)}"`,1)}</div>`:''}</div>`;
@@ -2301,6 +2387,7 @@ SH.imp=()=>['⚙️ Impostazioni',`<div class="sec">Capitano</div><div class="lb
   <div class="lbl">Voci italiane di questo telefono</div>${vociTel().length?vociTel().map((v,i)=>`<div class="rr"><span style="font-size:13px">${esc(v.name)}</span><span><button class="chip" data-vp="${i}">▶</button><button class="chip ${PREF.vn===v.name||(!vociTel().some(x=>x.name===PREF.vn)&&!i)?'on':''}" data-vn="${i}">Usa</button></span></div>`).join(''):'<div class="mut">Il telefono non mostra voci per questa lingua: uso quella di base.</div>'}
   <div class="lbl">Tono</div>${VOCI.map(v=>`<button class="chip ${(VOCI.find(z=>z[0]===PREF.vz)||VOCI[0])[0]===v[0]?'on':''}" data-vz="${v[0]}">${v[1]}</button>`).join('')}<button class="chip" data-k="vprova">▶ Prova</button>
   <div class="it" style="border:0"><span class="t"><b>Leggi le risposte ad alta voce</b></span><button class="sw ${PREF.voce?'on':''}" data-sw="voce"></button></div>
+  <div class="it" style="border:0"><span class="t"><b>Voce del telefono</b><span>spenta: parla solo la voce di Gemini (se non risponde, sto zitto)</span></span><button class="sw ${PREF.vtel!==false?'on':''}" data-sw="vtel"></button></div>
   <div class="lbl">Fine frase dopo un silenzio di</div>${[1,1.5,2].map(n=>`<button class="chip ${+PREF.sil===n?'on':''}" data-sil="${n}">${String(n).replace('.',',')} s</button>`).join('')}
   <div class="it" style="border:0"><span class="t"><b>🌐 Traduci da solo i messaggi in altre lingue</b><span>con la tua chiave AI</span></span><button class="sw ${PREF.trad!==false?'on':''}" data-sw="trad"></button></div>
   <div class="it" style="border:0"><span class="t"><b>🎧 Tasto delle cuffie in tasca</b><span>in prova: non va su tutti i telefoni</span></span><button class="sw ${PREF.cuffie?'on':''}" data-sw="cuffie"></button></div>
@@ -2324,7 +2411,7 @@ SH.imp=()=>['⚙️ Impostazioni',`<div class="sec">Capitano</div><div class="lb
   if(mu){PREF.modello=mu.dataset.mu;salvaPREF();return disegnaSheet();}
   if(mr){PREF.modello2=(PREF.modello2||GM2)===mr.dataset.mr?'no':mr.dataset.mr;salvaPREF();return disegnaSheet();}
   if(mp){const m=mp.dataset.mp,t0=Date.now();toast('Provo '+m+'…');try{await gemini({contents:[{parts:[{text:'Rispondi solo: ok'}]}]},{solo:m});toast('✓ '+m+' risponde ('+((Date.now()-t0)/1000).toFixed(1).replace('.',',')+' s)');}catch(err){toast('✗ '+m+': '+(err.message||err));}return;}
-  if(s){const q=s.dataset.sw;PREF[q]=q==='trad'?PREF.trad===false:!PREF[q];salvaPREF();disegnaSheet();}
+  if(s){const q=s.dataset.sw;PREF[q]=q==='trad'||q==='vtel'?PREF[q]===false:!PREF[q];salvaPREF();disegnaSheet();}
   const gv=e.target.closest('[data-gv]');if(gv){PREF.vgv=gv.dataset.gv;salvaPREF();disegnaSheet();toast('Chiedo la voce a Google…');const ok=await parla('Ciao, sono il Capitano.',{soloG:1});if(!ok&&GVERR)toast('✗ '+GVERR);return;}
   const vp=e.target.closest('[data-vp]'),vn=e.target.closest('[data-vn]');if(vp){parla('Ciao, sono il Capitano. Questa è la mia voce.',{voce:vociTel()[+vp.dataset.vp]});return;}if(vn){PREF.vn=(vociTel()[+vn.dataset.vn]||{}).name||'';salvaPREF();disegnaSheet();parla('Ciao, sono il Capitano.');return;}
   const vz=e.target.closest('[data-vz]'),sl=e.target.closest('[data-sil]'),cm=e.target.closest('[data-chm]');
@@ -2406,7 +2493,36 @@ function avvisi(){if(!CFG||!CFG.me||!ME())return;const g=oggi(),V=LS.get('cant-a
   if(pk&&!cm)una('madre',()=>cap('🔑 <b>La chiave madre non è su questo indirizzo.</b> Se prima aprivi l\'app da un altro indirizzo o dal file, è rimasta là. Usa la chiave di riserva o creane una nuova.',{tipo:'apri',v:'agg',t:'🔑 Sistema la chiave'}));
   else if(cm&&!LS.get('cant-riserva',0))una('ris',()=>cap('🔐 <b>Da questo indirizzo non hai ancora salvato la chiave di riserva.</b> Senza, se perdi il telefono perdi il ruolo di capo.',{tipo:'apri',v:'agg',t:'🔐 Salva la chiave di riserva'}));}}
 window.addEventListener('load',()=>{aspApplica();sferaParti();if(avvio())parti();setTimeout(avvisi,6000);});
-window.CANT={memLeggi,memSalva,memOk:()=>MEMOK,pulisci,bkFai,disMetti,disIndice,disTrova,disv:()=>DISV,aiErr,reg:()=>REG,regFile,progLista,progPassa,progNuovo,progTrova,progPersone,gMax:x=>{GMAX=x;},gPens:()=>GPENS,quadro,abilitaPer,crDaAI,riu:()=>RIU,pend:()=>PEND,edDiff,edGruppo,edd:()=>EDD,creaDNA,crValori,crz:()=>CRZ,capisci,capisciLargo,scheda,costituzione,uF,preparaAss,autoProva,controlla,leggiPacchetto,DB:()=>DB,CH:()=>CH,manda:t=>{T.value=t;manda();},VER,
+
+/* ===== [SP] v0.9 · BARRA DELLE SPIE (rete, chiamata, riunione, voce, AI): tutto in una riga; toccando si vede o si cambia ===== */
+function spie(){const el=$('#spie');if(!el)return;const ora=Date.now();
+ const rt=!radice()?['spento','solo telefono','var(--m)']:ONLINE?['on','rete','#3ddc84']:['ko','senza rete','var(--ko)'];
+ let h=`<button class="s ${rt[0]}" data-spia="rete"><span class="d" style="--k:${rt[2]}"></span>${rt[1]}</button>`;
+ if(VS&&VS.modo==='chiamata'){const sec=Math.floor((ora-VS.t0)/1000);h+=`<button class="s ch" data-spia="ch">${LED.tel}<span id="cbT">${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}</span><span class="mw"><i></i><i></i><i></i><i></i></span></button>`;}
+ else{const u=LS.get('cant-ultch',null),ok=u&&ora-u.t<12*36e5;h+=`<button class="s ${ok?'':'spento'}" data-spia="ch">${LED.tel}${ok?u.d:''}</button>`;}
+ if(isCapo())h+=`<button class="s ${RIU?'on':'spento'}" data-spia="riu">${LED.riu}${RIU?'riunione':''}</button>`;
+ h+=`<span class="fl"></span><button class="s ${PREF.voce?'on':'spento'}" data-spia="voce" aria-label="voce">${PREF.voce?LED.voce:LED.vocex}</button>`;
+ const u=gUso(),L=gLista({}),fermi=L.every(m=>GQ[m]>ora);
+ const col=!chiave()?'var(--m)':fermi?'var(--ko)':u.ult==='ok'?'#3ddc84':u.ult?'var(--att)':'var(--m)';
+ h+=`<button class="s on" data-spia="ai" aria-label="AI">${LED.ai}<span class="d" style="--k:${col}"></span></button>`;
+ el.innerHTML=h;}
+$('#spie').addEventListener('click',e=>{const b=e.target.closest('[data-spia]');if(!b)return;const k=b.dataset.spia;try{suona('tocco');}catch(_){}
+ if(k==='voce'){PREF.voce=!PREF.voce;salvaPREF();if(!PREF.voce)zitto();toast(PREF.voce?'Voce accesa: leggo le risposte':'Voce spenta');return spie();}
+ if(k==='riu')return eseguiPre({f:'riu',on:!RIU});
+ if(k==='ch'){if(!VS)toast('Per chiamare il Capitano: tieni premuto il microfono e scorri in su');return;}
+ if(k==='rete')return toast(!radice()?'Lavori solo su questo telefono (nessun server)':ONLINE?'Collegato al server':'Senza rete: i messaggi partono quando torna');
+ if(k==='ai'){if(!chiave())return toast('Manca la chiave AI: ☰ → Impostazioni');const u=gUso(),ora=Date.now(),fermi=Object.keys(GQ).filter(m=>GQ[m]>ora);
+  return toast(`Oggi ${u.n} richieste a Google · ${u.ok} risposte${u.q?' · '+u.q+' volte quota finita':''}${GULT?' · ultimo modello: '+GULT.m:''}${fermi.length?' · in pausa: '+fermi.length+' modelli':''}`);}});
+/* chiamata: il tondo col microfono si trascina a sinistra (o a destra) per chiudere; un tocco = muto */
+$('#cbX').innerHTML=LED.freccia+'chiudi';$('#cbK').innerHTML=LED.mic;
+(()=>{const sw=$('#cbSw'),k=$('#cbK');let x0=null,dx=0;
+ k.addEventListener('pointerdown',e=>{e.preventDefault();x0=e.clientX;dx=0;k.style.transition='none';try{k.setPointerCapture(e.pointerId);}catch(_){}});
+ k.addEventListener('pointermove',e=>{if(x0==null)return;dx=e.clientX-x0;k.style.transform=`translateX(${Math.max(-(sw.clientWidth-60),Math.min(40,dx))}px)`;sw.classList.toggle('via',Math.abs(dx)>70);});
+ const su=()=>{if(x0==null)return;x0=null;k.style.transition='';k.style.transform='';const via=Math.abs(dx)>70;sw.classList.remove('via');
+  if(!VS||VS.modo!=='chiamata')return;if(via)return vsChiudi();if(Math.abs(dx)<8){VS.muto=!VS.muto;if(VS.muto){zitto();ASC&&ASC.stop();}vsUI();}};
+ k.addEventListener('pointerup',su);k.addEventListener('pointercancel',()=>{x0=null;k.style.transform='';sw.classList.remove('via');});})();
+aggiornaBarra();
+window.CANT={spie,gUso,gLista,GQ,ledTesto,memLeggi,memSalva,memOk:()=>MEMOK,pulisci,bkFai,disMetti,disIndice,disTrova,disv:()=>DISV,aiErr,reg:()=>REG,regFile,progLista,progPassa,progNuovo,progTrova,progPersone,gMax:x=>{GMAX=x;},gPens:()=>GPENS,quadro,abilitaPer,crDaAI,riu:()=>RIU,pend:()=>PEND,edDiff,edGruppo,edd:()=>EDD,creaDNA,crValori,crz:()=>CRZ,capisci,capisciLargo,scheda,costituzione,uF,preparaAss,autoProva,controlla,leggiPacchetto,DB:()=>DB,CH:()=>CH,manda:t=>{T.value=t;manda();},VER,
  /* per le prove automatiche */ sha,sha256js,hex,enc,verifica,firmaFai,chiaveMadre,docCrea,docPDF,docCSV,docSVG,righeF,statoU,haGiro,lavDaFrase,linkPersona,apri:apriSheet,FG:()=>FG,cfg:()=>CFG,campi,aggLeggi,
  provaProtezione,gvErr:()=>GVERR,provaMic,percheRete,gemini,webApp,gTempo:x=>{GTEMPO=x;},gUlt:()=>GULT,nlog:()=>NLOG,mlog:()=>MLOG,avvisi,desk,online:()=>ONLINE,canali:()=>ESS.map(e=>e.readyState),ascoltaServer:()=>ascolta(),sfera,sferaStato:()=>SF,suona,suoni:()=>SUL,toni:()=>SUn,vs:()=>VS&&{modo:VS.modo,st:VS.st,occ:VS.occ,fare:VS.fare.length,min:VS.min},tascaSu,tascaTasto,chiama,vsChiudi,parla,siNo,perVoce,cartaVoce,pref:()=>PREF,micLivello:()=>MICL,lavCol,asp:()=>ASP,uid:()=>mioUid(),capo:()=>isCapo(),riservaCrea};
 
@@ -2416,7 +2532,7 @@ const REGOLE="{\n \"rules\": {\n  \".read\": false,\n  \".write\": false,\n  \"p
 <script id="cant-boot">
 /* GUSCIO: sceglie quale versione far partire (quella del file, o una più nuova firmata e già controllata).
    Dopo 2 avvii falliti torna da solo alla versione del file. Questo pezzo NON si aggiorna a distanza: tienilo piccolo. */
-(function(){var W=window,D=document,L=localStorage;W.__CANT_BASE='0.8.0';
+(function(){var W=window,D=document,L=localStorage;W.__CANT_BASE='0.9.0';
  var html='<!DOCTYPE html>\n'+D.documentElement.outerHTML,code=D.getElementById('cant-js').textContent,a=null,h=null;
  try{a=JSON.parse(L.getItem('cant-agg')||'null');h=L.getItem('cant-agg-html');}catch(e){}
  var nv=function(v){return String(v||'').split('.').map(function(x){return parseInt(x,10)||0;});},piu=function(x,y){x=nv(x);y=nv(y);for(var i=0;i<4;i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0);}return false;};
