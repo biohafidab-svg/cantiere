@@ -174,11 +174,11 @@ table.pv td{border-bottom-color:rgba(var(--ln),.08)}
 </div>
 <script type="text/plain" id="cant-js">
 /* ======================================================================
-   CANTIERE · piattaforma v0.4.2 — app vuota: il progetto si importa
+   CANTIERE · piattaforma v0.4.3 — app vuota: il progetto si importa
    MAPPA DEL CODICE: cerca «===== [» per saltare da una parte all'altra
    ====================================================================== */
 const OWN=window.__CANT_HTML||('<!DOCTYPE html>\n'+document.documentElement.outerHTML); /* copia pulita per «manda app» (la prepara il guscio) */
-const VER='0.4.2';
+const VER='0.4.3';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
@@ -769,7 +769,29 @@ const VOCI=[['naturale','Naturale',1,1],['profonda','Profonda',.8,.97],['calma',
 const perVoce=h=>String(h||'').replace(/<br\s*\/?>/gi,'. ').replace(/<[^>]+>/g,' ').replace(/&\w+;/g,' ').replace(/[^\p{L}\p{M}\p{N}\s.,;:!?%'’«»()\/+\-@]/gu,' ').replace(/\s+/g,' ').replace(/\s+([.,;:!?])/g,'$1').trim();
 let PAR=null;
 function zitto(){try{window.speechSynthesis&&speechSynthesis.cancel();}catch(e){}if(PAR)PAR(false);}
-function parla(testo,o){o=o||{};const t=perVoce(testo);return new Promise(res=>{if(!t||!window.speechSynthesis||!window.SpeechSynthesisUtterance)return res(false);
+/* ---- voce di Gemini: il testo va a Google con la chiave della persona e torna l'audio (WAV 24 kHz) ---- */
+const GVOCI=['Kore','Aoede','Leda','Puck','Charon','Orus'],GVM1='gemini-3.8-flash-lite-tts',GVM2='gemini-3.8-flash-tts',GVC=new Map();
+let GVERR='',GVAVV=0;
+const GVSTILE={serio:'calm and professional',normale:'natural and clear',amico:'warm and friendly',diretto:'brisk and direct',maestro:'patient and gentle'};
+async function gVoce(t){t=t.slice(0,700);const voce=GVOCI.includes(PREF.vgv)?PREF.vgv:GVOCI[0],kk=voce+'|'+t;if(GVC.has(kk))return GVC.get(kk);const c=sac();if(!c)throw new Error('Questo telefono non può suonare l\'audio.');
+ let ult=null;for(const m of [...new Set([PREF.vgm||GVM1,GVM2])]){const ab=new AbortController(),tm=setTimeout(()=>ab.abort(),12000);let r;
+  try{r=await fetch('https://generativelanguage.googleapis.com/v1beta/interactions',{method:'POST',signal:ab.signal,headers:{'Content-Type':'application/json','x-goog-api-key':chiave()},body:JSON.stringify({model:m,input:[{type:'user_input',content:[{type:'text',text:t,annotations:[{type:'speech_metadata',style:GVSTILE[PREF.carattere]||GVSTILE.normale}]}]}],response_format:{type:'audio'},generation_config:{speech_config:[{voice:voce}]}})});}
+  catch(e){clearTimeout(tm);ult={st:0};continue;}clearTimeout(tm);
+  if(!r.ok){ult={st:r.status,tx:(await r.text()).slice(0,300)};if([400,401,403,429].includes(r.status))break;continue;}
+  const j=await r.json();let d='';for(const s of j.steps||[])for(const x of s.content||[])if(x.type==='audio'&&x.data)d=x.data;if(!d){ult={st:-1};continue;}
+  const bin=atob(d),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);let buf;
+  if(bin.slice(0,4)==='RIFF')buf=await c.decodeAudioData(u.buffer.slice(0));
+  else{const n=u.length>>1,v=new DataView(u.buffer);buf=c.createBuffer(1,n,24000);const ch=buf.getChannelData(0);for(let i=0;i<n;i++)ch[i]=v.getInt16(i*2,true)/32768;}
+  if(GVC.size>40)GVC.delete(GVC.keys().next().value);GVC.set(kk,buf);return buf;}
+ throw new Error(ult&&ult.st===-1?'Google non ha mandato l\'audio.':ult&&ult.st===404?'La voce di Gemini non è disponibile per questa chiave.':aiErr(ult));}
+function parlaG(t){return new Promise(res=>{zitto();let fatto=false,src=null,via=false,tm=null;const fine=v=>{if(fatto)return;fatto=true;clearTimeout(tm);if(PAR===annulla)PAR=null;try{src&&src.stop();}catch(e){}if(SF.k==='parla'||SF.k==='pensa')sfera('riposo');res(v);},annulla=()=>{via=true;fine(false);};PAR=annulla;
+ if(SF.k!=='pensa')sfera('pensa');
+ gVoce(t).then(buf=>{if(via)return;const c=sac();src=c.createBufferSource();src.buffer=buf;src.connect(c.destination);src.onended=()=>fine(true);tm=setTimeout(()=>fine(true),buf.duration*1000+1500);sfera('parla');src.start();GVERR='';})
+  .catch(e=>{if(via)return;GVERR=String(e.message||e);fine(null);});});}
+async function parla(testo,o){o=o||{};const t=perVoce(testo);if(!t)return false;
+ if(PREF.vg&&chiave()&&!o.voce&&!o.telefono){const r=await parlaG(t);if(r!==null)return r;if(o.soloG)return false;if(!GVAVV){GVAVV=1;toast('Voce di Gemini non disponibile adesso: uso quella del telefono');}}
+ return parlaTel(testo,o);}
+function parlaTel(testo,o){o=o||{};const t=perVoce(testo);return new Promise(res=>{if(!t||!window.speechSynthesis||!window.SpeechSynthesisUtterance)return res(false);
  zitto();let fatto=false,tm=null;const fine=v=>{if(fatto)return;fatto=true;clearTimeout(tm);if(PAR===fine)PAR=null;if(SF.k==='parla')sfera('riposo');res(v!==false);};PAR=fine;
  tm=setTimeout(()=>fine(true),2500+t.length*95);   /* su Android a volte la fine non viene segnalata */
  try{const u=new SpeechSynthesisUtterance(t),lin=o.lin||miaLin(),vz=VOCI.find(v=>v[0]===PREF.vz)||VOCI[0];u.lang=linCod(lin);u.pitch=vz[2];u.rate=vz[3];
@@ -1011,13 +1033,13 @@ async function percheRete(){const R=[],on=navigator.onLine;R.push([on?1:-1,on?'I
 /* simboli a linea sottile, bianco su nero: niente faccine colorate sui tasti delle schede */
 const svgI=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const IC={lente:svgI('<circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.6-4.6"/>'),foglio:svgI('<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>'),giu:svgI('<path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 20h14"/>'),matita:svgI('<path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/>'),occhio:svgI('<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>')};
-const icB=(k,nome,attr,p)=>`<button class="ic${p?' p':''}" ${attr} data-n="${nome}" aria-label="${nome}">${IC[k]}</button>`;
+const icB=(k,nome,attr,p)=>`<button class="ic${p?' p':''}" ${attr} data-nm="${nome}" aria-label="${nome}">${IC[k]}</button>`;
 /* tieni premuto un tasto con solo il simbolo: compare il suo nome (e quel tocco non lo fa partire) */
 let NPT=null,NPL=0;
-document.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-n]');clearTimeout(NPT);if(!b)return;NPT=setTimeout(()=>{NPL=Date.now();toast(b.dataset.n);},450);},true);
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-nm]');clearTimeout(NPT);if(!b)return;NPT=setTimeout(()=>{NPL=Date.now();toast(b.dataset.nm);},450);},true);
 ['pointerup','pointercancel'].forEach(k=>document.addEventListener(k,()=>clearTimeout(NPT),true));
-document.addEventListener('click',e=>{if(Date.now()-NPL<900&&e.target.closest('[data-n]')){e.stopPropagation();e.preventDefault();NPL=0;}},true);
-document.addEventListener('contextmenu',e=>{if(e.target.closest('[data-n]'))e.preventDefault();});
+document.addEventListener('click',e=>{if(Date.now()-NPL<900&&e.target.closest('[data-nm]')){e.stopPropagation();e.preventDefault();NPL=0;}},true);
+document.addEventListener('contextmenu',e=>{if(e.target.closest('[data-nm]'))e.preventDefault();});
 
 /* ===== [C] CARTE NELLA CHAT (schede con bordo) e azioni dei tasti ===== */
 function riga(m){const tag=s=>esc(s).replace(/(@[\wÀ-ú]+)/g,'<b style="color:var(--ass)">$1</b>');
@@ -1862,6 +1884,8 @@ SH.agg=()=>{const a=DB.agg||{},cm=chiaveMadre(),P=Object.entries(PERS()),sicuro=
 let IMPV=false,IMPM=false;
 SH.imp=()=>['⚙️ Impostazioni',`<div class="sec">Capitano</div><div class="lbl">Carattere</div>${[['serio','🎩 Serio'],['normale','🙂 Normale'],['amico','😄 Amichevole'],['diretto','🔨 Diretto'],['maestro','🧑‍🏫 Paziente']].map(c=>`<button class="chip ${PREF.carattere===c[0]?'on':''}" data-car="${c[0]}">${c[1]}</button>`).join('')}
  <details ${IMPV?'open':''} data-iv="1" style="margin-top:6px"><summary class="it"><span class="t"><b>🗣 Voce, tasca e chiamata</b></span><span class="mut">▾</span></summary>
+  <div class="it" style="border:0"><span class="t"><b>Voce naturale di Gemini</b><span>${chiave()?'usa la tua chiave AI e la rete':'serve la tua chiave AI (qui sotto)'}</span></span><button class="sw ${PREF.vg?'on':''}" data-sw="vg"></button></div>
+  ${PREF.vg?`<div>${GVOCI.map(v=>`<button class="chip ${(GVOCI.includes(PREF.vgv)?PREF.vgv:GVOCI[0])===v?'on':''}" data-gv="${v}">${v}</button>`).join('')}<button class="chip" data-k="gvprova">▶ Prova</button></div><div class="mut">Ogni frase da dire va a Google. Se non risponde, parla la voce del telefono.</div>`:''}
   <div class="lbl">Voci italiane di questo telefono</div>${vociTel().length?vociTel().map((v,i)=>`<div class="rr"><span style="font-size:13px">${esc(v.name)}</span><span><button class="chip" data-vp="${i}">▶</button><button class="chip ${PREF.vn===v.name||(!vociTel().some(x=>x.name===PREF.vn)&&!i)?'on':''}" data-vn="${i}">Usa</button></span></div>`).join(''):'<div class="mut">Il telefono non mostra voci per questa lingua: uso quella di base.</div>'}
   <div class="lbl">Tono</div>${VOCI.map(v=>`<button class="chip ${(VOCI.find(z=>z[0]===PREF.vz)||VOCI[0])[0]===v[0]?'on':''}" data-vz="${v[0]}">${v[1]}</button>`).join('')}<button class="chip" data-k="vprova">▶ Prova</button>
   <div class="it" style="border:0"><span class="t"><b>Leggi le risposte ad alta voce</b></span><button class="sw ${PREF.voce?'on':''}" data-sw="voce"></button></div>
@@ -1889,13 +1913,15 @@ SH.imp=()=>['⚙️ Impostazioni',`<div class="sec">Capitano</div><div class="lb
   if(mr){PREF.modello2=(PREF.modello2||GM2)===mr.dataset.mr?'no':mr.dataset.mr;salvaPREF();return disegnaSheet();}
   if(mp){const m=mp.dataset.mp,t0=Date.now();toast('Provo '+m+'…');try{await gemini({contents:[{parts:[{text:'Rispondi solo: ok'}]}]},{solo:m});toast('✓ '+m+' risponde ('+((Date.now()-t0)/1000).toFixed(1).replace('.',',')+' s)');}catch(err){toast('✗ '+m+': '+(err.message||err));}return;}
   if(s){const q=s.dataset.sw;PREF[q]=q==='trad'?PREF.trad===false:!PREF[q];salvaPREF();disegnaSheet();}
+  const gv=e.target.closest('[data-gv]');if(gv){PREF.vgv=gv.dataset.gv;salvaPREF();disegnaSheet();toast('Chiedo la voce a Google…');const ok=await parla('Ciao, sono il Capitano.',{soloG:1});if(!ok&&GVERR)toast('✗ '+GVERR);return;}
   const vp=e.target.closest('[data-vp]'),vn=e.target.closest('[data-vn]');if(vp){parla('Ciao, sono il Capitano. Questa è la mia voce.',{voce:vociTel()[+vp.dataset.vp]});return;}if(vn){PREF.vn=(vociTel()[+vn.dataset.vn]||{}).name||'';salvaPREF();disegnaSheet();parla('Ciao, sono il Capitano.');return;}
   const vz=e.target.closest('[data-vz]'),sl=e.target.closest('[data-sil]'),cm=e.target.closest('[data-chm]');
   if(vz){PREF.vz=vz.dataset.vz;salvaPREF();disegnaSheet();parla('Ciao, sono il Capitano.');}
   if(sl){PREF.sil=+sl.dataset.sil;salvaPREF();disegnaSheet();}
   if(cm){fai('Limite di una chiamata: '+cm.dataset.chm+' minuti',{'cfg/chMin':+cm.dataset.chm},{k:'cfg'});disegnaSheet();}
   if(!k)return;const a=k.dataset.k;
-  if(a==='vprova')parla('Ciao, sono il Capitano. Questa è la mia voce.');
+  if(a==='vprova')parla('Ciao, sono il Capitano. Questa è la mia voce.',{telefono:1});
+  if(a==='gvprova'){if(!chiave())return toast('Metti prima la tua chiave AI');toast('Chiedo la voce a Google…');const ok=await parla('Ciao, sono il Capitano. Questa è la voce di Gemini.',{soloG:1});toast(ok?'✓ Voce di Gemini funziona':'✗ '+(GVERR||'non riuscita'));}
   if(a==='tasca'){apriSheet(null);tascaSu();}
   if(a==='suoni'){apriSheet(null);ASPp.ap='suoni';aspApri();}
   if(a==='salva'){const v=$('#gk').value.trim();if(v&&!/^•+$/.test(v)){LS.set('cant-gem',v);toast('🔑 Chiave salvata solo qui');disegnaSheet();}}
@@ -1966,7 +1992,7 @@ function avvisi(){if(!CFG||!CFG.me||!ME())return;const g=oggi(),V=LS.get('cant-a
 window.addEventListener('load',()=>{aspApplica();sferaParti();if(avvio())parti();setTimeout(avvisi,6000);});
 window.CANT={capisci,preparaAss,autoProva,controlla,leggiPacchetto,DB:()=>DB,CH:()=>CH,manda:t=>{T.value=t;manda();},VER,
  /* per le prove automatiche */ sha,sha256js,hex,enc,verifica,firmaFai,chiaveMadre,docCrea,docPDF,docCSV,docSVG,righeF,statoU,haGiro,lavDaFrase,linkPersona,apri:apriSheet,FG:()=>FG,cfg:()=>CFG,campi,aggLeggi,
- provaProtezione,provaMic,percheRete,gemini,webApp,gTempo:x=>{GTEMPO=x;},gUlt:()=>GULT,nlog:()=>NLOG,mlog:()=>MLOG,avvisi,desk,online:()=>ONLINE,canali:()=>ESS.map(e=>e.readyState),ascoltaServer:()=>ascolta(),sfera,sferaStato:()=>SF,suona,suoni:()=>SUL,toni:()=>SUn,vs:()=>VS&&{modo:VS.modo,st:VS.st,occ:VS.occ,fare:VS.fare.length,min:VS.min},tascaSu,tascaTasto,chiama,vsChiudi,parla,siNo,perVoce,cartaVoce,pref:()=>PREF,micLivello:()=>MICL,lavCol,asp:()=>ASP,uid:()=>mioUid(),capo:()=>isCapo(),riservaCrea};
+ provaProtezione,gvErr:()=>GVERR,provaMic,percheRete,gemini,webApp,gTempo:x=>{GTEMPO=x;},gUlt:()=>GULT,nlog:()=>NLOG,mlog:()=>MLOG,avvisi,desk,online:()=>ONLINE,canali:()=>ESS.map(e=>e.readyState),ascoltaServer:()=>ascolta(),sfera,sferaStato:()=>SF,suona,suoni:()=>SUL,toni:()=>SUn,vs:()=>VS&&{modo:VS.modo,st:VS.st,occ:VS.occ,fare:VS.fare.length,min:VS.min},tascaSu,tascaTasto,chiama,vsChiudi,parla,siNo,perVoce,cartaVoce,pref:()=>PREF,micLivello:()=>MICL,lavCol,asp:()=>ASP,uid:()=>mioUid(),capo:()=>isCapo(),riservaCrea};
 
 /* regole di sicurezza da incollare in Firebase (le stesse del file regole-firebase.json) */
 const REGOLE="{\n \"rules\": {\n  \".read\": false,\n  \".write\": false,\n  \"piattaforma\": {\n   \"_file\": {\n    \"$c\": {\n     \"agg\": {\n      \".read\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/uid/'+auth.uid).exists()\",\n      \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/capi/'+auth.uid).exists()\"\n     },\n     \"und\": {\n      \".read\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/capi/'+auth.uid).exists()\",\n      \"$i\": {\n       \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/uid/'+auth.uid).exists()\"\n      }\n     },\n     \"doc\": {\n      \"$i\": {\n       \".read\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/uid/'+auth.uid).exists()\",\n       \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/uid/'+auth.uid).exists() && !data.exists()\"\n      }\n     },\n     \"dis\": {\n      \".read\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/uid/'+auth.uid).exists()\",\n      \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/capi/'+auth.uid).exists()\"\n     }\n    }\n   },\n   \"$c\": {\n    \"amm\": {\n     \".read\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/capi/'+auth.uid).exists()\",\n     \"capi\": {\n      \"$uid\": {\n       \".write\": \"auth!=null && (root.child('piattaforma/'+$c+'/amm/capi/'+auth.uid).exists() || ($uid===auth.uid && !root.child('piattaforma/'+$c+'/amm/capi').exists()) || ($uid===auth.uid && newData.isString() && root.child('piattaforma/'+$c+'/amm/rec/'+newData.val()).exists()))\"\n      }\n     },\n     \"uid\": {\n      \"$uid\": {\n       \".read\": \"auth!=null && $uid===auth.uid\",\n       \".write\": \"auth!=null && (root.child('piattaforma/'+$c+'/amm/capi/'+auth.uid).exists() || ($uid===auth.uid && newData.child('t').isString() && root.child('piattaforma/'+$c+'/amm/inviti/'+newData.child('t').val()).val()===newData.child('p').val()))\"\n      }\n     },\n     \"inviti\": {\n      \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/capi/'+auth.uid).exists()\"\n     },\n     \"rec\": {\n      \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/capi/'+auth.uid).exists()\"\n     },\n     \"adm\": {\n      \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/capi/'+auth.uid).exists()\"\n     }\n    },\n    \"pub\": {\n     \".read\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/uid/'+auth.uid).exists()\",\n     \"dna\": {\n      \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/capi/'+auth.uid).exists()\"\n     },\n     \"ass\": {\n      \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/capi/'+auth.uid).exists()\"\n     },\n     \"agg\": {\n      \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/capi/'+auth.uid).exists()\"\n     },\n     \"stili\": {\n      \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/capi/'+auth.uid).exists()\"\n     },\n     \"cfg\": {\n      \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/capi/'+auth.uid).exists()\"\n     },\n     \"pers\": {\n      \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/capi/'+auth.uid).exists()\",\n      \"$pid\": {\n       \"ver\": {\n        \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/uid/'+auth.uid+'/p').val()===$pid\"\n       },\n       \"aggKo\": {\n        \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/uid/'+auth.uid+'/p').val()===$pid\"\n       }\n      }\n     },\n     \"st\": {\n      \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/capi/'+auth.uid).exists()\",\n      \"$u\": {\n       \"$l\": {\n        \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/uid/'+auth.uid).exists() && newData.exists() && newData.child('chi').val()===root.child('piattaforma/'+$c+'/amm/uid/'+auth.uid+'/p').val() && newData.child('conf').val()===0 && (!data.exists() || data.child('conf').val()!==1)\"\n       }\n      }\n     },\n     \"mat\": {\n      \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/capi/'+auth.uid).exists()\",\n      \"$m\": {\n       \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/uid/'+auth.uid).exists() && !data.exists() && newData.child('chi').val()===root.child('piattaforma/'+$c+'/amm/uid/'+auth.uid+'/p').val()\"\n      }\n     },\n     \"lez\": {\n      \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/capi/'+auth.uid).exists()\",\n      \"$z\": {\n       \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/uid/'+auth.uid).exists() && !data.exists() && newData.child('da').val()===root.child('piattaforma/'+$c+'/amm/uid/'+auth.uid+'/p').val() && (newData.child('tipo').val()==='piccola' || newData.child('stato').val()==='proposta')\"\n      }\n     }\n    },\n    \"rap\": {\n     \".read\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/capi/'+auth.uid).exists()\",\n     \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/capi/'+auth.uid).exists()\",\n     \"$pid\": {\n      \".read\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/uid/'+auth.uid+'/p').val()===$pid\",\n      \"$r\": {\n       \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/uid/'+auth.uid+'/p').val()===$pid && !data.exists() && newData.child('stato').val()==='attesa'\"\n      }\n     }\n    },\n    \"msg\": {\n     \"$pid\": {\n      \".read\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/uid/'+auth.uid+'/p').val()===$pid\",\n      \"$m\": {\n       \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/uid/'+auth.uid).exists() && !data.exists() && newData.child('da').val()===root.child('piattaforma/'+$c+'/amm/uid/'+auth.uid+'/p').val()\"\n      }\n     }\n    },\n    \"log\": {\n     \".read\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/capi/'+auth.uid).exists()\",\n     \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/capi/'+auth.uid).exists()\",\n     \"$l\": {\n      \".write\": \"auth!=null && root.child('piattaforma/'+$c+'/amm/uid/'+auth.uid).exists() && !data.exists() && newData.child('chi').val()===root.child('piattaforma/'+$c+'/amm/uid/'+auth.uid+'/p').val()\"\n     }\n    }\n   }\n  }\n }\n}";
@@ -1974,10 +2000,11 @@ const REGOLE="{\n \"rules\": {\n  \".read\": false,\n  \".write\": false,\n  \"p
 <script id="cant-boot">
 /* GUSCIO: sceglie quale versione far partire (quella del file, o una più nuova firmata e già controllata).
    Dopo 2 avvii falliti torna da solo alla versione del file. Questo pezzo NON si aggiorna a distanza: tienilo piccolo. */
-(function(){var W=window,D=document,L=localStorage;W.__CANT_BASE='0.4.2';
+(function(){var W=window,D=document,L=localStorage;W.__CANT_BASE='0.4.3';
  var html='<!DOCTYPE html>\n'+D.documentElement.outerHTML,code=D.getElementById('cant-js').textContent,a=null,h=null;
  try{a=JSON.parse(L.getItem('cant-agg')||'null');h=L.getItem('cant-agg-html');}catch(e){}
- if(a&&h&&a.ver&&a.ver!==W.__CANT_BASE&&!a.off&&(a.ko||0)<2){try{
+ var nv=function(v){return String(v||'').split('.').map(function(x){return parseInt(x,10)||0;});},piu=function(x,y){x=nv(x);y=nv(y);for(var i=0;i<4;i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0);}return false;};
+ if(a&&h&&a.ver&&piu(a.ver,W.__CANT_BASE)&&!a.off&&(a.ko||0)<2){try{
    var d=new DOMParser().parseFromString(h,'text/html'),j=d.getElementById('cant-js'),u=d.getElementById('cant-ui'),c=d.getElementById('cant-css');
    if(!j||!u||!c)throw 0;
    a.ko=(a.ko||0)+1;L.setItem('cant-agg',JSON.stringify(a));
