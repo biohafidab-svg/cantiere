@@ -192,6 +192,29 @@ table.pv td{border-bottom-color:rgba(var(--ln),.08)}
 .li{display:inline-block;width:1.05em;height:1.05em;vertical-align:-.15em;filter:drop-shadow(0 0 calc(3px*var(--gl)) currentColor)}
 .giorno .li{filter:none}
 #flow>*{zoom:var(--fs,1)}
+
+/* v0.10 · tema «SIEM» (come la vecchia app): grigio antracite, schede morbide, bolle grigie, titolo al centro, tasto verde */
+html.siem{--bg:#121417;--tx:#eef0f3;--m:#8b919a;--mu:#8b919a;--card:#171a1f;--p:#171a1f;--ln:150,160,175;--l:rgba(150,160,175,.18);--trk:#262a31;
+ --fat:#e9edf2;--att:#f2b93b;--acc:#f2b93b;--ko:#ff5a5f;--ass:#4c8dff;--blu:#4c8dff;--gr:#45c46b;--ok:#45c46b;--vio:#a879ff;--inp:#1c1f24;--gl:.15}
+html.siem header{justify-content:center;border-bottom:1px solid #262a31;padding:8px 10px}
+html.siem header .tt{flex:1;text-align:center}html.siem header .tt b{font-size:22px;letter-spacing:0;text-transform:none;font-weight:600;text-shadow:none}
+html.siem #hT{display:inline-block;text-transform:lowercase}html.siem #hT::first-letter{text-transform:uppercase}
+html.siem header .tt div{text-transform:none;letter-spacing:0;font-size:13px;color:var(--m)}
+html.siem header>button{border:1px solid #2c3139;border-radius:14px;width:40px;height:40px}
+html.siem #sfH{border:1px solid #2c3139;border-radius:50%;padding:3px;width:40px!important;height:40px!important}
+html.siem #spie{border-color:#262a31;background:#15181c;border-radius:14px}
+html.siem .who{letter-spacing:.05em;font-size:11px;text-transform:none}
+html.siem .me{background:#2b2e33;border:0;border-radius:22px;padding:10px 16px}
+html.siem .box{background:#14171b;border:1px solid #262b33;border-radius:20px;box-shadow:none}
+html.siem .box h4{color:var(--tx);font-size:13px;letter-spacing:.06em}
+html.siem .bdg{border-radius:99px}
+html.siem .chip,html.siem .act button,html.siem #sugg button{border-color:#2c3139;border-radius:99px;background:#181b20}
+html.siem .act button.p{border-color:#3a6fd8;color:#7fb0ff;background:#15202f}
+html.siem #barra .in{background:#1c1f24;border:1px solid #2a2e35;border-radius:26px}
+html.siem #go{background:#2e9d58;border:0;color:#fff;box-shadow:none}html.siem #go.rec{background:var(--ko)}
+html.siem .li{filter:none}html.siem .em{filter:none}
+html.siem #cbSw{border-color:#2e9d58}html.siem #cbK{border-color:#2e9d58;color:#45c46b;box-shadow:none}
+html.siem #sheet .pn{background:#121417}
 </style></head><body>
 <div id="cant-ui">
 <div id="app">
@@ -216,7 +239,7 @@ table.pv td{border-bottom-color:rgba(var(--ln),.08)}
    MAPPA DEL CODICE: cerca «===== [» per saltare da una parte all'altra
    ====================================================================== */
 const OWN=window.__CANT_HTML||('<!DOCTYPE html>\n'+document.documentElement.outerHTML); /* copia pulita per «manda app» (la prepara il guscio) */
-const VER='0.9.1';
+const VER='0.10.0';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){if(LS.fermo)return;try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
@@ -779,7 +802,7 @@ async function riservaApri(txt,pw){let f;try{f=JSON.parse(txt);}catch(e){throw n
 const BUS='<svg width="10" height="10" viewBox="0 0 24 24" style="vertical-align:-1px"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 8.5 13.4 13.4 8.5 15.5 10.6 10.6Z" fill="currentColor"/></svg>';
 let ASP=Object.assign({tema:'led',gl:1,bo:1,sfera:'raggi',zH:30,zC:230,mic:1,su:1,vib:1,vol:.5,sst:'morbido',sera:1},LS.get('cant-asp',{}));const salvaASP=()=>{LS.set('cant-asp',ASP);try{memSalva();}catch(e){}};
 const eGiorno=()=>{const t=ASP.tema;if(t==='giorno')return true;if(t==='ora'){const h=new Date().getHours();return h>=7&&h<18;}if(t==='tel')return !!(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches);return false;};
-function aspApplica(){const R=document.documentElement;R.classList.toggle('giorno',eGiorno());R.style.setProperty('--gl',ASP.gl);R.style.setProperty('--bo',ASP.bo);R.style.setProperty('--fs',ASP.fs||1);const c=$('#sfH');if(c){c.style.width=c.style.height=ASP.zH+'px';}
+function aspApplica(){const R=document.documentElement;R.classList.toggle('giorno',eGiorno());R.classList.toggle('siem',ASP.tema==='siem');R.style.setProperty('--gl',ASP.gl);R.style.setProperty('--bo',ASP.bo);R.style.setProperty('--fs',ASP.fs||1);const c=$('#sfH');if(c){c.style.width=c.style.height=ASP.zH+'px';}
  const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=eGiorno()?'#f3f1ec':'#000000';}
 setInterval(()=>{if(ASP.tema==='ora')aspApplica();},300000);
 /* ogni lavoro ha il suo colore fisso, uguale in tutta l'app (si può cambiare in «Lavori e ordine») */
@@ -847,7 +870,7 @@ function sferaParti(){if(!sferaParti._ok){sferaParti._ok=1;requestAnimationFrame
 let ASPp={ap:'tema',prova:null};
 function aspHTML(){const ch=(on,attr,t)=>`<button class="chip ${on?'on':''}" ${attr}>${t}</button>`,sez=(k,tit,sub,corpo)=>`<details ${ASPp.ap===k?'open':''} data-ap="${k}"><summary><b>${tit}</b> <span class="mut">${sub} ▾</span></summary>${corpo}</details>`;
  return `<div class="ph"><b style="flex:1;letter-spacing:.14em;font-size:13px">◐ ASPETTO</b><button data-ax="chiudi">✕</button></div>
- ${sez('tema','Tema',({led:'LED',giorno:'Giorno',ora:'automatico a orario',tel:'come il telefono'})[ASP.tema]||'LED',`<div class="chs">${ch(ASP.tema==='led','data-at="led"','● LED')}${ch(ASP.tema==='giorno','data-at="giorno"','☀ Giorno')}${ch(ASP.tema==='ora','data-at="ora"','⟳ Chiaro 7–18')}${ch(ASP.tema==='tel','data-at="tel"','⟳ Come il telefono')}</div>
+ ${sez('tema','Tema',({led:'LED',giorno:'Giorno',siem:'SIEM',ora:'automatico a orario',tel:'come il telefono'})[ASP.tema]||'LED',`<div class="chs">${ch(ASP.tema==='led','data-at="led"','● LED')}${ch(ASP.tema==='giorno','data-at="giorno"','☀ Giorno')}${ch(ASP.tema==='siem','data-at="siem"','▣ SIEM')}${ch(ASP.tema==='ora','data-at="ora"','⟳ Chiaro 7–18')}${ch(ASP.tema==='tel','data-at="tel"','⟳ Come il telefono')}</div>
   <div class="sl"><span>Bagliore</span><input type="range" data-ar="gl" min="0" max="2.4" step="0.1" value="${ASP.gl}"></div><div class="sl"><span>Bordi</span><input type="range" data-ar="bo" min="0" max="1" step="0.05" value="${ASP.bo}"></div>
   <div class="sl"><span>Testo chat</span><input type="range" data-ar="fs" min="0.8" max="1.5" step="0.05" value="${ASP.fs||1}"><em>${Math.round((ASP.fs||1)*100)}%</em></div>
   <button class="chip" data-ax="anima">▶ Rianima i grafici</button>`)}
@@ -921,7 +944,7 @@ try{window.speechSynthesis&&speechSynthesis.addEventListener&&speechSynthesis.ad
 const VOCI=[['naturale','Naturale',1,1],['profonda','Profonda',.8,.97],['calma','Calma',1,.86],['svelta','Svelta',1.05,1.22]];
 const perVoce=h=>String(h||'').replace(/<br\s*\/?>/gi,'. ').replace(/<[^>]+>/g,' ').replace(/&\w+;/g,' ').replace(/[^\p{L}\p{M}\p{N}\s.,;:!?%'’«»()\/+\-@]/gu,' ').replace(/\s+/g,' ').replace(/\s+([.,;:!?])/g,'$1').trim();
 let PAR=null;
-function zitto(){try{window.speechSynthesis&&speechSynthesis.cancel();}catch(e){}if(PAR)PAR(false);}
+function zitto(){try{window.speechSynthesis&&speechSynthesis.cancel();}catch(e){}if(PAR)PAR(false);try{if(VS&&VS.lv){lvZitto(VS.lv);VS.lv.zt=Date.now();}}catch(e){}}
 /* ---- voce di Gemini: il testo va a Google con la chiave della persona e torna l'audio (WAV 24 kHz) ---- */
 const GVOCI=['Kore','Aoede','Leda','Puck','Charon','Orus'],GVM1='gemini-3.8-flash-lite-tts',GVM2='gemini-3.8-flash-tts',GVC=new Map();
 let GVERR='',GVAVV=0;
@@ -1076,7 +1099,7 @@ VO.addEventListener('contextmenu',e=>e.preventDefault());
 
 /* ---- chiamata: ascolta → risponde → ascolta…, con sottotitoli e limite di minuti deciso dalla madre ---- */
 const chMin=()=>Math.max(.2,Math.min(30,+((DB.cfg||{}).chMin)||5));
-async function chiama(){if(!vsApri('chiamata'))return;const s=VS;s.min=chMin();suona('chiama');
+async function chiama(){if(liveOk()){const r=await chiamaLive();if(r)return;toast('Gemini Live non risponde: uso la chiamata di prima');}if(!vsApri('chiamata'))return;const s=VS;s.min=chMin();suona('chiama');
  s.tk=setInterval(()=>{if(VS!==s)return clearInterval(s.tk);const sec=Math.floor((Date.now()-s.t0)/1000),resta=s.min*60-sec;{const t=$('#cbT');if(t)t.textContent=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')+(resta<=60?' · resta '+Math.max(0,resta)+'s':'');}
   if(resta<=30&&!s.avv){s.avv=1;suona('attesa');}{const t=$('#cbT');if(t)t.classList.toggle('poco',resta<=30);}if(resta<=0)vsChiudi('tempo');},500);
  s.occ=true;if(!chiave())cap('📞 Chiamata <b>senza chiave AI</b>: capisco solo le frasi semplici («'+esc(DNA()?uPrimo():'numero')+' '+gU('fatta','fatto')+'», «cosa mi manca?»). La chiave si mette in ☰ → Impostazioni.');await vsDi(chiave()?'Dimmi.':'Dimmi. Senza chiave AI capisco solo le frasi semplici.');if(VS!==s)return;s.occ=false;
@@ -1087,8 +1110,8 @@ async function chiama(){if(!vsApri('chiamata'))return;const s=VS;s.min=chMin();s
   if(!a.t){s.vuoti++;if(s.vuoti===3)await vsDi('Ci sei ancora?');if(s.vuoti>=5)return vsChiudi('silenzio');continue;}
   s.vuoti=0;if(/^(chiudi|ciao|basta|fine|a posto)( la chiamata| capitano| cosi)?$/.test(norm(a.t).replace(/[.,!?]/g,'').trim()))return vsChiudi();
   await vsDialogo(a.t);}}
-function vsChiudi(perche){const s=VS;if(!s)return;VS=null;clearInterval(s.tk);clearTimeout(VHP);zitto();ASC&&ASC.stop();vsLibera(s);VO.className='';$('#app').classList.remove('incall','ascolta');try{spie();}catch(e){}if(s.inFrase){AIX++;if(AIW){togli(AIW);AIW=null;}}sfera('riposo');suona('chiudi');
- const motivo={tempo:`Tempo finito (${s.min} min).`,network:'Rete debole: ho chiuso. Puoi scrivere: i messaggi partono quando torna la rete.',silenzio:'Non sentivo più niente.'}[perche]||micErr(perche);
+function vsChiudi(perche){const s=VS;if(!s)return;VS=null;if(s.lv){lvChiudi(s.lv);s.lv=null;}clearInterval(s.tk);clearTimeout(VHP);zitto();ASC&&ASC.stop();vsLibera(s);VO.className='';$('#app').classList.remove('incall','ascolta');try{spie();}catch(e){}if(s.inFrase){AIX++;if(AIW){togli(AIW);AIW=null;}}sfera('riposo');suona('chiudi');
+ const motivo={tempo:`Tempo finito (${s.min} min).`,network:'Rete debole: ho chiuso. Puoi scrivere: i messaggi partono quando torna la rete.',silenzio:'Non sentivo più niente.',live:s.lvMotivo||''}[perche]||micErr(perche);
  if(s.modo==='tasca'){if(motivo)cap('🎧 Tasca spenta. '+esc(motivo));else toast('🎧 Tasca spenta');return;}
  const sec=Math.round((Date.now()-s.t0)/1000);
  const dur=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');LS.set('cant-ultch',{d:dur,t:Date.now()});try{spie();}catch(e){}
@@ -2416,6 +2439,8 @@ SH.imp=()=>['⚙️ Impostazioni',`<div class="sec">Capitano</div><div class="lb
   <div class="lbl">Voci italiane di questo telefono</div>${vociTel().length?vociTel().map((v,i)=>`<div class="rr"><span style="font-size:13px">${esc(v.name)}</span><span><button class="chip" data-vp="${i}">▶</button><button class="chip ${PREF.vn===v.name||(!vociTel().some(x=>x.name===PREF.vn)&&!i)?'on':''}" data-vn="${i}">Usa</button></span></div>`).join(''):'<div class="mut">Il telefono non mostra voci per questa lingua: uso quella di base.</div>'}
   <div class="lbl">Tono</div>${VOCI.map(v=>`<button class="chip ${(VOCI.find(z=>z[0]===PREF.vz)||VOCI[0])[0]===v[0]?'on':''}" data-vz="${v[0]}">${v[1]}</button>`).join('')}<button class="chip" data-k="vprova">▶ Prova</button>
   <div class="it" style="border:0"><span class="t"><b>Leggi le risposte ad alta voce</b></span><button class="sw ${PREF.voce?'on':''}" data-sw="voce"></button></div>
+  <div class="it" style="border:0"><span class="t"><b>Chiamata con Gemini Live</b><span>come nella SIEM: più veloce, quota sua, si ferma quando parli</span></span><button class="sw ${PREF.live!==false?'on':''}" data-sw="live"></button></div>
+  ${PREF.live!==false?`<div class="lbl">Voce in chiamata</div><div>${LV_VOCI.map(v=>`<button class="chip ${lvVoce()===v[0]?'on':''}" data-lvv="${v[0]}">${v[0]} <small class="mut">${v[1]}</small></button>`).join('')}</div>`:''}
   <div class="it" style="border:0"><span class="t"><b>Non farti interrompere</b><span>acceso: in chiamata parla fino alla fine (se si ferma da solo per l'eco del vivavoce)</span></span><button class="sw ${PREF.noInt?'on':''}" data-sw="noInt"></button></div>
   <div class="it" style="border:0"><span class="t"><b>Voce del telefono</b><span>spenta: parla solo la voce di Gemini (se non risponde, sto zitto)</span></span><button class="sw ${PREF.vtel!==false?'on':''}" data-sw="vtel"></button></div>
   <div class="lbl">Fine frase dopo un silenzio di</div>${[1,1.5,2].map(n=>`<button class="chip ${+PREF.sil===n?'on':''}" data-sil="${n}">${String(n).replace('.',',')} s</button>`).join('')}
@@ -2441,8 +2466,8 @@ SH.imp=()=>['⚙️ Impostazioni',`<div class="sec">Capitano</div><div class="lb
   if(mu){PREF.modello=mu.dataset.mu;salvaPREF();return disegnaSheet();}
   if(mr){PREF.modello2=(PREF.modello2||GM2)===mr.dataset.mr?'no':mr.dataset.mr;salvaPREF();return disegnaSheet();}
   if(mp){const m=mp.dataset.mp,t0=Date.now();toast('Provo '+m+'…');try{await gemini({contents:[{parts:[{text:'Rispondi solo: ok'}]}]},{solo:m});toast('✓ '+m+' risponde ('+((Date.now()-t0)/1000).toFixed(1).replace('.',',')+' s)');}catch(err){toast('✗ '+m+': '+(err.message||err));}return;}
-  if(s){const q=s.dataset.sw;PREF[q]=q==='trad'||q==='vtel'?PREF[q]===false:!PREF[q];salvaPREF();disegnaSheet();}
-  const gv=e.target.closest('[data-gv]');if(gv){PREF.vgv=gv.dataset.gv;salvaPREF();disegnaSheet();toast('Chiedo la voce a Google…');const ok=await parla('Ciao, sono il Capitano.',{soloG:1});if(!ok&&GVERR)toast('✗ '+GVERR);return;}
+  if(s){const q=s.dataset.sw;PREF[q]=q==='trad'||q==='vtel'||q==='live'?PREF[q]===false:!PREF[q];salvaPREF();disegnaSheet();}
+  {const lv=e.target.closest('[data-lvv]');if(lv){PREF.lvv=lv.dataset.lvv;salvaPREF();disegnaSheet();toast('Voce «'+lv.dataset.lvv+'»: la senti alla prossima chiamata');return;}}const gv=e.target.closest('[data-gv]');if(gv){PREF.vgv=gv.dataset.gv;salvaPREF();disegnaSheet();toast('Chiedo la voce a Google…');const ok=await parla('Ciao, sono il Capitano.',{soloG:1});if(!ok&&GVERR)toast('✗ '+GVERR);return;}
   const vp=e.target.closest('[data-vp]'),vn=e.target.closest('[data-vn]');if(vp){parla('Ciao, sono il Capitano. Questa è la mia voce.',{voce:vociTel()[+vp.dataset.vp]});return;}if(vn){PREF.vn=(vociTel()[+vn.dataset.vn]||{}).name||'';salvaPREF();disegnaSheet();parla('Ciao, sono il Capitano.');return;}
   const vz=e.target.closest('[data-vz]'),sl=e.target.closest('[data-sil]'),cm=e.target.closest('[data-chm]');
   if(vz){PREF.vz=vz.dataset.vz;salvaPREF();disegnaSheet();parla('Ciao, sono il Capitano.');}
@@ -2453,7 +2478,7 @@ SH.imp=()=>['⚙️ Impostazioni',`<div class="sec">Capitano</div><div class="lb
   if(a==='gvprova'){if(!chiave())return toast('Metti prima la tua chiave AI');toast('Chiedo la voce a Google…');const ok=await parla('Ciao, sono il Capitano. Questa è la voce di Gemini.',{soloG:1});toast(ok?'✓ Voce di Gemini funziona':'✗ '+(GVERR||'non riuscita'));}
   if(a==='tasca'){apriSheet(null);tascaSu();}
   if(a==='suoni'){apriSheet(null);ASPp.ap='suoni';aspApri();}
-  if(a==='salva'){const v=$('#gk').value.trim();if(v&&!/^•+$/.test(v)){LS.set('cant-gem',v);toast('🔑 Chiave salvata solo qui');disegnaSheet();}}
+  if(a==='salva'){const v=$('#gk').value.trim();if(v&&!/^•+$/.test(v)){if(v!==chiave()){for(const k of Object.keys(GQ))delete GQ[k];LS.set('cant-gq',GQ);localStorage.removeItem('cant-gok');localStorage.removeItem('cant-uso');}/* v0.10: chiave nuova = le pause dei modelli della chiave vecchia non valgono più */LS.set('cant-gem',v);toast('🔑 Chiave salvata solo qui');disegnaSheet();}}
   if(a==='togli'){localStorage.removeItem('cant-gem');disegnaSheet();}
   if(a==='prova'){toast('Provo…');try{await gemini({contents:[{parts:[{text:'Rispondi solo: ok'}]}]});toast('✓ La chiave funziona'+(GULT&&GULT.riserva?' (ha risposto il modello di riserva)':''));}catch(err){toast('✗ '+(err.message||err));}}
   if(a==='modelli'){toast('Leggo…');try{const L=await modelliLeggi();toast('✓ '+L.length+' modelli trovati');}catch(err){toast('✗ '+(err.message||err));}IMPM=true;disegnaSheet();}
@@ -2524,6 +2549,77 @@ function avvisi(){if(!CFG||!CFG.me||!ME())return;const g=oggi(),V=LS.get('cant-a
   else if(cm&&!LS.get('cant-riserva',0))una('ris',()=>cap('🔐 <b>Da questo indirizzo non hai ancora salvato la chiave di riserva.</b> Senza, se perdi il telefono perdi il ruolo di capo.',{tipo:'apri',v:'agg',t:'🔐 Salva la chiave di riserva'}));}}
 window.addEventListener('load',()=>{aspApplica();sferaParti();if(avvio())parti();setTimeout(avvisi,6000);});
 
+/* ===== [LIVE] v0.10 · CHIAMATA CON GEMINI LIVE (come nella SIEM) =====
+   Un solo collegamento aperto (WebSocket) con un modello vocale: ascolta e risponde con la voce in un colpo solo.
+   Ha una quota sua (non consuma le richieste della chat), è più veloce e si ferma da solo quando parli.
+   Gli strumenti sono gli stessi della chat scritta (le schede compaiono in chat). Se Live non risponde → la chiamata di prima. */
+const LV_MOD=['gemini-3.1-flash-live-preview','gemini-2.5-flash-native-audio-preview-12-2025'];
+const LV_VOCI=[['Orus','uomo, deciso'],['Charon','uomo, calmo'],['Puck','uomo, allegro'],['Fenrir','uomo, energico'],['Kore','donna, chiara'],['Aoede','donna, morbida'],['Leda','donna, giovane']];
+const lvVoce=()=>LV_VOCI.some(v=>v[0]===PREF.lvv)?PREF.lvv:'Orus';
+const liveOk=()=>!!(chiave()&&PREF.live!==false&&window.WebSocket&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&(window.AudioContext||window.webkitAudioContext));
+const lvB64=buf=>{const u=new Uint8Array(buf);let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s);};
+const lvManda=(L,o)=>{if(L.ws&&L.ws.readyState===1)L.ws.send(JSON.stringify(o));};
+const lvParla=L=>!!(L.out&&L.play>L.out.currentTime+0.05);
+function lvZitto(L){(L.srcs||[]).forEach(x=>{try{x.stop();}catch(e){}});L.srcs=[];if(L.out)L.play=L.out.currentTime;}
+function lvSuona(L,data,mime){const c=L.out;if(!c||(L.zt&&Date.now()-L.zt<15000))return;if(c.state==='suspended')c.resume();const rate=+((String(mime).match(/rate=(\d+)/)||[])[1]||24000),bin=atob(data),n=bin.length>>1,buf=c.createBuffer(1,n,rate),d=buf.getChannelData(0);
+ for(let i=0;i<n;i++){let v=bin.charCodeAt(2*i)|(bin.charCodeAt(2*i+1)<<8);if(v>=0x8000)v-=0x10000;d[i]=v/32768;}
+ const x=c.createBufferSource();x.buffer=buf;x.connect(c.destination);const t=Math.max(L.play||0,c.currentTime+0.06);x.start(t);L.play=t+buf.duration;L.srcs.push(x);x.onended=()=>{L.srcs=L.srcs.filter(y=>y!==x);};L.attesa=false;}
+async function lvMic(L,s){L.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1}});
+ const c=L.inp=new (window.AudioContext||window.webkitAudioContext)(),src=c.createMediaStreamSource(L.stream),g=c.createGain();g.gain.value=0;g.connect(c.destination);let porta;
+ const code=`class P extends AudioWorkletProcessor{process(i){const c=i[0]&&i[0][0];if(c)this.port.postMessage(c.slice(0));return true;}}registerProcessor('lvp',P);`;
+ try{await c.audioWorklet.addModule(URL.createObjectURL(new Blob([code],{type:'application/javascript'})));const nd=L.node=new AudioWorkletNode(c,'lvp');src.connect(nd);nd.connect(g);porta=f=>nd.port.onmessage=e=>f(e.data);}
+ catch(e){const sp=L.node=c.createScriptProcessor(2048,1,1);src.connect(sp);sp.connect(g);porta=f=>sp.onaudioprocess=e=>f(e.inputBuffer.getChannelData(0).slice(0));}
+ const step=c.sampleRate/16000;let acc=[],pos=0;
+ porta(x=>{let q=0;for(let i=0;i<x.length;i+=4)q+=x[i]*x[i];const rms=Math.sqrt(q/(x.length/4||1));
+  const fermo=s.muto||(PREF.noInt&&lvParla(L));if(!fermo&&!lvParla(L)&&rms>0.025){L.tSen=Date.now();L.parlato=true;}
+  for(;pos<x.length;pos+=step){const i=Math.floor(pos),f=pos-i,a=x[i],b=i+1<x.length?x[i+1]:a;acc.push(a+(b-a)*f);}pos-=x.length;
+  if(acc.length>=1600){const n=acc.length,pcm=new Int16Array(n);for(let i=0;i<n;i++){const v=Math.max(-1,Math.min(1,acc[i]));pcm[i]=v<0?v*0x8000:v*0x7fff;}acc=[];
+   if(L.pronto&&!fermo)lvManda(L,{realtimeInput:{audio:{mimeType:'audio/pcm;rate=16000',data:lvB64(pcm.buffer)}}});}});}
+/* le frasi della chiamata vanno nella chat mentre si parla (tue a destra, sue a sinistra) */
+function lvRiga(L,chi,t){if(chi==='me'){if(!L.mm){L.mm=push({k:'me',testo:''});L.mc=null;}L.mm.testo+=t;L.ultimo=L.mm.testo;lvRid(L.mm);}
+ else{if(!L.mc){L.mc=push({k:'cap',testo:''});L.mm=null;}L.mc.testo+=esc(t);lvRid(L.mc);}}
+function lvRid(m){clearTimeout(m._rt);m._rt=setTimeout(()=>{try{ridisegna(m);flow.scrollTop=flow.scrollHeight;}catch(e){}},120);}
+function lvFine(L){L.mm=null;L.mc=null;L.zt=0;}
+/* «sì» a voce: conferma l'ultima scheda in chat come il tasto ✓ */
+function lvConferma(){const B=[...document.querySelectorAll('#flow [data-a="rapManda"],#flow [data-a="assOk"],#flow [data-a="lavOk"],#flow [data-a="matOk"],#flow [data-a="riassOk"],#flow [data-a="rapOk"],#flow [data-a="lezOk"]')].filter(b=>!b.disabled);
+ const b=B.pop();if(!b)return 'Non c\'è nessuna scheda da confermare.';const t=b.textContent.trim();b.click();return 'Confermato («'+t+'»).';}
+const LV_CONF={name:'conferma',description:'Conferma l\'ultima scheda in chat (rapportino, assegnazione, materiale, lavori…) come se la persona toccasse ✓. SOLO dopo un SÌ chiaro («sì», «ok», «manda», «conferma»).',parameters:{type:'OBJECT',properties:{}}};
+function lvSys(){let ult='';try{ult=CH.filter(m=>(m.k==='me'||m.k==='cap')&&m.testo).slice(-6).map(m=>(m.k==='me'?'Persona: ':'Tu: ')+String(m.testo).replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').slice(0,200)).join('\n');}catch(e){}
+ return costituzione('')+`\n\nSEI IN CHIAMATA A VOCE. Frasi brevi e chiare, una cosa alla volta, niente elenchi lunghi: le liste e i grafici li mostra la chat con gli strumenti.
+- Le azioni che cambiano dati preparano una scheda in chat: chiedi «confermo?» e usa conferma SOLO con un sì chiaro; se non è chiaro chiedi di ripetere o di toccare ✓.
+- Se la persona ti parla sopra, fermati e ascolta.`+(ult?`\n\nULTIMI MESSAGGI IN CHAT (continua da qui, non ripetere):\n${ult}`:'');}
+function lvConnetti(L,s,mi){return new Promise(res=>{let ok=false,fatto=false;const fine=v=>{if(!fatto){fatto=true;res(v);}};const mod=LV_MOD[mi];L.mod=mod;L.pronto=false;
+ let ws;try{ws=L.ws=new WebSocket('wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key='+encodeURIComponent(chiave()));}catch(e){return fine(false);}
+ const tm=setTimeout(()=>{if(!ok){try{ws.close();}catch(e){}fine(false);}},12000);
+ ws.onopen=()=>{const decl=TOOLS[0].functionDeclarations.concat(isCapo()?[TOOLCREA]:[],[LV_CONF]);
+  ws.send(JSON.stringify({setup:{model:'models/'+mod,generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:lvVoce()}}}},systemInstruction:{parts:[{text:lvSys()}]},tools:[{functionDeclarations:decl}],inputAudioTranscription:{},outputAudioTranscription:{}}}));};
+ ws.onmessage=async ev=>{let m;try{m=JSON.parse(typeof ev.data==='string'?ev.data:await ev.data.text());}catch(e){return;}
+  if(m.setupComplete){ok=true;clearTimeout(tm);L.pronto=true;gConta(mod,'ok');lvManda(L,{realtimeInput:{text:`[Messaggio dall'app] La chiamata è iniziata. Saluta ${esc((ME()||{}).nome||'').split(' ')[0]} in una frase breve e chiedi come puoi aiutare.`}});fine(true);return;}
+  const sc=m.serverContent;if(sc){if(sc.interrupted){lvZitto(L);lvFine(L);}
+   if(sc.inputTranscription&&sc.inputTranscription.text){lvRiga(L,'me',sc.inputTranscription.text);L.attesa=true;L.tAtt=Date.now();}
+   if(sc.outputTranscription&&sc.outputTranscription.text)lvRiga(L,'ca',sc.outputTranscription.text);
+   (sc.modelTurn&&sc.modelTurn.parts||[]).forEach(p=>{if(p.inlineData&&/audio/.test(p.inlineData.mimeType||'audio'))lvSuona(L,p.inlineData.data,p.inlineData.mimeType);});
+   if(sc.turnComplete){lvFine(L);L.attesa=false;}}
+  if(m.toolCall){lvFine(L);const R=[];for(const fc of (m.toolCall.functionCalls||[])){L.tool=fc.name;let r;try{r=fc.name==='conferma'?lvConferma():strumento(fc.name,fc.args||{},L.ultimo||'');}catch(e){r='Errore: '+(e.message||e);}R.push({id:fc.id,name:fc.name,response:{result:String(r)}});}
+   L.tool='';L.attesa=true;L.tAtt=Date.now();lvManda(L,{toolResponse:{functionResponses:R}});}};
+ ws.onerror=()=>{};
+ ws.onclose=ev=>{clearTimeout(tm);L.pronto=false;if(!ok){mlog('Live '+mod+' chiuso: '+String(ev.reason||ev.code).slice(0,80));return fine(false);}
+  if(VS===s&&!L.chiuso){const r=String(ev.reason||'');s.lvMotivo=/quota|exceed|429|RESOURCE_EXHAUSTED/i.test(r)?'Quota della chiamata finita per oggi.':/unavailable|overload|high demand|503/i.test(r)?'Gemini è occupato: riprova tra un minuto.':'Collegamento chiuso'+(r?' ('+r.slice(0,60)+')':'')+'.';vsChiudi('live');}};});}
+function lvChiudi(L){if(!L)return;L.chiuso=true;clearInterval(L.tt);try{L.ws&&L.ws.close();}catch(e){}lvZitto(L);try{L.stream&&L.stream.getTracks().forEach(t=>t.stop());}catch(e){}try{L.inp&&L.inp.close();}catch(e){}try{L.out&&L.out.close();}catch(e){}}
+function lvStato(L,s){if(VS!==s)return clearInterval(L.tt);const now=Date.now();let st,k;
+ if(!L.pronto){st='Mi collego…';k='pensa';}else if(L.tool){st='Lavoro…';k='agisce';}else if(lvParla(L)){st='Parlo…';k='parla';}else if(s.muto){st='Microfono chiuso';k='riposo';}
+ else if(now-(L.tSen||0)<450){st='Ti sento…';k='ascolta';}else if(L.attesa&&now-(L.tAtt||0)<15000){st='Penso…';k='pensa';}else{st='Ti ascolto…';k='ascolta';}
+ s.st=k==='parla'?'parla':k;if(SF.k!==k)try{sfera(k);}catch(e){}$('#app').classList.toggle('ascolta',k==='ascolta'||k==='parla');
+ const h=st+' · scorri il tondo <b>←</b> o <b>→</b> per chiudere';if($('#cbS').innerHTML!==h)$('#cbS').innerHTML=h;}
+async function chiamaLive(){if(!vsApri('chiamata'))return true;const s=VS;s.min=chMin();const L=s.lv={srcs:[],play:0};suona('chiama');$('#cbS').textContent='Mi collego a Gemini Live…';
+ const via=()=>{lvChiudi(L);s.lv=null;if(VS===s){VS=null;clearInterval(s.tk);$('#app').classList.remove('incall','ascolta');try{spie();}catch(e){}sfera('riposo');}};
+ try{L.out=new (window.AudioContext||window.webkitAudioContext)();await lvMic(L,s);}catch(e){via();toast('Serve il permesso del microfono');return true;}
+ let ok=false;for(let i=0;i<LV_MOD.length&&VS===s&&!ok;i++)ok=await lvConnetti(L,s,i);
+ if(VS!==s){lvChiudi(L);return true;}if(!ok){via();return false;}
+ s.t0=Date.now();try{spie();}catch(e){}L.tt=setInterval(()=>lvStato(L,s),250);
+ s.tk=setInterval(()=>{if(VS!==s)return clearInterval(s.tk);const sec=Math.floor((Date.now()-s.t0)/1000),resta=s.min*60-sec;{const t=$('#cbT');if(t){t.textContent=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')+(resta<=60?' · resta '+Math.max(0,resta)+'s':'');t.classList.toggle('poco',resta<=30);}}
+  if(resta<=30&&!s.avv){s.avv=1;suona('attesa');}if(resta<=0)vsChiudi('tempo');},500);return true;}
+
 /* ===== [SP] v0.9 · BARRA DELLE SPIE (rete, chiamata, riunione, voce, AI): tutto in una riga; toccando si vede o si cambia ===== */
 function spie(){const el=$('#spie');if(!el)return;const ora=Date.now();
  const rt=!radice()?['spento','solo telefono','var(--m)']:ONLINE?['on','rete','#3ddc84']:['ko','senza rete','var(--ko)'];
@@ -2564,7 +2660,7 @@ const REGOLE="{\n \"rules\": {\n  \".read\": false,\n  \".write\": false,\n  \"p
 <script id="cant-boot">
 /* GUSCIO: sceglie quale versione far partire (quella del file, o una più nuova firmata e già controllata).
    Dopo 2 avvii falliti torna da solo alla versione del file. Questo pezzo NON si aggiorna a distanza: tienilo piccolo. */
-(function(){var W=window,D=document,L=localStorage;W.__CANT_BASE='0.9.1';
+(function(){var W=window,D=document,L=localStorage;W.__CANT_BASE='0.10.0';
  var html='<!DOCTYPE html>\n'+D.documentElement.outerHTML,code=D.getElementById('cant-js').textContent,a=null,h=null;
  try{a=JSON.parse(L.getItem('cant-agg')||'null');h=L.getItem('cant-agg-html');}catch(e){}
  var nv=function(v){return String(v||'').split('.').map(function(x){return parseInt(x,10)||0;});},piu=function(x,y){x=nv(x);y=nv(y);for(var i=0;i<4;i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0);}return false;};
