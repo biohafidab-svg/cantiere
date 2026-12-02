@@ -215,6 +215,13 @@ html.siem #go{background:#2e9d58;border:0;color:#fff;box-shadow:none}html.siem #
 html.siem .li{filter:none}html.siem .em{filter:none}
 html.siem #cbSw{border-color:#2e9d58}html.siem #cbK{border-color:#2e9d58;color:#45c46b;box-shadow:none}
 html.siem #sheet .pn{background:#121417}
+
+/* v0.10.1 · barra della chiamata più sottile */
+#cbot{padding:2px 8px calc(8px + env(safe-area-inset-bottom))}
+#cbS{font-size:11px;margin-bottom:3px;min-height:15px}
+#cbSw{height:44px;border-radius:22px;padding:0 3px 0 4px}
+#cbSw button{font-size:12px;padding:6px 10px}#cbX svg{width:14px;height:14px}
+#cbK{width:38px;height:38px}#cbK svg{width:18px;height:18px}
 </style></head><body>
 <div id="cant-ui">
 <div id="app">
@@ -239,7 +246,7 @@ html.siem #sheet .pn{background:#121417}
    MAPPA DEL CODICE: cerca «===== [» per saltare da una parte all'altra
    ====================================================================== */
 const OWN=window.__CANT_HTML||('<!DOCTYPE html>\n'+document.documentElement.outerHTML); /* copia pulita per «manda app» (la prepara il guscio) */
-const VER='0.10.0';
+const VER='0.10.1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){if(LS.fermo)return;try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
@@ -1479,7 +1486,7 @@ function strumento(n,a,testo){const d=DNA();regS(n);
   if(n==='assegna'){if(!isCapo())return 'Rifiutato: solo il capo può assegnare.';const pid=trovaPers(a.persona||'');if(!pid)return 'Persona non trovata: '+a.persona;
    const f={};if(a.livello1)f.l1=a.livello1;if(a.livello2)f.l2=a.livello2;if(a.tipo)f.tipo=a.tipo;
    esegui({f:'ass',pid,lav:LAV(a.lavoro)?a.lavoro:null,unita:(a.unita||[]).filter(u=>U(u)).map(String),filtro:Object.keys(f).length?f:null,quante:a.quante||null},testo);return 'Scheda assegnazione mostrata (o domanda con i tasti).';}
-  if(n==='grafico'||n==='avanzamento'){const f=filtroAI(a);if(!trovaLav(testo||'')){const mm=((ME()&&ME().mansioni)||[]).filter(LAV);if(mm.length===1)f.lav=mm[0];else delete f.lav;}const g=GRAF.some(x=>x[0]===a.grafico)?a.grafico:'ponti';cap('',{tipo:'g',g,f});const rows=righeF(f);return `Grafico «${g}» mostrato: ${rows.length} unità con questi filtri, avanzamento ${pct(rows,f.lav||null)}%.`;}
+  if(n==='grafico'||n==='avanzamento'){const f=filtroAI(a);if(!trovaLav(testo||'')){const mm=((ME()&&ME().mansioni)||[]).filter(LAV);if(mm.length===1)f.lav=mm[0];else delete f.lav;}const g=GRAF.some(x=>x[0]===a.grafico)?a.grafico:'ponti';cap('',{tipo:'g',g,f});const rows=righeF(Object.assign({},f,{st:undefined}));return `Grafico «${g}» mostrato: ${rows.length} unità con questi filtri, avanzamento ${pct(rows,f.lav||null)}%.`;}
   if(n==='segna_zone'){const x=zoneDaAI(a);if(x.err)return 'Non fatto: '+x.err;esegui({f:'rap',righe:x.righe,lav:x.lav,zona:x.dove},testo);return `Scheda mostrata: ${x.righe.length} unità (${x.dove}${x.gia?', '+x.gia+' già fatte escluse':''}). La persona conferma con il tasto.`;}
   if(n==='documento'){const f=filtroAI(a);cap('',{tipo:'doc',f});return 'Anteprima mostrata: '+righeF(f).length+' unità. La persona sceglie stile e a chi mandarla.';}
   if(n==='lavori'){if(!isCapo())return 'Rifiutato: solo il capo.';const x=lavDaAI(a);if(x.err)return 'Non fatto: '+x.err;esegui(x,testo);return 'Scheda «cosa cambia» mostrata: la persona conferma con Applica.';}
@@ -1763,10 +1770,10 @@ function datiOggi(rows,l){const set=new Set(rows.map(r=>ku(r[0]))),g0=new Date()
  for(const [k,ob] of Object.entries(DB.st||{})){if(!set.has(k))continue;for(const [lv,s] of Object.entries(ob)){if((l&&lv!==l)||!s||!LAV(lv))continue;if(s.s==='fatta'&&s.t>=g0.getTime())o.fatte++;if(s.s==='fatta'&&!s.conf)o.attesa++;if(s.s==='manca')o.manca++;}}
  o.ordini=Object.values(DB.mat||{}).filter(x=>x.stato!=='ordinato').length;return o;}
 /* due righe del Capitano sopra il grafico, con le parole importanti colorate */
-function grafTesto(g,f){const rows=righeF(f),l=f.lav&&LAV(f.lav)?f.lav:null,o=datiOggi(rows,l),p=pct(rows,l);if(!rows.length)return 'Con questi filtri non trovo niente.';
+function grafTesto(g,f){const rows=righeF(Object.assign({},f,{st:undefined})),l=f.lav&&LAV(f.lav)?f.lav:null,o=datiOggi(rows,l),p=pct(rows,l);if(!rows.length)return 'Con questi filtri non trovo niente.';
  return `${l?esc(lavNome(l)):'Tutti i lavori'} al <b>${p}%</b>${riassF(f,1)?' · '+esc(riassF(f,1)):''}.${o.manca?` <span style="color:var(--ko)">${o.manca} ${o.manca===1?'mancanza':'mancanze'}</span> da guardare.`:''}${o.fatte?` Oggi <b style="color:var(--gr)">+${o.fatte}</b>.`:''}`;}
-const svgAnello=(parti,tot)=>{const r=58,C=2*Math.PI*r,gap=3;let a=0;tot=tot||1;
- return `<svg class="ring" width="150" height="150" viewBox="0 0 160 160"><circle cx="80" cy="80" r="${r}" stroke="var(--trk)" stroke-width="9"/>${parti.map(p=>{const l=p[1]/tot*C;if(!l||p[3]==='libera'){a+=l;return '';}const fin=Math.max(.5,l-gap).toFixed(2),s=`<circle class="arc" cx="80" cy="80" r="${r}" stroke="${p[2]}" style="--c:${p[2]}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${fin} ${C.toFixed(2)}" data-l="${fin}" data-c="${C.toFixed(2)}" stroke-dashoffset="${(-a).toFixed(2)}" transform="rotate(-90 80 80)"/>`;a+=l;return s;}).join('')}<text x="80" y="86" text-anchor="middle" font-size="32" font-weight="300" fill="currentColor" font-family="ui-monospace,monospace"><tspan data-n="${Math.round(parti[0][1]/tot*100)}">${Math.round(parti[0][1]/tot*100)}</tspan>%</text><text x="80" y="104" text-anchor="middle" font-size="9" fill="var(--mu)" letter-spacing="2">FATTE</text></svg>`;};
+const svgAnello=(parti,tot,et)=>{const r=58,C=2*Math.PI*r,gap=3;let a=0;tot=tot||1;
+ return `<svg class="ring" width="150" height="150" viewBox="0 0 160 160"><circle cx="80" cy="80" r="${r}" stroke="var(--trk)" stroke-width="9"/>${parti.map(p=>{const l=p[1]/tot*C;if(!l||p[3]==='libera'){a+=l;return '';}const fin=Math.max(.5,l-gap).toFixed(2),s=`<circle class="arc" cx="80" cy="80" r="${r}" stroke="${p[2]}" style="--c:${p[2]}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${fin} ${C.toFixed(2)}" data-l="${fin}" data-c="${C.toFixed(2)}" stroke-dashoffset="${(-a).toFixed(2)}" transform="rotate(-90 80 80)"/>`;a+=l;return s;}).join('')}<text x="80" y="86" text-anchor="middle" font-size="32" font-weight="300" fill="currentColor" font-family="ui-monospace,monospace"><tspan data-n="${Math.round(parti[0][1]/tot*100)}">${Math.round(parti[0][1]/tot*100)}</tspan>%</text><text x="80" y="104" text-anchor="middle" font-size="9" fill="var(--mu)" letter-spacing="2">${et||'FATTE'}</text></svg>`;};
 const svgSettimana=vals=>{const w=320,h=110,mx=Math.max(...vals.map(v=>v[1]),1)*1.15,u=vals.length-1,pts=vals.map((v,i)=>[i*(w/u),h-10-(v[1]/mx)*(h-24)]),path=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+','+p[1].toFixed(1)).join(' '),gid='ar'+Math.random().toString(36).slice(2,7);
  return `<svg width="100%" viewBox="-8 0 336 126"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--gr)" stop-opacity=".35"/><stop offset="1" stop-color="var(--gr)" stop-opacity="0"/></linearGradient></defs><path class="area" d="${path} L${w},${h} L0,${h} Z" fill="url(#${gid})"/><path class="line" d="${path}" fill="none" stroke="var(--gr)" stroke-width="2.2" stroke-linejoin="round"/>`
  +pts.map((p,i)=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${i===u?4.5:2.5}" fill="${i===u?'currentColor':'var(--gr)'}" class="${i===u?'pulse':''}" data-d="${i}"/><text x="${p[0].toFixed(1)}" y="${h+13}" font-size="9" fill="var(--mu)" text-anchor="${i===u?'end':'middle'}">${i===u?'OGGI':esc(vals[i][0].charAt(0).toUpperCase())}</text>`).join('')+`<text x="${(pts[u][0]-8).toFixed(1)}" y="${(pts[u][1]-10).toFixed(1)}" font-size="12" fill="currentColor" text-anchor="end" data-d="${u+1}">${vals[u][1]}</text></svg>`;};
@@ -1781,7 +1788,29 @@ function graficaHTML(g,f){const d=DNA();if(!d)return '';const rows=righeF(f),l=f
  if(g==='lavori'){const g2=Object.assign({},f);delete g2.lav;delete g2.st;delete g2.op;const rr=righeF(g2),oo=datiOggi(rr,null);
   return box(d.id+' · tutti i lavori',`${rr.length} ${un}`,d.lavori.map(x=>{const k=rr.filter(r=>fatta(r[0],x.id)).length,v=rr.length?Math.round(k/rr.length*100):0;return tubo(x.nome,v,lavCol(x.id),k?v+'%':'—');}).join(''))
    +box('Oggi',new Date().toLocaleDateString('it-IT',{day:'numeric',month:'short'}),`<div class="oggi">${[['+',oo.fatte,'fatte','var(--fat)'],['',oo.attesa,'in attesa','var(--att)'],['',oo.manca,'mancanze','var(--ko)'],['',oo.ordini,'ordini','var(--ass)']].map(x=>`<div style="--c:${x[3]}"><b>${x[0]}<span data-n="${x[1]}">${x[1]}</span></b><span>${x[2].toUpperCase()}</span></div>`).join('')}</div>`);}
- if(g==='stati'){const p=datiStati(rows,l);return box(ln+' · stato '+un,String(rows.length),`<div style="display:flex;align-items:center;gap:14px">${svgAnello(p,rows.length)}<div style="flex:1">${p.map(x=>`<div class="rl" style="--c:${x[3]==='libera'?'var(--mu)':x[2]}"><i style="${x[3]==='libera'?'background:var(--trk)':''}"></i><span>${STATI[x[3]][4]}</span><b data-n="${x[1]}">${x[1]}</b></div>`).join('')}</div></div>`);}
+ if(g==='stati'){/* v0.10.1: le percentuali si calcolano su tutto il campo scelto, senza il filtro dello stato (che sceglie solo cosa elencare) */
+  const g2=Object.assign({},f);delete g2.st;const R2=righeF(g2),N=R2.length,nome=x=>esc(lavNome(x));
+  const dati=lid=>{const lv=LAV(lid),o={fat:0,att:0,man:0,ass:0,pro:0,blo:0};for(const r of R2){const n=String(r[0]),s=st(n,lid);
+    if(s&&s.s==='fatta'){if(s.conf)o.fat++;else o.att++;continue;}if(s&&s.s==='manca')o.man++;if(ass(n,lid))o.ass++;if((lv.dopo||[]).length){if(pronto(n,lid))o.pro++;else o.blo++;}}return o;};
+  const barra=(et,o,tag,sotto)=>{const fatte=o.fat+o.att,v=N?Math.round(fatte/N*100):0;return `<div class="stk"><span class="l" style="width:104px">${esc(et)}</span><div class="p"><i class="glw" style="--c:var(--fat)" data-w="${N?(fatte/N*100).toFixed(1):0}"></i>${o.pro?`<i style="--c:var(--gr);opacity:.45" data-w="${(o.pro/N*100).toFixed(1)}"></i>`:''}</div><span class="n">${v}%</span></div><div class="mut" style="font-size:11px;margin:-4px 0 8px 114px;display:flex;gap:8px;flex-wrap:wrap">${tag}${sotto}</div>`;};
+  const tag=lv=>(lv.dopo||[]).length?`<span class="bdg n">dopo ${esc(lv.dopo.map(lavNome).join(' + '))}</span>`:'<span class="bdg b">indipendente</span>';
+  const sotto=(lv,o)=>`<span>${o.fat+o.att} fatte${(lv.dopo||[]).length?'':' su '+N}</span>${o.att?`<span style="color:var(--att)">${o.att} da confermare</span>`:''}${(lv.dopo||[]).length?`<span style="color:var(--gr)">${o.pro} pronte</span><span style="color:var(--ko)">${o.blo} bloccate</span>`:''}${o.man?`<span style="color:var(--ko)">${o.man} mancanze</span>`:''}`;
+  if(!l){const L=d.lavori,D=L.map(x=>[x,dati(x.id)]),tot=N*L.length,fatte=D.reduce((a,[,o])=>a+o.fat+o.att,0),att=D.reduce((a,[,o])=>a+o.att,0),man=D.reduce((a,[,o])=>a+o.man,0),as=D.reduce((a,[,o])=>a+o.ass,0),fin=R2.filter(r=>statoU(String(r[0]),null)==='fatta').length;
+   const voce=(c,et,v)=>`<div class="rl" style="--c:${c}"><i></i><span>${et}</span><b data-n="${v}">${v}</b></div>`;
+   const righe=D.map(([x,o])=>barra(x.nome,o,tag(x),sotto(x,o)));
+   return box('tutti i lavori',N+' '+un,`<div style="display:flex;align-items:center;gap:14px">${svgAnello([['fatti',fatte,'var(--fat)','fatta']],tot,'LAVORI FATTI')}<div style="flex:1"><div class="rl" style="--c:var(--fat)"><i></i><span>Lavori fatti</span><b>${fatte} / ${tot}</b></div>${voce('var(--att)','In attesa del capo',att)}${voce('var(--ko)','Mancanze',man)}${voce('var(--ass)','Assegnati',as)}</div></div>
+    <div class="sec" style="margin:12px 0 4px">PER LAVORO</div>${righe.slice(0,5).join('')}${righe.length>5?`<details><summary class="mut" style="font-size:12px">▾ altri ${righe.length-5} lavori</summary>${righe.slice(5).join('')}</details>`:''}
+    <div class="rr" style="margin-top:8px;border-top:1px solid rgba(var(--ln),.08);padding-top:8px"><span class="mut">${esc(uPlur())} finite del tutto</span><b>${fin} / ${N}</b></div>`);}
+  const lv=LAV(l),o=dati(l),cat=(lv.dopo||[]).length,fatte=o.fat+o.att;
+  const parti=[['fatte',o.fat,'var(--fat)','fatta'],['attesa',o.att,'var(--att)','attesa'],['manca',o.man,'var(--ko)','manca']].concat(cat?[['pronte',o.pro,'color-mix(in srgb,var(--gr) 55%,transparent)','ass']]:[]);
+  const voce=(c,et,v)=>`<div class="rl" style="--c:${c}"><i></i><span>${et}</span><b data-n="${v}">${v}</b></div>`;
+  const cc=arr(f.l1).length===1&&c2?c2:c1,vv=cc?[...new Set(R2.map(r=>r[cc.i]))].sort(natur):[];
+  const perZ=vv.map(v=>{const q=R2.filter(r=>r[cc.i]===v),k=q.filter(r=>fatta(String(r[0]),l)).length,p=q.filter(r=>!fatta(String(r[0]),l)&&cat&&pronto(String(r[0]),l)).length;
+   return `<div class="stk"><span class="l">${esc(etV(cc,v))}</span><div class="p"><i class="glw" style="--c:var(--fat)" data-w="${(k/q.length*100).toFixed(1)}"></i>${p?`<i style="--c:var(--gr);opacity:.45" data-w="${(p/q.length*100).toFixed(1)}"></i>`:''}</div><span class="n">${Math.round(k/q.length*100)}%</span></div>`;}).join('');
+  const parte=riassF(g2,1);
+  return box(ln+(parte?' · '+parte:''),N+' '+un+(cat?' · dopo '+esc(lv.dopo.map(lavNome).join(' + ')):' · indipendente'),`<div style="display:flex;align-items:center;gap:14px">${svgAnello([['fatte',fatte,'var(--fat)','fatta']].concat(parti.slice(1)),N)}<div style="flex:1">${voce('var(--fat)','Fatte',o.fat)}${o.att?voce('var(--att)','In attesa del capo',o.att):''}${o.man?voce('var(--ko)','Mancanze',o.man):''}${cat?voce('var(--gr)','Pronte ('+esc(lv.dopo.map(lavNome).join(' + '))+' fatto)',o.pro)+voce('var(--ko)','Bloccate (aspettano)',o.blo):voce('var(--ass)','Assegnate',o.ass)+voce('var(--mu)','Da fare',N-fatte-o.man)}</div></div>
+   ${perZ?`<div class="sec" style="margin:12px 0 4px">PER ${esc(((cc===c2?(d.livelli[1]||{}).nome:d.livelli[0].nome)||'').toUpperCase())}</div>${perZ}`:''}
+   <div class="mut" style="font-size:11px;margin-top:8px;border-top:1px solid rgba(var(--ln),.08);padding-top:8px">% = ${un} con «${esc(lavNome(l))}» fatto ÷ ${N} · gli altri lavori non contano${o.att?' · comprese '+o.att+' da confermare':''}</div>`);}
  if(g==='andamento')return box(un+' fatte al giorno','7 giorni · '+esc(ln),svgSettimana(datiAndamento(rows,l)));
  if(g==='operai'){const op=datiOperai(rows,l);return box('Per operaio','fatte / assegnate',op.map(x=>tubo(x[0],x[2]?Math.round(x[1]/x[2]*100):0,x[1]?(l?lavCol(l):'var(--ass)'):'var(--ko)',`${x[1]}/${x[2]}`,x[1]?'var(--tx)':'var(--ko)')).join('')||'<span class="mut">nessuna assegnazione con questi filtri</span>');}
  if(g==='tipi')return box('Per tipo',esc(ln),datiGruppo(rows,l,3).map(x=>tubo(`${x[0]} (${x[2]})`,x[1],l?lavCol(l):'var(--att)',x[1]+'%')).join(''));
@@ -1842,7 +1871,7 @@ function gruppoDoc(r,g,L){const d=DNA();if(g==='l1')return ((d.livelli[0].breve|
  if(g==='op'){return cellaDoc(r,'op',L)||'non assegnate';}if(g==='tipo')return r[3]||'senza tipo';return '';}
 
 /* ---- il disegno: pagine fatte di operazioni R(ettangolo) T(esto) L(inea) A(rco) P(olilinea) ---- */
-function docCrea(F,C,lim){const d=DNA(),S=stileDoc(C.stile),W=C.or==='o'?842:595,H=C.or==='o'?595:842,M=30,L=F.lav&&LAV(F.lav)?F.lav:null,rows=righeF(F).slice();
+function docCrea(F,C,lim){const d=DNA(),S=stileDoc(C.stile),W=C.or==='o'?842:595,H=C.or==='o'?595:842,M=30,L=F.lav&&LAV(F.lav)?F.lav:null,rows=righeF(F).slice(),filSt=arr(F.st).length>0,rowsS=filSt?righeF(Object.assign({},F,{st:undefined})):rows;/* v0.10.1: il filtro dello stato sceglie solo le righe da elencare; i conti si fanno su tutto il campo */
  const fs=S.fs,lh=fs*S.den,pag=[],AV=W-2*M;let ops,y,stop=false;
  const T=(x,yy,t,size,b,col,al,mw)=>{t=pdfT(t);if(mw)t=taglia(t,mw,size,b);if(t)ops.push(['T',x,yy,t,size,b?1:0,col||S.tx,al||'l']);};
  const R=(x,yy,w,h,f,s,lw)=>ops.push(['R',x,yy,w,h,f||null,s||null,lw||.6]);
@@ -1855,19 +1884,20 @@ function docCrea(F,C,lim){const d=DNA(),S=stileDoc(C.stile),W=C.or==='o'?842:595
  if(S.banda){R(0,0,W,60,S.banda);T(M,27,titolo,15,1,'#ffffff','l',AV-80);T(M,43,sub,8.5,0,'#dfe6f3','l',AV-80);logo(20,'#ffffff');y=74;}
  else{T(M,y+14,titolo,15,1,S.ti,'l',AV-80);T(M,y+27,sub,8.5,0,S.m,'l',AV-80);logo(y+2,S.ti);Ln(M,y+34,W-M,y+34,S.rg,1.6);if(S.doppia)Ln(M,y+37.5,W-M,y+37.5,S.rg,.6);y+=48;}
  /* grafici in testa */
- const SC=k=>k==='fatta'&&S.bg!=='#ffffff'?'#f5f5f5':STATI[k][3],G=C.graf||[],ps=datiStati(rows,L).map(p=>[!L&&p[3]==='fatta'?p[0]+' (tutti i lavori)':p[0],p[1],SC(p[3]),p[3]]);/* v0.9.1: con «tutti i lavori» una unità è fatta solo se sono fatti TUTTI i suoi lavori: le colonne dei singoli lavori possono essere piene anche con «fatta: 0» */
- if(G.includes('riep')){const q=ps.filter(p=>p[1]>0).concat([['totale',rows.length,S.tx]]),bw=(AV-(q.length-1)*6)/q.length;q.forEach((p,i)=>{const x=M+i*(bw+6);R(x,y,bw,30,null,S.ln,.8);T(x+bw/2,y+15,String(p[1]),13,1,S.tx,'c');T(x+bw/2,y+25,p[0],7,0,S.m,'c');});y+=40;}
+ const SC=k=>k==='fatta'&&S.bg!=='#ffffff'?'#f5f5f5':STATI[k][3],G=C.graf||[],ps=datiStati(rowsS,L).map(p=>[!L&&p[3]==='fatta'?p[0]+' (tutti i lavori)':p[0],p[1],SC(p[3]),p[3]]);/* v0.9.1: con «tutti i lavori» una unità è fatta solo se sono fatti TUTTI i suoi lavori: le colonne dei singoli lavori possono essere piene anche con «fatta: 0» */
+ if(filSt){const t=`Elenco: solo ${arr(F.st).map(k=>STATI[k]?STATI[k][4].toLowerCase():k).join(' + ')} (${rows.length}) · Avanzamento calcolato su tutte le ${rowsS.length} ${uPlur().toLowerCase()}`;R(M,y,AV,16,'#f1f4f9');R(M,y,2.5,16,'#2f6fd6');T(M+8,y+11,t,8,0,'#333333','l',AV-12);y+=22;}
+ if(G.includes('riep')){const q=ps.filter(p=>p[1]>0).concat([['totale',rowsS.length,S.tx]]),bw=(AV-(q.length-1)*6)/q.length;q.forEach((p,i)=>{const x=M+i*(bw+6);R(x,y,bw,30,null,S.ln,.8);T(x+bw/2,y+15,String(p[1]),13,1,S.tx,'c');T(x+bw/2,y+25,p[0],7,0,S.m,'c');});y+=40;}
  const hd=G.includes('donut'),ha=G.includes('andam');
  if(hd||ha){const h0=96;let x=M;
-  if(hd){const cx=x+44,cy=y+46,tot=rows.length||1;let a=-Math.PI/2;ops.push(['A',cx,cy,32,0,Math.PI*2,S.vuoto,13]);for(const p of ps){if(!p[1])continue;const b=a+p[1]/tot*Math.PI*2;ops.push(['A',cx,cy,32,a,b,p[2],13]);a=b;}
-   T(cx,cy+2,Math.round(ps[0][1]/tot*100)+'%',13,1,S.tx,'c');T(cx,cy+12,ps[0][0],6.5,0,S.m,'c');
+  if(hd){const cx=x+44,cy=y+46,tot=rowsS.length||1;let a=-Math.PI/2;ops.push(['A',cx,cy,32,0,Math.PI*2,S.vuoto,13]);for(const p of ps){if(!p[1])continue;const b=a+p[1]/tot*Math.PI*2;ops.push(['A',cx,cy,32,a,b,p[2],13]);a=b;}
+   T(cx,cy+2,(L?Math.round(ps[0][1]/tot*100):pct(rowsS,null))+'%',13,1,S.tx,'c');T(cx,cy+12,L?ps[0][0]:'lavori fatti',6.5,0,S.m,'c');
    ps.forEach((p,i)=>{R(x+96,y+14+i*14,7,7,p[2]);T(x+107,y+20.5+i*14,`${p[0]}: ${p[1]}`,8,0,S.tx);});x+=210;}
-  if(ha){const v=datiAndamento(rows,L),w=Math.min(W-M-x,300),mx=Math.max(...v.map(a=>a[1]),1),stp=w/(v.length-1),Y=n=>y+h0-18-(n/mx)*(h0-38);T(x,y+8,uPlur()+' fatte al giorno',7.5,1,S.m);
+  if(ha){const v=datiAndamento(rowsS,L),w=Math.min(W-M-x,300),mx=Math.max(...v.map(a=>a[1]),1),stp=w/(v.length-1),Y=n=>y+h0-18-(n/mx)*(h0-38);T(x,y+8,uPlur()+' fatte al giorno',7.5,1,S.m);
    ops.push(['P',v.map((a,i)=>[x+i*stp,Y(a[1])]),S.ac,1.6]);v.forEach((a,i)=>{R(x+i*stp-1.6,Y(a[1])-1.6,3.2,3.2,S.ac);T(x+i*stp,y+h0-6,a[0],6.5,0,S.m,'c');T(x+i*stp,Y(a[1])-5,String(a[1]),6.5,0,S.tx,'c');});}
   y+=h0+6;}
  const barrePdf=(tit,R2)=>{if(!R2.length)return;serve(14+R2.length*11);T(M,y+8,tit,7.5,1,S.m);y+=13;for(const b of R2){T(M,y+6.5,b[0],8,0,S.tx,'l',84);R(M+90,y,AV-140,7,S.vuoto);if(b[1])R(M+90,y,(AV-140)*b[1]/100,7,S.ac);T(W-M,y+6.5,b[2],8,0,S.tx,'r');y+=11;}y+=6;};
- if(G.includes('ponti'))barrePdf('Avanzamento per '+d.livelli[0].nome.toLowerCase(),datiGruppo(rows,L,1,v=>((d.livelli[0].breve||'')+' '+v).trim()).map(x=>[x[0],x[1],x[1]+'%']));
- if(G.includes('oper'))barrePdf('Per operaio (fatte / assegnate)',datiOperai(rows,L).map(x=>[x[0],x[2]?Math.round(x[1]/x[2]*100):0,`${x[1]}/${x[2]}`]));
+ if(G.includes('ponti'))barrePdf('Avanzamento per '+d.livelli[0].nome.toLowerCase(),datiGruppo(rowsS,L,1,v=>((d.livelli[0].breve||'')+' '+v).trim()).map(x=>[x[0],x[1],x[1]+'%']));
+ if(G.includes('oper'))barrePdf('Per operaio (fatte / assegnate)',datiOperai(rowsS,L).map(x=>[x[0],x[2]?Math.round(x[1]/x[2]*100):0,`${x[1]}/${x[2]}`]));
  /* righe ordinate e raggruppate */
  const g=C.gruppo||'',gr=new Map();rows.sort((a,b)=>natur(a[0],b[0]));for(const r of rows){const k=gruppoDoc(r,g,L);if(!gr.has(k))gr.set(k,[]);gr.get(k).push(r);}
  const gruppi=[...gr.entries()].sort((a,b)=>natur(a[0],b[0])),cols=colonneDoc(C,L),sw=cols.reduce((a,c)=>a+c.w,0);let x0=M;for(const c of cols){c.x=x0;c.px=c.w/sw*AV;x0+=c.px;}
@@ -2660,7 +2690,7 @@ const REGOLE="{\n \"rules\": {\n  \".read\": false,\n  \".write\": false,\n  \"p
 <script id="cant-boot">
 /* GUSCIO: sceglie quale versione far partire (quella del file, o una più nuova firmata e già controllata).
    Dopo 2 avvii falliti torna da solo alla versione del file. Questo pezzo NON si aggiorna a distanza: tienilo piccolo. */
-(function(){var W=window,D=document,L=localStorage;W.__CANT_BASE='0.10.0';
+(function(){var W=window,D=document,L=localStorage;W.__CANT_BASE='0.10.1';
  var html='<!DOCTYPE html>\n'+D.documentElement.outerHTML,code=D.getElementById('cant-js').textContent,a=null,h=null;
  try{a=JSON.parse(L.getItem('cant-agg')||'null');h=L.getItem('cant-agg-html');}catch(e){}
  var nv=function(v){return String(v||'').split('.').map(function(x){return parseInt(x,10)||0;});},piu=function(x,y){x=nv(x);y=nv(y);for(var i=0;i<4;i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0);}return false;};
