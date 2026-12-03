@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Operaio · cabine (esempio)</title>
+<style>
+:root{--bg:#07080a;--tx:#e9ecef;--m:#7f8795;--g:#3dff8f;--ln:61,255,143;--vio:#b18cff;--viof:#7d4dff;--ko:#ff6b6b;--y:#ffc94d;--p:#0f1115}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--tx);font:13.5px/1.35 system-ui,sans-serif;max-width:430px;margin:0 auto;min-height:100vh}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 10px 4px;border-bottom:1px solid rgba(var(--ln),.1)}
+.tabs{display:flex;gap:4px;margin-bottom:6px}.tabs button{flex:1;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--m);padding:5px 0;border-bottom:1px solid transparent}.tabs button.on{color:var(--g);border-color:var(--g)}
+.pag{display:none;padding:8px 10px 90px}.pag.on{display:block}
+.q{display:inline-flex;width:15px;height:15px;border:1px solid var(--m);border-radius:50%;font-size:9.5px;align-items:center;justify-content:center;color:var(--m);vertical-align:middle;margin-left:4px}
+.hp{display:none;font-size:11.5px;color:var(--m);margin:4px 0}.hp.on{display:block}
+/* intestazione schermata di lavoro */
+.wh{display:flex;align-items:center;gap:8px;margin-bottom:6px}.wh b{color:var(--vio);letter-spacing:.14em;font-size:12px}.wh small{color:var(--m);font-size:11px}.wh .x{margin-left:auto;width:38px;height:38px;border:1px solid rgba(var(--ln),.25);border-radius:9px;color:var(--m)}
+.fil{display:flex;gap:4px}.fil button{flex:1;min-height:36px;border:1px solid rgba(var(--ln),.2);border-radius:9px;font-size:12px;color:var(--m)}.fil button.on{color:var(--g);border-color:var(--g);background:rgba(var(--ln),.07)}.fil button i{font-style:normal;font-size:10.5px;opacity:.75;margin-left:3px}
+/* zone */
+details.z{border-bottom:1px solid rgba(var(--ln),.08);padding:5px 0}details.z>summary{list-style:none;display:flex;align-items:center;gap:6px;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--m);min-height:30px}
+details.z>summary::-webkit-details-marker{display:none}details.z>summary::before{content:'▸';color:var(--g);transition:transform .2s}details.z[open]>summary::before{transform:rotate(90deg)}details.z>summary b{margin-left:auto;color:var(--g);letter-spacing:0;font-weight:600}
+.lr{display:grid;grid-template-columns:1fr 6px 1fr;font-size:9.5px;color:var(--m);letter-spacing:.14em;text-transform:uppercase;margin:4px 0 3px}.lr span:last-child{text-align:right}
+.gr{display:grid;grid-template-columns:1fr 6px 1fr}.gr .mid{background:linear-gradient(rgba(var(--ln),.12),rgba(var(--ln),.12)) center/1px 100% no-repeat}
+.col{display:grid;gap:4px;grid-template-columns:1fr}.due .col{grid-template-columns:1fr 1fr}
+/* celle: ~1 cm (38px) */
+.c{position:relative;min-height:40px;border:1px solid rgba(var(--ln),.16);border-radius:8px;display:flex;align-items:center;justify-content:space-between;padding:0 8px;gap:4px;user-select:none;transition:transform .1s}
+.c b{font-size:13.5px;font-weight:600;letter-spacing:.02em}.c small{font-size:10.5px;color:var(--m);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60%}
+.c:active{transform:scale(.96)}
+.c.as{background:var(--viof);border-color:var(--vio);color:#fff}.c.as small{color:#e6dcff}
+.c.nx{animation:pul 1.8s ease-in-out infinite}@keyframes pul{0%,100%{box-shadow:0 0 0 0 rgba(177,140,255,.0)}50%{box-shadow:0 0 14px 3px rgba(177,140,255,.75)}}
+.c.ok{border-color:rgba(var(--ln),.5)}.c.ok small{color:var(--g);font-size:15px}.c.ok b{color:var(--g)}
+.c.mc{border-color:var(--ko)}.c.mc small{color:var(--ko)}
+.c.al{background:#16181d;border-color:#2a2d34;color:#8a8f99}.c.al small{color:#a394c9}
+.c.bl{opacity:.38}
+.c.nuova{animation:fl .35s 3}@keyframes fl{50%{background:#fff;color:#000}}
+/* fondo */
+.fo{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:430px;background:linear-gradient(transparent,var(--bg) 30%);padding:14px 10px 10px;display:flex;align-items:center;gap:6px}
+.cnt{flex:1;font-size:13px;color:var(--m)}.cnt b{color:var(--tx);font-size:18px}.cnt em{font-style:normal;color:var(--vio)}
+.bt{min-height:40px;padding:0 12px;border:1px solid rgba(var(--ln),.35);border-radius:10px;color:var(--g);font-size:12.5px}.bt.p{background:rgba(var(--ln),.1)}.bt:disabled{opacity:.35}
+/* fogli sopra */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center;z-index:20}.ov.on{display:flex}
+.sh{width:100%;max-width:430px;background:var(--p);border-top:1px solid rgba(var(--ln),.3);border-radius:14px 14px 0 0;padding:12px 12px 14px}
+.sh h3{margin:0 0 8px;font-size:13px;letter-spacing:.12em;color:var(--g)}.sh h3 small{color:var(--m);letter-spacing:0;font-weight:400}
+.pz{display:grid;grid-template-columns:1fr 1fr;gap:5px}.pz button{min-height:42px;border:1px solid rgba(var(--ln),.25);border-radius:9px;font-size:13.5px}.pz button.on{border-color:var(--ko);color:var(--ko);background:rgba(255,107,107,.08)}
+.nota{display:flex;gap:5px;margin-top:7px}.nota textarea{flex:1;min-height:42px;background:#0a0b0e;border:1px solid rgba(var(--ln),.2);border-radius:9px;color:var(--tx);font:inherit;padding:7px;resize:none}
+.mic{width:42px;border:1px solid rgba(var(--ln),.3);border-radius:9px;display:flex;align-items:center;justify-content:center}.mic svg{width:16px;height:16px;stroke:var(--g)}
+.fin{display:flex;gap:5px;margin-top:8px}.fin .bt{flex:1;font-size:12px;padding:0 6px;white-space:nowrap}.fin .bt.p{flex:1.6}
+.dlg p{margin:0 0 10px;font-size:14px}.dlg p b{color:#a394c9}
+/* avviso nuove cabine */
+.ban{position:fixed;top:8px;left:50%;transform:translate(-50%,-140%);width:calc(100% - 20px);max-width:410px;background:#150f24;border:1px solid var(--vio);border-radius:11px;padding:9px 11px;z-index:30;transition:transform .3s;font-size:13px}.ban.on{transform:translate(-50%,0)}.ban b{color:var(--vio)}
+body.flash::after{content:'';position:fixed;inset:0;background:rgba(177,140,255,.28);animation:fz .9s forwards;pointer-events:none;z-index:25}@keyframes fz{to{opacity:0}}
+.toast{position:fixed;bottom:70px;left:50%;transform:translateX(-50%);background:#1b1e24;border:1px solid rgba(var(--ln),.3);border-radius:9px;padding:7px 12px;font-size:12.5px;opacity:0;transition:opacity .25s;z-index:40;pointer-events:none}.toast.on{opacity:1}
+/* chat */
+.msg{background:var(--p);border-radius:12px;padding:8px 10px;margin:6px 0;max-width:88%}
+.card{display:flex;align-items:center;gap:8px;border:1px solid rgba(177,140,255,.45);border-radius:10px;padding:6px 8px;margin-top:4px}
+.card .n{font-size:20px;font-weight:700;color:var(--vio);min-width:28px;text-align:center}.card .t{flex:1;font-size:12px;color:var(--m)}.card .t b{color:var(--tx);font-size:12.5px}.card .bt{min-height:36px}
+.bar{height:3px;background:#1d2027;border-radius:2px;margin-top:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--vio)}
+.cmp{font-size:10.5px;color:var(--m);letter-spacing:.12em;text-transform:uppercase;margin:12px 0 2px}
+/* capo: mansioni */
+.it{display:flex;align-items:center;gap:6px;min-height:40px;border-bottom:1px solid rgba(var(--ln),.07)}.it span{flex:1}.it input{flex:1;background:none;border:0;border-bottom:1px solid rgba(var(--ln),.3);color:var(--tx);font:inherit;padding:4px 0}
+.ib{width:34px;height:34px;border:1px solid rgba(var(--ln),.2);border-radius:8px;color:var(--m);font-size:13px}
+.add{display:flex;gap:5px;margin-top:6px}.add input{flex:1;background:#0a0b0e;border:1px solid rgba(var(--ln),.2);border-radius:9px;color:var(--tx);font:inherit;padding:8px}
+/* storico */
+.per{display:flex;gap:4px;margin-bottom:6px}.per button{flex:1;min-height:36px;border:1px solid rgba(var(--ln),.2);border-radius:9px;font-size:12px;color:var(--m)}.per button.on{color:var(--g);border-color:var(--g)}
+.date{display:none;gap:5px;margin-bottom:6px}.date.on{display:flex}.date input{flex:1;background:#0a0b0e;border:1px solid rgba(var(--ln),.2);border-radius:9px;color:var(--tx);padding:7px;font:inherit;color-scheme:dark}
+.rg{display:grid;grid-template-columns:48px 1fr auto;gap:2px 8px;padding:6px 0 6px 14px;border-bottom:1px solid rgba(var(--ln),.06);font-size:12.5px}.rg b{font-size:13px}.rg .w{color:var(--m);font-size:11.5px}.rg .s{color:var(--g)}.rg .s.k{color:var(--ko)}.rg .no{grid-column:2/4;color:var(--m);font-size:11.5px;font-style:italic}
+@media print{body{background:#fff;color:#000;max-width:none}.top,.fo,.per,.date,.tabs,.pbtn{display:none!important}.pag{display:none!important}#pStorico{display:block!important;padding:0}details.z{border-color:#ccc}details.z>summary{color:#000}.rg{border-color:#ddd}.rg .w,.rg .no{color:#444}.rg .s{color:#0a7a3a}.rg .s.k{color:#b00}.ph{display:block!important}}
+.ph{display:none;font:600 15px system-ui;margin-bottom:8px}
+.nota2{font-size:11px;color:var(--m);margin-top:10px;border-top:1px dashed rgba(var(--ln),.15);padding-top:6px}
+</style></head><body>
+<div class="ban" id="ban"><b>Nuove cabine dal capo</b> · 2 cabine Frutti e faretti, DK 7 MVZ 2</div>
+<div class="toast" id="toast"></div>
+<div class="top"><div class="tabs"><button class="on" data-t="pCab">Cabine</button><button data-t="pChat">Chat</button><button data-t="pCapo">Capo</button><button data-t="pStorico">Storico</button></div></div>
+
+<!-- 1 · CABINE -->
+<div class="pag on" id="pCab">
+ <div class="wh"><div><b>FRUTTI E FARETTI</b><br><small>DK 7 · MVZ 2–3</small></div><span class="q" data-q="h1">?</span><button class="x" id="dueB" title="celle per lato">▥</button><button class="x">✕</button></div>
+ <div class="hp" id="h1">Tocca una cabina viola = fatta (↩ per 5 s). Tieni premuto = cosa c'è. La cabina che pulsa è la prossima. ▥ = una o due cabine per lato.</div>
+ <div class="fil" id="fil"><button class="on" data-f="as">Assegnate<i id="nAs"></i></button><button data-f="pr">Pronte<i id="nPr"></i></button><button data-f="ft">Fatte<i id="nFt"></i></button><button data-f="tu">Tutte<i id="nTu"></i></button></div>
+ <div id="zone"></div>
+ <div style="margin-top:10px"><button class="bt" id="sim">Prova: il capo assegna 2 cabine nuove</button></div>
+</div>
+<div class="fo" id="fo"><div class="cnt" id="cnt"></div><button class="bt" id="nx">Prossima</button><button class="bt p" id="manda" disabled>Manda</button></div>
+
+<!-- 1b · CARD IN CHAT -->
+<div class="pag" id="pChat">
+ <div class="cmp">adesso</div>
+ <div class="msg">Capitano · ti ho dato 4 cabine<div class="card" style="border-color:rgba(var(--ln),.25);padding:10px"><div class="t"><b>Frutti e faretti · 4 da fare</b><br>DK 7 · MVZ 2 · 7031, 7033, 7034, 7036</div></div><div class="bt" style="display:inline-block;margin-top:6px;line-height:40px">Apri le cabine</div></div>
+ <div class="cmp">nuova, compatta</div>
+ <div class="msg">Ti ho dato 4 cabine<div class="card"><div class="n">4</div><div class="t"><b>Frutti e faretti</b> · DK 7 MVZ 2<div class="bar"><i style="width:25%"></i></div></div><button class="bt">Apri</button></div></div>
+ <div class="msg">Ieri<div class="card" style="border-color:rgba(var(--ln),.3)"><div class="n" style="color:var(--g)">✓</div><div class="t"><b>Serratura</b> · DK 6 MVZ 3 · 6/6</div><button class="bt">Apri</button></div></div>
+</div>
+
+<!-- 3 · CAPO: COSA MANCA SPESSO -->
+<div class="pag" id="pCapo">
+ <div class="cmp">capo · lavori e mansioni</div>
+ <details class="z"><summary>Carpenteria<b>3</b></summary></details>
+ <details class="z" open><summary>Frutti e faretti<b id="nCm"></b></summary>
+  <details class="z" open style="margin-left:10px"><summary>Cosa manca spesso<span class="q" data-q="h3">?</span><b id="nCm2"></b></summary>
+   <div class="hp" id="h3">Sono i tasti che l'operaio vede quando tiene premuta una cabina di questo lavoro. Tocca un nome per cambiarlo.</div>
+   <div id="cmL"></div>
+   <div class="add"><input id="cmIn" placeholder="nuovo tasto"><button class="bt" id="cmAdd">Aggiungi</button></div>
+  </details></details>
+ <details class="z"><summary>Serratura<b>4</b></summary></details>
+ <details class="z"><summary>Collaudo<b>2</b></summary></details>
+</div>
+
+<!-- 4 · STORICO -->
+<div class="pag" id="pStorico">
+ <div class="ph">Storico · Noor Test · Nave C.6322</div>
+ <div class="per" id="per"><button class="on" data-p="oggi">Oggi</button><button data-p="sett">Settimana</button><button data-p="date">Date</button><button class="pbtn" id="stampa" style="color:var(--g);border-color:rgba(var(--ln),.4)">Stampa</button></div>
+ <div class="date" id="date"><input type="date" value="2026-11-27"><input type="date" value="2026-12-04"></div>
+ <div id="sto"></div>
+</div>
+
+<!-- fogli -->
+<div class="ov" id="ovPz"><div class="sh"><h3 id="pzT"></h3><div class="pz" id="pzL"></div>
+ <div class="nota"><textarea id="pzN" placeholder="nota (scrivi o detta)"></textarea><button class="mic" title="detta"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>
+ <div class="fin"><button class="bt p" id="pzOk">È fatta, nessun problema</button><button class="bt" id="pzSalva">Salva problema</button><button class="bt" id="pzX">Chiudi</button></div></div></div>
+<div class="ov" id="ovAl"><div class="sh dlg"><p id="alT"></p><div class="fin"><button class="bt p" id="alSi">Sì, la faccio io</button><button class="bt" id="alNo">No</button></div></div></div>
+
+<script>
+/* dati finti */
+const ME='Noor',ZONE=[{z:'DK 7 · MVZ 2',sx:['7031','7033','7035','7037','7039','7041'],dx:['7032','7034','7036','7038','7040','7042']},{z:'DK 7 · MVZ 3',sx:['7051','7053','7055','7057'],dx:['7052','7054','7056','7058']}];
+const TIPO={};ZONE.forEach(z=>[...z.sx,...z.dx].forEach((n,i)=>TIPO[n]=['S01','S02','SS03','S04'][i%4]));
+const C={};const set=(n,o)=>C[n]=Object.assign({as:null,s:'',bl:false},o);
+Object.keys(TIPO).forEach(n=>set(n,{}));
+['7031','7033','7034','7036'].forEach(n=>C[n].as=ME);['7037','7038','7039'].forEach(n=>C[n].as='Giovanni');['7051','7052'].forEach(n=>C[n].as='Ahmed');
+['7041','7042','7032'].forEach(n=>C[n].s='ft');C['7040'].s='mc';C['7040'].nota='manca presa';['7055','7056','7057','7058'].forEach(n=>C[n].bl=true);
+let F='as',DUE=false,SEL={},UNDO=null,PZ=null;const PEZZI=['presa','faretto','interruttore','placca','cornice','cavo corto'];
+const $=s=>document.querySelector(s);
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200);};
+const mia=n=>C[n].as===ME,fatta=n=>C[n].s==='ft'||SEL[n]==='ft';
+const vede=n=>F==='as'?mia(n):F==='pr'?(!C[n].bl&&!fatta(n)&&C[n].s!=='mc'&&(!C[n].as||mia(n))):F==='ft'?(fatta(n)):true;
+function prossima(){for(const z of ZONE)for(const n of [...z.sx,...z.dx].sort())if(mia(n)&&!fatta(n)&&!SEL[n])return n;return null;}
+function cella(n){const c=C[n],nx=prossima();let cl='',sm=TIPO[n];
+ if(SEL[n]==='ft'||c.s==='ft'){cl='ok';sm='✓';}else if(SEL[n]==='mc'||c.s==='mc'){cl='mc';sm=(SEL[n]?PZ&&PZ[n]:c.nota)||'problema';}
+ else if(mia(n)){cl='as'+(n===nx?' nx':'');}else if(c.as){cl='al';sm='◎ '+c.as;}else if(c.bl)cl='bl';
+ if(c.nuova)cl+=' nuova';return `<button class="c ${cl}" data-n="${n}"><b>${n}</b><small>${sm}</small></button>`;}
+function disegna(){const all=Object.keys(C);$('#nAs').textContent=all.filter(mia).length;$('#nPr').textContent=all.filter(n=>!C[n].bl&&!fatta(n)&&C[n].s!=='mc'&&(!C[n].as||mia(n))).length;$('#nFt').textContent=all.filter(fatta).length;$('#nTu').textContent=all.length;
+ $('#zone').innerHTML=ZONE.map((z,i)=>{const sx=z.sx.filter(vede),dx=z.dx.filter(vede);if(!sx.length&&!dx.length)return '';const mie=[...z.sx,...z.dx].filter(mia);
+  return `<details class="z" open><summary>${z.z}<b>${mie.length?mie.filter(fatta).length+'/'+mie.length:sx.length+dx.length}</b></summary><div class="lr"><span>Sinistra</span><span></span><span>Destra</span></div><div class="gr ${DUE?'due':''}"><div class="col">${sx.map(cella).join('')}</div><div class="mid"></div><div class="col">${dx.map(cella).join('')}</div></div></details>`;}).join('')||'<div class="hp on" style="padding:14px 0">Niente qui.</div>';
+ const mie=all.filter(mia),f=mie.filter(fatta).length,sel=Object.keys(SEL).length;
+ $('#cnt').innerHTML=`<b>${f}</b>/${mie.length} <em>assegnate</em>${sel?` · ${sel} da mandare`:''}`;$('#manda').disabled=!sel;Object.keys(C).forEach(n=>delete C[n].nuova);}
+/* tocco e pressione lunga */
+let tP=null,lungo=false;
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('.c');if(!b)return;lungo=false;clearTimeout(tP);tP=setTimeout(()=>{lungo=true;navigator.vibrate&&navigator.vibrate(25);apriPz(b.dataset.n);},550);});
+['pointerup','pointercancel','pointerleave'].forEach(k=>document.addEventListener(k,()=>clearTimeout(tP)));
+document.addEventListener('contextmenu',e=>{if(e.target.closest('.c'))e.preventDefault();});
+$('#zone').addEventListener('click',e=>{const b=e.target.closest('.c');if(!b||lungo)return;const n=b.dataset.n,c=C[n];
+ if(c.s==='ft')return toast(n+': già fatta');if(SEL[n]){delete SEL[n];disegna();return toast(n+' tolta');}
+ if(c.as&&!mia(n)){$('#alT').innerHTML=`<b>${n}</b> è assegnata a <b>${c.as}</b>. Vuoi farla tu?`;$('#ovAl').classList.add('on');$('#ovAl').dataset.n=n;return;}
+ if(c.bl)return toast(n+': aspetta la stesura cavi');
+ SEL[n]='ft';navigator.vibrate&&navigator.vibrate(15);disegna();toast(n+' ✓ · ↩ per 5 s');});
+$('#alSi').onclick=()=>{const n=$('#ovAl').dataset.n,chi=C[n].as;C[n].as=ME;$('#ovAl').classList.remove('on');disegna();toast(`${n} ora è tua · messaggio a ${chi} e al capo`);};
+$('#alNo').onclick=()=>$('#ovAl').classList.remove('on');
+function apriPz(n){if(fatta(n))return toast(n+': già fatta');PZ=PZ||{};$('#pzT').innerHTML=`${n} <small>· cosa c'è?</small>`;$('#pzL').innerHTML=PEZZI.map(p=>`<button data-p="${p}">${p}</button>`).join('');$('#pzN').value='';$('#ovPz').dataset.n=n;$('#ovPz').classList.add('on');}
+$('#pzL').onclick=e=>{const b=e.target.closest('button');if(b)b.classList.toggle('on');};
+$('#pzOk').onclick=()=>{const n=$('#ovPz').dataset.n;SEL[n]='ft';$('#ovPz').classList.remove('on');disegna();};
+$('#pzSalva').onclick=()=>{const n=$('#ovPz').dataset.n,p=[...document.querySelectorAll('#pzL .on')].map(b=>b.dataset.p),no=$('#pzN').value.trim();if(!p.length&&!no)return toast('Tocca cosa manca o scrivi una nota');SEL[n]='mc';PZ[n]='manca '+(p.join(', ')||no);$('#ovPz').classList.remove('on');disegna();};
+$('#pzX').onclick=()=>$('#ovPz').classList.remove('on');
+$('#fil').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;F=b.dataset.f;document.querySelectorAll('#fil button').forEach(x=>x.classList.toggle('on',x===b));disegna();};
+$('#dueB').onclick=()=>{DUE=!DUE;disegna();toast(DUE?'Due cabine per lato':'Una cabina per lato');};
+$('#nx').onclick=()=>{const n=prossima();if(!n)return toast('Tutte fatte: manda il rapportino');const e=document.querySelector(`.c[data-n="${n}"]`);e&&e.scrollIntoView({behavior:'smooth',block:'center'});toast('Ora la '+n);};
+$('#manda').onclick=()=>{const k=Object.keys(SEL);k.forEach(n=>C[n].s=SEL[n]==='ft'?'ft':'mc');SEL={};disegna();toast(`Rapportino mandato al capo: ${k.length} cabine`);};
+$('#sim').onclick=()=>{['7035','7040'].forEach(n=>{C[n].as=ME;C[n].s='';C[n].nuova=1;});document.body.classList.remove('flash');void document.body.offsetWidth;document.body.classList.add('flash');navigator.vibrate&&navigator.vibrate([60,40,60]);
+ $('#ban').classList.add('on');setTimeout(()=>$('#ban').classList.remove('on'),3500);F='as';document.querySelectorAll('#fil button').forEach(x=>x.classList.toggle('on',x.dataset.f==='as'));disegna();};
+/* (?) */
+document.addEventListener('click',e=>{const q=e.target.closest('[data-q]');if(q){e.preventDefault();e.stopPropagation();$('#'+q.dataset.q).classList.toggle('on');}},true);
+/* schede dell'esempio */
+$('.tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.pag').forEach(p=>p.classList.toggle('on',p.id===b.dataset.t));$('#fo').style.display=b.dataset.t==='pCab'?'flex':'none';};
+/* capo: cosa manca spesso */
+let CM=['presa','faretto','interruttore','placca','cornice'];
+function cmD(){$('#nCm').textContent=CM.length+' tasti';$('#nCm2').textContent=CM.length;$('#cmL').innerHTML=CM.map((p,i)=>`<div class="it"><input value="${p}" data-i="${i}"><button class="ib" data-u="${i}">↑</button><button class="ib" data-d="${i}">✕</button></div>`).join('');}
+$('#cmL').oninput=e=>{const i=e.target.dataset.i;if(i!=null)CM[i]=e.target.value;};
+$('#cmL').onclick=e=>{const d=e.target.closest('[data-d]'),u=e.target.closest('[data-u]');if(d){CM.splice(+d.dataset.d,1);cmD();}if(u&&+u.dataset.u>0){const i=+u.dataset.u;[CM[i-1],CM[i]]=[CM[i],CM[i-1]];cmD();}};
+$('#cmAdd').onclick=()=>{const v=$('#cmIn').value.trim();if(!v)return;CM.push(v);$('#cmIn').value='';cmD();toast('Tasto «'+v+'» aggiunto');};
+/* storico */
+const STO=[['Oggi · venerdì 4 dicembre',[['7041','DK 7 · MVZ 2','Frutti e faretti','✓',''],['7042','DK 7 · MVZ 2','Frutti e faretti','✓',''],['7040','DK 7 · MVZ 2','Frutti e faretti','manca presa','la presa a destra del letto è rotta']]],
+ ['Ieri · giovedì 3 dicembre',[['6031','DK 6 · MVZ 2','Serratura','✓',''],['6033','DK 6 · MVZ 2','Serratura','✓',''],['6035','DK 6 · MVZ 2','Serratura','manca batterie','']]],
+ ['Mercoledì 2 dicembre',[['6011','DK 6 · MVZ 1','Serratura','✓','']]]];
+function stoD(p){const L=p==='oggi'?STO.slice(0,1):STO;$('#sto').innerHTML=L.map(([g,R])=>`<details class="z" open><summary>${g}<b>${R.filter(r=>r[3]==='✓').length} fatte${(k=>k?' · '+k+(k===1?' problema':' problemi'):'')(R.filter(r=>r[3]!=='✓').length)}</b></summary>${R.map(r=>`<div class="rg"><b>${r[0]}</b><span class="w">${r[1]} · ${r[2]}</span><span class="s ${r[3]==='✓'?'':'k'}">${r[3]}</span>${r[4]?`<span class="no">${r[4]}</span>`:''}</div>`).join('')}</details>`).join('');}
+$('#per').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;document.querySelectorAll('#per [data-p]').forEach(x=>x.classList.toggle('on',x===b));$('#date').classList.toggle('on',b.dataset.p==='date');stoD(b.dataset.p);};
+$('#stampa').onclick=()=>window.print();
+disegna();cmD();stoD('oggi');
+</script>
+<div class="pag on" style="padding-top:0;padding-bottom:80px"><div class="nota2">Esempio con dati finti. Schede in alto solo per l'esempio: Cabine · Chat (prima e dopo) · Capo (Cosa manca spesso) · Storico.</div></div>
+</body></html>
