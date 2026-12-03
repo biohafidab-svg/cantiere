@@ -113,7 +113,7 @@ html .chip.on,html.siem .chip.on{background:var(--tx);color:var(--bg);border-col
 .crow .p{height:7px;border-radius:4px;background:rgba(var(--ln),.08);display:flex;overflow:hidden}.crow .p i{display:block;height:100%;background:var(--c);width:0;transition:width .6s}.crow .cs{grid-column:2/4;font-size:10.5px;color:var(--m);display:flex;gap:8px;flex-wrap:wrap;margin-top:-2px}
 .cmp svg{width:92px!important;height:92px!important;flex:none}.cmp .rl{padding:3px 0;font-size:12.5px}
 .vv{border-radius:18px;box-shadow:0 0 0 1.5px var(--vc),0 0 14px color-mix(in srgb,var(--vc) 45%,transparent);animation:vvr 3.4s ease-in-out infinite;margin:2px 0}.vv>.box{border-color:transparent}
-@keyframes vvr{50%{box-shadow:0 0 0 1.5px var(--vc),0 0 5px color-mix(in srgb,var(--vc) 22%,transparent)}}@media (prefers-reduced-motion:reduce){.vv{animation:none}}
+@keyframes vvr{50%{box-shadow:0 0 0 1.5px var(--vc),0 0 5px color-mix(in srgb,var(--vc) 22%,transparent)}}.vv.va{animation-duration:1.8s}.ahd{display:flex;align-items:center;gap:7px;font-size:10.5px;letter-spacing:.16em;font-weight:800;color:var(--vc,var(--acc));margin:0 0 4px}.ahd .ad{width:7px;height:7px;border-radius:50%;background:var(--vc,var(--acc));box-shadow:0 0 6px var(--vc,var(--acc));animation:alamp 1.8s ease-in-out infinite}.ahd small{letter-spacing:0;font-weight:500;font-size:12px;opacity:.75;color:inherit}@keyframes alamp{50%{opacity:.2;box-shadow:none}}.whs{position:relative;display:flex;gap:7px;overflow-x:auto;scroll-snap-type:x mandatory;padding:9px 0;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 20%,#000 80%,transparent);mask-image:linear-gradient(90deg,transparent,#000 20%,#000 80%,transparent);touch-action:pan-x pan-y}.whs::-webkit-scrollbar{display:none}.whs::before,.whs::after{content:'';flex:0 0 42%}.wi{flex:0 0 auto;scroll-snap-align:center;border:1px solid rgba(var(--ln),.2);background:transparent;color:inherit;border-radius:999px;padding:6px 11px;font-size:13px;white-space:nowrap;opacity:.8;transition:transform .2s,opacity .2s}.wi i{font-style:normal;font-size:11px;margin-left:6px;padding:1px 6px;border-radius:9px;background:color-mix(in srgb,var(--wc) 28%,transparent)}.wi.no{opacity:.38}.wi.cn{transform:scale(1.07);opacity:1}.wi.on{opacity:1;transform:scale(1.13);font-weight:700;border-color:var(--wc);background:color-mix(in srgb,var(--wc) 26%,transparent);box-shadow:0 0 0 1px var(--wc),0 0 12px var(--wc);animation:wlamp 1.8s ease-in-out infinite}@keyframes wlamp{50%{box-shadow:0 0 0 1px var(--wc),0 0 2px transparent}}.wwarn{font-size:12.5px;color:var(--acc);margin:2px 0 4px}.wwarn button{margin:0 0 0 4px;padding:2px 9px;font-size:12px;min-height:0}@media (prefers-reduced-motion:reduce){.vv,.wi.on,.ahd .ad{animation:none}}
 #pin{display:none;margin:0 10px 4px}#pin.on{display:block}#pin .pt{display:flex;gap:6px}#pin .pb{flex:1;display:flex;align-items:center;gap:8px;border:1px solid rgba(var(--ln),.22);border-radius:14px;padding:7px 10px;background:var(--bg);font-size:13px;min-width:0;color:var(--tx)}#pin .pb.on{border-color:var(--vc,var(--tx));box-shadow:0 0 10px color-mix(in srgb,var(--vc,#fff) 35%,transparent)}
 #pin .pb span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}#pin .pb i{font-style:normal;color:var(--m)}#pin .pc{max-height:52vh;overflow:auto;margin-top:6px;border-radius:18px;overscroll-behavior:contain;background:var(--bg);box-shadow:0 10px 18px rgba(0,0,0,.45)}
 .agfly{position:fixed;z-index:99;pointer-events:none;border:1.5px solid var(--gr);border-radius:9px;padding:4px 8px;font-size:14px;background:var(--bg);color:var(--tx);transition:transform .32s cubic-bezier(.3,.7,.2,1),opacity .32s}
@@ -271,7 +271,7 @@ html.siem #sheet .pn{background:#121417}
    MAPPA DEL CODICE: cerca «===== [» per saltare da una parte all'altra
    ====================================================================== */
 const OWN=window.__CANT_HTML||('<!DOCTYPE html>\n'+document.documentElement.outerHTML); /* copia pulita per «manda app» (la prepara il guscio) */
-const VER='0.12.5';
+const VER='0.12.6';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){if(LS.fermo)return;try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
@@ -482,6 +482,7 @@ async function manda(){const T=$('#t');const testo=T.value.trim();if(!testo)retu
  if(/(^|\s)@[\wÀ-ú]/.test(testo))return mandaCollega(testo);
  if(/\b(tien\w*|fiss\w*|mett\w*|blocc\w*)\b.*\bin alto\b|^fissal[oa]\b|^📌$/i.test(testo)){const m=[...CH].reverse().find(x=>x.card&&PINT.includes(x.card.tipo));if(m){if(!PIN.includes(m.id))pinToggle(m.id);return cap('📌 Fissata in alto: toccala per aprirla, tirala su per toglierla.');}}
  if(!DNA()){const pre=capisciPre(norm(testo));if(pre)return eseguiPre(pre,testo);if(isCapo()&&chiave())return chiediAI(testo);return cap(isCapo()?'Il cantiere è ancora vuoto. Importa il progetto, oppure crealo da zero (☰ → Progetto).':'Il capo non ha ancora caricato il progetto. Puoi già scrivere ai colleghi con @.',isCapo()?{tipo:'import'}:null);}
+ if(isCapo()){const am=assAperta();if(am){const r=assVoce(am,testo);if(r!==null&&r!==undefined)return r;}}
  let x=capisci(testo);
  const tl=testo.match(/ · ([^·]+)$/);if(tl&&x){const lv=DNA().lavori.find(l=>norm(l.nome)===norm(tl[1].trim()));if(lv)x.lav=lv.id;}
  if(!x&&!chiave())x=capisciLargo(testo);
@@ -594,6 +595,7 @@ Mai scrivere il nome del progetto o del cantiere: è già sullo schermo. Niente 
 NUMERI: dici solo i numeri scritti nella risposta di uno strumento (percentuali, quante, quali lavori). Se non li hai, di' «guarda il grafico»: mai indovinare quale lavoro è avanti o indietro.
 Regole: non inventare mai ${uPlur().toLowerCase()} o dati: usa solo gli strumenti. ${(DNA()&&DNA().livelli[0])?DNA().livelli[0].plurale||DNA().livelli[0].nome:'Livelli'} o zone INTERE: usa segna_zone (l'app trova le ${uPlur().toLowerCase()} e mostra la scheda con il numero da confermare); non dire mai che non si può e non elencarle una per una. I dati (funzione di un cavo, stato, numeri) si dicono SOLO dal risultato di uno strumento di questa risposta; se la persona ti corregge, ricontrolla con lo strumento e non indovinare un'altra risposta. Di' «la vedi in chat» solo se lo strumento l'ha messa in chat. Le azioni che cambiano dati preparano una SCHEDA che la persona conferma con un tasto: dillo in una riga, non ripetere la scheda. Non consigliare lavori sotto tensione. «⚠ da verificare sullo schema» SOLO quando si parla di tensione o collegamenti elettrici, mai per numeri o cabine.
 PEZZI DELLE DITTE: «manca guscio / testa letto / led carter…» su un pezzo di una ditta esterna: per noi il lavoro è FATTO, il pezzo va alla ditta. «cosa deve montare l'arredamento / quanti gusci mancano» → da_montare.
+SCHEDA ASSEGNAZIONE APERTA: «passa a / cambia in / metti <lavoro>» o «dove c'è lavoro?» → cambia_mansione (non crearne una nuova).
 QUALE STRUMENTO: «quante / a che punto / quanto manca» → conta. «quali / fammi vedere / elenco / lista» → elenco_unita. «cosa hanno fatto oggi / ieri / settimana» → situazione. «com'è la 7101» → info_unita. «vicina / accanto / di fronte / la prossima» → vicine. «chi fa… / cosa ha da fare Noor / chi ha lavorato» → persone. Il capo: «togli a Noor…» → togli_assegnazione; «avvisa tutti / di' alla squadra…» → annuncio. Se uno strumento dice 0, è 0 davvero: non cambiare risposta a memoria. Un operaio non può assegnare lavori. Non riferire a un operaio cosa hanno scritto altri.
 ADESSO: ${new Date().toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'Europe/Rome'})}, ore ${new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Rome'})} (ora italiana). Sai che ore sono, ma NON dirla e non parlare di orari se non te lo chiedono.
 ${scheda(testo)}`;}
@@ -997,18 +999,18 @@ function tono(f,d,t,v,at,f2){const c=sac();if(!c)return;SUn++;const o=c.createOs
  g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(Math.max(.0002,.25*(v||1)*ASP.vol),n+.008);g.gain.exponentialRampToValueAtTime(.0001,n+d);o.connect(g).connect(c.destination);o.start(n);o.stop(n+d+.02);}
 const toni=(F,d,t,v,p)=>F.forEach((f,i)=>tono(f,d,t,v,i*p));
 const SUONI={
- morbido:{tocco:()=>tono(880,.05,'sine',.5),sezione:()=>tono(520,.12,'sine',.6,0,700),manda:()=>tono(600,.14,'sine',.8,0,1100),arriva:()=>{tono(660,.12,'sine',.7);tono(990,.16,'sine',.6,.09);},
+ morbido:{scatto:()=>tono(1300,.016,'sine',.3),tocco:()=>tono(880,.05,'sine',.5),sezione:()=>tono(520,.12,'sine',.6,0,700),manda:()=>tono(600,.14,'sine',.8,0,1100),arriva:()=>{tono(660,.12,'sine',.7);tono(990,.16,'sine',.6,.09);},
   conferma:()=>{tono(660,.1,'sine',.7);tono(880,.1,'sine',.7,.08);tono(1320,.2,'sine',.6,.16);},errore:()=>{tono(330,.14,'triangle',.8);tono(247,.22,'triangle',.8,.12);},
   ascolta:()=>tono(700,.09,'sine',.6,0,1000),fine:()=>tono(1000,.09,'sine',.6,0,650),attesa:()=>toni([740,740],.08,'sine',.7,.15),chiama:()=>toni([523,659,784],.14,'sine',.7,.12),chiudi:()=>toni([784,523],.18,'sine',.6,.12)},
- led:{tocco:()=>tono(2000,.025,'square',.25),sezione:()=>toni([1200,1800],.03,'square',.25,.04),manda:()=>tono(900,.08,'square',.3,0,2400),arriva:()=>toni([1600,1600],.04,'square',.3,.07),
+ led:{scatto:()=>tono(2800,.01,'square',.15),tocco:()=>tono(2000,.025,'square',.25),sezione:()=>toni([1200,1800],.03,'square',.25,.04),manda:()=>tono(900,.08,'square',.3,0,2400),arriva:()=>toni([1600,1600],.04,'square',.3,.07),
   conferma:()=>toni([1047,1319,1568,2093],.05,'square',.28,.05),errore:()=>{tono(220,.08,'square',.35);tono(220,.12,'square',.35,.11);},
   ascolta:()=>tono(1500,.05,'square',.25,0,2500),fine:()=>tono(2500,.05,'square',.25,0,1500),attesa:()=>toni([1400,1400],.04,'square',.3,.13),chiama:()=>toni([784,1047,1568],.07,'square',.28,.08),chiudi:()=>toni([1568,1047,784],.07,'square',.28,.08)},
- cristallo:{tocco:()=>tono(3200,.06,'sine',.35),sezione:()=>{tono(2400,.18,'sine',.4);tono(3600,.22,'sine',.25,.02);},manda:()=>tono(1800,.22,'sine',.5,0,3200),arriva:()=>{tono(2637,.3,'sine',.4);tono(3520,.35,'sine',.3,.06);},
+ cristallo:{scatto:()=>tono(4400,.018,'sine',.22),tocco:()=>tono(3200,.06,'sine',.35),sezione:()=>{tono(2400,.18,'sine',.4);tono(3600,.22,'sine',.25,.02);},manda:()=>tono(1800,.22,'sine',.5,0,3200),arriva:()=>{tono(2637,.3,'sine',.4);tono(3520,.35,'sine',.3,.06);},
   conferma:()=>toni([2093,2637,3136],.35,'sine',.35,.07),errore:()=>{tono(600,.2,'triangle',.6);tono(450,.3,'triangle',.6,.15);},
   ascolta:()=>tono(2400,.12,'sine',.4,0,3600),fine:()=>tono(3600,.12,'sine',.4,0,2400),attesa:()=>toni([2800,2800],.2,'sine',.35,.18),chiama:()=>toni([1568,2093,2637],.3,'sine',.35,.1),chiudi:()=>toni([2637,2093,1568],.3,'sine',.35,.1)}};
 const SUST=[['morbido','Morbido'],['led','LED digitale'],['cristallo','Cristallo']];
-const SUNOMI=[['tocco','👆 Tocco','un tasto'],['sezione','📂 Cambio sezione','menu o pagina'],['manda','➤ Mandato','messaggio partito'],['arriva','💬 Arrivato','da un collega'],['conferma','✓ Confermato','rapportino, assegna'],['errore','⚠ Errore','qualcosa non va'],['ascolta','🎙 Inizio ascolto','ti ascolto'],['fine','⏹ Fine ascolto','ho capito'],['attesa','❓ Aspetto risposta','sì o no'],['chiama','📞 Chiamata','inizia'],['chiudi','📴 Chiudi','fine chiamata']];
-const SUVIB={tocco:8,sezione:12,manda:15,arriva:[20,60,20],conferma:[15,40,30],errore:[60,50,60],ascolta:15,fine:10,attesa:[12,80,12],chiama:[30,60,30],chiudi:30};
+const SUNOMI=[['tocco','👆 Tocco','un tasto'],['scatto','🎡 Ruota','scorri le mansioni'],['sezione','📂 Cambio sezione','menu o pagina'],['manda','➤ Mandato','messaggio partito'],['arriva','💬 Arrivato','da un collega'],['conferma','✓ Confermato','rapportino, assegna'],['errore','⚠ Errore','qualcosa non va'],['ascolta','🎙 Inizio ascolto','ti ascolto'],['fine','⏹ Fine ascolto','ho capito'],['attesa','❓ Aspetto risposta','sì o no'],['chiama','📞 Chiamata','inizia'],['chiudi','📴 Chiudi','fine chiamata']];
+const SUVIB={scatto:4,tocco:8,sezione:12,manda:15,arriva:[20,60,20],conferma:[15,40,30],errore:[60,50,60],ascolta:15,fine:10,attesa:[12,80,12],chiama:[30,60,30],chiudi:30};
 /* i suoni della voce (li hai chiesti tu premendo) suonano anche la sera */
 const SUVOCE=new Set(['ascolta','fine','attesa','chiama','chiudi']);
 const seraZitta=()=>{const h=new Date().getHours();return !!ASP.sera&&(h>=19||h<7);};
@@ -1385,7 +1387,7 @@ function ctrlHTML(R){if(!R.length)return '';const ok=R.filter(r=>r[0]>0).length,
  return `<details class="ctrl" ${w||k?'open':''}><summary>🛡 Controllore: ${ok} ✓${w?` · <span style="color:var(--acc)">${w} ⚠</span>`:''}${k?` · <span style="color:var(--ko)">${k} ✗</span>`:''} <span class="mut">▾</span></summary>${R.map(r=>`<div class="rr" style="justify-content:flex-start"><span class="bdg ${r[0]>0?'g':r[0]<0?'r':'y'}">${r[0]>0?'✓':r[0]<0?'✗':'⚠'}</span><span style="font-size:13px">${esc(r[1])}</span></div>`).join('')}</details>`;}
 
 function carta(m){const h=carta0(m),c=m.card||{};const viva=(c.tipo==='ass'&&!c.stato||c.tipo==='ass'&&c.stato==='bozza')||(c.tipo==='lista'&&c.lav&&isCapo()&&!DIT())||c.tipo==='mon'||(c.tipo==='mie'&&agConta(c.unita||[],c.lav).ft+agConta(c.unita||[],c.lav).at<(c.unita||[]).length)||(c.tipo==='rap'&&c.stato==='bozza');
- return viva?`<div class="vv" style="--vc:${c.lav&&LAV(c.lav)?agColP(c.lav):'var(--ass)'}">${h}</div>`:h;}
+ return viva?`<div class="vv${c.tipo==='ass'?' va':''}" style="--vc:${c.lav&&LAV(c.lav)?agColP(c.lav):'var(--ass)'}">${h}</div>`:h;}
 function carta0(m){const c=m.card;try{
  if(c.tipo==='rap'){const r=c.rid&&rapGet(c.rid);const stato=r?r.stato:(c.rid?'tolto':c.stato);const cls=stato==='ok'?'ok':stato==='no'||stato==='tolto'?'no':'';
   const righe=(r?r.righe:c.righe)||[];
@@ -1396,14 +1398,14 @@ function carta0(m){const c=m.card;try{
   :stato==='bozza'?`${ctrlHTML(controllore(c))}<div class="act"><button class="p" data-a="rapManda" data-id="${m.id}" ${ctrlBlocca(controllore(c))?'disabled':''}>${c.righe.length>12?'✓ Sì, '+c.righe.length+' '+esc(uPlur().toLowerCase()):'✓ Manda '+(isCapo()?'e conferma':'al capo')}</button><button data-a="annulla" data-id="${m.id}">Annulla</button></div>`
   :`<div style="margin-top:6px">${stato==='attesa'?'<span class="bdg y">⏳ mandato · aspetta il capo</span>':stato==='ok'?'<span class="bdg g">✓ confermato'+(r&&r.okDa?' da '+esc(nomeP(r.okDa)):'')+'</span>':stato==='tolto'?'<span class="bdg y">↩ annullato dallo storico</span>':stato==='no'&&r?'<span class="bdg r">rimandato indietro dal capo</span>':'<span class="bdg r">annullato</span>'}</div>`}</div>`;}
  if(c.tipo==='ass'){const fatto=c.stato==='fatto',no=c.stato==='no',viva=!fatto&&!no,ff=c.filtro||{},R=viva?controllore(c):[];
-  return `<div class="box ${fatto?'ok':no?'no':''}"><h4>🎯 Assegnazione <small>${c.domande?'1 domanda':'senza domande'}</small></h4>
-  <div>👷 <b>${esc(nomeP(c.pid))}</b> · 🔧 <span class="chip on" style="margin:0">${esc(lavNome(c.lav))}</span>${viva?(c.alt||[]).map(a=>`<button class="chip" data-a="assLav" data-v="${a}" data-id="${m.id}">${esc(lavNome(a))}</button>`).join(''):''}</div>
+  return `<div class="box ${fatto?'ok':no?'no':''}"><div class="ahd" style="--vc:${agColP(c.lav)}">${viva?'<span class="ad"></span>':''}ASSEGNAZIONE <small>👷 ${esc(nomeP(c.pid))}</small></div>
+  ${viva?whsHTML(m):`<div>🔧 <span class="chip on" style="margin:0">${esc(lavNome(c.lav))}</span></div>`}
   ${viva?`<div style="margin-top:6px"><button class="chip" data-a="assF" data-id="${m.id}">🔎 ${esc(riassF(ff,1)||uTutte())} ${c.fap?'▴':'▾'}</button>${c.tot&&c.unita.length<c.tot?`<button class="chip" data-a="assQ" data-v="tutte" data-id="${m.id}">Tutte (${c.tot})</button>`:''}</div>${c.fap?`<div class="box" style="margin:6px 0 0">${filtriCorpo(ff,{soloCampi:1,cosa:1})}</div>`:''}`:''}
-  ${(()=>{const man=arr((c.filtro||{}).st).includes('manca'),cand=viva?[...new Set([...(c.unita||[]),...(c.cand||[])])]:c.unita;if(!cand.length)return '<div class="mut" style="margin-top:6px">nessuna '+esc(uNome().toLowerCase())+(man?' da finire':' libera')+' con questi filtri</div>';
+  ${(()=>{const man=arr((c.filtro||{}).st).includes('manca'),cand=viva?[...new Set([...(c.unita||[]),...(c.cand||[])])]:c.unita;if(!cand.length)return viva?whVuoto(m,man):'<div class="mut" style="margin-top:6px">nessuna '+esc(uNome().toLowerCase())+(man?' da finire':' libera')+' con questi filtri</div>';
    return `<div class="ag"><div class="dst"><span class="ic">👷</span><div style="min-width:0"><div class="nm">${esc(nomeP(c.pid).split(' ')[0])}</div>${c.unita.length?`<div class="mi">${c.unita.map(n=>`<button ${viva?`data-a="assPick" data-v="${esc(n)}" data-id="${m.id}"`:''} style="--c:${agColP(c.lav)}">${esc(n)}</button>`).join('')}</div>`:'<div class="mut" style="font-size:12px">tocca le cabine qui sotto</div>'}</div><div class="ct"><b>${c.unita.length}</b><br>${esc(uPlur().toLowerCase())}</div></div>
    <div class="sb">${c.tot!=null?`<span>${c.tot} ${man?(c.tot===1?'mancanza':'mancanze'):gU('libere','liberi')} con questi filtri${viva&&c.tot>cand.length?' · qui le prime '+cand.length:''}</span>`:''}</div>${agGriglia(cand,c.lav,viva?{pick:c.unita,act:'assPick',id:m.id}:{})}</div>`;})()}
-  ${c.perche?`<div class="mut" style="margin-top:6px">💡 ${esc(c.perche)}</div>`:''}${viva&&c.giorno?`<div><button class="chip" data-a="assDim" data-id="${m.id}">📌 scelta di oggi ✕</button></div>`:''}${c.avviso?`<div class="mut" style="margin-top:4px;color:var(--acc)">⚠ ${esc(c.avviso)}</div>`:''}${ctrlHTML(R)}
-  ${fatto?`<div style="margin-top:6px"><span class="bdg g">✓ assegnate ${c.unita.length} · ${esc(nomeP(c.pid))} avvisato</span></div>`:no?'<div style="margin-top:6px"><span class="bdg r">annullata</span></div>':`<div class="act"><button class="p" data-a="assOk" data-id="${m.id}" ${c.unita.length&&!ctrlBlocca(R)?'':'disabled'}>✓ Manda ${c.unita.length} a ${esc(nomeP(c.pid).split(' ')[0])}</button><button data-a="annulla" data-id="${m.id}">Annulla</button></div>`}</div>`;}
+  ${c.perche&&(!viva||c.unita.length||(c.cand||[]).length)?`<div class="mut" style="margin-top:6px">💡 ${esc(c.perche)}</div>`:''}${viva&&c.giorno?`<div><button class="chip" data-a="assDim" data-id="${m.id}">📌 scelta di oggi ✕</button></div>`:''}${c.avviso?`<div class="mut" style="margin-top:4px;color:var(--acc)">⚠ ${esc(c.avviso)}</div>`:''}${ctrlHTML(R)}
+  ${fatto?`<div style="margin-top:6px"><span class="bdg g">✓ assegnate ${c.unita.length} · ${esc(nomeP(c.pid))} avvisato</span></div>`:no?'<div style="margin-top:6px"><span class="bdg r">annullata</span></div>':`<div class="act">${c.unita.length||(c.cand||[]).length?`<button class="p" data-a="assOk" data-id="${m.id}" ${c.unita.length&&!ctrlBlocca(R)?'':'disabled'}>✓ Manda ${c.unita.length} a ${esc(nomeP(c.pid).split(' ')[0])}</button>`:''}<button data-a="annulla" data-id="${m.id}">Annulla</button></div>`}</div>`;}
  if(c.tipo==='mie')return mieHTML(m);
  if(c.tipo==='pz'){if(c.ok)return `<span class="bdg g">✓ ${esc(c.n)}: ${esc(c.ok==='noi'?'nostro':c.ok)}</span>`;return `<div class="chs" style="margin-top:4px"><button class="chip" data-a="pzSi" data-v="noi" data-id="${m.id}">👷 nostro (blocca)</button>${DITTE().map(x=>`<button class="chip" data-a="pzSi" data-v="${esc(x)}" data-id="${m.id}">🏢 ${esc(x)}</button>`).join('')}</div>`;}
  if(c.tipo==='mon'){const L=mdTutte({},c.ditta||null).filter(x=>!c.f||inFiltro(U(x.n),c.f));if(!L.length)return `<div class="box"><b>🔧 Da montare</b><div class="mut">niente di aperto 👍</div></div>`;
@@ -1468,7 +1470,9 @@ flow.addEventListener('click',e=>{
  if(a==='annulla'&&m){m.card.stato='no';ridisegna(m);return;}
  if(a==='rapManda'&&m){mandaRap(m);return;}
  if((a==='rapOk'||a==='rapNo')&&m){decidiRap(m.card.rid,a==='rapOk');ridisegna(m);return;}
- if(a==='assLav'&&m){m.card.lav=v;gioSet(m.card.pid,v);m.card.giorno=1;m.card.alt=(PERS()[m.card.pid].mansioni||[]).filter(x=>x!==v);rifaiAss(m,'Cambiato a mano. ');return;}
+ if(a==='assLav'&&m){assLavSet(m,v,'Cambiato a mano. ',1);return;}
+ if(a==='whPick'&&m){const s=b.closest('.whs');if(s&&v!==m.card.lav){suona('scatto');s.scrollTo({left:b.offsetLeft+b.offsetWidth/2-s.clientWidth/2,behavior:'smooth'});}return;}
+ if(a==='assAddM'&&m){const p=PERS()[m.card.pid];if(!p)return;const mm=[...new Set([...(p.mansioni||[]),m.card.lav])];fai(`Mansione «${lavNome(m.card.lav)}» aggiunta a ${p.nome}`,{[`pers/${m.card.pid}/mansioni`]:mm},{k:'pers'});p.mansioni=mm;m.card.alt=mm.filter(x=>x!==m.card.lav);ridisegna(m);return;}
  if(a==='assTogli'&&m){m.card.unita=m.card.unita.filter(x=>x!==v);ridisegna(m);return;}
  if(a==='assPick'&&m){const c=m.card,dentro=c.unita.includes(v);if(dentro)c.unita=c.unita.filter(x=>x!==v);else{c.unita=[...c.unita,v];c.cand=c.cand||[];}c.quante=c.unita.length;const sy=flow.scrollTop;ridisegna(m);flow.scrollTop=sy;agVola(m.id,v,!dentro);return;}
  if(a==='assF'&&m){m.card.fap=!m.card.fap;ridisegna(m);return;}
@@ -1569,8 +1573,47 @@ function mieArriva(x){const me=ME(),l=x.lav,un=(x.u||[]).map(String).filter(n=>U
  else if((lv.dopo||[]).length)dove=` Per ora aspettano ${esc(lv.dopo.map(lavNome).join(' + '))}.`;
  cap(`Ciao <b>${esc(me?me.nome.split(' ')[0]:'')}</b> 👋 <b>${esc(nomeP(x.da).split(' ')[0])}</b> ${x.man?`ti ha mandato <b>${un.length} ${un.length>1?'mancanze':'mancanza'} da risolvere</b> per ${esc(uArtL(l))}<b>${esc(lavNome(l))}</b>.`:`ti ha assegnato <b>${un.length} ${esc(uPlur().toLowerCase())}</b> per ${esc(uArtL(l))}<b>${esc(lavNome(l))}</b>.${dove}`}`,{tipo:'mie',lav:l,unita:un,da:x.da,t:x.t,sel:[]});}
 const uArtL=l=>{const w=norm(lavNome(l)).split(/\s+/)[0]||'';return /^[aeiou]/.test(w)?'l\'':/^(s[^aeiou]|z|gn|ps|x)/.test(w)?(/i$/.test(w)?'gli ':'lo '):/a$/.test(w)?'la ':/e$/.test(w)?'le ':/i$/.test(w)?'i ':'il ';};
-function rifaiAss(m,pre){const c=m.card,prima=(c.unita||[]).join(),r=preparaAss(c.pid,c.lav,[],c.filtro,c.quante);c.unita=r.unita||[];c.tot=r.tot;c.cand=r.cand;if(r.filtro)c.filtro=r.filtro;c.perche=(pre||'')+(r.perche||'');c.avviso=r.avviso;
- const sy=flow.scrollTop;ridisegna(m);flow.scrollTop=sy;if(prima===c.unita.join())toast(c.unita.length?`Stesse ${c.unita.length}: con questi filtri ${gU('vengono','vengono')} prima queste`:'Niente di libero con questi filtri');}
+/* v0.12.6 nota 62: la RUOTA delle mansioni nella scheda Assegnazione.
+   Una striscia sola: la mansione che si ferma al centro viene scelta da sola (senza toccare); il bordo prende il suo colore. */
+function whOrd(pid){const mm=((PERS()[pid]||{}).mansioni)||[],L=LAVN();return {mm,L:[...L.filter(l=>mm.includes(l.id)),...L.filter(l=>!mm.includes(l.id))]};}
+function whConti(c){const {mm,L}=whOrd(c.pid);return L.map(l=>({id:l.id,nome:l.nome,n:liberi(l.id,c.filtro).length,mia:mm.includes(l.id)}));}
+function whsHTML(m){const c=m.card,W=whConti(c),nome=esc(nomeP(c.pid).split(' ')[0]),mia=W.some(w=>w.id===c.lav&&w.mia);
+ return `<div class="whs" data-id="${m.id}"${m._wFrom?` data-from="${esc(m._wFrom)}"`:''}>${W.map(w=>`<button class="wi ${w.id===c.lav?'on':''} ${w.mia?'':'no'}" data-a="whPick" data-v="${w.id}" data-id="${m.id}" style="--wc:${agColP(w.id)}">${esc(w.nome)}<i>${w.n}</i></button>`).join('')}</div>
+ ${mia||!c.lav?'':`<div class="wwarn">⚠ ${nome} non ha la mansione ${esc(lavNome(c.lav).toLowerCase())}${isCapo()?` · <button class="chip" data-a="assAddM" data-id="${m.id}">＋ aggiungi</button>`:''}</div>`}`;}
+function whVuoto(m,man){const c=m.card,P=whConti(c).filter(w=>w.n&&w.id!==c.lav).sort((a,b)=>b.mia-a.mia||b.n-a.n).slice(0,4);
+ return `<div class="mut" style="margin-top:6px">${esc(lavNome(c.lav))}: ${man?'niente da finire qui':'niente di libero qui'} ✓${P.length?' Prova:':''}</div>${P.length?`<div class="chs" style="margin-top:4px">${P.map(w=>`<button class="chip" data-a="assLav" data-v="${w.id}" data-id="${m.id}">${esc(w.nome)} · ${w.n}</button>`).join('')}</div>`:''}`;}
+function assLavSet(m,v,pre,giro){const c=m.card;if(!v||v===c.lav)return;m._wFrom=giro?c.lav:'';c.lav=v;gioSet(c.pid,v);c.giorno=1;c.alt=(((PERS()[c.pid]||{}).mansioni)||[]).filter(x=>x!==v);rifaiAss(m,pre||'',1);m._wFrom='';}
+let WHT=null,WHG=0,WHD=0,WHsc=0;
+function whCentro(s){const r=s.getBoundingClientRect(),cx=r.left+r.width/2;let b=null,d=1e9;s.querySelectorAll('.wi').forEach(x=>{const q=x.getBoundingClientRect(),dd=Math.abs(q.left+q.width/2-cx);if(dd<d){d=dd;b=x;}});return b;}
+const whX=(s,it)=>it.offsetLeft+it.offsetWidth/2-s.clientWidth/2;
+/* dopo ogni disegno la ruota si rimette ferma sulla mansione scelta (o gira dalla vecchia alla nuova, se l'ha cambiata il Capitano) */
+function whCentra(){document.querySelectorAll('.whs').forEach(s=>{if(s._c)return;s._c=1;const on=s.querySelector('.wi.on');if(!on)return;WHG++;const fr=s.dataset.from&&s.querySelector(`.wi[data-v="${s.dataset.from}"]`);
+ s.style.scrollSnapType='none';s.scrollLeft=whX(s,fr||on);s._ult=on;
+ if(fr){requestAnimationFrame(()=>{s.style.scrollSnapType='';s.scrollTo({left:whX(s,on),behavior:'smooth'});});setTimeout(()=>WHG--,900);}else{requestAnimationFrame(()=>{s.style.scrollSnapType='';s.scrollLeft=whX(s,on);});setTimeout(()=>WHG--,300);}});}
+new MutationObserver(()=>{if(document.querySelector('.whs:not([data-c])'))requestAnimationFrame(()=>{document.querySelectorAll('.whs:not([data-c])').forEach(s=>s.dataset.c=1);whCentra();});}).observe(document.documentElement,{childList:true,subtree:true});
+document.addEventListener('touchstart',e=>{if(e.target.closest('.whs'))WHD=1;},{passive:true,capture:true});
+document.addEventListener('touchend',()=>{WHD=0;},{passive:true,capture:true});
+document.addEventListener('scroll',e=>{const s=e.target;if(!s.classList||!s.classList.contains('whs'))return;
+ const it=whCentro(s);if(it&&it!==s._ult){s._ult=it;s.querySelectorAll('.wi.cn').forEach(x=>x.classList.remove('cn'));it.classList.add('cn');const t=performance.now();if(!WHG&&t-WHsc>40){WHsc=t;suona('scatto');}}
+ clearTimeout(WHT);const fine=()=>{if(WHD){WHT=setTimeout(fine,120);return;}if(WHG)return;const it=whCentro(s);if(!it)return;const m=CH.find(x=>x.id===s.dataset.id);if(!m||m.card.stato==='fatto'||m.card.stato==='no')return;
+  if(it.dataset.v!==m.card.lav){suona('sezione');assLavSet(m,it.dataset.v,'');}};WHT=setTimeout(fine,160);},true);
+/* la scheda Assegnazione ancora aperta: l'ultima in chat, oppure una fissata in alto */
+function assAperta(){const vv=x=>x&&x.card&&x.card.tipo==='ass'&&x.card.stato!=='fatto'&&x.card.stato!=='no';const u=[...CH].reverse().find(x=>x.card&&x.card.tipo);if(vv(u))return u;return PIN.map(id=>CH.find(x=>x.id===id)).find(vv)||null;}
+/* il Capitano gira la ruota: «passa a collaudo», «cambia in cablaggio», «metti carpenteria», «dove c'è lavoro?» */
+function assVoce(m,testo){const t=norm(testo),c=m.card;
+ if(/^dove\b.*\b(lavoro|libere|liberi|libera|da fare)\b|^(dove c e|dove ce) (lavoro|da fare)|^quale mansione\b/.test(t)){const W=whConti(c).sort((a,b)=>b.n-a.n);
+  return cap(`Per ${nomeP(c.pid).split(' ')[0]} con questi filtri: ${W.map(w=>`${w.nome} ${w.n}${w.mia?'':' (non è sua)'}`).join(' · ')}. Scorri la striscia o dimmi «passa a …».`);}
+ if(!/^(passa|cambia|metti|vai|sposta|prova|fai)\b/.test(t)||/\d/.test(t)||t.split(' ').length>5)return null;
+ if(Object.entries(PERS()).some(([id,p])=>id!==c.pid&&p.nome&&new RegExp('\\b'+norm(p.nome.split(' ')[0])+'\\b').test(t)))return null;
+ const lv=trovaLav(testo);if(!lv||LAV(lv).est)return null;if(lv===c.lav)return cap(`È già su ${lavNome(lv)}.`);
+ assLavSet(m,lv,'',1);const n=liberi(lv,c.filtro).length,mia=(((PERS()[c.pid]||{}).mansioni)||[]).includes(lv);
+ return cap(`Fatto: ora è su ${lavNome(lv)} (${n} ${n===1?gU('libera','libero'):gU('libere','liberi')}).${mia?'':` ⚠ ${nomeP(c.pid).split(' ')[0]} non ha questa mansione.`}`);}
+function strCambiaM(a){const m=assAperta();if(!m)return 'Nessuna scheda di assegnazione aperta.';const c=m.card;
+ if(!a.lavoro){const W=whConti(c);return `Libere per ${nomeP(c.pid)} con i filtri della scheda: ${W.map(w=>w.nome+'='+w.n+(w.mia?'':' (non sua mansione)')).join(', ')}.`;}
+ const lv=trovaLav(String(a.lavoro));if(!lv)return 'Lavoro non trovato. Ci sono: '+LAVN().map(l=>l.nome).join(', ');
+ assLavSet(m,lv,'',1);return `Scheda girata su ${lavNome(lv)}: ${liberi(lv,c.filtro).length} libere.`;}
+function rifaiAss(m,pre,zitto){const c=m.card,prima=(c.unita||[]).join(),r=preparaAss(c.pid,c.lav,[],c.filtro,c.quante);c.unita=r.unita||[];c.tot=r.tot;c.cand=r.cand;if(r.filtro)c.filtro=r.filtro;c.perche=(pre||'')+(r.perche||'');c.avviso=r.avviso;
+ const sy=flow.scrollTop;ridisegna(m);flow.scrollTop=sy;if(!zitto&&prima===c.unita.join())toast(c.unita.length?`Stesse ${c.unita.length}: con questi filtri ${gU('vengono','vengono')} prima queste`:'Niente di libero con questi filtri');}
 
 function mandaRap(m){const c=m.card,rid=uid('r'),upd={},capo=isCapo(),t=Date.now();
  upd['rap/'+CFG.me+'/'+rid]={chi:CFG.me,lav:c.lav,righe:c.righe,stato:capo?'ok':'attesa',t,...(capo?{okDa:CFG.me}:{})};
@@ -1696,6 +1739,7 @@ const TOOLS=[{functionDeclarations:[
  {name:'situazione',description:'Cosa è stato fatto in un periodo: chi ha fatto cosa, quante, mancanze con le note, cose da confermare. Per «cosa hanno fatto oggi / ieri / questa settimana».',parameters:{type:'OBJECT',properties:{periodo:{type:'STRING',enum:['oggi','ieri','settimana','sempre']},lavoro:{type:'STRING'},persona:{type:'STRING'}}}},
  {name:'vicine',description:'Le unità accanto (stesso lato, quella prima e quella dopo) e quelle di fronte (altro lato) di una unità, con lo stato.',parameters:{type:'OBJECT',properties:{unita:{type:'STRING'},lavoro:{type:'STRING'}},required:['unita']}},
  {name:'persone',description:'Le persone del cantiere: mansioni, cosa hanno ancora da fare, quante ne hanno fatte, ultimo segno di attività e versione dell\'app. Facoltativi: persona, mansione (= lavoro).',parameters:{type:'OBJECT',properties:{persona:{type:'STRING'},mansione:{type:'STRING'}}}},
+ {name:'cambia_mansione',description:'Solo capo: gira la scheda Assegnazione GIÀ APERTA su un altro lavoro (la ruota delle mansioni). Senza lavoro = dice quante libere ci sono per ogni lavoro con i filtri della scheda («dove c\'è lavoro?»).',parameters:{type:'OBJECT',properties:{lavoro:{type:'STRING'}}}},
  {name:'togli_assegnazione',description:'Solo capo: PROPONE di togliere unità assegnate a una persona (scheda da confermare). Vuoto = tutte quelle non ancora fatte di quella persona.',parameters:{type:'OBJECT',properties:{persona:{type:'STRING'},lavoro:{type:'STRING'},unita:{type:'ARRAY',items:{type:'STRING'}},livello1:{type:'STRING'},livello2:{type:'STRING'}},required:['persona']}},
  {name:'annuncio',description:'Solo capo: PROPONE un avviso alla squadra (scheda da confermare). a_chi: tutti, il nome di una mansione/lavoro, o nomi separati da virgola. livello: normale o importante.',parameters:{type:'OBJECT',properties:{testo:{type:'STRING'},a_chi:{type:'STRING'},livello:{type:'STRING',enum:['normale','importante']}},required:['testo']}},
  {name:'da_montare',description:'Pezzi che deve montare una ditta esterna (es. guscio, testa letto, led carter): per noi il lavoro è fatto. Facoltativi: ditta, livello1, livello2. Mostra l\'elenco in chat con «✓ montato».',parameters:{type:'OBJECT',properties:{ditta:{type:'STRING'},livello1:{type:'STRING'},livello2:{type:'STRING'}}}},
@@ -1802,7 +1846,7 @@ function strumento(n,a,testo){const d=DNA();regS(n);
    return `Elenco in chat: ${L.length} pezzi da montare. ${Object.entries(per).map(([k,v])=>k+': '+v).join('; ')}.`;}
   if(n==='mostra_disegno'){disChat('mostra disegno '+String((a||{}).cosa||''));return 'Cerco il disegno: se c\'è lo mostro in chat, altrimenti apro l\'elenco dei disegni.';}
   if(n==='conta')return strConta(a||{},testo);if(n==='elenco_unita')return strElenco(a||{},testo);if(n==='situazione')return strSituazione(a||{});if(n==='vicine')return strVicine(a||{});if(n==='persone')return strPersone(a||{});
-  if(n==='togli_assegnazione')return strTogli(a||{},testo);if(n==='annuncio')return strAnnuncio(a||{});
+  if(n==='cambia_mansione')return isCapo()?strCambiaM(a||{}):'Rifiutato: solo il capo.';if(n==='togli_assegnazione')return strTogli(a||{},testo);if(n==='annuncio')return strAnnuncio(a||{});
   if(n==='info_unita'){const r=U(a.unita);if(!r)return 'Non esiste: '+a.unita;const nn=String(r[0]);return `${r[0]}: ${uDove(r)}, tipo ${r[3]||'?'}${r[4]?', lato '+((d.lati||{})[r[4]]||r[4]):''}. Lavori: ${d.lavori.map(l=>{const s=st(nn,l.id),z=ass(nn,l.id),k=statoU(nn,l.id);return l.nome+' = '+STATI[k][0]+(s&&s.nota?' «'+s.nota+'»':'')+(s&&s.chi?' da '+nomeP(s.chi).split(' ')[0]+' '+gg2(s.t):'')+(z&&k!=='fatta'?' [assegnata a '+nomeP(z).split(' ')[0]+']':'')+mdAperte(nn).filter(x=>x.lav===l.id).map(x=>' · da montare: '+mdTxt(x)).join('')+(!['fatta','attesa'].includes(k)&&!pronto(nn,l.id)?' (aspetta '+(l.dopo||[]).filter(x=>!fatta(nn,x)).map(lavNome).join(' + ')+')':'');}).join('; ')}`;}
   if(n==='materiale'){if(VS&&VS.inFrase){VS.pend={testo:`servono ${a.quantita} ${a.cosa}${a.unita?' per '+a.unita:''}`,dire:`Materiale da ordinare: ${a.quantita} ${a.cosa}.`};return 'Preparato: la persona conferma a voce.';}esegui({f:'mat',cosa:a.cosa,qta:a.quantita,u:a.unita||''});return 'Aggiunto.';}
   if(n==='impara'){if(VS&&VS.inFrase){VS.pend={testo:(a.tipo==='regola'?'regola: ':'ricorda: ')+a.testo,dire:`Devo ricordare: ${a.testo}.`};return 'Preparato: la persona conferma a voce.';}impara(a.testo,a.tipo);return 'Fatto.';}
@@ -3121,7 +3165,7 @@ const REGOLE="{\n \"rules\": {\n  \".read\": false,\n  \".write\": false,\n  \"p
 <script id="cant-boot">
 /* GUSCIO: sceglie quale versione far partire (quella del file, o una più nuova firmata e già controllata).
    Dopo 2 avvii falliti torna da solo alla versione del file. Questo pezzo NON si aggiorna a distanza: tienilo piccolo. */
-(function(){var W=window,D=document,L=localStorage;W.__CANT_BASE='0.12.5';
+(function(){var W=window,D=document,L=localStorage;W.__CANT_BASE='0.12.6';
  var html='<!DOCTYPE html>\n'+D.documentElement.outerHTML,code=D.getElementById('cant-js').textContent,a=null,h=null;
  try{a=JSON.parse(L.getItem('cant-agg')||'null');h=L.getItem('cant-agg-html');}catch(e){}
  var nv=function(v){return String(v||'').split('.').map(function(x){return parseInt(x,10)||0;});},piu=function(x,y){x=nv(x);y=nv(y);for(var i=0;i<4;i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0);}return false;};
