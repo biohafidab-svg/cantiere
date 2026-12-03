@@ -117,19 +117,31 @@ html .chip.on,html.siem .chip.on{background:var(--tx);color:var(--bg);border-col
 .vv.va .ahd{position:absolute;top:-7px;left:14px;z-index:2;margin:0;font-size:9px;line-height:12px;background:var(--bg);padding:0 6px;border-radius:6px}
 .whp .f{margin-left:auto;border:0;opacity:.75;font-size:13px;padding:1px 4px}.whp .f.on{opacity:1;color:var(--vc);text-shadow:0 0 6px var(--vc)}
 .nv{border-top:1px solid rgba(var(--ln),.08);padding-top:6px;margin-top:2px}
-.nvt{display:flex;gap:3px;align-items:center;justify-content:center;font-size:9.5px;flex-wrap:wrap}.nvt b{opacity:.5;margin-right:3px;font-weight:600}
+.nvbar{display:flex;align-items:center;gap:5px}.nvsep{width:1px;align-self:stretch;background:rgba(var(--ln),.12)}
+.nvt{display:flex;gap:3px;align-items:center;font-size:9.5px;flex:0 0 auto}.nvt b,.nvz b{opacity:.5;margin-right:1px;font-weight:600;font-size:9px;letter-spacing:.04em}
+.nvt button{height:21px}
 .nvt button{min-width:24px;border:0;color:inherit;font:inherit;font-size:9.5px;border-radius:4px;padding:2px 3px;background:rgba(var(--ln),.07);opacity:.6;position:relative;min-height:0;line-height:1.3}
 .nvt button.has:after{content:'';position:absolute;left:30%;right:30%;bottom:-3px;height:2px;border-radius:2px;background:var(--vc);opacity:.7}
 .nvt button.sel{color:var(--vc);font-weight:800;opacity:1}.nvt button.on{background:var(--vc);color:#111;opacity:1;font-weight:800;box-shadow:0 0 6px var(--vc)}
 .nvh{display:flex;align-items:center;justify-content:space-between;margin:3px 0 1px}.nvh button{background:none;border:0;color:inherit;font-size:20px;opacity:.35;padding:0 8px;min-height:0}
 .nvdk{font-size:21px;font-weight:800;letter-spacing:.06em;text-align:center;line-height:1.1;text-shadow:0 0 10px color-mix(in srgb,var(--vc) 60%,transparent)}
 .nvmz{font-size:10.5px;text-align:center;opacity:.7;letter-spacing:.04em}
-.nvz{display:flex;gap:3px;align-items:center;margin:5px 0 4px;font-size:9.5px}.nvz small{opacity:.45;font-size:8.5px}
-.nvz button{flex:1;border:0;color:inherit;font:inherit;font-size:9.5px;height:20px;min-height:0;border-radius:3px;background:rgba(var(--ln),.07);opacity:.55;position:relative;overflow:hidden;padding:0;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.nvz{flex:1;display:flex;gap:3px;align-items:center;margin:0;font-size:9.5px;min-width:0}.nvz small{opacity:.45;font-size:8.5px}
+.nvz button{flex:1;min-width:0;border:0;color:inherit;font:inherit;font-size:9.5px;height:21px;min-height:0;border-radius:3px;background:rgba(var(--ln),.07);opacity:.55;position:relative;overflow:hidden;padding:0;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .nvz button.has{box-shadow:inset 0 -2px 0 var(--vc)}.nvz button.sel{color:var(--vc);font-weight:800;opacity:.9}
 .nvz button.on{background:color-mix(in srgb,var(--vc) 40%,transparent);opacity:1;font-weight:800;outline:1px solid var(--vc);color:inherit}
 .nvz button i{position:absolute;left:0;top:0;bottom:0;width:0;background:color-mix(in srgb,var(--vc) 45%,transparent)}.nvz button.press i{width:100%;transition:width .5s linear}.nvz button span{position:relative}
-.nvlr{display:flex;justify-content:space-around;font-size:8.5px;letter-spacing:.14em;opacity:.45;text-transform:uppercase}
+.nvlr{display:flex;justify-content:space-between;align-items:baseline;font-size:8.5px;letter-spacing:.14em;margin:4px 30px 0 8px}.nvlr span{opacity:.45;text-transform:uppercase}.nvlr em{font-style:normal;font-size:10.5px;letter-spacing:.03em;opacity:.85}
+.nvbo{position:relative;display:flex;gap:5px;height:min(400px,52vh)}.nvbo .nvw{flex:1;min-width:0;max-height:none;height:100%}
+.nvbo:after{content:'';position:absolute;right:-3px;top:50%;width:3px;height:22px;margin-top:-11px;border-radius:2px;background:var(--vc);box-shadow:0 0 6px var(--vc);pointer-events:none}
+.whs.rw{flex:0 0 28px;height:100%;margin:0;padding:0 0 0 3px;flex-direction:column;align-items:center;gap:4px;overflow-x:hidden;overflow-y:auto;scroll-snap-type:y mandatory;border-left:1px solid rgba(var(--ln),.08);touch-action:pan-y;-webkit-mask-image:linear-gradient(180deg,transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(180deg,transparent,#000 22%,#000 78%,transparent)}
+.whs.rw::before,.whs.rw::after{flex:0 0 40%}
+.whs.rw .wi{writing-mode:vertical-rl;transform:rotate(180deg);width:23px;padding:8px 0;line-height:23px;font-size:10.5px;display:flex;align-items:center;gap:4px;opacity:.5}
+.whs.rw .wi i{margin:0;font-size:8.5px}.whs.rw .wi.no{opacity:.3}.whs.rw .wi.cn{transform:rotate(180deg) scale(1.03);opacity:.85}
+.whs.rw .wi.on{transform:rotate(180deg) scale(1.05);opacity:1;box-shadow:0 0 7px color-mix(in srgb,var(--wc) 60%,transparent)}
+.amn{color:var(--tx);letter-spacing:.06em;text-transform:uppercase}
+.nvbs .wwarn{display:flex;align-items:center;gap:4px;font-size:11.5px;white-space:nowrap;overflow:hidden}.nvbs .wwarn .chip{margin:0 0 0 auto;padding:1px 8px;font-size:11px;min-height:0;line-height:1.4;flex:0 0 auto}.nvbs{margin-top:6px;padding-top:6px;border-top:1px solid rgba(var(--ln),.08)}.nvbs .whp{margin:0}.nvbs .wwarn{margin:4px 0 0}
+.nc.mia{opacity:.75;border-color:color-mix(in srgb,var(--vc) 60%,transparent);color:var(--vc)}.nc.mia small{opacity:.9}
 .nvw{position:relative;max-height:min(330px,46vh);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;touch-action:pan-y;-webkit-mask-image:linear-gradient(180deg,transparent,#000 12px,#000 calc(100% - 16px),transparent);mask-image:linear-gradient(180deg,transparent,#000 12px,#000 calc(100% - 16px),transparent);padding:4px 0}
 .nvw::-webkit-scrollbar{display:none}.nvs{transition:transform .2s ease,opacity .2s}.nvs.out-l{transform:translateX(-55%);opacity:0}.nvs.out-r{transform:translateX(55%);opacity:0}.nvs.in{transition:none}
 .nzs{padding-bottom:6px}.nzh{display:flex;justify-content:space-between;align-items:baseline;font-size:9.5px;letter-spacing:.12em;margin:3px 2px 4px;opacity:.8}.nzh span{font-weight:800;color:var(--vc)}.nzh em{font-style:normal;letter-spacing:0;opacity:.7}
@@ -306,7 +318,7 @@ html.siem #sheet .pn{background:#121417}
    MAPPA DEL CODICE: cerca «===== [» per saltare da una parte all'altra
    ====================================================================== */
 const OWN=window.__CANT_HTML||('<!DOCTYPE html>\n'+document.documentElement.outerHTML); /* copia pulita per «manda app» (la prepara il guscio) */
-const VER='0.12.8';
+const VER='0.12.9';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){if(LS.fermo)return;try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
@@ -1507,7 +1519,7 @@ flow.addEventListener('click',e=>{
  if(a==='nvX'&&m){if(m.card.unita.length){m.card.unita=[];nvAgg(m);toast('Scelte tolte');}else{m.card.stato='no';ridisegna(m);}return;}
  if(a==='assPid'&&m){if(v!==m.card.pid){m.card.pid=v;m.card.alt=(((PERS()[v]||{}).mansioni)||[]).filter(x=>x!==m.card.lav);rifaiAss(m,'',1);}return;}
  if(a==='assPiu'&&m){m.card.pplus=m.card.pplus?0:1;ridisegna(m);return;}
- if(a==='whPick'&&m){const s=b.closest('.whs');if(s&&v!==m.card.lav){suona('scatto');s.scrollTo({left:b.offsetLeft+b.offsetWidth/2-s.clientWidth/2,behavior:'smooth'});}return;}
+ if(a==='whPick'&&m){const s=b.closest('.whs');if(s&&v!==m.card.lav){suona('scatto');whGo(s,whX(s,b),1);}return;}
  if(a==='assAddM'&&m){const p=PERS()[m.card.pid];if(!p)return;const mm=[...new Set([...(p.mansioni||[]),m.card.lav])];fai(`Mansione «${lavNome(m.card.lav)}» aggiunta a ${p.nome}`,{[`pers/${m.card.pid}/mansioni`]:mm},{k:'pers'});p.mansioni=mm;m.card.alt=mm.filter(x=>x!==m.card.lav);ridisegna(m);return;}
  if(a==='assTogli'&&m){m.card.unita=m.card.unita.filter(x=>x!==v);ridisegna(m);return;}
  if(a==='assPick'&&m){const c=m.card,dentro=c.unita.includes(v);if(dentro)c.unita=c.unita.filter(x=>x!==v);else{c.unita=[...c.unita,v];c.cand=c.cand||[];}c.quante=c.unita.length;const sy=flow.scrollTop;ridisegna(m);flow.scrollTop=sy;agVola(m.id,v,!dentro);return;}
@@ -1630,19 +1642,19 @@ function nvPos(c){const P=nvPonti(),f=c.filtro||{},u0=(c.unita||[])[0],r0=u0&&U(
   c.nz=r?String(r[2]??''):fz&&Z.includes(fz)&&nvConta(c,c.np,fz)?fz:(Z.find(z=>nvConta(c,c.np,z))||fz||Z[0]);}}
 function nvCella(c,n,id){const l=c.lav,s=st(n,l),a=ass(n,l),r=U(n),g=(c.unita||[]).includes(n);let k='',sm=r&&r[3]||'';
  if(nvMan(c)){if(statoU(n,l)==='manca'){k='mc';sm=String((s||{}).nota||'manca').slice(0,12);}else k=s&&s.s==='fatta'?'f':'as';}
- else if(s&&s.s==='fatta')k='f';else if(s&&s.s==='manca'){k='mc';sm=String(s.nota||'manca').slice(0,12);}else if(a){k='as';sm=nomeP(a).split(' ')[0];}else if(!pronto(n,l))k='bl';
+ else if(s&&s.s==='fatta')k='f';else if(s&&s.s==='manca'){k='mc';sm=String(s.nota||'manca').slice(0,12);}else if(a){k=a===c.pid?'as mia':'as';sm=a===c.pid?'già sua':nomeP(a).split(' ')[0];}else if(!pronto(n,l))k='bl';
  return `<button class="nc ${k} ${g?'g':''}" data-a="nvC" data-v="${esc(n)}" data-id="${id}"><span>${k==='f'?'✓ ':k==='mc'?'! ':''}${esc(n)}</span><small>${esc(sm)}</small></button>`;}
 function nvSez(m){const c=m.card,d=DNA(),la=nvLati(),b=d.livelli[1]||{},Z=nvZone(c.np),nave=/nave|yacht|barca/i.test(d.tipoCantiere||'');
  return Z.map(z=>{const U2=nvUn(c,c.np,z),sx=[],dx=[];for(const n of U2){const r=U(n);(la?(r&&r[4]===la[1]?dx:sx):(+String(n).replace(/\D+/g,'').slice(-1)%2===0?dx:sx)).push(n);}
   const k=U2.filter(n=>nvLib(c,n)).length;
   return `<section class="nzs" data-z="${esc(z)}">${z!==''?`<div class="nzh"><span>${esc((b.breve||b.nome||'')+' '+z)}</span><em>${k?k+' '+(nvMan(c)?(k===1?'da finire':'da finire'):gU('libere','liberi')):(nvMan(c)?'niente da finire ✓':'niente di libero ✓')}</em></div>`:''}<div class="ncl"><div>${sx.map(n=>nvCella(c,n,m.id)).join('')}</div><div class="ncr"><b>${esc(z===''?'·':z)}</b></div><div>${dx.map(n=>nvCella(c,n,m.id)).join('')}</div></div></section>`;}).join('')+(nave&&Z.length>1?'<div class="nvp">▲ prua</div>':'');}
-function nvTesta(m){const c=m.card,d=DNA(),a=d.livelli[0]||{},b=d.livelli[1]||{},P=nvPonti(),Z=nvZone(c.np),sel=new Set((c.unita||[]).map(n=>{const r=U(n);return r?String(r[1])+'|'+String(r[2]??''):'';}));
- const k=nvConta(c,c.np,c.nz),nave=/nave|yacht|barca/i.test(d.tipoCantiere||'');
- return `<div class="nvt"><b>${esc(a.breve||a.nome||'')}</b>${P.map(p=>`<button class="${p===String(c.np)?'on':''} ${nvConta(c,p)?'has':''} ${[...sel].some(x=>x.split('|')[0]===p)?'sel':''}" data-a="nvP" data-v="${esc(p)}" data-id="${m.id}">${esc(p)}</button>`).join('')}</div>
- <div class="nvh"><button data-a="nvFr" data-v="-1" data-id="${m.id}">‹</button><div><div class="nvdk">${esc((a.breve||a.nome||'')+' '+c.np)}</div><div class="nvmz">${Z.length>1||c.nz!==''?esc((b.breve||b.nome||'')+' '+c.nz)+' · ':''}${k?k+' '+(nvMan(c)?'da finire':gU('libere','liberi'))+' qui':(nvMan(c)?'niente da finire qui ✓':'niente di libero qui ✓')}</div></div><button data-a="nvFr" data-v="1" data-id="${m.id}">›</button></div>
- ${Z.length>1?`<div class="nvz">${nave?'<small>poppa</small>':''}${Z.map(z=>`<button class="${z===String(c.nz)?'on':''} ${nvConta(c,c.np,z)?'has':''} ${sel.has(String(c.np)+'|'+z)?'sel':''}" data-a="nvZ" data-v="${esc(z)}" data-id="${m.id}"><i></i><span>${esc(z)}</span></button>`).join('')}${nave?'<small>prua</small>':''}</div>`:''}`;}
+function nvTesta(m){const c=m.card,d=DNA(),a=d.livelli[0]||{},b=d.livelli[1]||{},P=nvPonti(),Z=nvZone(c.np),la=nvLati(),sel=new Set((c.unita||[]).map(n=>{const r=U(n);return r?String(r[1])+'|'+String(r[2]??''):'';}));
+ const k=nvConta(c,c.np,c.nz);
+ return `<div class="nvbar"><div class="nvt"><b>${esc(a.breve||a.nome||'')}</b>${P.map(p=>`<button class="${p===String(c.np)?'on':''} ${nvConta(c,p)?'has':''} ${[...sel].some(x=>x.split('|')[0]===p)?'sel':''}" data-a="nvP" data-v="${esc(p)}" data-id="${m.id}">${esc(p)}</button>`).join('')}</div>
+ ${Z.length>1?`<span class="nvsep"></span><div class="nvz"><b>${esc(b.breve||b.nome||'')}</b>${Z.map(z=>`<button class="${z===String(c.nz)?'on':''} ${nvConta(c,c.np,z)?'has':''} ${sel.has(String(c.np)+'|'+z)?'sel':''}" data-a="nvZ" data-v="${esc(z)}" data-id="${m.id}"><i></i><span>${esc(z)}</span></button>`).join('')}</div>`:''}</div>
+ <div class="nvlr"><span>${esc(la?d.lati[la[0]]:'dispari')}</span><em>${esc((a.breve||a.nome||'')+' '+c.np)}${Z.length>1||c.nz!==''?' · '+esc((b.breve||b.nome||'')+' '+c.nz):''} · ${k?k+' '+(nvMan(c)?'da finire':gU('libere','liberi')):(nvMan(c)?'niente da finire ✓':'niente di libero ✓')}</em><span>${esc(la?d.lati[la[1]]:'pari')}</span></div>`;}
 function nvHTML(m){const c=m.card;nvPos(c);const la=nvLati(),d=DNA();
- return `<div class="nv" data-id="${m.id}"><div class="nvtt">${nvTesta(m)}</div><div class="nvlr">${la?`<span>${esc(d.lati[la[0]])}</span><span>${esc(d.lati[la[1]])}</span>`:'<span>dispari</span><span>pari</span>'}</div><div class="nvw" data-id="${m.id}"><div class="nvs">${nvSez(m)}</div></div></div>`;}
+ return `<div class="nv" data-id="${m.id}"><div class="nvtt">${nvTesta(m)}</div><div class="nvbo"><div class="nvw" data-id="${m.id}"><div class="nvs">${nvSez(m)}</div></div>${whsHTML(m)}</div></div>`;}
 function nvPiede(m){const c=m.card,u=c.unita||[],P=new Set(),Z=new Set();for(const n of u){const r=U(n);if(r){P.add(String(r[1]));Z.add(String(r[1])+'|'+String(r[2]??''));}}
  const R=controllore(c),blocca=ctrlBlocca(R);
  return `<span class="n"><b>${u.length}</b> ${u.length===1?'scelta':'scelte'}${Z.size>1?` <i>· ${P.size>1?P.size+' '+esc(((DNA().livelli[0]||{}).plurale||'ponti').toLowerCase()):Z.size+' '+esc(((DNA().livelli[1]||{}).plurale||'zone').toLowerCase())}</i>`:''}</span><button class="ok" data-a="assOk" data-id="${m.id}" ${u.length&&!blocca?'':'disabled'}>✓ a ${esc(nomeP(c.pid).split(' ')[0])}</button><button data-a="nvX" data-id="${m.id}">✕</button>`;}
@@ -1651,9 +1663,9 @@ function assHTML(m){const c=m.card,fatto=c.stato==='fatto',no=c.stato==='no',viv
  if(fatto){const Z=agZone(c.unita||[]);return `<div class="box ok asd"><b>✓ ${c.unita.length} ${esc(uPlur().toLowerCase())}</b> · ${esc(lavNome(c.lav))} → <b style="color:inherit">${esc(nomeP(c.pid).split(' ')[0])}</b> <span class="mut">avvisato</span><div class="z">${Z.map(z=>esc(agDove(z))+' ('+z.u.length+')').join(' · ')}</div></div>`;}
  if(no)return `<div class="box no asd"><span class="mut">✗ assegnazione annullata · ${esc(lavNome(c.lav))} · ${esc(nomeP(c.pid).split(' ')[0])}</span></div>`;
  const ff=c.filtro||{};
- return `<div class="box nvb"><div class="ahd" style="--vc:${agColP(c.lav)}"><span class="ad"></span>ASSEGNAZIONE</div>${whsHTML(m)}
+ return `<div class="box nvb"><div class="ahd" style="--vc:${agColP(c.lav)}"><span class="ad"></span>ASSEGNAZIONE <span class="amn">· ${esc(lavNome(c.lav))}</span></div>
   ${c.fap?`<div class="box" style="margin:0 0 6px">${filtriCorpo(ff,{soloCampi:1,cosa:1})}</div>`:''}
-  ${nvHTML(m)}<div class="nvctl">${nvCtrl(c)}</div><div class="nvft" data-id="${m.id}">${nvPiede(m)}</div></div>`;}
+  ${nvHTML(m)}<div class="nvbs">${whBasso(m)}</div><div class="nvctl">${nvCtrl(c)}</div><div class="nvft" data-id="${m.id}">${nvPiede(m)}</div></div>`;}
 /* aggiorna sul posto (niente ridisegno: il corridoio resta dov'è) */
 function nvAgg(m){const c=m.card,sel=new Set(c.unita||[]);document.querySelectorAll(`.nv[data-id="${m.id}"]`).forEach(nv=>{nv.querySelectorAll('.nc').forEach(b=>b.classList.toggle('g',sel.has(b.dataset.v)));const t=nv.querySelector('.nvtt');if(t)t.innerHTML=nvTesta(m);});
  document.querySelectorAll(`.nvft[data-id="${m.id}"]`).forEach(f=>{f.innerHTML=nvPiede(m);const k=f.parentElement.querySelector('.nvctl');if(k)k.innerHTML=nvCtrl(c);});
@@ -1694,20 +1706,24 @@ function whpHTML(m){const c=m.card,P=whPers(c.lav),io=P.some(x=>x.id===c.pid);
  const altri=c.pplus?Object.entries(PERS()).filter(([id,p])=>p.ruolo!=='ditta'&&!P.some(x=>x.id===id)).map(([id,p])=>({id,nome:String(p.nome||'?').split(' ')[0],n:inMano(id),no:1})):[];
  if(!io&&!altri.some(x=>x.id===c.pid))altri.unshift({id:c.pid,nome:nomeP(c.pid).split(' ')[0],n:inMano(c.pid),no:1});
  return `<div class="whp"><b>a</b>${[...P,...altri].map(x=>`<button class="${x.id===c.pid?'on':''} ${x.no?'no':''}" data-a="assPid" data-v="${x.id}" data-id="${m.id}">${x.no?'⚠ ':''}${esc(x.nome)}<small>${x.n}${x.id===c.pid?' in mano':''}</small></button>`).join('')}<button data-a="assPiu" data-id="${m.id}">${c.pplus?'−':'＋'}</button><button class="f ${riassF(nvF(c),1)?'on':''}" data-a="assF" data-id="${m.id}">🔎</button></div>`;}
-function whsHTML(m){const c=m.card,W=whConti(c),nome=esc(nomeP(c.pid).split(' ')[0]),mia=W.some(w=>w.id===c.lav&&w.mia);
- return `<div class="whs" data-id="${m.id}"${m._wFrom?` data-from="${esc(m._wFrom)}"`:''}>${W.map(w=>`<button class="wi ${w.id===c.lav?'on':''} ${w.mia?'':'no'}" data-a="whPick" data-v="${w.id}" data-id="${m.id}" style="--wc:${agColP(w.id)}">${esc(w.nome)}<i>${w.n}</i></button>`).join('')}</div>
- ${whpHTML(m)}${mia||!c.lav?'':`<div class="wwarn">⚠ ${nome} non ha la mansione ${esc(lavNome(c.lav).toLowerCase())}${isCapo()?` · <button class="chip" data-a="assAddM" data-id="${m.id}">＋ aggiungi</button>`:''}</div>`}`;}
+function whsHTML(m){const c=m.card,W=whConti(c);
+ return `<div class="whs rw" data-id="${m.id}"${m._wFrom?` data-from="${esc(m._wFrom)}"`:''}>${W.map(w=>`<button class="wi ${w.id===c.lav?'on':''} ${w.mia?'':'no'}" data-a="whPick" data-v="${w.id}" data-id="${m.id}" style="--wc:${agColP(w.id)}"><span>${esc(w.nome)}</span><i>${w.n}</i></button>`).join('')}</div>`;}
+/* in fondo: a chi (persone della mansione) e l'avviso se non è la sua */
+function whBasso(m){const c=m.card,nome=esc(nomeP(c.pid).split(' ')[0]),mia=(((PERS()[c.pid]||{}).mansioni)||[]).includes(c.lav);
+ return `${whpHTML(m)}${mia||!c.lav?'':`<div class="wwarn">⚠ ${nome} non ha la mansione ${esc(lavNome(c.lav).toLowerCase())}${isCapo()?` · <button class="chip" data-a="assAddM" data-id="${m.id}">＋ aggiungi</button>`:''}</div>`}`;}
 function whVuoto(m,man){const c=m.card,P=whConti(c).filter(w=>w.n&&w.id!==c.lav).sort((a,b)=>b.mia-a.mia||b.n-a.n).slice(0,4);
  return `<div class="mut" style="margin-top:6px">${esc(lavNome(c.lav))}: ${man?'niente da finire qui':'niente di libero qui'} ✓${P.length?' Prova:':''}</div>${P.length?`<div class="chs" style="margin-top:4px">${P.map(w=>`<button class="chip" data-a="assLav" data-v="${w.id}" data-id="${m.id}">${esc(w.nome)} · ${w.n}</button>`).join('')}</div>`:''}`;}
 function assLavSet(m,v,pre,giro){const c=m.card;if(!v||v===c.lav)return;m._wFrom=giro?c.lav:'';c.lav=v;c.np=null;c.nz=null;
  if(!(((PERS()[c.pid]||{}).mansioni)||[]).includes(v)){const P=whPers(v);if(P.length){c.pid=P[0].id;c.pplus=0;}}gioSet(c.pid,v);c.giorno=1;c.alt=(((PERS()[c.pid]||{}).mansioni)||[]).filter(x=>x!==v);rifaiAss(m,pre||'',1);m._wFrom='';}
 let WHT=null,WHG=0,WHD=0,WHsc=0;
-function whCentro(s){const r=s.getBoundingClientRect(),cx=r.left+r.width/2;let b=null,d=1e9;s.querySelectorAll('.wi').forEach(x=>{const q=x.getBoundingClientRect(),dd=Math.abs(q.left+q.width/2-cx);if(dd<d){d=dd;b=x;}});return b;}
-const whX=(s,it)=>it.offsetLeft+it.offsetWidth/2-s.clientWidth/2;
+const whV=s=>s.classList.contains('rw');
+function whCentro(s){const r=s.getBoundingClientRect(),v=whV(s),cx=v?r.top+r.height/2:r.left+r.width/2;let b=null,d=1e9;s.querySelectorAll('.wi').forEach(x=>{const q=x.getBoundingClientRect(),dd=Math.abs(v?q.top+q.height/2-cx:q.left+q.width/2-cx);if(dd<d){d=dd;b=x;}});return b;}
+const whX=(s,it)=>whV(s)?it.offsetTop+it.offsetHeight/2-s.clientHeight/2:it.offsetLeft+it.offsetWidth/2-s.clientWidth/2;
+const whGo=(s,x,smooth)=>{if(smooth)s.scrollTo(whV(s)?{top:x,behavior:'smooth'}:{left:x,behavior:'smooth'});else if(whV(s))s.scrollTop=x;else s.scrollLeft=x;};
 /* dopo ogni disegno la ruota si rimette ferma sulla mansione scelta (o gira dalla vecchia alla nuova, se l'ha cambiata il Capitano) */
 function whCentra(){document.querySelectorAll('.whs').forEach(s=>{if(s._c)return;s._c=1;const on=s.querySelector('.wi.on');if(!on)return;WHG++;const fr=s.dataset.from&&s.querySelector(`.wi[data-v="${s.dataset.from}"]`);
- s.style.scrollSnapType='none';s.scrollLeft=whX(s,fr||on);s._ult=on;
- if(fr){requestAnimationFrame(()=>{s.style.scrollSnapType='';s.scrollTo({left:whX(s,on),behavior:'smooth'});});setTimeout(()=>WHG--,900);}else{requestAnimationFrame(()=>{s.style.scrollSnapType='';s.scrollLeft=whX(s,on);});setTimeout(()=>WHG--,300);}});}
+ s.style.scrollSnapType='none';whGo(s,whX(s,fr||on));s._ult=on;
+ if(fr){requestAnimationFrame(()=>{s.style.scrollSnapType='';whGo(s,whX(s,on),1);});setTimeout(()=>WHG--,900);}else{requestAnimationFrame(()=>{s.style.scrollSnapType='';whGo(s,whX(s,on));});setTimeout(()=>WHG--,300);}});}
 new MutationObserver(()=>{document.querySelectorAll('.nvw:not([data-c])').forEach(w=>{w.dataset.c=1;const m=CH.find(x=>x.id===w.dataset.id);if(m&&m.card.nz!=null)requestAnimationFrame(()=>nvScorri(w,m.card.nz,false));});if(document.querySelector('.whs:not([data-c])'))requestAnimationFrame(()=>{document.querySelectorAll('.whs:not([data-c])').forEach(s=>s.dataset.c=1);whCentra();});}).observe(document.documentElement,{childList:true,subtree:true});
 document.addEventListener('touchstart',e=>{if(e.target.closest('.whs'))WHD=1;},{passive:true,capture:true});
 document.addEventListener('touchend',()=>{WHD=0;},{passive:true,capture:true});
@@ -3251,7 +3267,7 @@ function lvConferma(){const B=[...document.querySelectorAll('#flow [data-a="rapM
 const LV_CONF={name:'conferma',description:'Conferma l\'ultima scheda in chat (rapportino, assegnazione, materiale, lavori…) come se la persona toccasse ✓. SOLO dopo un SÌ chiaro («sì», «ok», «manda», «conferma»).',parameters:{type:'OBJECT',properties:{}}};
 function lvSys(){let ult='';try{ult=CH.filter(m=>(m.k==='me'||m.k==='cap')&&m.testo).slice(-6).map(m=>(m.k==='me'?'Persona: ':'Tu: ')+String(m.testo).replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').slice(0,200)).join('\n');}catch(e){}
  return costituzione('')+`\n\nSEI IN CHIAMATA A VOCE. Non chiudere MAI con «ti serve altro?» o domande simili: chi parla ti dice lui se vuole altro. Frasi brevi e chiare, una cosa alla volta, niente elenchi lunghi: le liste e i grafici li mostra la chat con gli strumenti.
-- La scheda Assegnazione (aprirla, girare mansione, persona, ponte, zona, prendere o togliere cabine) NON cambia dati: usa scheda_assegnazione subito, senza chiedere conferma; «manda» = azione manda.
+- MAI «confermo?» per mostrare schede, elenchi, grafici o disegni, né per aprire o muovere la scheda Assegnazione (mansione, persona, ponte, zona, prendere o togliere cabine): fallo subito con scheda_assegnazione. «manda» = azione manda (è lì che si assegna). Mai dire «scheda mostrata, confermo?».
 - Le altre azioni che cambiano dati preparano una scheda in chat: chiedi «confermo?» e usa conferma SOLO con un sì chiaro; se non è chiaro chiedi di ripetere o di toccare ✓.
 - Se la persona ti parla sopra, fermati e ascolta.`+(ult?`\n\nULTIMI MESSAGGI IN CHAT (continua da qui, non ripetere):\n${ult}`:'');}
 function lvConnetti(L,s,mi){return new Promise(res=>{let ok=false,fatto=false;const fine=v=>{if(!fatto){fatto=true;res(v);}};const mod=LV_MOD[mi];L.mod=mod;L.pronto=false;
@@ -3326,7 +3342,7 @@ const REGOLE="{\n \"rules\": {\n  \".read\": false,\n  \".write\": false,\n  \"p
 <script id="cant-boot">
 /* GUSCIO: sceglie quale versione far partire (quella del file, o una più nuova firmata e già controllata).
    Dopo 2 avvii falliti torna da solo alla versione del file. Questo pezzo NON si aggiorna a distanza: tienilo piccolo. */
-(function(){var W=window,D=document,L=localStorage;W.__CANT_BASE='0.12.8';
+(function(){var W=window,D=document,L=localStorage;W.__CANT_BASE='0.12.9';
  var html='<!DOCTYPE html>\n'+D.documentElement.outerHTML,code=D.getElementById('cant-js').textContent,a=null,h=null;
  try{a=JSON.parse(L.getItem('cant-agg')||'null');h=L.getItem('cant-agg-html');}catch(e){}
  var nv=function(v){return String(v||'').split('.').map(function(x){return parseInt(x,10)||0;});},piu=function(x,y){x=nv(x);y=nv(y);for(var i=0;i<4;i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0);}return false;};
