@@ -17,8 +17,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 /* zone */
 details.z{border-bottom:1px solid rgba(var(--ln),.08);padding:5px 0}details.z>summary{list-style:none;display:flex;align-items:center;gap:6px;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--m);min-height:30px}
 details.z>summary::-webkit-details-marker{display:none}details.z>summary::before{content:'▸';color:var(--g);transition:transform .2s}details.z[open]>summary::before{transform:rotate(90deg)}details.z>summary b{margin-left:auto;color:var(--g);letter-spacing:0;font-weight:600}
-.lr{display:grid;grid-template-columns:1fr 6px 1fr;font-size:9.5px;color:var(--m);letter-spacing:.14em;text-transform:uppercase;margin:4px 0 3px}.lr span:last-child{text-align:right}
-.gr{display:grid;grid-template-columns:1fr 6px 1fr}.gr .mid{background:linear-gradient(rgba(var(--ln),.12),rgba(var(--ln),.12)) center/1px 100% no-repeat}
+.lr{display:grid;grid-template-columns:124px 1fr 124px;font-size:9.5px;color:var(--m);letter-spacing:.14em;text-transform:uppercase;margin:4px 0 3px}.lr span:last-child{text-align:right}
+.gr{display:grid;grid-template-columns:124px 1fr 124px}.gr .mid{background:repeating-linear-gradient(rgba(255,255,255,.22) 0 6px,transparent 6px 12px) center/1px 100% no-repeat}
 .col{display:grid;gap:4px;grid-template-columns:1fr}.due .col{grid-template-columns:1fr 1fr}
 /* celle: ~1 cm (38px) */
 .c{position:relative;min-height:40px;border:1px solid rgba(var(--ln),.16);border-radius:8px;display:flex;align-items:center;justify-content:space-between;padding:0 8px;gap:4px;user-select:none;transition:transform .1s}
@@ -96,6 +96,7 @@ body.spie .leg .v{background:rgb(var(--sv))}body.spie .leg .a{background:rgb(var
 .zb{display:grid;grid-template-columns:62px 1fr 34px;align-items:center;gap:6px;min-height:34px;font-size:12px}.zb .tr{height:6px;background:#1a1c21;border-radius:3px;overflow:hidden}.zb .tr i{display:block;height:100%;background:rgb(var(--mcl,255,255,255));box-shadow:0 0 6px rgba(var(--mcl,255,255,255),.7)}.zb b{text-align:right}.zb.on{color:#fff}.zb:not(.on){color:var(--m)}
 .av{display:grid;grid-template-columns:24px 1fr 1fr 40px;align-items:center;gap:6px;min-height:32px;font-size:12px}.av .tr{height:5px;background:#1a1c21;border-radius:3px;overflow:hidden}.av .tr i{display:block;height:100%;background:rgba(var(--mcl,255,255,255),.85)}
 .rp{display:flex;align-items:center;gap:8px;font-size:12.5px}.rp .t{flex:1;color:var(--m)}.rp .t b{color:#fff}
+body:not(.spie) .c.ok:not(.at) small{color:#3dff8f;text-shadow:0 0 6px rgba(61,255,143,.6)}body:not(.spie) .c.ok:not(.at)::after{display:none}body:not(.spie) .c.at::after{animation:lmpd 1.4s infinite}@keyframes lmpd{50%{opacity:.15}}body:not(.spie) #pCab,body:not(.spie) .wh,body:not(.spie) .sim,body:not(.spie) .card,body:not(.spie) .av,body:not(.spie) .bx{--mcl:255,255,255!important}
 </style></head><body>
 <div class="ban" id="ban"><b>Nuove cabine dal capo</b> · 2 cabine Frutti e faretti, DK 7 MVZ 2</div>
 <div class="toast" id="toast"></div>
@@ -103,8 +104,8 @@ body.spie .leg .v{background:rgb(var(--sv))}body.spie .leg .a{background:rgb(var
 
 <!-- 1 · CABINE -->
 <div class="pag on" id="pCab">
- <div class="wh"><svg class="sim"><use href="#s-fru"/></svg><div><b>FRUTTI E FARETTI</b><br><small>DK 7 · MVZ 2–3</small></div><span class="q" data-q="h1">?</span><button class="x" id="dueB" title="celle per lato">▥</button><button class="x">✕</button></div>
- <div class="hp" id="h1">Tocca una cabina tua (bordo bianco) = fatta (↩ per 5 s). Tieni premuto = cosa c'è. La cabina che pulsa è la prossima. ▥ = una o due cabine per lato.<div class="leg"><span><i class="v"></i>fatta</span><span><i class="a"></i>da confermare</span><span><i class="r"></i>problema</span><span><i class="b"></i>di un collega</span></div></div>
+ <div class="wh"><svg class="sim"><use href="#s-fru"/></svg><div><b>FRUTTI E FARETTI</b><br><small>DK 7 · MVZ 2–3</small></div><span class="q" data-q="h1">?</span><button class="x">✕</button></div>
+ <div class="hp" id="h1">Tocca una cabina tua (bordo bianco) = fatta (↩ per 5 s). Tieni premuto = cosa c'è. La cabina che pulsa è la prossima.<div class="leg"><span><i class="v"></i>fatta</span><span><i class="a"></i>da confermare</span><span><i class="r"></i>problema</span><span><i class="b"></i>di un collega</span></div></div>
  <div class="fil" id="fil"><button class="on" data-f="as">Assegnate<i id="nAs"></i></button><button data-f="pr">Pronte<i id="nPr"></i></button><button data-f="ft">Fatte<i id="nFt"></i></button><button data-f="tu">Tutte<i id="nTu"></i></button></div>
  <div id="zone"></div>
  <div style="margin-top:10px"><button class="bt" id="sim">Prova: il capo assegna 2 cabine nuove</button></div>
@@ -223,7 +224,7 @@ $('#pzOk').onclick=()=>{const n=$('#ovPz').dataset.n;SEL[n]='ft';$('#ovPz').clas
 $('#pzSalva').onclick=()=>{const n=$('#ovPz').dataset.n,p=[...document.querySelectorAll('#pzL .on')].map(b=>b.dataset.p),no=$('#pzN').value.trim();if(!p.length&&!no)return toast('Tocca cosa manca o scrivi una nota');SEL[n]='mc';PZ[n]='manca '+(p.join(', ')||no);$('#ovPz').classList.remove('on');disegna();};
 $('#pzX').onclick=()=>$('#ovPz').classList.remove('on');
 $('#fil').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;F=b.dataset.f;document.querySelectorAll('#fil button').forEach(x=>x.classList.toggle('on',x===b));disegna();};
-$('#dueB').onclick=()=>{DUE=!DUE;disegna();toast(DUE?'Due cabine per lato':'Una cabina per lato');};
+
 $('#nx').onclick=()=>{const n=prossima();if(!n)return toast('Tutte fatte: manda il rapportino');const e=document.querySelector(`.c[data-n="${n}"]`);e&&e.scrollIntoView({behavior:'smooth',block:'center'});toast('Ora la '+n);};
 $('#manda').onclick=()=>{const k=Object.keys(SEL);k.forEach(n=>C[n].s=SEL[n]==='ft'?'ft':'mc');SEL={};disegna();toast(`Rapportino mandato al capo: ${k.length} cabine`);};
 $('#sim').onclick=()=>{['7035','7040'].forEach(n=>{C[n].as=ME;C[n].s='';C[n].nuova=1;});document.body.classList.remove('flash');void document.body.offsetWidth;document.body.classList.add('flash');navigator.vibrate&&navigator.vibrate([60,40,60]);
@@ -251,7 +252,7 @@ const simD=()=>{colD();$('#sims').innerHTML=['fru','ser','cab','lod','col','carp
 $('#sims').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;SC=b.dataset.s;simD();document.querySelectorAll('.wh .sim use, #pCapo details.z[open]>summary>.sim use').forEach(u=>u.setAttribute('href','#s-'+SC));};
 document.getElementById('pCab').style.setProperty('--mcl',MCOL.fru);
 disegna();cmD();stoD('oggi');simD();
-const modo=c=>{document.body.classList.toggle('spie',c);$('#spB').classList.toggle('on',c);$('#spW').classList.toggle('on',!c);};tinge();document.querySelector('#pAdm .bx').style.setProperty('--mcl',MCOL.fru);$('#spB').onclick=()=>modo(true);$('#spW').onclick=()=>modo(false);modo(true);
+const modo=c=>{document.body.classList.toggle('spie',c);$('#spB').classList.toggle('on',c);$('#spW').classList.toggle('on',!c);};tinge();document.querySelector('#pAdm .bx').style.setProperty('--mcl',MCOL.fru);$('#spB').onclick=()=>modo(true);$('#spW').onclick=()=>modo(false);modo(false);
 const LAVS=[['carp','Carpenteria',100],['lod','Stesura cavi',100],['cab','Cablaggio',64],['fru','Frutti e faretti',31],['ser','Serratura',24],['col','Collaudo',6],['con','Consegna',0]];
 $('#av').innerHTML=LAVS.map(([k,n,v])=>`<div class="av" style="--mcl:${MCOL[k]}">${SIMP(k)}<span>${n} ${v===100?'<i class="d"></i>':k==='ser'?'<i class="d r"></i>':k==='fru'?'<i class="d a"></i>':''}</span><div class="tr"><i style="width:${v}%"></i></div><b style="text-align:right">${v}%</b></div>`).join('');
 const MN={fru:'FRUTTI E FARETTI',ser:'SERRATURA',col:'COLLAUDO',cab:'CABLAGGIO'};
