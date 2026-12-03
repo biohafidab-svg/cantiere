@@ -318,7 +318,7 @@ html.siem #sheet .pn{background:#121417}
    MAPPA DEL CODICE: cerca «===== [» per saltare da una parte all'altra
    ====================================================================== */
 const OWN=window.__CANT_HTML||('<!DOCTYPE html>\n'+document.documentElement.outerHTML); /* copia pulita per «manda app» (la prepara il guscio) */
-const VER='0.12.11';
+const VER='0.13.0';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){if(LS.fermo)return;try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
@@ -524,6 +524,11 @@ function mandaCollega(testo){const tags=[...testo.matchAll(/@([\wÀ-ú]+)/g)].ma
 async function manda(){const T=$('#t');const testo=T.value.trim();if(!testo)return;T.value='';aggiornaBarra();suona('manda');
  if(/^@capo\b/i.test(testo)){const capi=Object.entries(PERS()).filter(([id,p])=>p.ruolo==='capo'&&id!==CFG.me).map(([id])=>id);if(!manda.muto)io(testo);const upd={};const k=uid('k');capi.forEach(d=>upd[`msg/${d}/${k}`]={da:CFG.me,t:Date.now(),testo:testo.replace(/^@capo\s*/i,''),lin:miaLin()});scrivi(upd);return cap(capi.length?'📤 Mandato al capo.':'Non c\'è nessun capo tra le persone.');}
  if(!manda.muto)io(testo);if(norm(testo)==='ok'||norm(testo)==='no')return;
+ if(RIU&&isCapo()&&DNA()&&window.RIUP){const q=norm(testo).replace(/[.!?,]+/g,' ').trim();
+  if(/^(avanti|prossima|vai avanti|next)$/.test(q)){RIUP.avanti();return;}if(/^(pausa|aspetta|fermati|stop)$/.test(q)){RIUP.pausa();return;}if(/^(riprendi|continua)$/.test(q)){RIUP.pausa();return;}
+  if(/^(da capo|ricomincia|rifai il quadro|presenta|presentazione|quadro( generale)?)$/.test(q)){RIUP.avvia();return;}if(/^(impostazioni|imposta) (della )?presentazione$/.test(q)){RIUP.impostazioni();return;}
+  if(q.length<3||(q.split(' ').length<2&&!/\d/.test(q)&&!trovaLav(testo)))return cap('Ripeti?');
+  const r=RIUP.domanda(testo);if(r)return;}
  /* v0.11.0: un messaggio con @nome va ai colleghi anche se il progetto non c'è ancora */
  if(/(^|\s)@[\wÀ-ú]/.test(testo))return mandaCollega(testo);
  if(/\b(tien\w*|fiss\w*|mett\w*|blocc\w*)\b.*\bin alto\b|^fissal[oa]\b|^📌$/i.test(testo)){const m=[...CH].reverse().find(x=>x.card&&PINT.includes(x.card.tipo));if(m){if(!PIN.includes(m.id))pinToggle(m.id);return cap('📌 Fissata in alto: toccala per aprirla, tirala su per toglierla.');}}
@@ -550,9 +555,13 @@ ABILITÀ: ${abilitaPer(testo)}
 COSE IMPARATE (attive): ${Object.values(DB.lez||{}).filter(z=>z.stato==='attiva').map(z=>z.testo).join(' | ')||'nessuna'}
 PERSONE: ${Object.entries(PERS()).map(([id,p])=>`${p.nome} (${p.ruolo==='capo'?'capo':'operaio'}; mansioni: ${(p.mansioni||[]).map(lavNome).join(', ')||'nessuna'})`).join('; ')}.`;}
 /* ===== [K] CAPITANO v0.6: lunghezza delle risposte, modalità riunione, abilità al bisogno, crea cantiere a dialogo ===== */
-const RIUTXT='MODALITÀ RIUNIONE (con i capi grandi): dai il QUADRO GENERALE in 3-4 frasi: a che punto è ogni lavoro in percentuale, quanto si è fatto in settimana, se si va più veloci o più lenti. NIENTE singole unità, niente nomi di operai, niente piccole mancanze. Scendi nei dettagli SOLO per i blocchi dovuti alle ditte esterne (es. «Frutti fermi su 40 al ponte 8: aspettano l\'arredamento»). I numeri sono nel QUADRO qui sotto: non inventarne altri.';
+const RIUTXT='MODALITÀ RIUNIONE (con i capi grandi). Sullo schermo c\'è la PRESENTAZIONE: per domande su un ponte, una zona, un lavoro, cosa manca, le ditte, il ritmo o gli obiettivi usa SEMPRE lo strumento presenta (mostra la schermata e ti dà i numeri giusti) e poi di\' con parole tue solo quei numeri. Tono professionale, frasi complete, ogni numero col suo significato («il 12% delle cabine è finito del tutto», «in media i lavori sono al 57%»): mai un numero da solo. NIENTE domande in chiusura («vuoi…?», «ti è chiaro?»). Niente singole unità se non le chiedono, niente nomi di operai. NON imparare niente durante la riunione. Se la frase è di una parola, tagliata o senza senso (es. «6», «se»), rispondi solo «Ripeti?». I numeri sono nel QUADRO qui sotto o negli strumenti: non inventarne altri.';
 const LUN={corta:['Corta','Risposta di UNA frase, massimo 15 parole: solo numeri e fatti.'],normale:['Normale','Massimo 2 frasi corte.'],dettagliata:['Dettagliata','Puoi usare fino a 6 righe corte: prima i numeri, poi dove sono i problemi, poi cosa conviene fare.']};
 let RIU=LS.get('cant-riu',false);
+/* v0.13.0 · la PRESENTAZIONE della riunione sta in riunione.js: si scarica solo quando serve (gli operai mai) */
+let RIUL=null;function caricaRiu(){if(window.RIUP)return Promise.resolve(window.RIUP);if(RIUL)return RIUL;
+ RIUL=new Promise((ok,no)=>{const s=document.createElement('script');s.src='riunione.js?v='+VER;s.onload=()=>window.RIUP?ok(window.RIUP):no(new Error('vuoto'));s.onerror=()=>{RIUL=null;no(new Error('Non riesco a scaricare la presentazione (serve la rete la prima volta).'));};document.head.appendChild(s);});return RIUL;}
+function riuPresenta(auto){if(!DNA()||!isCapo())return;caricaRiu().then(R=>R.apri(auto)).catch(e=>toast('⚠ '+(e.message||e)));}
 /* frasi che valgono sempre, anche senza progetto e senza AI */
 function capisciPre(l){l=l.replace(/[.!?]+$/,'').trim();
  const m=l.match(/^(?:rispondi|risposte?|parla|rispondimi)\s+(?:piu\s+|in\s+modo\s+)?(cort[oaei]|brev[ei]|in breve|normal[ei]|dettagliat[oaei]|lung[oah]+e?|complet[oaei]|in dettaglio)/);
@@ -569,8 +578,9 @@ function capisciPre(l){l=l.replace(/[.!?]+$/,'').trim();
 function eseguiPre(x,testo){
  if(x.f==='lun'){PREF.lun=x.v;salvaPREF();return cap('Va bene: risposte <b>'+LUN[x.v][0].toLowerCase()+'</b>.');}
  if(x.f==='riu'){if(!isCapo())return cap('La modalità riunione è solo per i capi.');RIU=!!x.on;LS.set('cant-riu',RIU);stato();
-  if(RIU)return evento('riu','<b>Riunione</b> · quadro generale · per finire: «fine riunione»',DNA()?{tipo:'riu',q:quadro()}:null);
-  return cap('Riunione finita. Il riepilogo è pronto in anteprima: scegli tu stile e a chi mandarlo.',DNA()?{tipo:'doc',f:{lav:null}}:null);}
+  if(RIU){riuPresenta(true);return evento('riu','<b>Riunione</b> · presentazione in alto · domande a voce o scritte · per finire: «fine riunione»');}
+  if(window.RIUP){try{RIUP.salvaFoto();RIUP.chiudi();}catch(e){}}
+  return cap('Riunione finita. Il verbale è pronto in anteprima: scegli tu stile e a chi mandarlo.',DNA()?{tipo:'doc',f:{lav:null},c:{elenco:'no'}}:null);}
  if(x.f==='quadro')return cap('',{tipo:'riu',q:quadro()});
  if(x.f==='prog'){const p=progLista().find(p=>p.id===x.id);cap('🔀 Passo a <b>«'+esc(p?p.nome:x.id)+'»</b>…');setTimeout(()=>progPassa(x.id),VS?1500:500);return true;}
  if(x.f==='progetti'){apriSheet('progetti');return true;}
@@ -585,7 +595,7 @@ function blocchiEsterni(rows){const d=DNA(),E=d.lavori.filter(l=>l.est).map(l=>l
   for(const x of ext){const k=l.id+'|'+x;if(!m.has(k))m.set(k,{lav:l.id,est:x,n:0,dove:{}});const o=m.get(k);o.n++;const w=((L1.breve||L1.nome)+' '+r[1]).trim();o.dove[w]=(o.dove[w]||0)+1;}}}
  return [...m.values()].sort((a,b)=>b.n-a.n);}
 function quadroRiu(){const d=DNA(),rows=d.elenco,t=rows.length,g0=new Date();g0.setHours(0,0,0,0);const s1=+g0-6*864e5,s0=s1-7*864e5;let a=0,b=0;
- for(const v of Object.values(DB.st||{}))for(const x of Object.values(v||{}))if(x&&x.s==='fatta'&&x.conf&&x.t){if(x.t>=s1)a++;else if(x.t>=s0)b++;}
+ for(const v of Object.values(DB.st||{}))for(const [lv,x] of Object.entries(v||{}))if(x&&x.s==='fatta'&&x.conf&&x.t&&LAV(lv)&&!LAV(lv).est){if(x.t>=s1)a++;else if(x.t>=s0)b++;}
  const lav=LAVN().map(l=>`${l.nome} ${pct(rows,l.id)}%`).join(', '),be=blocchiEsterni(rows);
  return `${t} ${uPlur().toLowerCase()}. Lavori: ${lav}. Finite del tutto: ${rows.filter(r=>LAVN().every(l=>statoU(String(r[0]),l.id)==='fatta')).length}. Questa settimana ${a} lavori fatti, la settimana prima ${b}${a>b?' (più veloci)':a<b?' (più lenti)':''}. Mancanze in tutto: ${Object.values(DB.st||{}).reduce((q,v)=>q+Object.values(v||{}).filter(x=>x&&x.s==='manca').length,0)}.`
   +(be.length?' BLOCCHI DITTE ESTERNE: '+be.slice(0,6).map(o=>`${lavNome(o.lav)} fermi su ${o.n} (${Object.entries(o.dove).sort((p,q)=>q[1]-p[1]).slice(0,3).map(([w,c])=>w+': '+c).join(', ')}) perché aspettano ${lavNome(o.est)}`).join('; ')+'.':' Nessun blocco dovuto a ditte esterne.');}
@@ -599,7 +609,7 @@ function quadro(){const d=DNA(),rows=d.elenco,L1=d.livelli[0],L2=d.livelli[1],et
  const pers=Object.entries(P).map(([pid,v])=>[nomeP(pid).split(' ')[0],v[0],v[1],v[1]-v[0]]).sort((a,b)=>b[3]-a[3]).slice(0,4);
  const mancaDove={};for(const [k,o] of Object.entries(DB.st||{})){const r=U(uk(k));if(!r)continue;for(const s of Object.values(o))if(s&&s.s==='manca')mancaDove[et(L1,r[1])]=(mancaDove[et(L1,r[1])]||0)+1;}
  const md=Object.entries(mancaDove).sort((a,b)=>b[1]-a[1]).slice(0,3);
- const be=blocchiEsterni(rows),testo=`Avanzamento ${tot}% su ${rows.length} ${un}. Per ${L1.nome.toLowerCase()}: ${g1.map(x=>x[0]+' '+x[1]+'%').join(', ')}. Più indietro: ${ind.map(x=>x[0]+' '+x[1]+'%').join(', ')}. Lavori: ${lav.map(x=>x[0]+' '+x[1]+'%').join(', ')}. Problemi: ${og.manca} mancanze${md.length?' ('+md.map(x=>x[0]+' '+x[1]).join(', ')+')':''}, ${og.attesa} in attesa di conferma, ${og.ordini} materiali da ordinare. Oggi fatte ${og.fatte}.${pers.length?' Da finire per persona: '+pers.map(p=>p[0]+' '+p[3]).join(', ')+'.':''}`;
+ const be=blocchiEsterni(rows),testo=`Avanzamento ${tot}% su ${rows.length} ${un}. Per ${L1.nome.toLowerCase()}: ${g1.map(x=>x[0]+' '+x[1]+'%').join(', ')}. Più indietro: ${ind.map(x=>x[0]+' '+x[1]+'%').join(', ')}. Lavori: ${lav.map(x=>x[0]+' '+x[1]+'%').join(', ')}. Problemi: ${og.manca} mancanze${md.length?' ('+md.map(x=>x[0]+' '+x[1]).join(', ')+')':''}, ${og.attesa} in attesa di conferma, ${og.ordini} materiali da ordinare. Lavori fatti e confermati oggi: ${og.fatte}.${pers.length?' Da finire per persona: '+pers.map(p=>p[0]+' '+p[3]).join(', ')+'.':''}`;
  return {tot,n:rows.length,g1,ind,lav,og,md,pers,testo:testo+(be.length?' Blocchi ditte esterne: '+be.slice(0,4).map(o=>lavNome(o.lav)+' fermi su '+o.n+' (aspettano '+lavNome(o.est)+')').join('; ')+'.':''),be,t:Date.now()};}
 function quadroHTML(q){const un=uPlur().toLowerCase();
  return `<div class="box"><h4>🧭 Quadro generale <small>${q.n} ${un} · ${ora(q.t)}</small></h4><div class="rr"><b>Avanzamento</b><b>${q.tot}%</b></div>${barre(q.g1.map(x=>[x[0],x[1],x[1]+'%']))}
@@ -687,6 +697,10 @@ function suggFiltra(){const el=$('#sugg');if(!el)return;const q=norm(($('#t')||{
  const extra=isCapo()?['apri scheda assegnazione','come va il cantiere?','cosa hanno fatto oggi?','dove c\'è lavoro?','elenco da finire','modalità riunione']:['cosa mi manca?','le mie '+uPlur().toLowerCase()];
  const W=q.split(/\s+/).filter(Boolean),L=[...new Set([...(window.SUGL||[]),...extra])].filter(s=>{const n=norm(s);return n!==q&&W.every(w=>n.split(/[\s·,]+/).some(x=>x.startsWith(w))||n.includes(w));}).slice(0,4);
  el.innerHTML=L.map(s=>`<button>${esc(s)}</button>`).join('');el.style.display=L.length?'':'none';}
+setTimeout(()=>{try{if(RIU&&isCapo()&&DNA())riuPresenta(false);}catch(e){}},1500);
+/* v0.13.0 · «Lodico» non si usa più: il nome è «Stesura cavi» (la parola «lodico» resta solo per capire) */
+setTimeout(()=>{try{const d=DNA();if(!d||!isCapo())return;const i=d.lavori.findIndex(l=>/^lodico$/i.test(String(l.nome).trim()));if(i<0)return;
+ const L=JSON.parse(JSON.stringify(d.lavori));L[i].nome='Stesura cavi';L[i].parole=[...new Set([...(L[i].parole||[]),'lodico','stesura cavi','stesura'])];fai('Lavoro «Lodico» chiamato «Stesura cavi»',{'dna/lavori':L},{k:'dna'});}catch(e){}},2500);
 function benvenuto(){if(CH.length){disegnaTutto();return;}const me=ME();const d=DNA();push({k:'day',testo:new Date().toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'})});
  if(!d){cap(isCapo()?`Ciao ${esc(me?me.nome:'')}. Il cantiere è <b>vuoto</b>: importa il progetto (il file che prepari tu nella piattaforma o che ti preparo io).`:'Ciao! Il capo non ha ancora caricato il progetto.',isCapo()?{tipo:'import'}:null);return;}
  const m=mie();cap(`Ciao ${esc(me?me.nome.split(' ')[0]:'')}. ${me&&me.mansioni&&me.mansioni.length?'Lavoro: <b>'+esc(me.mansioni.map(lavNome).join(', '))+'</b>. ':''}${m.righe.length?`Hai <b>${m.righe.length}</b> ${uPlur().toLowerCase()} assegnate, <b>${m.sub}</b>.`:'Per ora non hai '+uPlur().toLowerCase()+' assegnate.'}`,m.righe.length?m:null);}
@@ -1921,6 +1935,7 @@ const TOOLS=[{functionDeclarations:[
  {name:'situazione',description:'Cosa è stato fatto in un periodo: chi ha fatto cosa, quante, mancanze con le note, cose da confermare. Per «cosa hanno fatto oggi / ieri / questa settimana».',parameters:{type:'OBJECT',properties:{periodo:{type:'STRING',enum:['oggi','ieri','settimana','sempre']},lavoro:{type:'STRING'},persona:{type:'STRING'}}}},
  {name:'vicine',description:'Le unità accanto (stesso lato, quella prima e quella dopo) e quelle di fronte (altro lato) di una unità, con lo stato.',parameters:{type:'OBJECT',properties:{unita:{type:'STRING'},lavoro:{type:'STRING'}},required:['unita']}},
  {name:'persone',description:'Le persone del cantiere: mansioni, cosa hanno ancora da fare, quante ne hanno fatte, ultimo segno di attività e versione dell\'app. Facoltativi: persona, mansione (= lavoro).',parameters:{type:'OBJECT',properties:{persona:{type:'STRING'},mansione:{type:'STRING'}}}},
+ {name:'presenta',description:'Solo in riunione: mostra sulla PRESENTAZIONE una schermata e restituisce i numeri giusti da dire. cosa: quadro (rifà tutta la presentazione) · ponte · zona · lavoro · problemi (cosa manca) · ditte · ritmo (quando finiamo) · obiettivi.',parameters:{type:'OBJECT',properties:{cosa:{type:'STRING',enum:['quadro','ponte','zona','lavoro','problemi','ditte','ritmo','obiettivi']},ponte:{type:'STRING'},zona:{type:'STRING'},lavoro:{type:'STRING'}},required:['cosa']}},
  {name:'scheda_assegnazione',description:'Solo capo: la scheda Assegnazione (navigatore). azione: apri (senza domande: persona, lavoro, ponte e zona se detti; il resto lo sceglie l\'app) · mansione (gira la ruota su «lavoro») · persona · ponte (e zona) · zona (numero, «prua», «poppa») · prendi_zona · togli_zona · prendi_ponte · togli_tutto · manda (= il tasto ✓) · dove (libere per lavoro). Muovere la scheda NON cambia dati: niente conferma; solo «manda» assegna.',parameters:{type:'OBJECT',properties:{azione:{type:'STRING',enum:['apri','mansione','persona','ponte','zona','prendi_zona','togli_zona','prendi_ponte','togli_tutto','manda','dove']},lavoro:{type:'STRING'},persona:{type:'STRING'},ponte:{type:'STRING'},zona:{type:'STRING'}},required:['azione']}},
 {name:'cambia_mansione',description:'Solo capo: gira la scheda Assegnazione GIÀ APERTA su un altro lavoro (la ruota delle mansioni). Senza lavoro = dice quante libere ci sono per ogni lavoro con i filtri della scheda («dove c\'è lavoro?»).',parameters:{type:'OBJECT',properties:{lavoro:{type:'STRING'}}}},
  {name:'togli_assegnazione',description:'Solo capo: PROPONE di togliere unità assegnate a una persona (scheda da confermare). Vuoto = tutte quelle non ancora fatte di quella persona.',parameters:{type:'OBJECT',properties:{persona:{type:'STRING'},lavoro:{type:'STRING'},unita:{type:'ARRAY',items:{type:'STRING'}},livello1:{type:'STRING'},livello2:{type:'STRING'}},required:['persona']}},
@@ -2029,6 +2044,7 @@ function strumento(n,a,testo){const d=DNA();regS(n);
    return `Elenco in chat: ${L.length} pezzi da montare. ${Object.entries(per).map(([k,v])=>k+': '+v).join('; ')}.`;}
   if(n==='mostra_disegno'){disChat('mostra disegno '+String((a||{}).cosa||''));return 'Cerco il disegno: se c\'è lo mostro in chat, altrimenti apro l\'elenco dei disegni.';}
   if(n==='conta')return strConta(a||{},testo);if(n==='elenco_unita')return strElenco(a||{},testo);if(n==='situazione')return strSituazione(a||{});if(n==='vicine')return strVicine(a||{});if(n==='persone')return strPersone(a||{});
+  if(n==='presenta'){if(!isCapo())return 'Rifiutato: solo il capo.';if(!window.RIUP){caricaRiu().then(R=>{R.apri(false);R.tool(a||{});}).catch(()=>{});return 'Sto aprendo la presentazione: ripeti la domanda tra un attimo.';}return RIUP.tool(a||{});}
   if(n==='scheda_assegnazione'){if(!isCapo())return 'Rifiutato: solo il capo.';const az=String(a.azione||'');
    if(az==='apri'){const f={};if(a.ponte)f.l1=[String(a.ponte).replace(/\D+/g,'')];if(a.zona&&/\d/.test(a.zona))f.l2=[String(a.zona).replace(/\D+/g,'')];const pid=a.persona?trovaPers(String(a.persona)):null;if(a.persona&&!pid)return 'Persona non trovata: '+a.persona;
     const lav=a.lavoro?trovaLav(String(a.lavoro)):null;assApri({pid,lav,f});const m=assAperta();if(!m)return 'Scheda non aperta.';const c=m.card;nvPos(c);return `Scheda aperta: ${lavNome(c.lav)} · ${nomeP(c.pid).split(' ')[0]} · ${nvLiv(0)} ${c.np}${c.nz!==''?' '+nvLiv(1)+' '+c.nz:''} · ${c.unita.length} già scelte. Ruota, persone e corridoio li cambia la persona o tu.`;}
@@ -2036,6 +2052,7 @@ function strumento(n,a,testo){const d=DNA();regS(n);
   if(n==='cambia_mansione')return isCapo()?strCambiaM(a||{}):'Rifiutato: solo il capo.';if(n==='togli_assegnazione')return strTogli(a||{},testo);if(n==='annuncio')return strAnnuncio(a||{});
   if(n==='info_unita'){const r=U(a.unita);if(!r)return 'Non esiste: '+a.unita;const nn=String(r[0]);return `${r[0]}: ${uDove(r)}, tipo ${r[3]||'?'}${r[4]?', lato '+((d.lati||{})[r[4]]||r[4]):''}. Lavori: ${d.lavori.map(l=>{const s=st(nn,l.id),z=ass(nn,l.id),k=statoU(nn,l.id);return l.nome+' = '+STATI[k][0]+(s&&s.nota?' «'+s.nota+'»':'')+(s&&s.chi?' da '+nomeP(s.chi).split(' ')[0]+' '+gg2(s.t):'')+(z&&k!=='fatta'?' [assegnata a '+nomeP(z).split(' ')[0]+']':'')+mdAperte(nn).filter(x=>x.lav===l.id).map(x=>' · da montare: '+mdTxt(x)).join('')+(!['fatta','attesa'].includes(k)&&!pronto(nn,l.id)?' (aspetta '+(l.dopo||[]).filter(x=>!fatta(nn,x)).map(lavNome).join(' + ')+')':'');}).join('; ')}`;}
   if(n==='materiale'){if(VS&&VS.inFrase){VS.pend={testo:`servono ${a.quantita} ${a.cosa}${a.unita?' per '+a.unita:''}`,dire:`Materiale da ordinare: ${a.quantita} ${a.cosa}.`};return 'Preparato: la persona conferma a voce.';}esegui({f:'mat',cosa:a.cosa,qta:a.quantita,u:a.unita||''});return 'Aggiunto.';}
+  if(n==='impara'&&(RIU||String((a||{}).testo||'').trim().split(/\s+/).length<3))return 'Non salvato: '+(RIU?'in riunione non si impara niente.':'frase troppo corta o tagliata.');
   if(n==='impara'){if(VS&&VS.inFrase){VS.pend={testo:(a.tipo==='regola'?'regola: ':'ricorda: ')+a.testo,dire:`Devo ricordare: ${a.testo}.`};return 'Preparato: la persona conferma a voce.';}impara(a.testo,a.tipo);return 'Fatto.';}
  }catch(e){return 'Errore: '+e.message;}return 'Strumento sconosciuto';}
 
@@ -2352,7 +2369,7 @@ function datiOperai(rows,l){const P={};const set=new Set(rows.map(r=>ku(r[0])));
  return Object.entries(P).map(([pid,v])=>[nomeP(pid).split(' ')[0],v[0],v[1]]).sort((a,b)=>b[2]-a[2]);}
 /* quante cose sono successe oggi nelle unità scelte */
 function datiOggi(rows,l){const set=new Set(rows.map(r=>ku(r[0]))),g0=new Date();g0.setHours(0,0,0,0);const o={fatte:0,attesa:0,manca:0};
- for(const [k,ob] of Object.entries(DB.st||{})){if(!set.has(k))continue;for(const [lv,s] of Object.entries(ob)){if((l&&lv!==l)||!s||!LAV(lv))continue;if(s.s==='fatta'&&s.t>=g0.getTime())o.fatte++;if(s.s==='fatta'&&!s.conf)o.attesa++;if(s.s==='manca')o.manca++;}}
+ for(const [k,ob] of Object.entries(DB.st||{})){if(!set.has(k))continue;for(const [lv,s] of Object.entries(ob)){if((l&&lv!==l)||!s||!LAV(lv)||LAV(lv).est)continue;if(s.s==='fatta'&&s.conf&&s.t>=g0.getTime())o.fatte++;if(s.s==='fatta'&&!s.conf)o.attesa++;if(s.s==='manca')o.manca++;}}
  o.ordini=Object.values(DB.mat||{}).filter(x=>x.stato!=='ordinato').length;return o;}
 /* due righe del Capitano sopra il grafico, con le parole importanti colorate */
 /* v0.11.4 · i numeri veri da passare all'AI: per ogni lavoro quanto è fatto e se si può già iniziare */
@@ -3381,7 +3398,7 @@ const REGOLE="{\n \"rules\": {\n  \".read\": false,\n  \".write\": false,\n  \"p
 <script id="cant-boot">
 /* GUSCIO: sceglie quale versione far partire (quella del file, o una più nuova firmata e già controllata).
    Dopo 2 avvii falliti torna da solo alla versione del file. Questo pezzo NON si aggiorna a distanza: tienilo piccolo. */
-(function(){var W=window,D=document,L=localStorage;W.__CANT_BASE='0.12.11';
+(function(){var W=window,D=document,L=localStorage;W.__CANT_BASE='0.13.0';
  var html='<!DOCTYPE html>\n'+D.documentElement.outerHTML,code=D.getElementById('cant-js').textContent,a=null,h=null;
  try{a=JSON.parse(L.getItem('cant-agg')||'null');h=L.getItem('cant-agg-html');}catch(e){}
  var nv=function(v){return String(v||'').split('.').map(function(x){return parseInt(x,10)||0;});},piu=function(x,y){x=nv(x);y=nv(y);for(var i=0;i<4;i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0);}return false;};
