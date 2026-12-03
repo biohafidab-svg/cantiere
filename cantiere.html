@@ -260,7 +260,7 @@ html.siem #sheet .pn{background:#121417}
    MAPPA DEL CODICE: cerca «===== [» per saltare da una parte all'altra
    ====================================================================== */
 const OWN=window.__CANT_HTML||('<!DOCTYPE html>\n'+document.documentElement.outerHTML); /* copia pulita per «manda app» (la prepara il guscio) */
-const VER='0.11.4';
+const VER='0.12.0';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){if(LS.fermo)return;try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
@@ -530,7 +530,8 @@ function costituzione(testo){const me=ME();return `Sei il Capitano, assistente d
 Rispondi in italiano${me&&me.lingua&&me.lingua!=='it'?' (ma se la persona scrive in un\'altra lingua, rispondi nella sua lingua)':''}, corto e chiaro. ${CARATT[PREF.carattere]||''} ${RIU&&isCapo()?LUN.dettagliata[1]:(LUN[PREF.lun]||LUN.normale)[1]}
 Mai scrivere il nome del progetto o del cantiere: è già sullo schermo. Niente frasi di apertura («Ecco…», «Certo…», «Ricevuto…»): comincia dai numeri. Non chiudere con una domanda, se non serve una scelta. Se mostri un grafico o una scheda non ripetere i numeri che si vedono lì: di' solo la cosa più importante che la scheda non mostra.${isCapo()?'\nCREARE UN CANTIERE: se il capo descrive un cantiere nuovo usa lo strumento crea_cantiere.':''}${RIU&&isCapo()&&DNA()?'\nMODALITÀ RIUNIONE con i responsabili: parla del quadro generale ('+DNA().livelli.map(l=>plu(l,2).toLowerCase()).join(', ')+', lavori, problemi, materiale), non delle singole unità se non te le chiedono. Ordine: avanzamento, dove siamo indietro, problemi, cosa serve. Usa SOLO questi numeri, calcolati dall\'app: '+quadro().testo:''}
 NUMERI: dici solo i numeri scritti nella risposta di uno strumento (percentuali, quante, quali lavori). Se non li hai, di' «guarda il grafico»: mai indovinare quale lavoro è avanti o indietro.
-Regole: non inventare mai ${uPlur().toLowerCase()} o dati: usa solo gli strumenti. ${(DNA()&&DNA().livelli[0])?DNA().livelli[0].plurale||DNA().livelli[0].nome:'Livelli'} o zone INTERE: usa segna_zone (l'app trova le ${uPlur().toLowerCase()} e mostra la scheda con il numero da confermare); non dire mai che non si può e non elencarle una per una. I dati (funzione di un cavo, stato, numeri) si dicono SOLO dal risultato di uno strumento di questa risposta; se la persona ti corregge, ricontrolla con lo strumento e non indovinare un'altra risposta. Di' «la vedi in chat» solo se lo strumento l'ha messa in chat. Le azioni che cambiano dati preparano una SCHEDA che la persona conferma con un tasto: dillo in una riga, non ripetere la scheda. Non consigliare lavori sotto tensione. Se non sei sicuro scrivi «⚠ da verificare». Un operaio non può assegnare lavori. Non riferire a un operaio cosa hanno scritto altri.
+Regole: non inventare mai ${uPlur().toLowerCase()} o dati: usa solo gli strumenti. ${(DNA()&&DNA().livelli[0])?DNA().livelli[0].plurale||DNA().livelli[0].nome:'Livelli'} o zone INTERE: usa segna_zone (l'app trova le ${uPlur().toLowerCase()} e mostra la scheda con il numero da confermare); non dire mai che non si può e non elencarle una per una. I dati (funzione di un cavo, stato, numeri) si dicono SOLO dal risultato di uno strumento di questa risposta; se la persona ti corregge, ricontrolla con lo strumento e non indovinare un'altra risposta. Di' «la vedi in chat» solo se lo strumento l'ha messa in chat. Le azioni che cambiano dati preparano una SCHEDA che la persona conferma con un tasto: dillo in una riga, non ripetere la scheda. Non consigliare lavori sotto tensione. «⚠ da verificare sullo schema» SOLO quando si parla di tensione o collegamenti elettrici, mai per numeri o cabine.
+QUALE STRUMENTO: «quante / a che punto / quanto manca» → conta. «quali / fammi vedere / elenco / lista» → elenco_unita. «cosa hanno fatto oggi / ieri / settimana» → situazione. «com'è la 7101» → info_unita. «vicina / accanto / di fronte / la prossima» → vicine. «chi fa… / cosa ha da fare Noor / chi ha lavorato» → persone. Il capo: «togli a Noor…» → togli_assegnazione; «avvisa tutti / di' alla squadra…» → annuncio. Se uno strumento dice 0, è 0 davvero: non cambiare risposta a memoria. Un operaio non può assegnare lavori. Non riferire a un operaio cosa hanno scritto altri.
 ADESSO: ${new Date().toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'Europe/Rome'})}, ore ${new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Rome'})} (ora italiana). Sai che ore sono, ma NON dirla e non parlare di orari se non te lo chiedono.
 ${scheda(testo)}`;}
 /* v0.9: la storia resta anche chiudendo l'app (per progetto) e si taglia senza spezzare le coppie «strumento chiesto / risposta» (causa degli errori 400) */
@@ -634,6 +635,7 @@ const clona=x=>JSON.parse(JSON.stringify(x));
 const ora=t=>new Date(t).toLocaleString('it-IT',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
 const getP=(o,p)=>p.split('/').filter(Boolean).reduce((x,k)=>x==null?x:x[k],o);
 /* i nomi delle unità possono avere punti (es. «A1.1»): Firebase non li accetta come chiave */
+function unku(k){return String(k).replace(/!([0-9a-f]{2})/g,(_,h)=>String.fromCharCode(parseInt(h,16)));}
 function ku(n){return String(n).replace(/[.$#\[\]\/!]/g,c=>'!'+c.charCodeAt(0).toString(16).padStart(2,'0'));}
 function uk(k){return String(k).replace(/!([0-9a-f]{2})/g,(m,h)=>String.fromCharCode(parseInt(h,16)));}
 /* confronto «uguale» che non si fa ingannare da Firebase (toglie vuoti e riordina le chiavi) */
@@ -1337,6 +1339,15 @@ function carta(m){const c=m.card;try{
   ${c.perche?`<div class="mut" style="margin-top:6px">💡 ${esc(c.perche)}</div>`:''}${viva&&c.giorno?`<div><button class="chip" data-a="assDim" data-id="${m.id}">📌 scelta di oggi ✕</button></div>`:''}${c.avviso?`<div class="mut" style="margin-top:4px;color:var(--acc)">⚠ ${esc(c.avviso)}</div>`:''}${ctrlHTML(R)}
   ${fatto?`<div style="margin-top:6px"><span class="bdg g">✓ assegnate ${c.unita.length} · ${esc(nomeP(c.pid))} avvisato</span></div>`:no?'<div style="margin-top:6px"><span class="bdg r">annullata</span></div>':`<div class="act"><button class="p" data-a="assOk" data-id="${m.id}" ${c.unita.length&&!ctrlBlocca(R)?'':'disabled'}>✓ Manda ${c.unita.length} a ${esc(nomeP(c.pid).split(' ')[0])}</button><button data-a="annulla" data-id="${m.id}">Annulla</button></div>`}</div>`;}
  if(c.tipo==='mie')return mieHTML(m);
+ if(c.tipo==='lista'){const u=c.u||[];if(!u.length)return `<div class="box"><b>📋 ${esc(c.tit)}</b><div class="mut">nessuna</div></div>`;
+  const Z=agZone(u),col=c.lav?agColP(c.lav):'rgba(var(--ln),.5)';return `<div class="box ag"><div class="hd"><span class="dt" style="--c:${col}"></span><b>${esc(String(c.tit).toUpperCase())}</b><small>${u.length} ${esc(uPlur().toLowerCase())}</small></div>
+  ${(c.ap||u.length<=40?Z:Z.slice(0,4)).map(z=>`<div class="zt">${esc(agDove(z))} · ${z.u.length}</div><div class="mi">${z.u.sort(natur).map(n=>{const k=c.lav?agStato(n,c.lav):'';const cc=k==='ft'||k==='at'?'var(--gr)':k==='mc'?'var(--ko)':k==='pr'?col:'rgba(var(--ln),.45)';return `<button data-cab="${esc(n)}" style="--c:${cc};font-size:13px">${k==='ft'?'✓ ':k==='mc'?'! ':''}${esc(n)}</button>`;}).join('')}</div>`).join('')}
+  ${!c.ap&&u.length>40&&Z.length>4?`<button class="big2" data-a="listaTutte" data-id="${m.id}">Mostra tutte (${Z.length} zone)</button>`:''}<div class="act"><button data-a="listaPdf" data-id="${m.id}">📄 PDF</button></div></div>`;}
+ if(c.tipo==='rit'){const fatto=c.stato==='fatto',no=c.stato==='no';return `<div class="box"><b>✂ Togli a ${esc(nomeP(c.pid))}</b> <span class="mut">${c.righe.length} ${esc(uPlur().toLowerCase())}</span>
+  <div class="mi ag" style="margin-top:6px">${c.righe.map(([n,l])=>`<button style="--c:var(--ko);font-size:12.5px">${esc(n)} <small>${esc(lavNome(l))}</small></button>`).join('')}</div>
+  ${fatto?`<div style="margin-top:6px"><span class="bdg g">✓ tolte · ${esc(nomeP(c.pid).split(' ')[0])} avvisato</span></div>`:no?'<div style="margin-top:6px"><span class="bdg r">annullato</span></div>':`<div class="act"><button class="p" data-a="ritOk" data-id="${m.id}">✂ Togli ${c.righe.length}</button><button data-a="ritNo" data-id="${m.id}">Annulla</button></div>`}</div>`;}
+ if(c.tipo==='ann'){const fatto=c.stato==='fatto',no=c.stato==='no';return `<div class="box" style="${c.imp?'border-color:var(--ko)':''}"><b>${c.imp?'🔴 Annuncio importante':'🔔 Annuncio'}</b> <span class="mut">a ${c.dest.length} ${c.dest.length===1?'persona':'persone'}: ${esc(c.dest.map(x=>nomeP(x).split(' ')[0]).join(', '))}</span>
+  <div style="margin:6px 0;font-size:15px">«${esc(c.testo)}»</div>${fatto?'<span class="bdg g">✓ mandato</span>':no?'<span class="bdg r">annullato</span>':`<div class="act"><button class="p" data-a="annOk" data-id="${m.id}">📣 Manda</button><button data-a="annImp" data-id="${m.id}">${c.imp?'normale':'🔴 importante'}</button><button data-a="annNo" data-id="${m.id}">Annulla</button></div>`}</div>`;}
  if(c.tipo==='rif')return c.ver&&vcmp(VER,c.ver)>=0?`<span class="bdg g">✓ hai già la v${esc(VER)}</span>`:`<div class="act"><button class="p" data-a="riavvia" data-id="${m.id}">🔄 Riavvia adesso</button></div>`;
  if(c.tipo==='scegli')return `<div>${c.opz.map(o=>`<button class="chip" data-a="dici" data-v="${esc(o[1])}">${esc(o[0])}</button>`).join('')}</div>`;
  if(c.tipo==='graf')return `<div class="box"><h4>📊 ${esc(c.titolo)} <small>${esc(c.sub||'')}</small></h4>${barre(c.righe)}</div>`;
@@ -1389,6 +1400,16 @@ flow.addEventListener('click',e=>{
  if(a==='assF'&&m){m.card.fap=!m.card.fap;ridisegna(m);return;}
  if(a==='assQ'&&m){m.card.quante=+v;rifaiAss(m);return;}
  if(a==='assOk'&&m){applicaAss(m);return;}
+ if(a==='listaTutte'&&m){m.card.ap=1;ridisegna(m);return;}
+ if(a==='listaPdf'&&m){FG={u:m.card.u.slice()};if(m.card.lav)FG.lav=m.card.lav;salvaFG();apriSheet('doc');return;}
+ if(a==='ritNo'&&m){m.card.stato='no';ridisegna(m);return;}
+ if(a==='ritOk'&&m){const c=m.card,upd={};for(const [n,l] of c.righe)upd[`ass/${ku(n)}/${l}`]=null;
+  upd[`msg/${c.pid}/${uid('k')}`]={da:CFG.me,t:Date.now(),testo:`✂ Ti ho tolto ${c.righe.length} ${uPlur().toLowerCase()}: ${[...new Set(c.righe.map(x=>x[0]))].join(', ')}`,rit:1,u:c.righe.map(x=>x[0]),lin:'it'};
+  c.stato='fatto';fai(`Tolte a ${nomeP(c.pid)}: ${c.righe.map(x=>x[0]+' '+lavNome(x[1])).join(', ')}`,upd,{k:'ass'});ridisegna(m);return;}
+ if(a==='annNo'&&m){m.card.stato='no';ridisegna(m);return;}
+ if(a==='annImp'&&m){m.card.imp=!m.card.imp;ridisegna(m);return;}
+ if(a==='annOk'&&m){const c=m.card,upd={};for(const p of c.dest)upd[`msg/${p}/${uid('k')}`]={da:CFG.me,t:Date.now(),testo:(c.imp?'🔴 IMPORTANTE: ':'🔔 ')+c.testo,ann:c.imp?2:1,lin:'it'};
+  c.stato='fatto';fai(`Annuncio a ${c.dest.length}: ${c.testo}`,upd,{k:'msg'});ridisegna(m);return;}
  if(a==='riavvia'){toast('Riavvio…');(async()=>{try{const rs=navigator.serviceWorker?await navigator.serviceWorker.getRegistrations():[];await Promise.all(rs.map(r=>r.update().catch(()=>{})));if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)));}}catch(e){}location.reload();})();return;}
  if(a==='mieSel'&&m){const c=m.card,S=mieSel(c),i=S.findIndex(x=>x.u===v),k=agStato(v,c.lav);
   if(i>=0){S.splice(i,1);const sy=flow.scrollTop;ridisegna(m);flow.scrollTop=sy;agVola(m.id,v,false);return;}
@@ -1551,6 +1572,13 @@ const TOOLS=[{functionDeclarations:[
  {name:'lavori',description:'Solo capo: prepara una modifica ai lavori e al loro ordine (scheda da confermare).',parameters:{type:'OBJECT',properties:{azione:{type:'STRING',enum:['aggiungi','elimina','sposta']},nome:{type:'STRING',description:'nome del lavoro'},dopo:{type:'ARRAY',items:{type:'STRING'},description:'id dei lavori che vengono prima'},prima_di:{type:'ARRAY',items:{type:'STRING'},description:'id dei lavori che devono aspettare questo'}},required:['azione','nome']}},
  {name:'mie_unita',description:'Elenca le unità assegnate alla persona che scrive, con lo stato.',parameters:{type:'OBJECT',properties:{}}},
  {name:'info_unita',description:'Informazioni su una unità: dove sta, tipo, stato dei lavori, a chi è assegnata.',parameters:{type:'OBJECT',properties:{unita:{type:'STRING'}},required:['unita']}},
+ {name:'conta',description:'CONTA con i numeri veri dell\'app: quante unità ci sono e a che punto sono, per lavoro (fatte, in attesa, da finire, da fare, pronte, bloccate, assegnate). Per OGNI domanda «quante / a che punto / quanto manca». per = come dividere il conto.',parameters:{type:'OBJECT',properties:{...P_FILTRO,per:{type:'STRING',enum:['lavoro','livello1','livello2','tipo','operaio'],description:'di base: lavoro'}}}},
+ {name:'elenco_unita',description:'Mostra in chat l\'ELENCO delle unità con i filtri, anche senza lavoro. condizione: pronte (si possono fare adesso), bloccate (aspettano un altro lavoro), con_nota, da_finire, da_fare, fatte, assegnate, in_attesa.',parameters:{type:'OBJECT',properties:{...P_FILTRO,condizione:{type:'STRING',enum:['tutte','pronte','bloccate','con_nota','da_finire','da_fare','fatte','assegnate','in_attesa']}}}},
+ {name:'situazione',description:'Cosa è stato fatto in un periodo: chi ha fatto cosa, quante, mancanze con le note, cose da confermare. Per «cosa hanno fatto oggi / ieri / questa settimana».',parameters:{type:'OBJECT',properties:{periodo:{type:'STRING',enum:['oggi','ieri','settimana','sempre']},lavoro:{type:'STRING'},persona:{type:'STRING'}}}},
+ {name:'vicine',description:'Le unità accanto (stesso lato, quella prima e quella dopo) e quelle di fronte (altro lato) di una unità, con lo stato.',parameters:{type:'OBJECT',properties:{unita:{type:'STRING'},lavoro:{type:'STRING'}},required:['unita']}},
+ {name:'persone',description:'Le persone del cantiere: mansioni, cosa hanno ancora da fare, quante ne hanno fatte, ultimo segno di attività e versione dell\'app. Facoltativi: persona, mansione (= lavoro).',parameters:{type:'OBJECT',properties:{persona:{type:'STRING'},mansione:{type:'STRING'}}}},
+ {name:'togli_assegnazione',description:'Solo capo: PROPONE di togliere unità assegnate a una persona (scheda da confermare). Vuoto = tutte quelle non ancora fatte di quella persona.',parameters:{type:'OBJECT',properties:{persona:{type:'STRING'},lavoro:{type:'STRING'},unita:{type:'ARRAY',items:{type:'STRING'}},livello1:{type:'STRING'},livello2:{type:'STRING'}},required:['persona']}},
+ {name:'annuncio',description:'Solo capo: PROPONE un avviso alla squadra (scheda da confermare). a_chi: tutti, il nome di una mansione/lavoro, o nomi separati da virgola. livello: normale o importante.',parameters:{type:'OBJECT',properties:{testo:{type:'STRING'},a_chi:{type:'STRING'},livello:{type:'STRING',enum:['normale','importante']}},required:['testo']}},
  {name:'materiale',description:'Aggiunge materiale da ordinare.',parameters:{type:'OBJECT',properties:{cosa:{type:'STRING'},quantita:{type:'NUMBER'},unita:{type:'STRING'}},required:['cosa','quantita']}},
  {name:'impara',description:'Salva una cosa imparata. tipo=piccola (parole, abitudini) o regola (regola di lavoro: va approvata dal capo).',parameters:{type:'OBJECT',properties:{testo:{type:'STRING'},tipo:{type:'STRING',enum:['piccola','regola']}},required:['testo','tipo']}}]}];
 /* v0.9.1 · PONTI E ZONE INTERE (lezione SIEM «segna_zone»): i valori detti a voce («ponte 8», «DK8», «zona 2») si cercano tra quelli veri del DNA */
@@ -1565,7 +1593,7 @@ function zoneDaAI(a){const d=DNA();const lav=LAV(a.lavoro)?a.lavoro:(trovaLav(St
  return {lav,dove,gia,righe:rows.map(r=>({u:String(r[0]),s:s0,nota:a.nota||''}))};}
 /* v0.11.0 · i filtri dell'AI si controllano sui valori veri del DNA: quelli che non esistono si tolgono e si dice all'AI */
 function filtroAI(a,scarti){scarti=scarti||[];filtroAI.avvisi=[];const f={},d=DNA();
- if(a.lavoro){const l=LAV(a.lavoro)?a.lavoro:trovaLav(String(a.lavoro));if(l)f.lav=l;else if(a.lavoro.length<3)filtroAI.avvisi.push('lavoro «'+a.lavoro+'» ignorato');else scarti.push(`lavoro «${a.lavoro}» non esiste (ci sono: ${d.lavori.map(x=>x.id+'='+x.nome).join(', ')})`);}
+ if(a.lavoro){const l=LAV(a.lavoro)?a.lavoro:trovaLav(String(a.lavoro))||lavDaPezzo(String(a.lavoro));if(l)f.lav=l;else if(a.lavoro.length<3)filtroAI.avvisi.push('lavoro «'+a.lavoro+'» ignorato');else scarti.push(`lavoro «${a.lavoro}» non esiste (ci sono: ${d.lavori.map(x=>x.id+'='+x.nome).join(', ')})`);}
  const lv=(i,k,v,nome)=>{const L=arr(v).map(String).filter(x=>x.trim());if(!L.length)return;const ok=[],no=[];for(const x of L){const y=valLiv(i,x);if(y!=null){ok.push(y);continue;}
    /* v0.11.4: un lavoro messo nel campo sbagliato («stesura» come tipo) va nel lavoro, non blocca */
    const lw=x.length>=3&&(trovaLav(x)||lavDaPezzo(x));if(lw){if(!f.lav)f.lav=lw;continue;}if(k==='tipo'){filtroAI.avvisi.push(`tipo «${x}» ignorato (non esiste)`);continue;}no.push(x);}
@@ -1574,6 +1602,56 @@ function filtroAI(a,scarti){scarti=scarti||[];filtroAI.avvisi=[];const f={},d=DN
  if(a.operaio){const p=trovaPers(a.operaio);if(p)f.op=[p];else scarti.push(`persona «${a.operaio}» non trovata`);}if(a.stato){if(STATI[a.stato])f.st=[a.stato];else scarti.push(`stato «${a.stato}» non valido`);}return f;}
 const scartiTxt=s=>(s.length?' Filtri sbagliati: '+s.join('; ')+'.':'')+((filtroAI.avvisi||[]).length?' Nota: '+filtroAI.avvisi.join('; ')+'.':'');
 let ULTSC='';/* stessa domanda due volte di fila: non ripeterla, mostra la scheda con quello che è giusto */
+/* ===== v0.12.0 · LE ABILITÀ DEL CAPITANO DI SIEM: conta, elenco, situazione, vicine, persone, togli, annuncio ===== */
+const gg2=t=>t?new Date(t).toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit'})+' '+new Date(t).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}):'';
+function contoLav(rows,l){const o={tot:rows.length,fatta:0,attesa:0,manca:0,dafare:0,pronte:0,bloccate:0,ass:0};
+ for(const r of rows){const n=String(r[0]),k=statoU(n,l);if(k==='fatta')o.fatta++;else if(k==='attesa')o.attesa++;else if(k==='manca')o.manca++;else{o.dafare++;if(k==='ass')o.ass++;if(pronto(n,l))o.pronte++;else o.bloccate++;}}return o;}
+const contoTxt=(o,nome)=>`${nome}: ${o.fatta}/${o.tot} fatte (${o.tot?Math.round(o.fatta/o.tot*100):0}%)${o.attesa?', '+o.attesa+' in attesa':''}${o.manca?', '+o.manca+' da finire':''}, ${o.dafare} da fare${o.dafare?` (${o.pronte} pronte, ${o.bloccate} bloccate${o.ass?', '+o.ass+' assegnate':''})`:''}`;
+function filtroOk(a,testo){const sc=[],f=filtroAI(a,sc);if(sc.length)return {err:'Filtri sbagliati: '+sc.join('; ')+'. Chiedi quale intendeva.'};return {f};}
+function strConta(a,testo){const x=filtroOk(Object.assign({},a,{stato:undefined}),testo);if(x.err)return x.err;const f=x.f,rows=righeF(f),d=DNA(),dove=riassF(f)||'tutto il cantiere';
+ if(!rows.length)return `0 ${uPlur().toLowerCase()} con questi filtri (${dove}).`;
+ const per=a.per||'lavoro',L=f.lav?[LAV(f.lav)]:d.lavori;let t=`${dove}: ${rows.length} ${uPlur().toLowerCase()}.`;
+ if(per==='lavoro')t+=' '+L.map(l=>contoTxt(contoLav(rows,l.id),l.nome)).join('; ')+'.';
+ else{const k=per==='livello1'?1:per==='livello2'?2:per==='tipo'?3:null,G=new Map();
+  for(const r of rows){const g=per==='operaio'?(f.lav?(nomeP(ass(String(r[0]),f.lav))||'di nessuno'):'—'):String(r[k]);if(!G.has(g))G.set(g,[]);G.get(g).push(r);}
+  t+=' '+[...G.entries()].sort((a,b)=>natur(a[0],b[0])).map(([g,rr])=>{const c=per==='livello1'?d.livelli[0]:per==='livello2'?d.livelli[1]:null,et=c?((c.breve||c.nome)+' '+g):g;return f.lav?contoTxt(contoLav(rr,f.lav),et):`${et}: ${rr.length}`;}).join('; ')+'.';}
+ return t;}
+const CONDST={pronte:n=>l=>statoU(n,l)!=='fatta'&&statoU(n,l)!=='attesa'&&pronto(n,l),bloccate:n=>l=>!['fatta','attesa'].includes(statoU(n,l))&&!pronto(n,l),con_nota:n=>l=>!!String((st(n,l)||{}).nota||'').trim(),da_finire:n=>l=>statoU(n,l)==='manca',da_fare:n=>l=>['libera','ass'].includes(statoU(n,l)),fatte:n=>l=>statoU(n,l)==='fatta',assegnate:n=>l=>!!ass(n,l)&&statoU(n,l)!=='fatta',in_attesa:n=>l=>statoU(n,l)==='attesa'};
+function strElenco(a,testo){const x=filtroOk(Object.assign({},a,{stato:undefined}),testo);if(x.err)return x.err;const f=x.f,cn=a.condizione&&CONDST[a.condizione]?a.condizione:'tutte',L=f.lav||null,d=DNA();
+ if(cn!=='tutte'&&cn!=='con_nota'&&!L&&['pronte','bloccate'].includes(cn))return 'Per «'+cn+'» serve il lavoro: chiedi quale.';
+ const rows=righeF(f).filter(r=>{const n=String(r[0]);if(cn==='tutte')return true;const c=CONDST[cn](n);return L?c(L):d.lavori.some(l=>c(l.id));}).sort((p,q)=>natur(p[0],q[0]));
+ const tit=[L?lavNome(L):'',cn!=='tutte'?cn.replace('_',' '):'',riassF(f,1)].filter(Boolean).join(' · ')||'tutte';
+ cap('',{tipo:'lista',tit,lav:L,u:rows.map(r=>String(r[0])),cn});
+ if(!rows.length)return `0 ${uPlur().toLowerCase()} (${tit}).`;
+ return `Elenco mostrato in chat: ${rows.length} ${uPlur().toLowerCase()} (${tit}). Prime: ${rows.slice(0,25).map(r=>r[0]).join(', ')}${rows.length>25?' …':''}. Non leggerle tutte: di' quante sono e dove.`;}
+function strSituazione(a){const d=DNA(),per=a.periodo||'oggi',g0=new Date();g0.setHours(0,0,0,0);let da=+g0,a2=Date.now()+1;if(per==='ieri'){a2=da;da-=864e5;}else if(per==='settimana')da-=6*864e5;else if(per==='sempre')da=0;
+ const L=a.lavoro?(LAV(a.lavoro)?a.lavoro:trovaLav(String(a.lavoro))||lavDaPezzo(String(a.lavoro))):null,P=a.persona?trovaPers(a.persona):null,chi={},man=[],att=[];
+ for(const [k,v] of Object.entries(DB.st||{}))for(const [l,s] of Object.entries(v||{})){if(!s||!s.t||s.t<da||s.t>=a2)continue;if(L&&l!==L)continue;if(P&&s.chi!==P)continue;const n=unku(k);
+  if(s.s==='manca')man.push(`${n} ${lavNome(l)}: «${s.nota||'mancanza'}»${s.chi?' ('+nomeP(s.chi).split(' ')[0]+')':''}`);else{const c=s.chi||'?';(chi[c]=chi[c]||{})[l]=((chi[c]||{})[l]||[]).concat(n);if(!s.conf)att.push(n);}}
+ const righe=Object.entries(chi).map(([c,ls])=>`${c==='?'?'qualcuno':nomeP(c).split(' ')[0]}: `+Object.entries(ls).map(([l,u])=>`${lavNome(l)} ${u.length} (${u.sort(natur).slice(0,12).join(', ')}${u.length>12?' …':''})`).join(', '));
+ if(!righe.length&&!man.length)return `Nel periodo «${per}» non risulta niente di segnato${L?' per '+lavNome(L):''}${P?' da '+nomeP(P):''}.`;
+ return `Periodo «${per}»${L?' · '+lavNome(L):''}${P?' · '+nomeP(P):''}. Fatte: ${righe.join('; ')||'nessuna'}.${att.length?` Da confermare dal capo: ${att.length}.`:''}${man.length?` Mancanze: ${man.slice(0,15).join('; ')}${man.length>15?' …':''}.`:''}`;}
+function strVicine(a){const d=DNA(),r=U(a.unita);if(!r)return 'Non esiste: '+a.unita;const n=String(r[0]),L=a.lavoro?(LAV(a.lavoro)?a.lavoro:trovaLav(String(a.lavoro))):null;
+ const lato=x=>d.lati&&x[4]!=null&&x[4]!==''?x[4]:(+String(x[0]).replace(/\D+/g,'').slice(-1)%2?'d':'p');const stesso=d.elenco.filter(x=>x[1]===r[1]&&x[2]===r[2]).sort((p,q)=>natur(p[0],q[0]));
+ const mio=stesso.filter(x=>lato(x)===lato(r)),i=mio.findIndex(x=>String(x[0])===n),fr=stesso.filter(x=>lato(x)!==lato(r));
+ const vic=fr.map(x=>[x,Math.abs((+String(x[0]).replace(/\D+/g,''))-(+n.replace(/\D+/g,'')))]).sort((p,q)=>p[1]-q[1]).slice(0,2).map(x=>x[0]);
+ const desc=x=>x?`${x[0]}${L?' ('+STATI[statoU(String(x[0]),L)][0]+')':''}`:'nessuna';
+ return `${n} (${uDove(r)}). Stesso lato: prima ${desc(mio[i-1])}, dopo ${desc(mio[i+1])}. Di fronte: ${vic.map(desc).join(', ')||'nessuna'}.`;}
+function strPersone(a){const d=DNA(),P=a.persona?trovaPers(a.persona):null,M=a.mansione?(LAV(a.mansione)?a.mansione:trovaLav(String(a.mansione))||lavDaPezzo(String(a.mansione))):null;
+ if(a.mansione&&!M)return 'Mansione non trovata: '+a.mansione+'. Ci sono: '+d.lavori.map(l=>l.nome).join(', ');
+ if(a.persona&&!P)return 'Persona non trovata: '+a.persona+'. Ci sono: '+Object.values(PERS()).map(p=>p.nome).join(', ');
+ const ult={};for(const v of Object.values(DB.st||{}))for(const s of Object.values(v||{}))if(s&&s.chi&&s.t)ult[s.chi]=Math.max(ult[s.chi]||0,s.t);
+ const lista=Object.entries(PERS()).filter(([id,p])=>(!P||id===P)&&(!M||(p.mansioni||[]).includes(M)));if(!lista.length)return M?'Nessuno ha la mansione '+lavNome(M)+'.':'Nessuno.';
+ return lista.map(([id,p])=>{const mm=(p.mansioni||[]).filter(LAV),res=mm.map(l=>{const mie=d.elenco.filter(r=>ass(String(r[0]),l)===id),f=mie.filter(r=>statoU(String(r[0]),l)==='fatta').length,fat=d.elenco.filter(r=>(st(String(r[0]),l)||{}).chi===id&&fatta(String(r[0]),l)).length;return `${lavNome(l)}: ${mie.length-f} da fare su ${mie.length} assegnate, ${fat} fatte in tutto`;});
+  return `${p.nome} (${p.ruolo==='capo'?'capo':'operaio'}; ${mm.length?res.join('; '):'nessuna mansione'}; ultimo segno: ${ult[id]?gg2(ult[id]):'mai'}; app ${p.ver?'v'+p.ver:'mai aperta'})`;}).join(' · ');}
+function strTogli(a,testo){if(!isCapo())return 'Rifiutato: solo il capo.';const pid=trovaPers(a.persona||'');if(!pid)return 'Persona non trovata: '+a.persona;const d=DNA();
+ const L=a.lavoro?(LAV(a.lavoro)?a.lavoro:trovaLav(String(a.lavoro))||lavDaPezzo(String(a.lavoro))):null,x=filtroOk({livello1:a.livello1,livello2:a.livello2},testo);if(x.err)return x.err;
+ const voglio=(a.unita||[]).map(String).filter(U),righe=[];for(const r of righeF(x.f)){const n=String(r[0]);if(voglio.length&&!voglio.includes(n))continue;for(const l of d.lavori)if((!L||l.id===L)&&ass(n,l.id)===pid&&statoU(n,l.id)!=='fatta')righe.push([n,l.id]);}
+ if(!righe.length)return `${nomeP(pid)} non ha ${uPlur().toLowerCase()} assegnate non fatte con questi filtri.`;
+ cap('',{tipo:'rit',pid,righe});return `Scheda mostrata: togliere ${righe.length} a ${nomeP(pid)}. Il capo conferma con il tasto.`;}
+function strAnnuncio(a){if(!isCapo())return 'Rifiutato: solo il capo.';const t=String(a.testo||'').trim();if(!t)return 'Manca il testo.';const q=norm(a.a_chi||'tutti'),P=Object.entries(PERS()).filter(([id])=>id!==CFG.me);let dest;
+ if(!q||/^tutt/.test(q))dest=P.map(x=>x[0]);else{const M=trovaLav(q)||lavDaPezzo(q);if(M)dest=P.filter(([,p])=>(p.mansioni||[]).includes(M)).map(x=>x[0]);else dest=q.split(/\s*(?:,|\be\b)\s*/).map(trovaPers).filter(Boolean);}
+ if(!dest.length)return 'Non trovo a chi mandarlo: '+(a.a_chi||'');cap('',{tipo:'ann',testo:t,dest,imp:a.livello==='importante'});return `Scheda annuncio mostrata (${dest.length} persone). Il capo conferma con il tasto.`;}
 function strumento(n,a,testo){const d=DNA();regS(n);
  try{if(n==='crea_cantiere')return isCapo()?crDaAI(a||{}):'Solo il capo può creare un cantiere.';if(!d)return 'Non c\'è ancora un progetto: si può solo crearne uno.';
   if(n==='rapportino'){const righe=(a.righe||[]).filter(r=>U(r.unita)).map(r=>({u:String(r.unita),s:r.stato==='manca'?'manca':'fatta',nota:r.nota||''}));const sbagliate=(a.righe||[]).filter(r=>!U(r.unita)).map(r=>r.unita);
@@ -1588,7 +1666,9 @@ function strumento(n,a,testo){const d=DNA();regS(n);
   if(n==='documento'){const sc=[],f=filtroAI(a,sc),q=righeF(f).length;if(sc.length)return 'Non mostrato.'+scartiTxt(sc)+' Chiedi quale intendeva.';if(!q)return 'Non mostrato: 0 unità con questi filtri ('+riassF(f)+').'+scartiTxt(sc);cap('',{tipo:'doc',f});return 'Anteprima mostrata: '+q+' unità. La persona sceglie stile e a chi mandarla.'+scartiTxt(sc);}
   if(n==='lavori'){if(!isCapo())return 'Rifiutato: solo il capo.';const x=lavDaAI(a);if(x.err)return 'Non fatto: '+x.err;esegui(x,testo);return 'Scheda «cosa cambia» mostrata: la persona conferma con Applica.';}
   if(n==='mie_unita'){const c=mie();cap('',c);return c.sub;}
-  if(n==='info_unita'){const r=U(a.unita);if(!r)return 'Non esiste: '+a.unita;return `${r[0]}: ${uDove(r)}, tipo ${r[3]||'?'}${r[4]?', lato '+((d.lati||{})[r[4]]||r[4]):''}. Lavori: ${d.lavori.map(l=>{const s=st(r[0],l.id);const z=ass(r[0],l.id);return l.nome+'='+(s?s.s+(s.conf?'':' (da confermare)'):'da fare')+(z?' ['+nomeP(z)+']':'');}).join('; ')}`;}
+  if(n==='conta')return strConta(a||{},testo);if(n==='elenco_unita')return strElenco(a||{},testo);if(n==='situazione')return strSituazione(a||{});if(n==='vicine')return strVicine(a||{});if(n==='persone')return strPersone(a||{});
+  if(n==='togli_assegnazione')return strTogli(a||{},testo);if(n==='annuncio')return strAnnuncio(a||{});
+  if(n==='info_unita'){const r=U(a.unita);if(!r)return 'Non esiste: '+a.unita;const nn=String(r[0]);return `${r[0]}: ${uDove(r)}, tipo ${r[3]||'?'}${r[4]?', lato '+((d.lati||{})[r[4]]||r[4]):''}. Lavori: ${d.lavori.map(l=>{const s=st(nn,l.id),z=ass(nn,l.id),k=statoU(nn,l.id);return l.nome+' = '+STATI[k][0]+(s&&s.nota?' «'+s.nota+'»':'')+(s&&s.chi?' da '+nomeP(s.chi).split(' ')[0]+' '+gg2(s.t):'')+(z&&k!=='fatta'?' [assegnata a '+nomeP(z).split(' ')[0]+']':'')+(!['fatta','attesa'].includes(k)&&!pronto(nn,l.id)?' (aspetta '+(l.dopo||[]).filter(x=>!fatta(nn,x)).map(lavNome).join(' + ')+')':'');}).join('; ')}`;}
   if(n==='materiale'){if(VS&&VS.inFrase){VS.pend={testo:`servono ${a.quantita} ${a.cosa}${a.unita?' per '+a.unita:''}`,dire:`Materiale da ordinare: ${a.quantita} ${a.cosa}.`};return 'Preparato: la persona conferma a voce.';}esegui({f:'mat',cosa:a.cosa,qta:a.quantita,u:a.unita||''});return 'Aggiunto.';}
   if(n==='impara'){if(VS&&VS.inFrase){VS.pend={testo:(a.tipo==='regola'?'regola: ':'ricorda: ')+a.testo,dire:`Devo ricordare: ${a.testo}.`};return 'Preparato: la persona conferma a voce.';}impara(a.testo,a.tipo);return 'Fatto.';}
  }catch(e){return 'Errore: '+e.message;}return 'Strumento sconosciuto';}
@@ -1597,7 +1677,7 @@ function strumento(n,a,testo){const d=DNA();regS(n);
 function dopoCambio(){IDXv=null;stato();if(!CFG||!CFG.me)return;if(VISTI==null)VISTI={};const nuovi=[];
  if(!CFG.pk&&DB.agg&&DB.agg.pk){CFG.pk=DB.agg.pk;salvaCFG();}   /* prima volta: si fida della chiave che trova, poi non la cambia più */
  const giaVisto=k=>{if(VISTI[k])return true;VISTI[k]=1;return false;};const vecchio=t=>PRIMO&&Date.now()-(t||0)>3*864e5;
- for(const [k,m] of Object.entries((DB.msg||{})[CFG.me]||{})){if(!giaVisto('m'+k)&&!vecchio(m.t))nuovi.push({t:m.t,f:()=>m.rif?cap(`🔄 <b>${esc(nomeP(m.da).split(' ')[0])}</b> ti chiede di aggiornare l'app alla <b>v${esc(m.ver||'')}</b>.`,{tipo:'rif',ver:m.ver||''}):m.ass&&m.u&&m.lav&&DNA()?mieArriva(m):push({k:'col',da:m.da,testo:m.testo,t:m.t,doc:m.doc||null,lin:m.lin||null})});}
+ for(const [k,m] of Object.entries((DB.msg||{})[CFG.me]||{})){if(!giaVisto('m'+k)&&!vecchio(m.t))nuovi.push({t:m.t,f:()=>m.rit&&m.u?(()=>{const via=new Set(m.u.map(String));for(const q of CH)if(q.card&&q.card.tipo==='mie'){q.card.unita=(q.card.unita||[]).filter(x=>!via.has(String(x)));q.card.sel=(q.card.sel||[]).filter(x=>!via.has(String(x.u||x)));}push({k:'col',da:m.da,testo:m.testo,t:m.t,lin:m.lin||null});})():m.rif?cap(`🔄 <b>${esc(nomeP(m.da).split(' ')[0])}</b> ti chiede di aggiornare l'app alla <b>v${esc(m.ver||'')}</b>.`,{tipo:'rif',ver:m.ver||''}):m.ass&&m.u&&m.lav&&DNA()?mieArriva(m):push({k:'col',da:m.da,testo:m.testo,t:m.t,doc:m.doc||null,lin:m.lin||null})});}
  if(!PRIMO)for(const m of CH.filter(m=>m.card&&m.card.tipo==='mie').slice(-4)){const g=JSON.stringify(agConta(m.card.unita||[],m.card.lav));if(m._g!==g){const sy=flow.scrollTop;if(m._g)ridisegna(m);m._g=g;flow.scrollTop=sy;}}
  if(isCapo())for(const [k,r] of rapTutti()){if(r.stato==='attesa'&&r.chi!==CFG.me&&!giaVisto('r'+k))nuovi.push({t:r.t,f:()=>cap(`Rapportino da <b>${esc(nomeP(r.chi))}</b>:`,{tipo:'rap',rid:k,ruolo:'capo'})});}
  for(const [k,r] of rapTutti()){if(r.chi===CFG.me&&r.stato!=='attesa'&&r.okDa!==CFG.me&&!giaVisto('e'+k+r.stato)&&!PRIMO)nuovi.push({t:Date.now(),f:()=>{for(const m of CH)if(m.card&&m.card.rid===k)ridisegna(m);cap(r.stato==='ok'?`✓ ${esc(nomeP(r.okDa))} ha confermato il tuo rapportino.`:`↩ ${esc(nomeP(r.okDa))} ha rimandato indietro il tuo rapportino: ricontrolla.`);}});}
@@ -1674,6 +1754,7 @@ function campi(){const ix=indice();if(!ix)return [];if(ix.campi)return ix.campi;
 const arr=v=>v==null||v===''?[]:Array.isArray(v)?v:[v];
 function inFiltro(r,f,lav){if(!f)return true;
  for(const c of campi()){const a=arr(f[c.k]);if(a.length&&!a.some(v=>String(v)===String(r[c.i])))return false;}
+ if(arr(f.u).length&&!arr(f.u).map(String).includes(String(r[0])))return false;
  const l=lav!==undefined?lav:(f.lav||null),n=String(r[0]);
  const o=arr(f.op);if(o.length){const chi=[...new Set((l?[ass(n,l),(st(n,l)||{}).chi]:[...Object.values((DB.ass||{})[ku(n)]||{}),...DNA().lavori.map(x=>(st(n,x.id)||{}).chi)]).filter(Boolean))];/* v0.11.3: conta anche chi l'ha fatta senza assegnazione */if(!o.some(p=>p==='nessuno'?!chi.length:chi.includes(p)))return false;}
  const s=arr(f.st);if(s.length){const k=statoU(n,l);if(!(s.includes(k)||(k==='ass'&&s.includes('libera'))))return false;}/* v0.11.4: «da fare» = non ancora fatta, anche se assegnata */
@@ -2797,7 +2878,7 @@ function lvConferma(){const B=[...document.querySelectorAll('#flow [data-a="rapM
  const b=B.pop();if(!b)return 'Non c\'è nessuna scheda da confermare.';const t=b.textContent.trim();b.click();return 'Confermato («'+t+'»).';}
 const LV_CONF={name:'conferma',description:'Conferma l\'ultima scheda in chat (rapportino, assegnazione, materiale, lavori…) come se la persona toccasse ✓. SOLO dopo un SÌ chiaro («sì», «ok», «manda», «conferma»).',parameters:{type:'OBJECT',properties:{}}};
 function lvSys(){let ult='';try{ult=CH.filter(m=>(m.k==='me'||m.k==='cap')&&m.testo).slice(-6).map(m=>(m.k==='me'?'Persona: ':'Tu: ')+String(m.testo).replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').slice(0,200)).join('\n');}catch(e){}
- return costituzione('')+`\n\nSEI IN CHIAMATA A VOCE. Frasi brevi e chiare, una cosa alla volta, niente elenchi lunghi: le liste e i grafici li mostra la chat con gli strumenti.
+ return costituzione('')+`\n\nSEI IN CHIAMATA A VOCE. Non chiudere MAI con «ti serve altro?» o domande simili: chi parla ti dice lui se vuole altro. Frasi brevi e chiare, una cosa alla volta, niente elenchi lunghi: le liste e i grafici li mostra la chat con gli strumenti.
 - Le azioni che cambiano dati preparano una scheda in chat: chiedi «confermo?» e usa conferma SOLO con un sì chiaro; se non è chiaro chiedi di ripetere o di toccare ✓.
 - Se la persona ti parla sopra, fermati e ascolta.`+(ult?`\n\nULTIMI MESSAGGI IN CHAT (continua da qui, non ripetere):\n${ult}`:'');}
 function lvConnetti(L,s,mi){return new Promise(res=>{let ok=false,fatto=false;const fine=v=>{if(!fatto){fatto=true;res(v);}};const mod=LV_MOD[mi];L.mod=mod;L.pronto=false;
@@ -2872,7 +2953,7 @@ const REGOLE="{\n \"rules\": {\n  \".read\": false,\n  \".write\": false,\n  \"p
 <script id="cant-boot">
 /* GUSCIO: sceglie quale versione far partire (quella del file, o una più nuova firmata e già controllata).
    Dopo 2 avvii falliti torna da solo alla versione del file. Questo pezzo NON si aggiorna a distanza: tienilo piccolo. */
-(function(){var W=window,D=document,L=localStorage;W.__CANT_BASE='0.11.4';
+(function(){var W=window,D=document,L=localStorage;W.__CANT_BASE='0.12.0';
  var html='<!DOCTYPE html>\n'+D.documentElement.outerHTML,code=D.getElementById('cant-js').textContent,a=null,h=null;
  try{a=JSON.parse(L.getItem('cant-agg')||'null');h=L.getItem('cant-agg-html');}catch(e){}
  var nv=function(v){return String(v||'').split('.').map(function(x){return parseInt(x,10)||0;});},piu=function(x,y){x=nv(x);y=nv(y);for(var i=0;i<4;i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0);}return false;};
