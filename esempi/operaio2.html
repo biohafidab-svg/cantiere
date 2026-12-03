@@ -24,8 +24,8 @@ details.z>summary::-webkit-details-marker{display:none}details.z>summary::before
 .c{position:relative;min-height:40px;border:1px solid rgba(var(--ln),.16);border-radius:8px;display:flex;align-items:center;justify-content:space-between;padding:0 8px;gap:4px;user-select:none;transition:transform .1s}
 .c b{font-size:13.5px;font-weight:600;letter-spacing:.02em}.c small{font-size:10.5px;color:var(--m);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60%}
 .c:active{transform:scale(.96)}
-.c.as{border:1.5px solid rgba(var(--wl),.85);color:#fff}.c.as small{color:#c9ced6}
-.c.nx{animation:pul 1.8s ease-in-out infinite}@keyframes pul{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,0);border-color:rgba(255,255,255,.55)}50%{box-shadow:0 0 12px 2px rgba(255,255,255,.55);border-color:#fff}}
+.c.as{border:1.5px solid rgba(var(--mcl,255,255,255),.85);color:#fff;background:rgba(var(--mcl,255,255,255),.07)}.c.as small{color:#c9ced6}
+.c.nx{animation:pul 1.8s ease-in-out infinite}@keyframes pul{0%,100%{box-shadow:0 0 0 0 rgba(var(--mcl,255,255,255),0);border-color:rgba(var(--mcl,255,255,255),.55)}50%{box-shadow:0 0 12px 2px rgba(var(--mcl,255,255,255),.6);border-color:rgb(var(--mcl,255,255,255))}}
 .c.ok{border-color:#2a2d33}.c.ok b{color:#cfd3d9}.c.ok small{color:#cfd3d9;font-size:15px}.c.ok::after,.c.mc::after{content:'';position:absolute;top:5px;right:5px;width:5px;height:5px;border-radius:50%;background:var(--ok);box-shadow:0 0 5px var(--ok)}
 .c.mc{border:1px dashed #9aa0a8}.c.mc small{color:#fff;font-weight:600}.c.mc::after{background:var(--ko);box-shadow:0 0 5px var(--ko)}
 .c.al{background:#121317;border-color:#202228;color:#5f646d}.c.al small{color:#8a8f99}
@@ -33,8 +33,8 @@ details.z>summary::-webkit-details-marker{display:none}details.z>summary::before
 .c.nuova{animation:fl .35s 3}@keyframes fl{50%{background:#fff;color:#000}}
 .c:not(.as):not(.ok):not(.mc):not(.al){border-color:#2a2d33;color:#aab0b8}
 /* simboli delle mansioni: tratto bianco sottile che respira */
-.sim{width:30px;height:30px;flex:none;stroke:#fff;fill:none;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;animation:res 3.2s ease-in-out infinite}.sim.p{width:22px;height:22px;animation:none;opacity:.85}
-@keyframes res{0%,100%{filter:drop-shadow(0 0 1px rgba(255,255,255,.35));opacity:.75}50%{filter:drop-shadow(0 0 5px rgba(255,255,255,.95));opacity:1}}
+.sim{width:30px;height:30px;flex:none;stroke:rgb(var(--mcl,255,255,255));fill:none;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;animation:res 3.2s ease-in-out infinite}.sim.p{width:22px;height:22px;animation:none;opacity:.85}
+@keyframes res{0%,100%{filter:drop-shadow(0 0 1px rgba(var(--mcl,255,255,255),.35));opacity:.75}50%{filter:drop-shadow(0 0 5px rgba(var(--mcl,255,255,255),.95));opacity:1}}
 .sims{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}.sims button{width:44px;height:44px;border:1px solid #2a2d33;border-radius:9px;display:flex;align-items:center;justify-content:center}.sims button.on{border-color:#fff}
 /* fondo */
 .fo{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:430px;background:linear-gradient(transparent,var(--bg) 30%);padding:14px 10px 10px;display:flex;align-items:center;gap:6px}
@@ -57,7 +57,7 @@ body.flash::after{content:'';position:fixed;inset:0;background:rgba(255,255,255,
 .msg{background:var(--p);border-radius:12px;padding:8px 10px;margin:6px 0;max-width:88%}
 .card{display:flex;align-items:center;gap:8px;border:1px solid #2a2d33;border-radius:10px;padding:6px 8px;margin-top:4px}
 .card .n{font-size:20px;font-weight:700;color:#fff;min-width:28px;text-align:center}.card .t{flex:1;font-size:12px;color:var(--m)}.card .t b{color:var(--tx);font-size:12.5px}.card .bt{min-height:36px}
-.bar{height:3px;background:#1d2027;border-radius:2px;margin-top:4px;overflow:hidden}.bar i{display:block;height:100%;background:#fff;box-shadow:0 0 4px #fff}
+.bar{height:3px;background:#1d2027;border-radius:2px;margin-top:4px;overflow:hidden}.bar i{display:block;height:100%;background:rgb(var(--mcl,255,255,255));box-shadow:0 0 4px rgb(var(--mcl,255,255,255))}
 .cmp{font-size:10.5px;color:var(--m);letter-spacing:.12em;text-transform:uppercase;margin:12px 0 2px}
 /* capo: mansioni */
 .it{display:flex;align-items:center;gap:6px;min-height:40px;border-bottom:1px solid rgba(var(--ln),.07)}.it span{flex:1}.it input{flex:1;background:none;border:0;border-bottom:1px solid rgba(var(--ln),.3);color:var(--tx);font:inherit;padding:4px 0}
@@ -85,15 +85,16 @@ body.spie .ban{border-color:rgba(var(--sb),.7)}
 .leg{display:flex;gap:10px;flex-wrap:wrap;font-size:11px;color:var(--m);margin:6px 0 2px}.leg span{display:flex;align-items:center;gap:4px}.leg i{width:6px;height:6px;border-radius:50%;display:inline-block;background:#fff}
 body.spie .leg .v{background:rgb(var(--sv))}body.spie .leg .a{background:rgb(var(--sa))}body.spie .leg .r{background:rgb(var(--sr))}body.spie .leg .b{background:rgb(var(--sb))}
 /* mansione: scritta con più bagliore, respira */
-.wh b{font-size:13px;color:#fff;animation:man 3.2s ease-in-out infinite}@keyframes man{0%,100%{text-shadow:0 0 4px rgba(255,255,255,.55),0 0 10px rgba(255,255,255,.25)}50%{text-shadow:0 0 6px #fff,0 0 16px rgba(255,255,255,.8),0 0 28px rgba(255,255,255,.35)}}
+.wh b{font-size:13px;color:rgb(var(--mcl,255,255,255));animation:man 3.2s ease-in-out infinite}@keyframes man{0%,100%{text-shadow:0 0 4px rgba(var(--mcl,255,255,255),.55),0 0 10px rgba(var(--mcl,255,255,255),.25)}50%{text-shadow:0 0 6px rgb(var(--mcl,255,255,255)),0 0 16px rgba(var(--mcl,255,255,255),.8),0 0 28px rgba(var(--mcl,255,255,255),.35)}}
 .tw{display:flex;align-items:center;gap:6px;margin:0 0 6px}.sp{margin-left:auto;font-size:10.5px;letter-spacing:.1em;color:var(--m);border:1px solid #2a2d33;border-radius:999px;padding:3px 9px}.sp.on{color:#fff;border-color:#fff}
 /* amministratore */
 .sb{display:flex;gap:5px;align-items:center;font-size:11px;color:var(--m);margin-bottom:8px}.sb i{width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 5px #fff;display:inline-block;margin-right:4px}.sb span{border:1px solid #23262c;border-radius:999px;padding:3px 8px}
 .bx{border:1px solid #23262c;border-radius:12px;padding:9px;margin:8px 0;background:#0b0c0f}
-.chips{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0}.chips button{min-height:34px;padding:0 10px;border:1px solid #2a2d33;border-radius:999px;font-size:12px;color:var(--m)}.chips button.on{color:#fff;border-color:#fff;box-shadow:0 0 8px rgba(255,255,255,.3)}
+.chips{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0}.chips button{min-height:34px;padding:0 10px;border:1px solid #2a2d33;border-radius:999px;font-size:12px;color:var(--m)}.chips button.on{color:#fff;border-color:#fff;box-shadow:0 0 8px rgba(255,255,255,.3)}#mans button.on{color:rgb(var(--mcl));border-color:rgb(var(--mcl));box-shadow:0 0 8px rgba(var(--mcl),.4)}
+.cols{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.cols button{width:34px;height:34px;border-radius:50%;border:1px solid #2a2d33;display:flex;align-items:center;justify-content:center}.cols button i{width:16px;height:16px;border-radius:50%;display:block;background:rgb(var(--c));box-shadow:0 0 6px rgba(var(--c),.7)}.cols button.on{border-color:#fff}
 .nv{display:flex;gap:4px;margin:6px 0}.nv button{flex:1;min-height:38px;border:1px solid #2a2d33;border-radius:9px;font-size:12px;color:var(--m)}.nv button.on{color:#fff;border-color:#fff}
-.zb{display:grid;grid-template-columns:62px 1fr 34px;align-items:center;gap:6px;min-height:34px;font-size:12px}.zb .tr{height:6px;background:#1a1c21;border-radius:3px;overflow:hidden}.zb .tr i{display:block;height:100%;background:#fff;box-shadow:0 0 6px #fff}.zb b{text-align:right}.zb.on{color:#fff}.zb:not(.on){color:var(--m)}
-.av{display:grid;grid-template-columns:24px 1fr 1fr 40px;align-items:center;gap:6px;min-height:32px;font-size:12px}.av .tr{height:5px;background:#1a1c21;border-radius:3px;overflow:hidden}.av .tr i{display:block;height:100%;background:#fff}
+.zb{display:grid;grid-template-columns:62px 1fr 34px;align-items:center;gap:6px;min-height:34px;font-size:12px}.zb .tr{height:6px;background:#1a1c21;border-radius:3px;overflow:hidden}.zb .tr i{display:block;height:100%;background:rgb(var(--mcl,255,255,255));box-shadow:0 0 6px rgba(var(--mcl,255,255,255),.7)}.zb b{text-align:right}.zb.on{color:#fff}.zb:not(.on){color:var(--m)}
+.av{display:grid;grid-template-columns:24px 1fr 1fr 40px;align-items:center;gap:6px;min-height:32px;font-size:12px}.av .tr{height:5px;background:#1a1c21;border-radius:3px;overflow:hidden}.av .tr i{display:block;height:100%;background:rgba(var(--mcl,255,255,255),.85)}
 .rp{display:flex;align-items:center;gap:8px;font-size:12.5px}.rp .t{flex:1;color:var(--m)}.rp .t b{color:#fff}
 </style></head><body>
 <div class="ban" id="ban"><b>Nuove cabine dal capo</b> · 2 cabine Frutti e faretti, DK 7 MVZ 2</div>
@@ -142,7 +143,7 @@ body.spie .leg .v{background:rgb(var(--sv))}body.spie .leg .a{background:rgb(var
  <details class="z"><summary><svg class="sim p"><use href="#s-lod"/></svg>Stesura cavi<b>2</b></summary></details>
  <details class="z"><summary><svg class="sim p"><use href="#s-cab"/></svg>Cablaggio<b>3</b></summary></details>
  <details class="z" open><summary><svg class="sim p"><use href="#s-fru"/></svg>Frutti e faretti<b id="nCm"></b></summary>
-  <details class="z" style="margin-left:10px"><summary>Simbolo<span class="q" data-q="h4">?</span></summary><div class="hp" id="h4">Il simbolo della mansione: lo vede l'operaio in alto, nella chat e nello storico.</div><div class="sims" id="sims"></div></details>
+  <details class="z" style="margin-left:10px"><summary>Simbolo e colore<span class="q" data-q="h4">?</span></summary><div class="hp" id="h4">Simbolo e colore tenue della mansione: li vede l'operaio in alto, sulle sue cabine, nella chat e nello storico.</div><div class="sims" id="sims"></div><div class="cols" id="cols"></div></details>
   <details class="z" open style="margin-left:10px"><summary>Cosa manca spesso<span class="q" data-q="h3">?</span><b id="nCm2"></b></summary>
    <div class="hp" id="h3">Sono i tasti che l'operaio vede quando tiene premuta una cabina di questo lavoro. Tocca un nome per cambiarlo.</div>
    <div id="cmL"></div>
@@ -177,6 +178,10 @@ body.spie .leg .v{background:rgb(var(--sv))}body.spie .leg .a{background:rgb(var
 <symbol id="s-con" viewBox="0 0 32 32"><circle cx="10" cy="16" r="5"/><path d="M15 16h13M24 16v4M28 16v3"/></symbol>
 </defs></svg>
 <script>
+/* un colore tenue per ogni mansione (lo sceglie il capo) */
+const MCOL={fru:'232,213,138',ser:'143,201,217',cab:'169,166,232',lod:'159,195,230',col:'215,166,208',carp:'201,180,138',con:'184,200,160'};
+const TINTE=['232,213,138','143,201,217','169,166,232','159,195,230','215,166,208','201,180,138','184,200,160','240,240,240'];
+function tinge(){document.querySelectorAll('svg.sim use').forEach(u=>{const k=u.getAttribute('href').slice(3),sv=u.closest('svg'),box=sv.closest('.wh,.card,summary,.av,.rp');sv.style.setProperty('--mcl',MCOL[k]);if(box)box.style.setProperty('--mcl',MCOL[k]);});}
 const SIM=k=>`<svg class="sim"><use href="#s-${k}"/></svg>`,SIMP=k=>`<svg class="sim p"><use href="#s-${k}"/></svg>`;
 /* dati finti */
 const ME='Noor',ZONE=[{z:'DK 7 · MVZ 2',sx:['7031','7033','7035','7037','7039','7041'],dx:['7032','7034','7036','7038','7040','7042']},{z:'DK 7 · MVZ 3',sx:['7051','7053','7055','7057'],dx:['7052','7054','7056','7058']}];
@@ -240,14 +245,17 @@ const STO=[['Oggi · venerdì 4 dicembre',[['7041','DK 7 · MVZ 2','Frutti e far
 function stoD(p){const L=p==='oggi'?STO.slice(0,1):STO;$('#sto').innerHTML=L.map(([g,R])=>`<details class="z" open><summary>${g}<b>${R.filter(r=>r[3]==='✓').length} fatte${(k=>k?' · '+k+(k===1?' problema':' problemi'):'')(R.filter(r=>r[3]!=='✓').length)}</b></summary>${R.map(r=>`<div class="rg"><b>${r[0]}</b><span class="w">${r[1]} · ${r[2]}</span><span class="s ${r[3]==='✓'?'':'k'}">${r[3]}</span>${r[4]?`<span class="no">${r[4]}</span>`:''}</div>`).join('')}</details>`).join('');}
 $('#per').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;document.querySelectorAll('#per [data-p]').forEach(x=>x.classList.toggle('on',x===b));$('#date').classList.toggle('on',b.dataset.p==='date');stoD(b.dataset.p);};
 $('#stampa').onclick=()=>window.print();
-let SC='fru';const simD=()=>{$('#sims').innerHTML=['fru','ser','cab','lod','col','carp','con'].map(k=>`<button class="${k===SC?'on':''}" data-s="${k}">${SIMP(k)}</button>`).join('');};
+let SC='fru';const colD=()=>{$('#cols').innerHTML=TINTE.map(t=>`<button class="${MCOL.fru===t?'on':''}" data-c="${t}" style="--c:${t}"><i></i></button>`).join('');};
+$('#cols').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;MCOL.fru=b.dataset.c;colD();tinge();document.getElementById('pCab').style.setProperty('--mcl',MCOL.fru);document.querySelector('#pAdm .bx').style.setProperty('--mcl',MCOL.fru);};
+const simD=()=>{colD();$('#sims').innerHTML=['fru','ser','cab','lod','col','carp','con'].map(k=>`<button class="${k===SC?'on':''}" data-s="${k}">${SIMP(k)}</button>`).join('');};
 $('#sims').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;SC=b.dataset.s;simD();document.querySelectorAll('.wh .sim use, #pCapo details.z[open]>summary>.sim use').forEach(u=>u.setAttribute('href','#s-'+SC));};
+document.getElementById('pCab').style.setProperty('--mcl',MCOL.fru);
 disegna();cmD();stoD('oggi');simD();
-const modo=c=>{document.body.classList.toggle('spie',c);$('#spB').classList.toggle('on',c);$('#spW').classList.toggle('on',!c);};$('#spB').onclick=()=>modo(true);$('#spW').onclick=()=>modo(false);modo(true);
+const modo=c=>{document.body.classList.toggle('spie',c);$('#spB').classList.toggle('on',c);$('#spW').classList.toggle('on',!c);};tinge();document.querySelector('#pAdm .bx').style.setProperty('--mcl',MCOL.fru);$('#spB').onclick=()=>modo(true);$('#spW').onclick=()=>modo(false);modo(true);
 const LAVS=[['carp','Carpenteria',100],['lod','Stesura cavi',100],['cab','Cablaggio',64],['fru','Frutti e faretti',31],['ser','Serratura',24],['col','Collaudo',6],['con','Consegna',0]];
-$('#av').innerHTML=LAVS.map(([k,n,v])=>`<div class="av">${SIMP(k)}<span>${n} ${v===100?'<i class="d"></i>':k==='ser'?'<i class="d r"></i>':k==='fru'?'<i class="d a"></i>':''}</span><div class="tr"><i style="width:${v}%"></i></div><b style="text-align:right">${v}%</b></div>`).join('');
+$('#av').innerHTML=LAVS.map(([k,n,v])=>`<div class="av" style="--mcl:${MCOL[k]}">${SIMP(k)}<span>${n} ${v===100?'<i class="d"></i>':k==='ser'?'<i class="d r"></i>':k==='fru'?'<i class="d a"></i>':''}</span><div class="tr"><i style="width:${v}%"></i></div><b style="text-align:right">${v}%</b></div>`).join('');
 const MN={fru:'FRUTTI E FARETTI',ser:'SERRATURA',col:'COLLAUDO',cab:'CABLAGGIO'};
-$('#mans').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;document.querySelectorAll('#mans button').forEach(x=>x.classList.toggle('on',x===b));const bx=b.closest('.bx');bx.querySelector('.wh b').textContent=MN[b.dataset.m];bx.querySelector('.wh .sim use').setAttribute('href','#s-'+b.dataset.m);};
+$('#mans').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;document.querySelectorAll('#mans button').forEach(x=>x.classList.toggle('on',x===b));const bx=b.closest('.bx');bx.querySelector('.wh b').textContent=MN[b.dataset.m];[bx,bx.querySelector('.wh'),bx.querySelector('.wh svg')].forEach(x=>x.style.setProperty('--mcl',MCOL[b.dataset.m]));bx.querySelector('.wh .sim use').setAttribute('href','#s-'+b.dataset.m);};
 </script>
 <div class="pag on" style="padding-top:0;padding-bottom:80px"><div class="nota2">Esempio con dati finti. Schede in alto solo per l'esempio: Cabine · Chat (prima e dopo) · Capo (Cosa manca spesso) · Storico.</div></div>
 </body></html>
