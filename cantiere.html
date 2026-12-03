@@ -318,7 +318,7 @@ html.siem #sheet .pn{background:#121417}
    MAPPA DEL CODICE: cerca «===== [» per saltare da una parte all'altra
    ====================================================================== */
 const OWN=window.__CANT_HTML||('<!DOCTYPE html>\n'+document.documentElement.outerHTML); /* copia pulita per «manda app» (la prepara il guscio) */
-const VER='0.13.0';
+const VER='0.13.1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){if(LS.fermo)return;try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
@@ -1112,9 +1112,9 @@ function zitto(){try{window.speechSynthesis&&speechSynthesis.cancel();}catch(e){
 const GVOCI=['Kore','Aoede','Leda','Puck','Charon','Orus'],GVM1='gemini-3.8-flash-lite-tts',GVM2='gemini-3.8-flash-tts',GVC=new Map();
 let GVERR='',GVAVV=0;
 const GVSTILE={serio:'calm and professional',normale:'natural and clear',amico:'warm and friendly',diretto:'brisk and direct',maestro:'patient and gentle'};
-async function gVoce(t){t=t.slice(0,700);const voce=GVOCI.includes(PREF.vgv)?PREF.vgv:GVOCI[0],kk=voce+'|'+t;if(GVC.has(kk))return GVC.get(kk);const c=sac();if(!c)throw new Error('Questo telefono non può suonare l\'audio.');
+async function gVoce(t,sty){t=t.slice(0,700);const voce=GVOCI.includes(PREF.vgv)?PREF.vgv:GVOCI[0],kk=voce+'|'+(sty||'')+'|'+t;if(GVC.has(kk))return GVC.get(kk);const c=sac();if(!c)throw new Error('Questo telefono non può suonare l\'audio.');
  let ult=null;for(const m of [...new Set([PREF.vgm||GVM1,GVM2])]){const ab=new AbortController(),tm=setTimeout(()=>ab.abort(),12000);let r;
-  try{r=await fetch('https://generativelanguage.googleapis.com/v1beta/interactions',{method:'POST',signal:ab.signal,headers:{'Content-Type':'application/json','x-goog-api-key':chiave()},body:JSON.stringify({model:m,input:[{type:'user_input',content:[{type:'text',text:t,annotations:[{type:'speech_metadata',style:GVSTILE[PREF.carattere]||GVSTILE.normale}]}]}],response_format:{type:'audio'},generation_config:{speech_config:[{voice:voce}]}})});}
+  try{r=await fetch('https://generativelanguage.googleapis.com/v1beta/interactions',{method:'POST',signal:ab.signal,headers:{'Content-Type':'application/json','x-goog-api-key':chiave()},body:JSON.stringify({model:m,input:[{type:'user_input',content:[{type:'text',text:t,annotations:[{type:'speech_metadata',style:sty||GVSTILE[PREF.carattere]||GVSTILE.normale}]}]}],response_format:{type:'audio'},generation_config:{speech_config:[{voice:voce}]}})});}
   catch(e){clearTimeout(tm);ult={st:0};continue;}clearTimeout(tm);
   if(!r.ok){ult={st:r.status,tx:(await r.text()).slice(0,300)};if([400,401,403,429].includes(r.status))break;continue;}
   const j=await r.json();let d='';for(const s of j.steps||[])for(const x of s.content||[])if(x.type==='audio'&&x.data)d=x.data;if(!d){ult={st:-1};continue;}
@@ -3398,7 +3398,7 @@ const REGOLE="{\n \"rules\": {\n  \".read\": false,\n  \".write\": false,\n  \"p
 <script id="cant-boot">
 /* GUSCIO: sceglie quale versione far partire (quella del file, o una più nuova firmata e già controllata).
    Dopo 2 avvii falliti torna da solo alla versione del file. Questo pezzo NON si aggiorna a distanza: tienilo piccolo. */
-(function(){var W=window,D=document,L=localStorage;W.__CANT_BASE='0.13.0';
+(function(){var W=window,D=document,L=localStorage;W.__CANT_BASE='0.13.1';
  var html='<!DOCTYPE html>\n'+D.documentElement.outerHTML,code=D.getElementById('cant-js').textContent,a=null,h=null;
  try{a=JSON.parse(L.getItem('cant-agg')||'null');h=L.getItem('cant-agg-html');}catch(e){}
  var nv=function(v){return String(v||'').split('.').map(function(x){return parseInt(x,10)||0;});},piu=function(x,y){x=nv(x);y=nv(y);for(var i=0;i<4;i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0);}return false;};
