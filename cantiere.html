@@ -318,7 +318,7 @@ html.siem #sheet .pn{background:#121417}
    MAPPA DEL CODICE: cerca «===== [» per saltare da una parte all'altra
    ====================================================================== */
 const OWN=window.__CANT_HTML||('<!DOCTYPE html>\n'+document.documentElement.outerHTML); /* copia pulita per «manda app» (la prepara il guscio) */
-const VER='0.12.10';
+const VER='0.12.11';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){if(LS.fermo)return;try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
@@ -528,6 +528,7 @@ async function manda(){const T=$('#t');const testo=T.value.trim();if(!testo)retu
  if(/(^|\s)@[\wÀ-ú]/.test(testo))return mandaCollega(testo);
  if(/\b(tien\w*|fiss\w*|mett\w*|blocc\w*)\b.*\bin alto\b|^fissal[oa]\b|^📌$/i.test(testo)){const m=[...CH].reverse().find(x=>x.card&&PINT.includes(x.card.tipo));if(m){if(!PIN.includes(m.id))pinToggle(m.id);return cap('📌 Fissata in alto: toccala per aprirla, tirala su per toglierla.');}}
  if(!DNA()){const pre=capisciPre(norm(testo));if(pre)return eseguiPre(pre,testo);if(isCapo()&&chiave())return chiediAI(testo);return cap(isCapo()?'Il cantiere è ancora vuoto. Importa il progetto, oppure crealo da zero (☰ → Progetto).':'Il capo non ha ancora caricato il progetto. Puoi già scrivere ai colleghi con @.',isCapo()?{tipo:'import'}:null);}
+ {const q=norm(testo);if(/\b(pdf|documento|stampa|rapportino)\b/.test(q)){const el=/statistic/.test(q)?'no':/compatt|griglia|meno fogli/.test(q)?'gri':/tabella/.test(q)?'tab':null;if(el){DOCC.elenco=el;salvaDOCC();}}}
  if(isCapo()&&(/\b(apri|aprimi|apre|aprire|mostra|mostrami|fammi vedere)\b.*\b(assegnazion\w*|assegnare|assegna)\b/.test(norm(testo))||/^(la\s+)?(scheda\s+)?(di\s+)?assegnazion[ei]$/.test(norm(testo).trim()))){const pid=trovaPers(testo),lav=trovaLav(testo.replace(/\b(la\s+)?scheda\b|assegna\w*/ig,' ')),f=trovaFiltro(testo)||{};reg(testo,'regole','apriAss');return assApri({pid,lav,f});}
  if(isCapo()){const am=assAperta();if(am){const r=assVoce(am,testo);if(r!==null&&r!==undefined)return r;}}
  let x=capisci(testo);
@@ -1910,7 +1911,7 @@ const TOOLS=[{functionDeclarations:[
  {name:'assegna',description:'Solo capo: prepara un\'assegnazione di lavoro a una persona. Se lavoro o unità mancano, li deduce l\'app.',parameters:{type:'OBJECT',properties:{persona:{type:'STRING'},lavoro:{type:'STRING'},unita:{type:'ARRAY',items:{type:'STRING'}},livello1:{type:'STRING'},livello2:{type:'STRING'},tipo:{type:'STRING',description:'codice del tipo di cabina (es. S01, HS02). MAI il nome del lavoro: il lavoro va in «lavoro»'},stato:{type:'STRING',enum:['libera','manca'],description:'libera = da fare (di base), manca = mancanze da risolvere'},quante:{type:'NUMBER',description:'SOLO se dice un numero («dai 10 cabine»). «tutta la zona / tutte / intera» = NON metterlo: prende tutte quelle del posto'}},required:['persona']}},
  {name:'grafico',description:'Mostra un grafico. I numeri li calcola l\'app: tu scegli solo quale grafico e con quali filtri.',parameters:{type:'OBJECT',properties:{grafico:{type:'STRING',enum:['ponti','lavori','stati','andamento','operai','mappa','tipi'],description:'ponti=avanzamento per livello1 e livello2, stati=ciambella, mappa=tutte le unità colorate'},...P_FILTRO},required:['grafico']}},
  {name:'segna_zone',description:'Segna un lavoro su livelli INTERI o zone intere in un colpo solo (es. «segna il ponte 8 fatto per le serrature», «ponte 9 zona 2 e 3 frutti fatti»). Non elencare le unità una per una: l\'app le trova e mostra una scheda con il numero da confermare. livello2 vuoto = tutto il livello1.',parameters:{type:'OBJECT',properties:{lavoro:{type:'STRING',description:'id del lavoro'},livello1:{type:'ARRAY',items:{type:'STRING'}},livello2:{type:'ARRAY',items:{type:'STRING'},description:'vuoto = tutto'},tipo:{type:'STRING'},stato:{type:'STRING',enum:['fatta','manca'],description:'di base fatta'},nota:{type:'STRING'}},required:['livello1']}},
- {name:'documento',description:'Prepara l\'anteprima di un PDF/rapportino con i filtri dati. Non lo manda a nessuno.',parameters:{type:'OBJECT',properties:{...P_FILTRO}}},
+ {name:'documento',description:'Prepara l\'anteprima di un PDF/rapportino con i filtri dati. Non lo manda a nessuno. elenco: tabella (una riga per unità), griglia (compatta: tanti numeri per riga, meno fogli), statistiche (solo grafici, ponte × zona, chi l\'ha fatto e note, senza numeri). Se non lo dice, non metterlo.',parameters:{type:'OBJECT',properties:{...P_FILTRO,elenco:{type:'STRING',enum:['tabella','griglia','statistiche']}}}},
  {name:'lavori',description:'Solo capo: prepara una modifica ai lavori e al loro ordine (scheda da confermare).',parameters:{type:'OBJECT',properties:{azione:{type:'STRING',enum:['aggiungi','elimina','sposta']},nome:{type:'STRING',description:'nome del lavoro'},dopo:{type:'ARRAY',items:{type:'STRING'},description:'id dei lavori che vengono prima'},prima_di:{type:'ARRAY',items:{type:'STRING'},description:'id dei lavori che devono aspettare questo'}},required:['azione','nome']}},
  {name:'mostra_disegno',description:'Mostra in chat il disegno (schema / pianta) di una unità, di un tipo o di una zona, o evidenzia un cavo. Per «disegno 6070», «schema S01», «dove passa il cavo 17».',parameters:{type:'OBJECT',properties:{cosa:{type:'STRING',description:'la frase: numero unità, tipo, zona o nome del cavo'}},required:['cosa']}},
  {name:'mie_unita',description:'Elenca le unità assegnate alla persona che scrive, con lo stato.',parameters:{type:'OBJECT',properties:{}}},
@@ -2020,7 +2021,7 @@ function strumento(n,a,testo){const d=DNA();regS(n);
    esegui({f:'ass',pid,lav:lavA||(LAV(a.lavoro)?a.lavoro:null),unita:(a.unita||[]).filter(u=>U(u)).map(String),filtro:Object.keys(f).length?f:null,quante:a.quante||null},testo);return 'Scheda assegnazione mostrata (o domanda con i tasti).'+scartiTxt(sc);}
   if(n==='grafico'||n==='avanzamento'){const sc=[],f=filtroAI(a,sc);if(sc.length)return 'Non mostrato.'+scartiTxt(sc)+' Chiedi quale intendeva.';if(!trovaLav(testo||'')){const mm=((ME()&&ME().mansioni)||[]).filter(LAV);if(mm.length===1)f.lav=mm[0];else delete f.lav;}const g=GRAF.some(x=>x[0]===a.grafico)?a.grafico:'ponti';cap('',{tipo:'g',g,f});const rows=righeF(Object.assign({},f,{st:undefined}));return (rows.length?`Grafico «${g}» mostrato (${rows.length} unità${riassF(f)?', '+riassF(f):''}). Numeri veri: ${numeriLavori(rows,f.lav&&LAV(f.lav)?f.lav:null)}`:`Grafico vuoto: 0 unità con questi filtri (${riassF(f)}).`)+scartiTxt(sc);}
   if(n==='segna_zone'){const x=zoneDaAI(a);if(x.err)return 'Non fatto: '+x.err;esegui({f:'rap',righe:x.righe,lav:x.lav,zona:x.dove},testo);return `Scheda mostrata: ${x.righe.length} unità (${x.dove}${x.gia?', '+x.gia+' già fatte escluse':''}). La persona conferma con il tasto.`;}
-  if(n==='documento'){const sc=[],f=filtroAI(a,sc),q=righeF(f).length;if(sc.length)return 'Non mostrato.'+scartiTxt(sc)+' Chiedi quale intendeva.';if(!q)return 'Non mostrato: 0 unità con questi filtri ('+riassF(f)+').'+scartiTxt(sc);cap('',{tipo:'doc',f});return 'Anteprima mostrata: '+q+' unità. La persona sceglie stile e a chi mandarla.'+scartiTxt(sc);}
+  if(n==='documento'){const sc=[],f=filtroAI(a,sc),q=righeF(f).length;if(sc.length)return 'Non mostrato.'+scartiTxt(sc)+' Chiedi quale intendeva.';if(!q)return 'Non mostrato: 0 unità con questi filtri ('+riassF(f)+').'+scartiTxt(sc);const el={tabella:'tab',griglia:'gri',statistiche:'no'}[a.elenco];if(el){DOCC.elenco=el;salvaDOCC();}cap('',{tipo:'doc',f});return 'Anteprima mostrata: '+q+' unità'+(el?' ('+a.elenco+')':'')+'. La persona sceglie stile e a chi mandarla.'+scartiTxt(sc);}
   if(n==='lavori'){if(!isCapo())return 'Rifiutato: solo il capo.';const x=lavDaAI(a);if(x.err)return 'Non fatto: '+x.err;esegui(x,testo);return 'Scheda «cosa cambia» mostrata: la persona conferma con Applica.';}
   if(n==='mie_unita'){const c=mie();cap('',c);return c.sub;}
   if(n==='da_montare'){const D=DIT()?DIT().ditta:(a.ditta?dittaDa(a.ditta):null);if(a.ditta&&!D)return 'Ditta non trovata. Ci sono: '+DITTE().join(', ');const x=filtroOk({livello1:a.livello1,livello2:a.livello2});if(x.err)return x.err;
@@ -2446,8 +2447,10 @@ const STILI={classico:{n:'Classico',ti:'#1b1b1b',rg:'#222222',hb:'#eeeeee',hf:'#
 const BASE_ST={bg:'#ffffff',tx:'#1b1b1b',ln:'#dddddd',m:'#777777',fs:9,den:1.9,vuoto:'#e7e7e7'};
 function stileDoc(id){if(STILI[id])return Object.assign({},BASE_ST,STILI[id]);const m=(DB.stili||{})[id];if(!m)return Object.assign({},BASE_ST,STILI.classico);
  const col=/^#[0-9a-f]{6}$/i.test(m.col||'')?m.col:'#1f7a4a';return Object.assign({},BASE_ST,{n:m.nome,ti:col,rg:col,hb:mescola(col,.14),hf:col,ac:col,int:m.int||'',fs:m.fs==='p'?7.5:m.fs==='g'?11:9,firma:m.firma?1:0});}
-let DOCC=Object.assign({stile:'classico',cols:['n','l1','l2','tipo','stato','op','nota'],graf:['riep','donut'],gruppo:'l1',or:'v'},LS.get('cant-doc',{}));const salvaDOCC=()=>LS.set('cant-doc',DOCC);
-const GRPDF=[['riep','Riepilogo numeri'],['donut','Grafico stati'],['ponti','Avanzamento'],['andam','Andamento settimana'],['oper','Per operaio']];
+let DOCC=Object.assign({stile:'classico',cols:['n','l1','l2','tipo','stato','op','nota'],graf:['riep','donut'],gruppo:'l1',or:'v',elenco:'tab'},LS.get('cant-doc',{}));const salvaDOCC=()=>LS.set('cant-doc',DOCC);
+const GRPDF=[['riep','Riepilogo numeri'],['donut','Grafico stati'],['pxz','Ponte × zona'],['ponti','Avanzamento'],['andam','Andamento settimana'],['oper','Per operaio'],['chi','Chi l\'ha fatto']];
+/* v0.12.11: come esce l'elenco delle unità nel PDF */
+const ELPDF=[['tab','Tabella'],['gri','Griglia compatta'],['no','Solo statistiche']];
 function colonneTutte(){const d=DNA();return [['n',uNome(),1.15],['l1',d.livelli[0].nome,.95],d.livelli[1]?['l2',d.livelli[1].nome,.95]:null,['tipo','Tipo',1],['lav','Lavoro',1.7],['stato','Stato',1.25],['op','Operaio',1.6],['data','Data',.85],['nota','Note',3],['foto','Foto',.7]].filter(Boolean);}
 /* colonne vere del foglio: senza un lavoro scelto, Lavoro/Stato/Data diventano una colonnina per ogni lavoro */
 function colonneDoc(C,L){const out=[];for(const c of colonneTutte()){if(!C.cols.includes(c[0]))continue;if(!L&&['lav','stato','data'].includes(c[0])){if(!out.some(x=>x.lav))for(const l of LAVN())out.push({k:'w',lav:l.id,t:l.nome.slice(0,4),w:.6});continue;}out.push({k:c[0],t:c[1],w:c[2]});}
@@ -2510,7 +2513,7 @@ function docCrea(F,C,lim){const d=DNA(),S=stileDoc(C.stile),W=C.or==='o'?842:595
   for(const k of ['fatta','attesa','manca','ass','libera']){if(!cn[k])continue;const w=AV*cn[k]/tot;R(x,y,w,7,k==='libera'?S.vuoto:SC(k));x+=w;}y+=10;
   T(M,y+7,`${Math.round((cn.fatta||0)/tot*100)}% ${L?'fatto':'finito del tutto'} in questi posti · `+['fatta','attesa','manca','ass','libera'].filter(k=>cn[k]).map(k=>STATI[k][0]+' '+cn[k]).join(' · '),7.5,0,S.m,'l',AV);y+=16;}
  /* grafici in testa */
- const G=C.graf||[],ps=datiStati(rowsS,L).map(p=>[!L&&p[3]==='fatta'?p[0]+' (tutti i lavori)':p[0],p[1],SC(p[3]),p[3]]);/* v0.9.1: con «tutti i lavori» una unità è fatta solo se sono fatti TUTTI i suoi lavori: le colonne dei singoli lavori possono essere piene anche con «fatta: 0» */
+ const EL=C.elenco||'tab',G=EL==='no'?[...new Set([...(C.graf||[]),'riep','donut','pxz','chi'])]:(C.graf||[]),ps=datiStati(rowsS,L).map(p=>[!L&&p[3]==='fatta'?p[0]+' (tutti i lavori)':p[0],p[1],SC(p[3]),p[3]]);/* v0.9.1: con «tutti i lavori» una unità è fatta solo se sono fatti TUTTI i suoi lavori: le colonne dei singoli lavori possono essere piene anche con «fatta: 0» */
 if(filSt&&rowsA===rows){const t=`Elenco: solo ${arr(F.st).map(k=>STATI[k]?STATI[k][4].toLowerCase():k).join(' + ')} (${rows.length}) · Avanzamento calcolato su tutte le ${rowsS.length} ${uPlur().toLowerCase()}`;R(M,y,AV,16,'#f1f4f9');R(M,y,2.5,16,'#2f6fd6');T(M+8,y+11,t,8,0,'#333333','l',AV-12);y+=22;}
  if(G.includes('riep')){const q=ps.filter(p=>p[1]>0).concat([['totale',rowsS.length,S.tx]]),bw=(AV-(q.length-1)*6)/q.length;q.forEach((p,i)=>{const x=M+i*(bw+6);R(x,y,bw,30,null,S.ln,.8);T(x+bw/2,y+15,String(p[1]),13,1,S.tx,'c');T(x+bw/2,y+25,p[0],7,0,S.m,'c');});y+=40;}
  const hd=G.includes('donut'),ha=G.includes('andam')&&!arr(F.u).length;
@@ -2525,6 +2528,16 @@ if(filSt&&rowsA===rows){const t=`Elenco: solo ${arr(F.st).map(k=>STATI[k]?STATI[
  const corto=arr(F.u).length>0;/* PDF da un elenco: niente grafici di avanzamento, non direbbero niente */
  if(G.includes('ponti')&&!corto)barrePdf((L?'Avanzamento '+lavNome(L)+' per ':'Media dei lavori per ')+d.livelli[0].nome.toLowerCase(),datiGruppo(rowsS,L,1,v=>((d.livelli[0].breve||'')+' '+v).trim()).map(x=>[x[0],x[1],x[1]+'%']));
  if(G.includes('oper')&&L&&!corto)barrePdf('Per operaio · '+lavNome(L)+' (fatte / assegnate)',datiOperai(rowsS,L).map(x=>[x[0],x[2]?Math.round(x[1]/x[2]*100):0,`${x[1]}/${x[2]}`]));
+ /* v0.12.11 · PONTE × ZONA: una barretta e la percentuale per ogni incrocio, e il totale del ponte */
+ if(G.includes('pxz')&&!corto&&d.livelli[1]){const P1=[...new Set(rowsS.map(r=>String(r[1])))].sort(natur),P2=[...new Set(rowsS.map(r=>String(r[2]??'')))].sort(natur),b1=d.livelli[0].breve||d.livelli[0].nome,b2=d.livelli[1].breve||d.livelli[1].nome,c0=52,ct=46,cz=(AV-c0-ct)/Math.max(1,P2.length),rh=20;
+  if(serve(16+lh+rh*P1.length+8)){T(M,y+8,(L?lavNome(L)+' · ':'Media dei lavori · ')+'per '+d.livelli[0].nome.toLowerCase()+' e '+d.livelli[1].nome.toLowerCase(),7.5,1,S.m);y+=13;
+   R(M,y,AV,lh,S.hb);T(M+c0/2,y+lh/2+fs*.32,d.livelli[0].nome.toUpperCase(),fs-1.5,1,S.hf,'c');P2.forEach((z,i)=>T(M+c0+cz*i+cz/2,y+lh/2+fs*.32,(b2+' '+z).toUpperCase(),fs-1.5,1,S.hf,'c'));T(W-M-ct/2,y+lh/2+fs*.32,'TOTALE',fs-1.5,1,S.hf,'c');y+=lh;
+   for(const a of P1){const Ra=rowsS.filter(r=>String(r[1])===a);T(M+c0/2,y+12,b1+' '+a,8,1,S.tx,'c');
+    P2.forEach((z,i)=>{const Rz=Ra.filter(r=>String(r[2]??'')===z),x=M+c0+cz*i+6,w=cz-12;if(!Rz.length){T(x+w/2,y+12,'—',8,0,S.m,'c');return;}const v=pct(Rz,L);R(x,y+4,w,4,S.vuoto);if(v)R(x,y+4,w*v/100,4,v>=100?'#1a8a4a':S.ac);T(x+w/2,y+16,v+'%',7.5,0,S.tx,'c');});
+    T(W-M-ct/2,y+13,pct(Ra,L)+'%',8.5,1,S.tx,'c');y+=rh;Ln(M,y,W-M,y,S.ln,.4);}y+=8;}}
+ /* chi l'ha fatto: le unità segnate fatte, per persona */
+ if(G.includes('chi')&&!corto){const cn=new Map();let senza=0;for(const r of rowsS){const n=String(r[0]);for(const x of (L?[L]:LAVN().map(q=>q.id))){if(statoU(n,x)!=='fatta')continue;const c=(st(n,x)||{}).chi;if(c&&PERS()[c])cn.set(c,(cn.get(c)||0)+1);else senza++;}}
+  const Q=[...cn.entries()].sort((a,b)=>b[1]-a[1]),mx=Math.max(1,...Q.map(q=>q[1]));if(Q.length||senza)barrePdf("Chi l'ha fatto"+(L?' · '+lavNome(L):' · tutti i lavori'),[...Q.map(([c,v])=>[nomeP(c),Math.round(v/mx*100),String(v)]),...(senza?[['senza nome',0,String(senza)]]:[])]);}
  /* righe ordinate e raggruppate */
  if(arr(F.u).length&&F.tit){C=Object.assign({},C,{cols:[...new Set([...C.cols,'lav','nota'])],gruppo:DNA().livelli[1]?'l2':'l1'});}
  const g=C.gruppo||'',gr=new Map();rows.sort((a,b)=>natur(a[0],b[0]));for(const r of rows){const k=gruppoDoc(r,g,L);if(!gr.has(k))gr.set(k,[]);gr.get(k).push(r);}
@@ -2532,7 +2545,22 @@ if(filSt&&rowsA===rows){const t=`Elenco: solo ${arr(F.st).map(k=>STATI[k]?STATI[
  const testa=()=>{R(M,y,AV,lh+1,S.hb);for(const c of cols)T(c.lav?c.x+c.px/2:c.x+4,y+lh/2+fs*.32,c.t.toUpperCase(),fs-1.5,1,S.hf,c.lav?'c':'l',c.px-5);y+=lh+1;};
  const segno=(c,n)=>{const k=statoU(n,c.lav),q=Math.min(6.5,lh-3),x=c.x+c.px/2-q/2,yy=y+(lh-q)/2;if(k==='libera')R(x,yy,q,q,null,S.ln,.7);else if(k==='ass')R(x,yy,q,q,null,SC('ass'),1.2);else R(x,yy,q,q,SC(k));};
  if(!rows.length){T(M,y+14,'Nessuna '+uNome().toLowerCase()+' con questi filtri',10,0,S.m);y+=24;}
- for(const [nome,rr] of gruppi){if(stop)break;
+ /* v0.12.11 · GRIGLIA COMPATTA: tanti numeri per riga, divisi per ponte · zona, col colore dello stato */
+ const conNota=()=>rows.filter(r=>String(cellaDoc(r,'nota',L)||'').trim()).sort((a,b)=>natur(a[0],b[0]));
+ if(EL==='gri'&&rows.length){const b1=d.livelli[0].breve||d.livelli[0].nome,b2=d.livelli[1]?(d.livelli[1].breve||d.livelli[1].nome):'',GG=new Map();
+  for(const r of rows){const k=b1+' '+r[1]+(b2?' · '+b2+' '+(r[2]??''):'');if(!GG.has(k))GG.set(k,{a:r[1],b:r[2],u:[]});GG.get(k).u.push(String(r[0]));}
+  const fz=fs+.5,bw=Math.max(...rows.map(r=>wdT(String(r[0]),fz,0)))+14,bh=fz+7,np=Math.max(1,Math.floor((AV+4)/(bw+4)));
+  for(const [k,gq] of [...GG.entries()].sort((x,z)=>natur(x[1].a,z[1].a)||natur(x[1].b,z[1].b))){if(stop)break;if(!serve(fs+12+bh+4))break;
+   T(M,y+fs+3,`${k} · ${gq.u.length}`,fs+1.5,1,S.ti||S.tx);y+=fs+7;Ln(M,y,W-M,y,S.ln,.5);y+=4;
+   const U2=gq.u.sort(natur);for(let i=0;i<U2.length&&!stop;i+=np){if(!serve(bh+4))break;U2.slice(i,i+np).forEach((n,j)=>{const x=M+j*(bw+4),kk=statoU(n,L),c=kk==='libera'?S.ln:SC(kk);
+     R(x,y,bw,bh,kk==='fatta'?'#e8f5ec':kk==='manca'?'#fdecec':null,c,kk==='libera'?.7:1.1);T(x+bw/2,y+bh-4.5,(kk==='manca'?'! ':'')+n,fz,kk!=='libera',kk==='libera'?S.tx:c,'c');});y+=bh+4;}y+=6;}
+  if(!stop&&serve(16)){let x=M;T(x,y+8,'Colori:',7,1,S.m);x+=34;for(const k of ['fatta','attesa','manca','ass','libera']){R(x,y+1.5,9,7,null,k==='libera'?S.ln:SC(k),1);T(x+12,y+8,STATI[k][0],7,0,S.m);x+=24+wdT(STATI[k][0],7);}y+=18;}}
+ /* note in fondo (griglia e solo statistiche) */
+ if(EL!=='tab'&&!stop){const NN=conNota();if(NN.length&&serve(30)){T(M,y+10,`Note (${NN.length})`,9.5,1,S.tx);y+=16;const cw=[50,70],nx=M+cw[0]+cw[1];
+   R(M,y,AV,lh,S.hb);T(M+4,y+lh/2+fs*.32,uNome().toUpperCase(),fs-1.5,1,S.hf);T(M+cw[0]+4,y+lh/2+fs*.32,'DOVE',fs-1.5,1,S.hf);T(nx+4,y+lh/2+fs*.32,'NOTA',fs-1.5,1,S.hf);y+=lh;
+   for(const r of NN.slice(0,150)){const t=aCapo(pdfT(cellaDoc(r,'nota',L)),W-M-nx-8,fs,3),h=Math.max(lh,t.length*(fs+1.5)+(lh-fs)*.8);if(y+h>H-M-16&&!nuova())break;
+    T(M+4,y+fs+(lh-fs)*.4,String(r[0]),fs,1,S.tx);T(M+cw[0]+4,y+fs+(lh-fs)*.4,`${r[1]}${d.livelli[1]?' · '+(r[2]??''):''}`,fs,0,S.m);t.forEach((q,i)=>T(nx+4,y+fs+(lh-fs)*.4+i*(fs+1.5),q,fs,0,S.tx));y+=h;Ln(M,y,W-M,y,S.ln,.4);}y+=8;}}
+ if(EL==='tab')for(const [nome,rr] of gruppi){if(stop)break;
   if(nome){if(!serve(fs+10+lh*2.2))break;T(M,y+fs+3,`${nome} · ${rr.length}`,fs+2,1,S.tx);y+=fs+9;}
   if(S.schede){const nc=C.or==='o'?4:3,cw=(AV-(nc-1)*6)/nc,altri=cols.filter(c=>c.k!=='n'),ch=fs+9+altri.length*(fs+2)+4;
    for(let i=0;i<rr.length&&!stop;i+=nc){if(!serve(ch+5))break;rr.slice(i,i+nc).forEach((r,j)=>{const x=M+j*(cw+6),n=String(r[0]);R(x,y,cw,ch,null,S.ln,.8);R(x,y,2.4,ch,SC(statoU(n,L)));T(x+7,y+fs+4,n,fs+2,1,S.tx);
@@ -2616,7 +2644,8 @@ SH.doc=()=>{const d=DNA();if(!d)return ['📄 PDF e documenti','<span class="mut
   <div class="lbl">Grandezza scritte</div><div class="chs">${[['p','piccole'],['n','normali'],['g','grandi']].map(x=>ch(DED.fs===x[0],`data-ef="${x[0]}"`,x[1])).join('')}${ch(DED.firma,'data-ef="firma"','con firma')}</div>
   <div class="act"><button class="p" data-dn="salva">💾 Salva stile</button><button data-dn="no">Annulla</button></div></div>`:''}
  ${(()=>{const CT=colonneTutte(),RG=[['','nessuno'],['l1',d.livelli[0].nome.toLowerCase()],d.livelli[1]?['l2',d.livelli[1].nome.toLowerCase()]:null,['op','operaio'],['tipo','tipo']].filter(Boolean);
-  return sez('d-col','📊','Colonne',CT.filter(c=>DOCC.cols.includes(c[0])).map(c=>c[1]).join(', '),false,'Le colonne della tabella. Senza un lavoro scelto, Lavoro/Stato/Data diventano un quadretto per ogni lavoro.',`<div class="chs">${CT.map(c=>ch(DOCC.cols.includes(c[0]),`data-dc="${c[0]}"`,(DOCC.cols.includes(c[0])?'✓ ':'')+esc(c[1]))).join('')}</div>`)
+  return sez('d-ele','📋','Elenco',(ELPDF.find(e=>e[0]===(DOCC.elenco||'tab'))||ELPDF[0])[1],false,'Tabella = una riga per unità. Griglia compatta = tanti numeri per riga, divisi per ponte e zona, col colore dello stato (meno fogli). Solo statistiche = niente numeri: grafici, ponte × zona, chi l\'ha fatto e note.',`<div class="chs">${ELPDF.map(e=>ch((DOCC.elenco||'tab')===e[0],`data-de="${e[0]}"`,esc(e[1]))).join('')}</div>`)
+  +sez('d-col','📊','Colonne',CT.filter(c=>DOCC.cols.includes(c[0])).map(c=>c[1]).join(', '),false,'Le colonne della tabella. Senza un lavoro scelto, Lavoro/Stato/Data diventano un quadretto per ogni lavoro.',`<div class="chs">${CT.map(c=>ch(DOCC.cols.includes(c[0]),`data-dc="${c[0]}"`,(DOCC.cols.includes(c[0])?'✓ ':'')+esc(c[1]))).join('')}</div>`)
   +sez('d-gra','📈','Grafici',GRPDF.filter(c=>DOCC.graf.includes(c[0])).map(c=>c[1]).join(', ')||'nessuno',false,'I grafici da mettere in cima al PDF.',`<div class="chs">${GRPDF.map(c=>ch(DOCC.graf.includes(c[0]),`data-dg="${c[0]}"`,(DOCC.graf.includes(c[0])?'✓ ':'')+c[1])).join('')}</div>`)
   +sez('d-rag','🗂️','Raggruppa',(RG.find(g=>g[0]===(DOCC.gruppo||''))||RG[0])[1],false,'Divide la tabella a blocchi, con un titolo per ogni blocco.',`<div class="chs">${RG.map(g=>ch(DOCC.gruppo===g[0],`data-dr="${g[0]}"`,esc(g[1]))).join('')}</div>`)
   +sez('d-fog','📄','Foglio',DOCC.or==='o'?'orizzontale':'verticale',false,'Il verso del foglio A4.',`<div class="chs">${ch(DOCC.or!=='o','data-do="v"','verticale')}${ch(DOCC.or==='o','data-do="o"','orizzontale')}</div>`);})()}
@@ -2633,7 +2662,7 @@ SH.doc=()=>{const d=DNA();if(!d)return ['📄 PDF e documenti','<span class="mut
   const g=s=>e.target.closest(s);let b;const tog=(a,v)=>{const i=a.indexOf(v);i>=0?a.splice(i,1):a.push(v);};
   if(b=g('[data-ds]')){DOCC.stile=b.dataset.ds;DED=null;salvaDOCC();return re();}
   if(b=g('[data-dc]')){tog(DOCC.cols,b.dataset.dc);salvaDOCC();return re();}
-  if(b=g('[data-dg]')){tog(DOCC.graf,b.dataset.dg);salvaDOCC();return re();}
+  if(b=g('[data-dg]')){tog(DOCC.graf,b.dataset.dg);salvaDOCC();return re();}if(b=g('[data-de]')){DOCC.elenco=b.dataset.de;salvaDOCC();return re();}
   if(b=g('[data-dr]')){DOCC.gruppo=b.dataset.dr;salvaDOCC();return re();}
   if(b=g('[data-do]')){DOCC.or=b.dataset.do;salvaDOCC();return re();}
   if(b=g('[data-ec]')){DED.col=b.dataset.ec;return re();}if(b=g('[data-ei]')){DED.int=b.dataset.ei;return re();}
@@ -3352,7 +3381,7 @@ const REGOLE="{\n \"rules\": {\n  \".read\": false,\n  \".write\": false,\n  \"p
 <script id="cant-boot">
 /* GUSCIO: sceglie quale versione far partire (quella del file, o una più nuova firmata e già controllata).
    Dopo 2 avvii falliti torna da solo alla versione del file. Questo pezzo NON si aggiorna a distanza: tienilo piccolo. */
-(function(){var W=window,D=document,L=localStorage;W.__CANT_BASE='0.12.10';
+(function(){var W=window,D=document,L=localStorage;W.__CANT_BASE='0.12.11';
  var html='<!DOCTYPE html>\n'+D.documentElement.outerHTML,code=D.getElementById('cant-js').textContent,a=null,h=null;
  try{a=JSON.parse(L.getItem('cant-agg')||'null');h=L.getItem('cant-agg-html');}catch(e){}
  var nv=function(v){return String(v||'').split('.').map(function(x){return parseInt(x,10)||0;});},piu=function(x,y){x=nv(x);y=nv(y);for(var i=0;i<4;i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0);}return false;};
