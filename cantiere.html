@@ -260,7 +260,7 @@ html.siem #sheet .pn{background:#121417}
    MAPPA DEL CODICE: cerca «===== [» per saltare da una parte all'altra
    ====================================================================== */
 const OWN=window.__CANT_HTML||('<!DOCTYPE html>\n'+document.documentElement.outerHTML); /* copia pulita per «manda app» (la prepara il guscio) */
-const VER='0.12.0';
+const VER='0.12.1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){if(LS.fermo)return;try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
@@ -454,6 +454,7 @@ ABILITÀ: ${abilitaPer(testo)}
 COSE IMPARATE (attive): ${Object.values(DB.lez||{}).filter(z=>z.stato==='attiva').map(z=>z.testo).join(' | ')||'nessuna'}
 PERSONE: ${Object.entries(PERS()).map(([id,p])=>`${p.nome} (${p.ruolo==='capo'?'capo':'operaio'}; mansioni: ${(p.mansioni||[]).map(lavNome).join(', ')||'nessuna'})`).join('; ')}.`;}
 /* ===== [K] CAPITANO v0.6: lunghezza delle risposte, modalità riunione, abilità al bisogno, crea cantiere a dialogo ===== */
+const RIUTXT='MODALITÀ RIUNIONE (con i capi grandi): dai il QUADRO GENERALE in 3-4 frasi: a che punto è ogni lavoro in percentuale, quanto si è fatto in settimana, se si va più veloci o più lenti. NIENTE singole unità, niente nomi di operai, niente piccole mancanze. Scendi nei dettagli SOLO per i blocchi dovuti alle ditte esterne (es. «Frutti fermi su 40 al ponte 8: aspettano l\'arredamento»). I numeri sono nel QUADRO qui sotto: non inventarne altri.';
 const LUN={corta:['Corta','Risposta di UNA frase, massimo 15 parole: solo numeri e fatti.'],normale:['Normale','Massimo 2 frasi corte.'],dettagliata:['Dettagliata','Puoi usare fino a 6 righe corte: prima i numeri, poi dove sono i problemi, poi cosa conviene fare.']};
 let RIU=LS.get('cant-riu',false);
 /* frasi che valgono sempre, anche senza progetto e senza AI */
@@ -481,6 +482,17 @@ function eseguiPre(x,testo){
  if(x.f==='crea'){if(!isCapo())return cap('Un cantiere nuovo lo crea il capo.');return cap('Per creare un cantiere parlando serve la chiave AI. Senza chiave si fa con la griglia.',{tipo:'apri',v:'crea',t:'🏗 Crea da zero'});}
  return undefined;}
 /* quadro generale per la riunione: tutti i numeri li calcola l'app */
+/* v0.12.1 · blocchi dovuti alle DITTE ESTERNE (lavori segnati «🏢 ditta esterna»): chi aspetta, quante e dove */
+function blocchiEsterni(rows){const d=DNA(),E=d.lavori.filter(l=>l.est).map(l=>l.id);if(!E.length)return [];const m=new Map(),L1=d.livelli[0];
+ for(const r of rows){const n=String(r[0]);for(const l of d.lavori){if(l.est||statoU(n,l.id)==='fatta')continue;const dopo=l.dopo||[];const ext=dopo.filter(x=>E.includes(x)&&statoU(n,x)!=='fatta');if(!ext.length)continue;
+  if(!dopo.filter(x=>!E.includes(x)).every(x=>fatta(n,x)))continue;/* se aspetta anche un lavoro nostro, non è colpa della ditta */
+  for(const x of ext){const k=l.id+'|'+x;if(!m.has(k))m.set(k,{lav:l.id,est:x,n:0,dove:{}});const o=m.get(k);o.n++;const w=((L1.breve||L1.nome)+' '+r[1]).trim();o.dove[w]=(o.dove[w]||0)+1;}}}
+ return [...m.values()].sort((a,b)=>b.n-a.n);}
+function quadroRiu(){const d=DNA(),rows=d.elenco,t=rows.length,g0=new Date();g0.setHours(0,0,0,0);const s1=+g0-6*864e5,s0=s1-7*864e5;let a=0,b=0;
+ for(const v of Object.values(DB.st||{}))for(const x of Object.values(v||{}))if(x&&x.s==='fatta'&&x.conf&&x.t){if(x.t>=s1)a++;else if(x.t>=s0)b++;}
+ const lav=d.lavori.map(l=>`${l.nome}${l.est?' (ditta esterna)':''} ${pct(rows,l.id)}%`).join(', '),be=blocchiEsterni(rows);
+ return `${t} ${uPlur().toLowerCase()}. Lavori: ${lav}. Finite del tutto: ${rows.filter(r=>d.lavori.every(l=>statoU(String(r[0]),l.id)==='fatta')).length}. Questa settimana ${a} lavori fatti, la settimana prima ${b}${a>b?' (più veloci)':a<b?' (più lenti)':''}. Mancanze in tutto: ${Object.values(DB.st||{}).reduce((q,v)=>q+Object.values(v||{}).filter(x=>x&&x.s==='manca').length,0)}.`
+  +(be.length?' BLOCCHI DITTE ESTERNE: '+be.slice(0,6).map(o=>`${lavNome(o.lav)} fermi su ${o.n} (${Object.entries(o.dove).sort((p,q)=>q[1]-p[1]).slice(0,3).map(([w,c])=>w+': '+c).join(', ')}) perché aspettano ${lavNome(o.est)}`).join('; ')+'.':' Nessun blocco dovuto a ditte esterne.');}
 function quadro(){const d=DNA(),rows=d.elenco,L1=d.livelli[0],L2=d.livelli[1],et=(L,v)=>((L.breve||L.nome)+' '+v).trim(),un=uPlur().toLowerCase();
  const g1=datiGruppo(rows,null,1,v=>et(L1,v)).map(x=>[x[0],x[1],x[2]]),og=datiOggi(rows,null),lav=d.lavori.map(l=>[l.nome,pct(rows,l.id)]);
  const celle=[];if(L2){const m=new Map();for(const r of rows){const k=r[1]+'|'+r[2];(m.get(k)||m.set(k,[]).get(k)).push(r);}for(const [k,v] of m){const [a,b]=k.split('|');celle.push([et(L1,a)+' · '+et(L2,b),pct(v,null),v.length]);}}
@@ -489,12 +501,13 @@ function quadro(){const d=DNA(),rows=d.elenco,L1=d.livelli[0],L2=d.livelli[1],et
  const pers=Object.entries(P).map(([pid,v])=>[nomeP(pid).split(' ')[0],v[0],v[1],v[1]-v[0]]).sort((a,b)=>b[3]-a[3]).slice(0,4);
  const mancaDove={};for(const [k,o] of Object.entries(DB.st||{})){const r=U(uk(k));if(!r)continue;for(const s of Object.values(o))if(s&&s.s==='manca')mancaDove[et(L1,r[1])]=(mancaDove[et(L1,r[1])]||0)+1;}
  const md=Object.entries(mancaDove).sort((a,b)=>b[1]-a[1]).slice(0,3);
- const testo=`Avanzamento ${tot}% su ${rows.length} ${un}. Per ${L1.nome.toLowerCase()}: ${g1.map(x=>x[0]+' '+x[1]+'%').join(', ')}. Più indietro: ${ind.map(x=>x[0]+' '+x[1]+'%').join(', ')}. Lavori: ${lav.map(x=>x[0]+' '+x[1]+'%').join(', ')}. Problemi: ${og.manca} mancanze${md.length?' ('+md.map(x=>x[0]+' '+x[1]).join(', ')+')':''}, ${og.attesa} in attesa di conferma, ${og.ordini} materiali da ordinare. Oggi fatte ${og.fatte}.${pers.length?' Da finire per persona: '+pers.map(p=>p[0]+' '+p[3]).join(', ')+'.':''}`;
- return {tot,n:rows.length,g1,ind,lav,og,md,pers,testo,t:Date.now()};}
+ const be=blocchiEsterni(rows),testo=`Avanzamento ${tot}% su ${rows.length} ${un}. Per ${L1.nome.toLowerCase()}: ${g1.map(x=>x[0]+' '+x[1]+'%').join(', ')}. Più indietro: ${ind.map(x=>x[0]+' '+x[1]+'%').join(', ')}. Lavori: ${lav.map(x=>x[0]+' '+x[1]+'%').join(', ')}. Problemi: ${og.manca} mancanze${md.length?' ('+md.map(x=>x[0]+' '+x[1]).join(', ')+')':''}, ${og.attesa} in attesa di conferma, ${og.ordini} materiali da ordinare. Oggi fatte ${og.fatte}.${pers.length?' Da finire per persona: '+pers.map(p=>p[0]+' '+p[3]).join(', ')+'.':''}`;
+ return {tot,n:rows.length,g1,ind,lav,og,md,pers,testo:testo+(be.length?' Blocchi ditte esterne: '+be.slice(0,4).map(o=>lavNome(o.lav)+' fermi su '+o.n+' (aspettano '+lavNome(o.est)+')').join('; ')+'.':''),be,t:Date.now()};}
 function quadroHTML(q){const un=uPlur().toLowerCase();
  return `<div class="box"><h4>🧭 Quadro generale <small>${q.n} ${un} · ${ora(q.t)}</small></h4><div class="rr"><b>Avanzamento</b><b>${q.tot}%</b></div>${barre(q.g1.map(x=>[x[0],x[1],x[1]+'%']))}
   <div class="lbl">Più indietro</div>${q.ind.map(x=>`<div class="rr"><span>${esc(x[0])}</span><span class="bdg ${x[1]<25?'r':'y'}">${x[1]}%</span></div>`).join('')}
   <div class="lbl">Lavori</div>${barre(q.lav.map(x=>[x[0],x[1],x[1]+'%']))}
+  ${(q.be||[]).length?`<div class="lbl">🏢 Fermi per ditte esterne</div>${q.be.slice(0,5).map(o=>`<div class="rr"><span>${esc(lavNome(o.lav))} <span class="mut">aspetta ${esc(lavNome(o.est))} · ${Object.entries(o.dove).sort((p,r)=>r[1]-p[1]).slice(0,3).map(([w,c])=>esc(w)+' '+c).join(', ')}</span></span><span class="bdg r">${o.n}</span></div>`).join('')}`:''}
   <div class="lbl">Problemi</div><div class="rr"><span>Mancanze${q.md.length?' <span class="mut">· '+q.md.map(x=>esc(x[0])+' '+x[1]).join(', ')+'</span>':''}</span><span class="bdg ${q.og.manca?'r':'g'}">${q.og.manca}</span></div><div class="rr"><span>In attesa di conferma</span><span class="bdg ${q.og.attesa?'y':'g'}">${q.og.attesa}</span></div><div class="rr"><span>Materiale da ordinare</span><span class="bdg ${q.og.ordini?'y':'g'}">${q.og.ordini}</span></div>
   ${q.pers.length?`<div class="lbl">Da finire, per persona</div>${q.pers.map(p=>`<div class="rr"><span>${esc(p[0])}</span><span class="mut">${p[1]}/${p[2]}</span></div>`).join('')}`:''}</div>`;}
 /* abilità del progetto: il testo intero entra nelle istruzioni solo se la frase (o le ultime due) contiene una delle sue parole */
@@ -527,7 +540,7 @@ const TOOLCREA={name:'crea_cantiere',description:'Solo capo: prepara la BOZZA di
 
 const CARATT={serio:'Tono serio e formale.',normale:'Tono da collega esperto, tranquillo, dai del tu.',amico:'Tono amichevole e incoraggiante, dai del tu.',diretto:'Rispondi in modo diretto, poche parole, numeri prima.',maestro:'Spiega con pazienza, frasi semplici.'};
 function costituzione(testo){const me=ME();return `Sei il Capitano, assistente di cantiere dentro la chat di ${me?me.nome:'un utente'} (${isCapo()?'CAPO cantiere':'operaio'}${me&&me.mansioni&&me.mansioni.length?', mansioni: '+me.mansioni.map(lavNome).join(', '):''}).
-Rispondi in italiano${me&&me.lingua&&me.lingua!=='it'?' (ma se la persona scrive in un\'altra lingua, rispondi nella sua lingua)':''}, corto e chiaro. ${CARATT[PREF.carattere]||''} ${RIU&&isCapo()?LUN.dettagliata[1]:(LUN[PREF.lun]||LUN.normale)[1]}
+Rispondi in italiano${me&&me.lingua&&me.lingua!=='it'?' (ma se la persona scrive in un\'altra lingua, rispondi nella sua lingua)':''}, corto e chiaro. ${CARATT[PREF.carattere]||''} ${RIU&&isCapo()&&DNA()?RIUTXT+'\nQUADRO: '+quadroRiu():(LUN[PREF.lun]||LUN.normale)[1]}
 Mai scrivere il nome del progetto o del cantiere: è già sullo schermo. Niente frasi di apertura («Ecco…», «Certo…», «Ricevuto…»): comincia dai numeri. Non chiudere con una domanda, se non serve una scelta. Se mostri un grafico o una scheda non ripetere i numeri che si vedono lì: di' solo la cosa più importante che la scheda non mostra.${isCapo()?'\nCREARE UN CANTIERE: se il capo descrive un cantiere nuovo usa lo strumento crea_cantiere.':''}${RIU&&isCapo()&&DNA()?'\nMODALITÀ RIUNIONE con i responsabili: parla del quadro generale ('+DNA().livelli.map(l=>plu(l,2).toLowerCase()).join(', ')+', lavori, problemi, materiale), non delle singole unità se non te le chiedono. Ordine: avanzamento, dove siamo indietro, problemi, cosa serve. Usa SOLO questi numeri, calcolati dall\'app: '+quadro().testo:''}
 NUMERI: dici solo i numeri scritti nella risposta di uno strumento (percentuali, quante, quali lavori). Se non li hai, di' «guarda il grafico»: mai indovinare quale lavoro è avanti o indietro.
 Regole: non inventare mai ${uPlur().toLowerCase()} o dati: usa solo gli strumenti. ${(DNA()&&DNA().livelli[0])?DNA().livelli[0].plurale||DNA().livelli[0].nome:'Livelli'} o zone INTERE: usa segna_zone (l'app trova le ${uPlur().toLowerCase()} e mostra la scheda con il numero da confermare); non dire mai che non si può e non elencarle una per una. I dati (funzione di un cavo, stato, numeri) si dicono SOLO dal risultato di uno strumento di questa risposta; se la persona ti corregge, ricontrolla con lo strumento e non indovinare un'altra risposta. Di' «la vedi in chat» solo se lo strumento l'ha messa in chat. Le azioni che cambiano dati preparano una SCHEDA che la persona conferma con un tasto: dillo in una riga, non ripetere la scheda. Non consigliare lavori sotto tensione. «⚠ da verificare sullo schema» SOLO quando si parla di tensione o collegamenti elettrici, mai per numeri o cabine.
@@ -1499,7 +1512,7 @@ function scaricaBlob(nome,blob){const a=document.createElement('a');a.href=URL.c
 /* ===== [I] CAPIRE I MESSAGGI SENZA AI (veloce, gratis) e strumenti per l'AI ===== */
 const rx=s=>String(s).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 /* filtro detto a parole: «dk 8 mvz 2 S01 fatte di Karim» → stesso oggetto filtro usato ovunque */
-function trovaFiltro(t,o){o=o||{};const d=DNA(),l=norm(t),f={};
+function trovaFiltro(t,o){t=numParole(t);o=o||{};const d=DNA(),l=norm(t),f={};
  d.livelli.forEach((lv,i)=>{if(i>1)return;for(const n of [lv.breve,lv.nome,lv.plurale].filter(Boolean).map(norm)){const m=l.match(new RegExp('\\b'+rx(n)+'\\.?\\s*([\\w]+(?:\\s*(?:,|\\+|e|ed)\\s*[\\w]+)*)'));if(!m)continue;
   const vv=m[1].split(/\s*(?:,|\+|\be\b|\bed\b)\s*/).map(x=>{const r=d.elenco.find(r=>norm(String(r[i+1]))===x);return r?String(r[i+1]):null;}).filter(Boolean);if(vv.length){f['l'+(i+1)]=vv.length>1?[...new Set(vv)]:vv[0];break;}}});
  const tipi=new Set(d.elenco.map(r=>r[3]).filter(Boolean));for(const tp of tipi){const n=norm(tp),par=/^[a-z]{4,}$/.test(n);if(new RegExp('\\b'+(par?rx(n.replace(/[aeio]$/,''))+'[aeio]?':rx(n))+'\\b').test(l)){f.tipo=tp;break;}}
@@ -1582,7 +1595,14 @@ const TOOLS=[{functionDeclarations:[
  {name:'materiale',description:'Aggiunge materiale da ordinare.',parameters:{type:'OBJECT',properties:{cosa:{type:'STRING'},quantita:{type:'NUMBER'},unita:{type:'STRING'}},required:['cosa','quantita']}},
  {name:'impara',description:'Salva una cosa imparata. tipo=piccola (parole, abitudini) o regola (regola di lavoro: va approvata dal capo).',parameters:{type:'OBJECT',properties:{testo:{type:'STRING'},tipo:{type:'STRING',enum:['piccola','regola']}},required:['testo','tipo']}}]}];
 /* v0.9.1 · PONTI E ZONE INTERE (lezione SIEM «segna_zone»): i valori detti a voce («ponte 8», «DK8», «zona 2») si cercano tra quelli veri del DNA */
-function valLiv(i,v){const tutti=[...new Set(DNA().elenco.map(r=>String(r[i])))],q=norm(String(v)),qn=String(v).replace(/\D+/g,'');return tutti.find(x=>norm(x)===q)||(qn?tutti.find(x=>x.replace(/\D+/g,'')===qn):null)||null;}
+/* numeri detti a parole: «ponte otto», «zona due» */
+const NUMP={zero:0,uno:1,una:1,due:2,tre:3,quattro:4,cinque:5,sei:6,sette:7,otto:8,nove:9,dieci:10,undici:11,dodici:12,tredici:13,quattordici:14,quindici:15,sedici:16,diciassette:17,diciotto:18,diciannove:19,venti:20};
+const numParole=t=>String(t).replace(/\b(zero|uno|una|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|undici|dodici|tredici|quattordici|quindici|sedici|diciassette|diciotto|diciannove|venti)\b/gi,w=>String(NUMP[w.toLowerCase()]));
+function valLiv(i,v){const tutti=[...new Set(DNA().elenco.map(r=>String(r[i])))];v=numParole(v);const q=norm(String(v)).replace(/^(ponte|ponti|deck|dk|zona|zone|mvz|tipo)\s*/,''),qn=String(v).replace(/\D+/g,'');
+ const es=tutti.find(x=>norm(x)===norm(String(v))||norm(x)===q||norm(x).replace(/\s+/g,'')===q.replace(/\s+/g,''));if(es)return es;
+ if(i===3){/* v0.12.1: il tipo solo uguale (o un solo tipo che comincia così): «SS02» non diventa mai «S02» */const pre=tutti.filter(x=>norm(x).startsWith(q));return pre.length===1?pre[0]:null;}
+ return (qn?tutti.find(x=>x.replace(/\D+/g,'')===qn):null)||null;}
+const tipiSimili=v=>{const q=norm(String(v));return [...new Set(DNA().elenco.map(r=>String(r[3])))].filter(x=>norm(x).startsWith(q)||q.startsWith(norm(x))).sort(natur).slice(0,8);};
 function zoneDaAI(a){const d=DNA();const lav=LAV(a.lavoro)?a.lavoro:(trovaLav(String(a.lavoro||''))||null);if(!lav)return {err:'manca il lavoro: chiedi quale'};
  const L1=arr(a.livello1).map(v=>valLiv(1,v)),L2=arr(a.livello2).map(v=>valLiv(2,v));if(!L1.length||L1.includes(null))return {err:'livello non trovato: '+arr(a.livello1).join(', ')};if(L2.includes(null))return {err:'zona non trovata: '+arr(a.livello2).join(', ')};
  const f={l1:L1};if(L2.length)f.l2=L2;if(a.tipo)f.tipo=a.tipo;let rows=righeF(f);
@@ -1594,23 +1614,23 @@ function zoneDaAI(a){const d=DNA();const lav=LAV(a.lavoro)?a.lavoro:(trovaLav(St
 /* v0.11.0 · i filtri dell'AI si controllano sui valori veri del DNA: quelli che non esistono si tolgono e si dice all'AI */
 function filtroAI(a,scarti){scarti=scarti||[];filtroAI.avvisi=[];const f={},d=DNA();
  if(a.lavoro){const l=LAV(a.lavoro)?a.lavoro:trovaLav(String(a.lavoro))||lavDaPezzo(String(a.lavoro));if(l)f.lav=l;else if(a.lavoro.length<3)filtroAI.avvisi.push('lavoro «'+a.lavoro+'» ignorato');else scarti.push(`lavoro «${a.lavoro}» non esiste (ci sono: ${d.lavori.map(x=>x.id+'='+x.nome).join(', ')})`);}
- const lv=(i,k,v,nome)=>{const L=arr(v).map(String).filter(x=>x.trim());if(!L.length)return;const ok=[],no=[];for(const x of L){const y=valLiv(i,x);if(y!=null){ok.push(y);continue;}
+ const lv=(i,k,v,nome)=>{const L=arr(v).flatMap(x=>numParole(String(x)).split(/\s*(?:,|\+|;|\be\b|\bed\b)\s*/)).filter(x=>x.trim());/* «8, 9» e «2 e 3» */if(!L.length)return;const ok=[],no=[];for(const x of L){const y=valLiv(i,x);if(y!=null){ok.push(y);continue;}
    /* v0.11.4: un lavoro messo nel campo sbagliato («stesura» come tipo) va nel lavoro, non blocca */
-   const lw=x.length>=3&&(trovaLav(x)||lavDaPezzo(x));if(lw){if(!f.lav)f.lav=lw;continue;}if(k==='tipo'){filtroAI.avvisi.push(`tipo «${x}» ignorato (non esiste)`);continue;}no.push(x);}
-  if(ok.length)f[k]=ok;if(no.length)scarti.push(`${nome} ${no.join(', ')} non esiste (ci sono: ${[...new Set(d.elenco.map(r=>String(r[i])))].sort(natur).slice(0,30).join(', ')})`);};
+   const lw=x.length>=3&&(trovaLav(x)||lavDaPezzo(x));if(lw){if(!f.lav)f.lav=lw;continue;}if(k==='tipo'){const sim=tipiSimili(x);if(sim.length>1){no.push(x);continue;}filtroAI.avvisi.push(`tipo «${x}» ignorato (non esiste)`);continue;}no.push(x);}
+  if(ok.length)f[k]=ok;if(no.length)scarti.push(i===3&&tipiSimili(no[0]).length>1?`tipo ${no.join(', ')} non esiste così: forse ${tipiSimili(no[0]).join(' o ')}?`:`${nome} ${no.join(', ')} non esiste (ci sono: ${[...new Set(d.elenco.map(r=>String(r[i])))].sort(natur).slice(0,30).join(', ')})`);};
  lv(1,'l1',a.livello1,(d.livelli[0]||{}).nome||'livello1');lv(2,'l2',a.livello2,(d.livelli[1]||{}).nome||'livello2');lv(3,'tipo',a.tipo,'tipo');
- if(a.operaio){const p=trovaPers(a.operaio);if(p)f.op=[p];else scarti.push(`persona «${a.operaio}» non trovata`);}if(a.stato){if(STATI[a.stato])f.st=[a.stato];else scarti.push(`stato «${a.stato}» non valido`);}return f;}
+ if(a.operaio){const p=trovaPers(a.operaio);if(p)f.op=[p];else scarti.push(`persona «${a.operaio}» non trovata`);}if(a.stato){const SP={'da fare':'libera','dafare':'libera','libere':'libera','fatte':'fatta','fatto':'fatta','da finire':'manca','mancanze':'manca','mancanza':'manca','in attesa':'attesa','assegnate':'ass','assegnata':'ass'};a.stato=STATI[a.stato]?a.stato:(SP[norm(String(a.stato))]||a.stato);if(STATI[a.stato])f.st=[a.stato];else scarti.push(`stato «${a.stato}» non valido`);}return f;}
 const scartiTxt=s=>(s.length?' Filtri sbagliati: '+s.join('; ')+'.':'')+((filtroAI.avvisi||[]).length?' Nota: '+filtroAI.avvisi.join('; ')+'.':'');
 let ULTSC='';/* stessa domanda due volte di fila: non ripeterla, mostra la scheda con quello che è giusto */
 /* ===== v0.12.0 · LE ABILITÀ DEL CAPITANO DI SIEM: conta, elenco, situazione, vicine, persone, togli, annuncio ===== */
 const gg2=t=>t?new Date(t).toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit'})+' '+new Date(t).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}):'';
 function contoLav(rows,l){const o={tot:rows.length,fatta:0,attesa:0,manca:0,dafare:0,pronte:0,bloccate:0,ass:0};
  for(const r of rows){const n=String(r[0]),k=statoU(n,l);if(k==='fatta')o.fatta++;else if(k==='attesa')o.attesa++;else if(k==='manca')o.manca++;else{o.dafare++;if(k==='ass')o.ass++;if(pronto(n,l))o.pronte++;else o.bloccate++;}}return o;}
-const contoTxt=(o,nome)=>`${nome}: ${o.fatta}/${o.tot} fatte (${o.tot?Math.round(o.fatta/o.tot*100):0}%)${o.attesa?', '+o.attesa+' in attesa':''}${o.manca?', '+o.manca+' da finire':''}, ${o.dafare} da fare${o.dafare?` (${o.pronte} pronte, ${o.bloccate} bloccate${o.ass?', '+o.ass+' assegnate':''})`:''}`;
+const contoTxt=(o,nome)=>`${nome}: ${o.fatta}/${o.tot} fatte (${o.tot?Math.round(o.fatta/o.tot*100):0}%), ${o.tot-o.fatta} da fare${o.tot-o.fatta?` (${o.manca?o.manca+' da finire, ':''}${o.pronte} pronte, ${o.bloccate} bloccate${o.ass?', '+o.ass+' assegnate':''})`:''}`;/* v0.12.1: solo fatte e da fare (in attesa = da fare) */
 function filtroOk(a,testo){const sc=[],f=filtroAI(a,sc);if(sc.length)return {err:'Filtri sbagliati: '+sc.join('; ')+'. Chiedi quale intendeva.'};return {f};}
 function strConta(a,testo){const x=filtroOk(Object.assign({},a,{stato:undefined}),testo);if(x.err)return x.err;const f=x.f,rows=righeF(f),d=DNA(),dove=riassF(f)||'tutto il cantiere';
  if(!rows.length)return `0 ${uPlur().toLowerCase()} con questi filtri (${dove}).`;
- const per=a.per||'lavoro',L=f.lav?[LAV(f.lav)]:d.lavori;let t=`${dove}: ${rows.length} ${uPlur().toLowerCase()}.`;
+ const per=a.per||'lavoro',L=f.lav?[LAV(f.lav)]:d.lavori;let t=`${dove}: ${rows.length} ${uPlur().toLowerCase()}.`;if(!f.lav)t+=` Finite del tutto (tutti i lavori fatti): ${rows.filter(r=>d.lavori.every(l=>statoU(String(r[0]),l.id)==='fatta')).length}; media dei lavori ${pct(rows,null)}%.`;
  if(per==='lavoro')t+=' '+L.map(l=>contoTxt(contoLav(rows,l.id),l.nome)).join('; ')+'.';
  else{const k=per==='livello1'?1:per==='livello2'?2:per==='tipo'?3:null,G=new Map();
   for(const r of rows){const g=per==='operaio'?(f.lav?(nomeP(ass(String(r[0]),f.lav))||'di nessuno'):'—'):String(r[k]);if(!G.has(g))G.set(g,[]);G.get(g).push(r);}
@@ -1834,7 +1854,7 @@ SH.unita=(arg)=>{const d=DNA();if(!d)return ['🚪 '+uPlur(),'<span class="mut">
   if(k==='fatte'){const lista=[...USEL];USEL=new Set();apriSheet(null);const t=`${lista.join(' ')} fatte`;io('📋 '+t);esegui({f:'rap',righe:lista.map(u=>({u,s:'fatta'})),lav:L},t);}};}];};
 
 /* ===== [LV] LAVORI E ORDINE: modificabili, senza giri, con «cosa cambia» e versione annullabile ===== */
-const lavNorm=L=>(L||[]).map(l=>Object.assign({id:l.id,nome:l.nome,dopo:(l.dopo||[]).slice(),parole:(l.parole||[]).slice()},l.col?{col:l.col}:{}));
+const lavNorm=L=>(L||[]).map(l=>Object.assign({id:l.id,nome:l.nome,dopo:(l.dopo||[]).slice(),parole:(l.parole||[]).slice()},l.col?{col:l.col}:{},l.est?{est:1}:{}));
 const lavNomeIn=(L,id)=>(L.find(l=>l.id===id)||{nome:lavNome(id)}).nome;
 function haGiro(L){const m=new Map(L.map(l=>[l.id,l])),s={};const v=id=>{if(s[id]===1)return true;if(s[id]===2)return false;s[id]=1;for(const d of (m.get(id)||{}).dopo||[])if(m.has(d)&&v(d))return true;s[id]=2;return false;};return L.some(l=>v(l.id));}
 function livelliLav(L){const m=new Map(L.map(l=>[l.id,l])),lv={};const f=id=>{if(lv[id]!=null)return lv[id];lv[id]=0;const d=((m.get(id)||{}).dopo||[]).filter(x=>m.has(x));return lv[id]=d.length?1+Math.max(...d.map(f)):0;};L.forEach(l=>f(l.id));return lv;}
@@ -1866,7 +1886,7 @@ function salvaLavori(nuovi,cosa){nuovi=ordinaLav(lavNorm(nuovi));if(haGiro(nuovi
  fai(cosa||'Lavori e ordine modificati',upd,{k:'dna'});return true;}
 /* applica al disegno la scheda di un lavoro (E) → lista nuova */
 function applicaLVE(L,E){L=lavNorm(L);let id=E.id;if(!id){id=nuovoId(E.nome,L);L.push({id,nome:E.nome,dopo:[],parole:[]});}
- const prima=lavNorm(L),me=L.find(l=>l.id===id);me.nome=E.nome;me.parole=E.parole.slice();me.dopo=E.dopo.slice();if(E.col)me.col=E.col;
+ const prima=lavNorm(L),me=L.find(l=>l.id===id);me.nome=E.nome;me.parole=E.parole.slice();me.dopo=E.dopo.slice();if(E.col)me.col=E.col;if(E.est)me.est=1;else delete me.est;
  for(const l of L){if(l.id===id)continue;const ha=l.dopo.includes(id),vuole=E.prima.includes(l.id);
   if(vuole&&!ha)l.dopo.push(id);if(!vuole&&ha)l.dopo=l.dopo.filter(x=>x!==id);
   if(vuole)for(const a of E.dopo)if(E.tra&&E.tra[l.id+'|'+a]==='solo')l.dopo=l.dopo.filter(x=>x!==a);}
@@ -1883,6 +1903,7 @@ SH.lavori=()=>{const d=DNA();if(!d)return ['🔧 Lavori e ordine','<span class="
   const h=`<div class="lbl">Nome</div><input id="lvN" value="${esc(E.nome)}" placeholder="es. Tracce">
   <div class="lbl">Parole riconosciute <span class="mut">(separate da virgola)</span></div><input id="lvP" value="${esc(E.parole.join(', '))}" placeholder="es. tracce, canaline">
   <div class="lbl">Colore fisso del lavoro</div><div class="chs">${Object.keys(LCOL).map(k=>`<button class="chip ${(E.col||(E.id?lavColK(E.id):''))===k?'on':''}" data-lc="${k}" title="${LCOL[k]}"><i class="lvp" style="--c:${k==='ok'?'var(--fat)':'var(--'+k+')'};margin:0;width:18px"></i></button>`).join('')}</div>
+  <div class="lbl">Chi lo fa</div><div class="chs"><button class="chip ${E.est?'':'on'}" data-les="0">👷 noi</button><button class="chip ${E.est?'on':''}" data-les="1">🏢 ditta esterna</button></div><div class="mut" style="font-size:12px">In riunione il Capitano dice quando i vostri lavori sono fermi per colpa della ditta esterna.</div>
   <div class="lbl">Viene dopo <span class="mut">(nessuno = parte subito)</span></div><div class="chs">${altri.map(l=>{const on=E.dopo.includes(l.id),no=!on&&prova({dopo:[...E.dopo,l.id]});return `<button class="chip ${on?'on':''} ${no?'dis':''}" data-ld="${esc(l.id)}" ${no?'data-no="1"':''}>${on?'✓ ':''}${esc(l.nome)}</button>`;}).join('')||'<span class="mut">nessun altro lavoro</span>'}</div>
   <div class="lbl">Viene prima di <span class="mut">(chi deve aspettarlo)</span></div><div class="chs">${altri.map(l=>{const on=E.prima.includes(l.id),no=!on&&prova({prima:[...E.prima,l.id]});return `<button class="chip ${on?'on':''} ${no?'dis':''}" data-lp="${esc(l.id)}" ${no?'data-no="1"':''}>${on?'✓ ':''}${esc(l.nome)}</button>`;}).join('')}</div>
   ${q.map(([b,a])=>`<div class="box warn"><b>«${esc(lavNomeIn(LVD,b))}» adesso aspetta «${esc(lavNomeIn(LVD,a))}». Deve aspettare:</b><div class="chs"><button class="chip ${E.tra[b+'|'+a]==='solo'?'on':''}" data-lt="${esc(b+'|'+a)}|solo">solo «${esc(E.nome||'il nuovo')}»</button><button class="chip ${E.tra[b+'|'+a]==='anche'?'on':''}" data-lt="${esc(b+'|'+a)}|anche">anche «${esc(lavNomeIn(LVD,a))}»</button></div></div>`).join('')}
@@ -1893,6 +1914,7 @@ SH.lavori=()=>{const d=DNA();if(!d)return ['🔧 Lavori e ordine','<span class="
    const tg=(sel,key)=>{const b=e.target.closest(sel);if(!b)return false;const id=b.dataset[key];const a=key==='ld'?E.dopo:E.prima;const i=a.indexOf(id);i>=0?a.splice(i,1):a.push(id);disegnaSheet();return true;};
    if(tg('[data-ld]','ld')||tg('[data-lp]','lp'))return;
    const lc=e.target.closest('[data-lc]');if(lc){E.col=lc.dataset.lc;disegnaSheet();return;}
+   const les=e.target.closest('[data-les]');if(les){E.est=les.dataset.les==='1';disegnaSheet();return;}
    const lt=e.target.closest('[data-lt]');if(lt){const p=lt.dataset.lt.split('|');E.tra[p[0]+'|'+p[1]]=p[2];disegnaSheet();return;}
    const x=e.target.closest('[data-lx]');if(!x)return;const a=x.dataset.lx;
    if(a==='no'){LVE=null;disegnaSheet();}
@@ -1907,7 +1929,7 @@ SH.lavori=()=>{const d=DNA();if(!d)return ['🔧 Lavori e ordine','<span class="
  ${cambiato?`<div class="box warn"><b>⚠ Cosa cambia per chi</b>${df.R.map(x=>`<div style="font-size:13px;margin-top:3px">${esc(x)}</div>`).join('')}${df.pers.length?`<div class="mut" style="margin-top:4px">Persone toccate: ${df.pers.map(nomeP).map(esc).join(', ')}</div>`:''}<div class="mut" style="margin-top:4px">Diventa una versione nuova: si può annullare dallo storico.</div></div>${ctrlHTML(R)}
   <button class="big" data-lx="salva" ${ctrlBlocca(R)?'disabled':''}>💾 Salva per tutti</button><button class="big2" data-lx="butta">Annulla le modifiche</button>`:'<div class="mut" style="margin-top:10px">Dalla chat: «aggiungi il lavoro Tracce prima del Lodico».</div>'}`;
  return ['🔧 Lavori e ordine',h,()=>{$('#shC').onclick=e=>{const le=e.target.closest('[data-le]');
-  if(le){const l=LVD.find(x=>x.id===le.dataset.le);LVE={id:l.id,nome:l.nome,col:l.col||'',parole:l.parole.slice(),dopo:l.dopo.slice(),prima:LVD.filter(x=>x.dopo.includes(l.id)).map(x=>x.id),tra:{}};disegnaSheet();return;}
+  if(le){const l=LVD.find(x=>x.id===le.dataset.le);LVE={id:l.id,nome:l.nome,col:l.col||'',est:!!l.est,parole:l.parole.slice(),dopo:l.dopo.slice(),prima:LVD.filter(x=>x.dopo.includes(l.id)).map(x=>x.id),tra:{}};disegnaSheet();return;}
   const x=e.target.closest('[data-lx]');if(!x)return;const a=x.dataset.lx;
   if(a==='nuovo'){const usati=LVD.map(l=>l.col||lavColK(l.id));LVE={id:null,nome:'',col:Object.keys(LCOL).find(k=>!usati.includes(k))||'x1',parole:[],dopo:[],prima:[],tra:{}};disegnaSheet();}
   if(a==='butta'){LVD=null;disegnaSheet();}
@@ -1952,7 +1974,7 @@ const GRAF=[['ponti','🚢'],['lavori','🔧'],['stati','🍩'],['andamento','�
 function grafNome(g){const d=DNA(),a=d.livelli[0],b=d.livelli[1];return {ponti:(a.plurale||a.nome)+(b?' e '+(b.plurale||b.nome).toLowerCase():''),lavori:'Tutti i lavori',stati:'Stati',andamento:'Andamento',operai:'Per operaio',mappa:'Mappa '+uPlur().toLowerCase(),tipi:'Per tipo'}[g]||g;}
 let GV='tutte';
 /* percentuale fatta: su un lavoro, oppure su tutti i lavori insieme */
-function pct(rows,l){if(!rows.length)return 0;const L=l?[l]:DNA().lavori.map(x=>x.id);if(!L.length)return 0;let k=0;for(const r of rows)for(const x of L)if(fatta(r[0],x))k++;return Math.round(k/(rows.length*L.length)*100);}
+function pct(rows,l){if(!rows.length)return 0;const L=l?[l]:DNA().lavori.map(x=>x.id);if(!L.length)return 0;let k=0;for(const r of rows)for(const x of L)if(statoU(String(r[0]),x)==='fatta')k++;/* v0.12.1: conta solo le fatte confermate dal capo */return Math.round(k/(rows.length*L.length)*100);}
 function datiStati(rows,l){const c={};for(const k of Object.keys(STATI))c[k]=0;for(const r of rows)c[statoU(String(r[0]),l)]++;return ['fatta','attesa','manca','ass','libera'].map(k=>[STATI[k][0],c[k],STATI[k][1],k]);}
 function datiGruppo(rows,l,i,et){const m=new Map();for(const r of rows){const k=r[i]==null||r[i]===''?'—':r[i];if(!m.has(k))m.set(k,[]);m.get(k).push(r);}return [...m.entries()].sort((a,b)=>natur(a[0],b[0])).map(([k,v])=>[et?et(k):String(k),pct(v,l),v.length,k]);}
 function datiAndamento(rows,l,giorni){giorni=giorni||7;const set=new Set(rows.map(r=>ku(r[0]))),out=[],g0=new Date();g0.setHours(0,0,0,0);const per={};
@@ -1969,8 +1991,8 @@ function datiOggi(rows,l){const set=new Set(rows.map(r=>ku(r[0]))),g0=new Date()
 /* v0.11.4 · i numeri veri da passare all'AI: per ogni lavoro quanto è fatto e se si può già iniziare */
 function numeriLavori(rows,lavSolo){const d=DNA(),t=rows.length;if(!t)return '0 unità.';const L=lavSolo?[LAV(lavSolo)].filter(Boolean):d.lavori;
  const p=L.map(l=>{const f=rows.filter(r=>statoU(String(r[0]),l.id)==='fatta').length,m=rows.filter(r=>statoU(String(r[0]),l.id)==='manca').length,a=rows.filter(r=>statoU(String(r[0]),l.id)==='attesa').length,pr=rows.some(r=>pronto(String(r[0]),l.id));
-  return `${l.nome} ${Math.round(f/t*100)}% (${f}/${t} fatte${m?', '+m+' da finire':''}${a?', '+a+' in attesa':''})${!f&&!pr?' non ancora iniziabile, aspetta '+(l.dopo||[]).map(lavNome).join(' + '):''}`;});
- const o=datiOggi(rows,lavSolo||null);return p.join('; ')+(lavSolo?'':`; media di tutti i lavori ${pct(rows,null)}%`)+`. Oggi: +${o.fatte||0} fatte, ${o.manca||0} mancanze.`;}
+  return `${l.nome} ${Math.round(f/t*100)}% (${f}/${t} fatte${m?', '+m+' da finire':''})${!f&&!pr?' non ancora iniziabile, aspetta '+(l.dopo||[]).map(lavNome).join(' + '):''}`;});
+ const o=datiOggi(rows,lavSolo||null);return p.join('; ')+(lavSolo?'':`; media di tutti i lavori ${pct(rows,null)}%; finite del tutto (tutti i lavori fatti) ${rows.filter(r=>d.lavori.every(l=>statoU(String(r[0]),l.id)==='fatta')).length}/${t}`)+`. Oggi: +${o.fatte||0} fatte, ${o.manca||0} mancanze.`;}
 function grafTesto(g,f){const rows=righeF(Object.assign({},f,{st:undefined})),l=f.lav&&LAV(f.lav)?f.lav:null,o=datiOggi(rows,l),p=pct(rows,l);if(!rows.length)return 'Con questi filtri non trovo niente.';
  return `${l?esc(lavNome(l)):'Tutti i lavori'} al <b>${p}%</b>${riassF(f,1)?' · '+esc(riassF(f,1)):''}.${o.manca?` <span style="color:var(--ko)">${o.manca} ${o.manca===1?'mancanza':'mancanze'}</span> da guardare.`:''}${o.fatte?` Oggi <b style="color:var(--gr)">+${o.fatte}</b>.`:''}`;}
 const svgAnello=(parti,tot,et)=>{const r=58,C=2*Math.PI*r,gap=3;let a=0;tot=tot||1;
@@ -2953,7 +2975,7 @@ const REGOLE="{\n \"rules\": {\n  \".read\": false,\n  \".write\": false,\n  \"p
 <script id="cant-boot">
 /* GUSCIO: sceglie quale versione far partire (quella del file, o una più nuova firmata e già controllata).
    Dopo 2 avvii falliti torna da solo alla versione del file. Questo pezzo NON si aggiorna a distanza: tienilo piccolo. */
-(function(){var W=window,D=document,L=localStorage;W.__CANT_BASE='0.12.0';
+(function(){var W=window,D=document,L=localStorage;W.__CANT_BASE='0.12.1';
  var html='<!DOCTYPE html>\n'+D.documentElement.outerHTML,code=D.getElementById('cant-js').textContent,a=null,h=null;
  try{a=JSON.parse(L.getItem('cant-agg')||'null');h=L.getItem('cant-agg-html');}catch(e){}
  var nv=function(v){return String(v||'').split('.').map(function(x){return parseInt(x,10)||0;});},piu=function(x,y){x=nv(x);y=nv(y);for(var i=0;i<4;i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0);}return false;};
