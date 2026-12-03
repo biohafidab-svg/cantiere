@@ -48,6 +48,23 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .az{display:flex;align-items:center;gap:6px;margin-top:7px}.az .n{flex:1;font-size:12.5px;color:var(--m)}.az .n b{font-size:20px;color:#fff}
 .bt{min-height:42px;padding:0 14px;border:1px solid #34373e;border-radius:11px;font-size:13px}.bt.p{border-color:rgb(var(--mcl));color:#fff;box-shadow:0 0 10px rgba(var(--mcl),.3)}.bt:disabled{opacity:.35}
 .toast{position:fixed;bottom:120px;left:50%;transform:translateX(-50%);background:#16181d;border:1px solid #34373e;border-radius:9px;padding:7px 12px;font-size:12.5px;opacity:0;transition:opacity .25s;z-index:40;pointer-events:none;white-space:nowrap}.toast.on{opacity:1}
+
+/* VARIANTI: solo bordi bianchi che lampeggiano col colore della mansione */
+.var{display:flex;gap:4px;padding:0 10px 4px}.var button{flex:1;min-height:30px;border:1px solid var(--l);border-radius:8px;font-size:11px;color:var(--m)}.var button.on{color:#fff;border-color:#fff}
+body.vA .fs,body.vB .fs,body.vC .fs,body.vD .fs{border-color:rgba(255,255,255,.55);box-shadow:none}
+body.vA .c,body.vB .c,body.vC .c,body.vD .c{border-color:rgba(255,255,255,.35);color:#e9ecef}
+body.vA .c.oc,body.vA .c.ft,body.vB .c.oc,body.vB .c.ft,body.vC .c.oc,body.vC .c.ft,body.vD .c.oc,body.vD .c.ft{border-color:rgba(255,255,255,.12)}
+@keyframes lmp{0%,100%{border-color:#fff;box-shadow:0 0 6px rgba(255,255,255,.35)}50%{border-color:rgb(var(--mcl));box-shadow:0 0 10px rgba(var(--mcl),.7)}}
+/* A: la cabina scelta ha il bordo che passa da bianco al colore della mansione */
+body.vA .c.sel{background:none;border-width:1.5px;animation:lmp 2s ease-in-out infinite}body.vA .c.sel small{color:#fff}
+/* B: scelte con bordo bianco fisso e spessore; lampeggia la cornice della schermata */
+body.vB .c.sel{background:none;border:2px solid #fff;box-shadow:0 0 6px rgba(255,255,255,.4)}body.vB .c.sel small{color:#fff}body.vB .fs{animation:lmp 2.4s ease-in-out infinite}
+/* C: scelte piene bianche, testo nero; lampeggia la cornice */
+body.vC .c.sel{background:#f2f3f5;color:#000;border-color:#fff;box-shadow:none}body.vC .c.sel small{color:#333}body.vC .fs{animation:lmp 2.4s ease-in-out infinite}
+/* D: doppio bordo: bianco fuori, colore dentro che lampeggia */
+body.vD .c.sel{background:none;border:1.5px solid #fff;box-shadow:inset 0 0 0 2px rgba(var(--mcl),.9);animation:dpp 1.6s ease-in-out infinite}body.vD .c.sel small{color:#fff}
+@keyframes dpp{0%,100%{box-shadow:inset 0 0 0 2px rgba(var(--mcl),.95),0 0 8px rgba(var(--mcl),.5)}50%{box-shadow:inset 0 0 0 2px rgba(var(--mcl),.15),0 0 0 rgba(var(--mcl),0)}}
+body.vA .nav button.on,body.vB .nav button.on,body.vC .nav button.on,body.vD .nav button.on{animation:none}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute"><defs>
 <symbol id="s-fru" viewBox="0 0 32 32"><rect x="3" y="3" width="26" height="26" rx="2.5"/><path d="M12.6 7.6 A9 9 0 0 0 7.2 13.3 L7.2 18.7 A9 9 0 0 0 12.6 24.4 M19.4 7.6 A9 9 0 0 1 24.8 13.3 L24.8 18.7 A9 9 0 0 1 19.4 24.4"/><path d="M14 6.6h4v2.6h-4zM14 22.8h4v2.6h-4z"/><circle cx="10.6" cy="16" r="1.5"/><circle cx="16" cy="16" r="1.2"/><circle cx="21.4" cy="16" r="1.5"/></symbol>
@@ -62,7 +79,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 <div class="fs" id="fs">
  <div class="hd"><svg class="sim" id="simH"><use href="#s-col"/></svg><div class="tt"><small>ASSEGNAZIONE</small><span class="man" id="manT">COLLAUDO</span></div><span class="q" data-q="h1">?</span><button class="x">✕</button></div>
  <div class="hp" id="h1" style="padding:0 10px">Tocca una cabina per sceglierla, tieni premuta l'intestazione di una zona per prenderla tutta. A destra la ruota delle mansioni (striscia su e giù). Il colore tenue è quello della mansione. Spia bianca che lampeggia = avviso del controllore. Esempio con dati finti.</div>
- <div class="nav" id="nav"></div>
+ <div class="var" id="var"><button data-v="">colore</button><button data-v="vA">A</button><button data-v="vB">B</button><button data-v="vC">C</button><button data-v="vD">D</button></div><div class="nav" id="nav"></div>
  <div class="inf"><span>SINISTRA</span><b id="inf"></b><span>DESTRA</span></div>
  <div class="body"><div class="lista" id="lista"></div><div class="ruota" id="ruota"></div></div>
  <div class="fo"><div class="pe" id="pe"></div><div class="av" id="av"></div>
@@ -101,4 +118,6 @@ $('#tt').onclick=()=>{SEL.clear();lista();piede();nav();};
 $('#ok').onclick=()=>{toast(`Mandate ${SEL.size} cabine a ${PE}`);SEL.forEach(n=>ST[n].oc=PE);SEL.clear();tutto();};
 document.addEventListener('click',e=>{const q=e.target.closest('[data-q]');if(q)$('#'+q.dataset.q).classList.toggle('on');});
 E.filter(r=>r[1]===6&&r[2]===1&&libera(r[0])).slice(0,6).forEach(r=>SEL.add(r[0]));E.filter(r=>r[1]===10&&libera(r[0])).slice(0,3).forEach(r=>SEL.add(r[0]));tutto();
+const setV=v=>{document.body.className=v;document.querySelectorAll('#var button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));};
+$('#var').onclick=e=>{const b=e.target.closest('[data-v]');if(b)setV(b.dataset.v);};setV((location.hash||'#vA').slice(1).replace('colore',''));
 </script></body></html>
