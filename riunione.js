@@ -180,28 +180,45 @@ function mostra(k){const box=$p('.sls');if(!box)return;const s=ST.S[k];box.query
  $p('.dots').innerHTML=ST.S.slice(ST.dom?ST.S.length-1:0).map((_,i,a)=>`<i><b style="width:${ST.dom?0:i<k?100:0}%"></b></i>`).join('');}
 const incall=()=>document.getElementById('app')&&document.getElementById('app').classList.contains('incall');
 /* v0.13.1 · voce più svelta: tono da presentatore, audio un po' accelerato, e le frasi dopo preparate mentre parla (niente buchi) */
-const VEL={normale:[1,1,'confident presenter, clear and steady pace'],svelta:[1.1,1.15,'energetic presenter, lively and brisk pace, no pauses'],veloce:[1.18,1.3,'fast energetic news presenter, quick pace, no pauses']};
+/* v0.13.2 · voce: UNA richiesta a Gemini per schermata (non una per frase: la chiave gratuita ha pochi messaggi al minuto),
+   niente richieste doppie, la schermata dopo preparata mentre parla. Se Gemini non risponde: voce del telefono (mai muta). */
+const VEL={normale:[1,1,'clear and confident'],svelta:[1.1,1.15,'lively and brisk'],veloce:[1.18,1.3,'fast and energetic']};
 const vel=()=>VEL[CF().vel]||VEL.svelta;
-const gOn=()=>{try{return !!(PREF.vg&&chiave()&&typeof gVoce==='function');}catch(e){return false;}};
-function prepara(i,fr){if(!gOn()||ST.muto||incall())return;let k=0,c=i,f=fr;while(k<2&&ST.S[c]){if(f<ST.S[c].f.length){gVoce(ST.S[c].f[f],vel()[2]).catch(()=>{});k++;f++;}else{c++;f=0;}}}
-function suonaG(t){return gVoce(t,vel()[2]).then(buf=>new Promise(res=>{const c=sac();if(!c)return res(false);const src=c.createBufferSource();src.buffer=buf;src.playbackRate.value=vel()[0];src.connect(c.destination);
- let fatto=false;const fine=v=>{if(fatto)return;fatto=true;clearTimeout(tm);if(PAR===fine)PAR=null;try{src.stop();}catch(e){}try{sfera('riposo');}catch(e){}res(v);};const tm=setTimeout(()=>fine(true),buf.duration/vel()[0]*1000+1200);
- PAR=fine;src.onended=()=>fine(true);try{sfera('parla');}catch(e){}src.start();})).catch(()=>null);}
-function suonaTel(t){return new Promise(res=>{if(!window.speechSynthesis||PREF.vtel===false)return res(false);let fatto=false;const lin=CF().lin==='en'?'en':(typeof miaLin==='function'?miaLin():'it'),fine=v=>{if(fatto)return;fatto=true;clearTimeout(tm);if(PAR===fine)PAR=null;res(v);};const tm=setTimeout(()=>fine(true),2000+t.length*80);
- try{const u=new SpeechSynthesisUtterance(t);u.lang=typeof linCod==='function'?linCod(lin):'it-IT';u.rate=vel()[1];const vv=typeof vociTel==='function'?vociTel(lin):[];const vs=vv.find(x=>x.name===PREF.vn)||vv[0];if(vs)u.voice=vs;u.onend=()=>fine(true);u.onerror=()=>fine(false);PAR=fine;speechSynthesis.speak(u);}catch(e){fine(false);}});}
-function dici(t,my){/* la voce del Capitano (Gemini o telefono); in chiamata parla Gemini Live: qui solo i sottotitoli a tempo */
- const sub=$p('.sub');if(!sub)return Promise.resolve();const P=t.split(' ');sub.innerHTML=P.map(p=>`<span>${esc(p)}</span>`).join(' ');const S2=[...sub.children],ms=Math.max(1100,t.length*52/vel()[1]);S2.forEach((x,i)=>setTimeout(()=>{if(my===ST.ver)x.classList.add('rv');},i*ms/S2.length));
- if(ST.muto||incall()||typeof parla!=='function')return new Promise(r=>setTimeout(r,ms));
- const v=(gOn()?suonaG(t).then(r=>r===null?suonaTel(t):r):suonaTel(t)).catch(()=>false);return v.then(r=>r?null:new Promise(q=>setTimeout(q,ms*.8)));}
+const gOn=()=>{try{return !ST.gNo&&!!(PREF.vg&&chiave()&&typeof gVoce==='function');}catch(e){return false;}};
+const PEND=new Map();
+function voceP(t){const k=vel()[2]+'|'+t;if(PEND.has(k))return PEND.get(k);const p=gVoce(t,vel()[2]);PEND.set(k,p);p.catch(()=>PEND.delete(k));if(PEND.size>30)PEND.delete(PEND.keys().next().value);return p;}
+/* i pezzi da mandare a Gemini: frasi intere, massimo ~600 lettere per pezzo */
+function pezzi(s){const G=[];let g=null;s.f.forEach((f,i)=>{if(!g||g.t.length+f.length>600){g={t:'',i:[]};G.push(g);}g.t+=(g.t?' ':'')+f;g.i.push(i);});return G;}
+function prepara(c){const s=ST.S[c];if(!s||!gOn()||ST.muto||incall())return;for(const g of pezzi(s))voceP(g.t).catch(()=>{});}
+let GERR=0;function gErr(e){ST.gNo=true;if(!GERR){GERR=1;try{toast('Voce di Gemini non disponibile ('+String(e&&e.message||e).slice(0,70)+'): uso quella del telefono');}catch(x){}}}
+function sottotitolo(t,ms,my){const sub=$p('.sub');if(!sub)return;const P=t.split(' ');sub.innerHTML=P.map(p=>`<span>${esc(p)}</span>`).join(' ');const S2=[...sub.children];S2.forEach((x,i)=>setTimeout(()=>{if(my===ST.ver)x.classList.add('rv');},i*ms/S2.length));}
+function passo(s,i,my){if(my!==ST.ver)return;ST.fr=i;if(s.tutto&&i===0){for(let k=0;k<=12;k++)setTimeout(()=>{if(my===ST.ver)accendi(k);},k*260);(s.dopo||[]).forEach((f,k)=>f&&setTimeout(()=>{if(my===ST.ver)f();},400+k*500));}else{accendi(i);if(!s.tutto&&s.dopo&&s.dopo[i])setTimeout(()=>{if(my===ST.ver)s.dopo[i]();},400);}
+ const d=$p('.dots')&&$p('.dots').children[ST.dom?0:ST.cur];if(d){d.firstChild.style.transition='width .4s';d.firstChild.style.width=((i+1)/s.f.length*100)+'%';}}
+function suona(buf,my){return new Promise(res=>{const c=sac();if(!c)return res(false);const src=c.createBufferSource();src.buffer=buf;src.playbackRate.value=vel()[0];src.connect(c.destination);
+ let fatto=false;const fine=v=>{if(fatto)return;fatto=true;clearTimeout(tm);if(PAR===fine)PAR=null;try{src.stop();}catch(e){}try{sfera('riposo');}catch(e){}res(v);};const tm=setTimeout(()=>fine(true),buf.duration/vel()[0]*1000+1500);
+ PAR=fine;src.onended=()=>fine(true);try{sfera('parla');}catch(e){}src.start();});}
+/* tutta la schermata con la voce di Gemini: le animazioni partono al punto giusto dell'audio */
+async function schermataG(s,my){for(const g of pezzi(s)){let buf;try{buf=await voceP(g.t);}catch(e){gErr(e);return {via:g.i[0]};}if(my!==ST.ver)return {stop:1};
+  const dur=buf.duration/vel()[0]*1000,L=g.i.map(i=>s.f[i].length+1),tot=L.reduce((a,b)=>a+b,0);let acc=0;
+  g.i.forEach((i,k)=>{const at=acc/tot*dur,ms=L[k]/tot*dur;acc+=L[k];setTimeout(()=>{if(my!==ST.ver)return;passo(s,i,my);sottotitolo(s.f[i],ms,my);},at);});
+  const ok=await suona(buf,my);if(my!==ST.ver)return {stop:1};if(ok===false)return {via:g.i[0]};}
+ return {fatto:1};}
+function suonaTel(t){return new Promise(res=>{if(!window.speechSynthesis)return res(false);let fatto=false;const lin=CF().lin==='en'?'en':(typeof miaLin==='function'?miaLin():'it'),fine=v=>{if(fatto)return;fatto=true;clearTimeout(tm);if(PAR===fine)PAR=null;res(v);};const tm=setTimeout(()=>fine(true),2000+t.length*80);
+ try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=typeof linCod==='function'?linCod(lin):'it-IT';u.rate=vel()[1];const vv=typeof vociTel==='function'?vociTel(lin):[];const vs=vv.find(x=>x.name===PREF.vn)||vv[0];if(vs)u.voice=vs;u.onend=()=>fine(true);u.onerror=()=>fine(false);PAR=fine;speechSynthesis.speak(u);}catch(e){fine(false);}});}
+function dici(t,my){/* una frase con la voce del telefono (o solo sottotitoli, in chiamata) */
+ const ms=Math.max(1100,t.length*52/vel()[1]);sottotitolo(t,ms,my);
+ if(ST.muto||incall())return new Promise(r=>setTimeout(r,ms));
+ return suonaTel(t).catch(()=>false).then(r=>r?null:new Promise(q=>setTimeout(q,ms*.8)));}
 async function frase(){if(ST.fermo||ST.aspetta)return;const s=ST.S[ST.cur];if(!s)return;
  if(ST.fr>=s.f.length){if(ST.cur<ST.S.length-1){if(CF().av==='comando'&&!ST.dom){ST.aspetta=true;const w=document.createElement('div');w.className='wait';w.textContent=tx('avanti ▸','next ▸');w.dataset.pr='avanti';$p('.stage').appendChild(w);return;}ST.cur++;ST.fr=0;mostra(ST.cur);ST.tm=setTimeout(frase,420);}
   else{ST.att=false;if(!ST.dom)RP.salvaFoto();}return;}
- const my=++ST.ver,t=s.f[ST.fr];prepara(ST.cur,ST.fr+1);if(s.tutto&&ST.fr===0){for(let i=0;i<=12;i++)setTimeout(()=>accendi(i),i*260);(s.dopo||[]).forEach((f,i)=>f&&setTimeout(f,400+i*500));}else accendi(ST.fr);if(!s.tutto&&s.dopo&&s.dopo[ST.fr])setTimeout(s.dopo[ST.fr],400);
- const d=$p('.dots')&&$p('.dots').children[ST.dom?0:ST.cur];if(d){d.firstChild.style.transition='width .4s';d.firstChild.style.width=((ST.fr+1)/s.f.length*100)+'%';}
+ const my=++ST.ver;
+ if(ST.fr===0&&gOn()&&!ST.muto&&!incall()){prepara(ST.cur+1);const r=await schermataG(s,my);if(r.stop||my!==ST.ver||ST.fermo)return;if(r.fatto){ST.fr=s.f.length;ST.tm=setTimeout(frase,60);return;}ST.fr=r.via;}
+ const t=s.f[ST.fr];passo(s,ST.fr,my);
  await dici(t,my);if(my!==ST.ver||ST.fermo)return;ST.fr++;ST.tm=setTimeout(frase,70);}
 function ferma(){clearTimeout(ST.tm);ST.ver++;try{zitto();}catch(e){}}
 RP.avvia=function(){const el=document.getElementById('pres')||monta();el.classList.remove('min');ferma();const p=$p('.play');if(p)p.style.display='none';const w=$p('.wait');if(w)w.remove();
- const {S}=schermate();ST=Object.assign(ST,{S,cur:0,fr:0,fermo:false,att:true,aspetta:false,dom:0,muto:false});prepara(0,0);mostra(0);ST.tm=setTimeout(frase,450);return S;};
+ const {S}=schermate();ST=Object.assign(ST,{S,cur:0,fr:0,fermo:false,att:true,aspetta:false,dom:0,muto:false,gNo:false});GERR=0;prepara(0);mostra(0);ST.tm=setTimeout(frase,450);return S;};
 RP.avanti=function(){const w=$p('.wait');if(ST.aspetta){ST.aspetta=false;if(w)w.remove();ST.cur++;ST.fr=0;mostra(ST.cur);ST.tm=setTimeout(frase,750);return;}
  ferma();const s=ST.S[ST.cur];if(!s)return;while(ST.fr<s.f.length-1){ST.fr++;accendi(ST.fr);if(s.dopo&&s.dopo[ST.fr])s.dopo[ST.fr]();}ST.fr=s.f.length;ST.fermo=false;frase();};
 RP.pausa=function(){ST.fermo=!ST.fermo;if(ST.fermo)ferma();else frase();const b=$p('[data-pr="pausa"]');if(b)b.textContent=ST.fermo?'▶':'⏸';};
