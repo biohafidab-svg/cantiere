@@ -109,6 +109,13 @@ html .chip.on,html.siem .chip.on{background:var(--tx);color:var(--bg);border-col
 .lp{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:18px;border:1px solid rgba(var(--ln),.3);background:none;color:var(--tx);font-size:14px;margin:0 6px 6px 0;transition:border-color .2s,background .2s}.lp.on{border:2px solid var(--tx);font-weight:600}.lp small{color:var(--m);font-size:11.5px}.lp.hit{background:color-mix(in srgb,var(--gr) 22%,transparent);border-color:var(--gr)}
 .lp .lib{width:8px;height:8px;border-radius:50%;background:var(--gr);box-shadow:0 0 6px var(--gr);animation:libp 1.6s ease-in-out infinite}@keyframes libp{50%{opacity:.35;transform:scale(.7)}}
 @media (prefers-reduced-motion:reduce){.ag .mi button.pop,.lp .lib{animation:none}}
+.crow{display:grid;grid-template-columns:96px 1fr 40px;gap:8px;align-items:center;padding:5px 0;border-top:1px solid rgba(var(--ln),.06)}.crow .cn{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.crow .cp{text-align:right;font-size:13px;font-weight:600}
+.crow .p{height:7px;border-radius:4px;background:rgba(var(--ln),.08);display:flex;overflow:hidden}.crow .p i{display:block;height:100%;background:var(--c);width:0;transition:width .6s}.crow .cs{grid-column:2/4;font-size:10.5px;color:var(--m);display:flex;gap:8px;flex-wrap:wrap;margin-top:-2px}
+.cmp svg{width:92px!important;height:92px!important;flex:none}.cmp .rl{padding:3px 0;font-size:12.5px}
+.vv{border-radius:18px;box-shadow:0 0 0 1.5px var(--vc),0 0 14px color-mix(in srgb,var(--vc) 45%,transparent);animation:vvr 3.4s ease-in-out infinite;margin:2px 0}.vv>.box{border-color:transparent}
+@keyframes vvr{50%{box-shadow:0 0 0 1.5px var(--vc),0 0 5px color-mix(in srgb,var(--vc) 22%,transparent)}}@media (prefers-reduced-motion:reduce){.vv{animation:none}}
+#pin{display:none;margin:0 10px 4px}#pin.on{display:block}#pin .pt{display:flex;gap:6px}#pin .pb{flex:1;display:flex;align-items:center;gap:8px;border:1px solid rgba(var(--ln),.22);border-radius:14px;padding:7px 10px;background:var(--bg);font-size:13px;min-width:0;color:var(--tx)}#pin .pb.on{border-color:var(--vc,var(--tx));box-shadow:0 0 10px color-mix(in srgb,var(--vc,#fff) 35%,transparent)}
+#pin .pb span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}#pin .pb i{font-style:normal;color:var(--m)}#pin .pc{max-height:52vh;overflow:auto;margin-top:6px;border-radius:18px;overscroll-behavior:contain;background:var(--bg);box-shadow:0 10px 18px rgba(0,0,0,.45)}
 .agfly{position:fixed;z-index:99;pointer-events:none;border:1.5px solid var(--gr);border-radius:9px;padding:4px 8px;font-size:14px;background:var(--bg);color:var(--tx);transition:transform .32s cubic-bezier(.3,.7,.2,1),opacity .32s}
 .fsz{border:1px solid rgba(var(--ln),.18);border-radius:12px;margin:5px 0}.fzh{display:flex;align-items:center;gap:8px;padding:7px 9px;cursor:pointer;user-select:none}.fzi{width:28px;height:28px;border-radius:8px;background:rgba(var(--ln),.08);display:flex;align-items:center;justify-content:center;font-size:15px;flex:none}.fzn{font-weight:600;font-size:14px;white-space:nowrap}.fzv{margin-left:auto;font-size:12.5px;color:var(--m);max-width:46%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fzv.on{color:var(--acc);font-weight:600}.fzq{width:24px;height:24px;min-height:0;border-radius:50%;border:1px solid rgba(var(--ln),.3);font-size:11.5px;padding:0;color:var(--m);background:none;flex:none}.fza{color:var(--m);transition:transform .2s;font-size:12px;flex:none}.fsz.op .fza{transform:rotate(180deg)}.fzs{display:none;font-size:12.5px;color:var(--m);padding:0 10px 7px 45px;line-height:1.45}.fsz.aq .fzs{display:block}.fzb{display:none;padding:0 9px 9px}.fsz.op .fzb{display:block}
 .ag .lg{display:flex;gap:10px;flex-wrap:wrap;font-size:11.5px;color:var(--m);margin-top:8px}.ag .lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px;border:1px solid var(--c)}
@@ -245,7 +252,7 @@ html.siem #sheet .pn{background:#121417}
 <div id="app">
  <header><canvas id="sfH" class="viva" width="120" height="120"></canvas><div class="tt"><b id="hT">CAPITANO</b><div id="hS"><span class="dot"></span>…</div></div><button id="asp" aria-label="aspetto"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button><button id="mb" aria-label="menu">☰</button></header>
  <div id="spie"></div>
- <div id="flow"></div><div id="sugg"></div>
+ <div id="pin"></div><div id="flow"></div><div id="sugg"></div>
  <div id="wrapB"><div id="barra"><div class="in"><button id="att" aria-label="allega">＋</button><textarea id="t" rows="1" placeholder="Scrivi al Capitano o @collega…"></textarea></div><button id="go"></button></div>
   <div id="recbar"><span class="rd"></span><span id="rt">0:00</span><span id="rtx" style="color:#cfd3da;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:45%"></span><span class="hint" id="rh">↔ annulla · ↑ chiama</span></div>
   <div id="cbot"><div id="cbS"></div><div id="cbSw"><button id="cbX"></button><button id="cbMu">muto</button><span id="cbK"></span></div></div>
@@ -264,7 +271,7 @@ html.siem #sheet .pn{background:#121417}
    MAPPA DEL CODICE: cerca «===== [» per saltare da una parte all'altra
    ====================================================================== */
 const OWN=window.__CANT_HTML||('<!DOCTYPE html>\n'+document.documentElement.outerHTML); /* copia pulita per «manda app» (la prepara il guscio) */
-const VER='0.12.3';
+const VER='0.12.5';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){if(LS.fermo)return;try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
@@ -403,7 +410,19 @@ const flow=$('#flow');
 const colore=id=>['#ffb36b','#b18cff','#6aa8ff','#ff8fb1','#7fd8c8','#e5d36b'][Math.abs([...String(id)].reduce((a,c)=>a*31+c.charCodeAt(0),7))%6];
 function disegnaTutto(){flow.innerHTML=CH.map(riga).join('');anima();flow.scrollTop=flow.scrollHeight;}
 function disegnaUltimo(m){flow.insertAdjacentHTML('beforeend',riga(m));anima();setTimeout(()=>flow.scrollTop=flow.scrollHeight,20);}
-function ridisegna(m){const e=flow.querySelector(`[data-m="${m.id}"]`);if(e){e.outerHTML=riga(m);anima();}salvaCH();}
+function ridisegna(m){const e=flow.querySelector(`[data-m="${m.id}"]`);if(e){e.outerHTML=riga(m);anima();}if(PIN.includes(m.id))pinDisegna();salvaCH();}
+/* v0.12.5 · SCHEDE FISSATE IN ALTO (📌 o «tienilo in alto»): al massimo 2, da chiuse una barra sottile con il riassunto */
+const PINT=['g','ass','lista','mon','mie','doc','riu'];let PIN=LS.get('cant-pin',[]),PINA=0,PINO=false;
+function pinRiass(m){const c=m.card||{};if(c.tipo==='g'){const f=c.f||{},R=righeF(Object.assign({},f,{st:undefined})),L=f.lav&&LAV(f.lav)?f.lav:null;return `📊 ${L?lavNome(L):'Tutti i lavori'} · ${pct(R,L)}%${riassF(f,1)?' · '+riassF(f,1):''}`;}
+ if(c.tipo==='ass')return `🎯 ${lavNome(c.lav)} · ${(c.unita||[]).length} ${uPlur().toLowerCase()} · ${nomeP(c.pid).split(' ')[0]}`;
+ if(c.tipo==='lista')return `📋 ${c.tit} · ${(c.u||[]).length}${(c.sel||[]).length?' · '+c.sel.length+' scelte':''}`;
+ if(c.tipo==='mon')return `🔧 Da montare · ${mdTutte({},c.ditta||null).length}`;if(c.tipo==='mie')return `📋 ${lavNome(c.lav)} · ${(c.unita||[]).length} ${uPlur().toLowerCase()}`;return '📌 '+(c.tit||c.tipo);}
+function pinDisegna(){const el=$('#pin');if(!el)return;PIN=PIN.filter(id=>CH.some(m=>m.id===id));LS.set('cant-pin',PIN);if(!PIN.length){el.className='';el.innerHTML='';return;}if(PINA>=PIN.length)PINA=0;
+ const M=PIN.map(id=>CH.find(m=>m.id===id)),col=m=>m.card&&m.card.lav&&LAV(m.card.lav)?agColP(m.card.lav):'var(--ass)';el.className='on';
+ el.innerHTML=`<div class="pt">${M.map((m,i)=>`<button class="pb ${i===PINA&&PINO?'on':''}" style="--vc:${col(m)}" data-pn="${i}"><span>${esc(pinRiass(m))}</span><i>${i===PINA&&PINO?'▴':'▾'}</i></button>`).join('')}</div>${PINO?`<div class="pc" data-m="${M[PINA].id}">${carta(M[PINA])}</div>`:''}`;if(PINO)anima();}
+function pinToggle(id){if(PIN.includes(id)){PIN=PIN.filter(x=>x!==id);toast('📌 tolta dall\'alto');}else{PIN=[...PIN.filter(x=>x!==id),id].slice(-2);PINA=PIN.length-1;PINO=false;toast('📌 fissata in alto');}LS.set('cant-pin',PIN);pinDisegna();const m=CH.find(x=>x.id===id);if(m){const e=flow.querySelector(`[data-m="${m.id}"]`);if(e)e.outerHTML=riga(m);}}
+setTimeout(()=>{const el=$('#pin');if(!el)return;el.addEventListener('click',e=>{const b=e.target.closest('[data-pn]');if(b){const i=+b.dataset.pn;PINO=!(PINO&&PINA===i);PINA=i;pinDisegna();return;}if(window.FLOWCLICK)window.FLOWCLICK(e);});
+ let y0=null;el.addEventListener('touchstart',e=>{y0=e.touches[0].clientY;},{passive:true});el.addEventListener('touchend',e=>{if(y0!=null&&y0-e.changedTouches[0].clientY>60&&!e.target.closest('.pc')){PIN.splice(PINA,1);PINO=false;LS.set('cant-pin',PIN);pinDisegna();toast('📌 tolta dall\'alto');}y0=null;});pinDisegna();},500);
 const barre=(rows)=>rows.map(b=>`<div class="bar"><span>${esc(b[0])}</span><div><i data-w="${b[1]}"></i></div><em>${b[2]!=null?esc(b[2]):b[1]+'%'}</em></div>`).join('');
 
 /* ---------------- carte nella chat ---------------- */
@@ -422,14 +441,18 @@ function preparaAss(pid,lav,unita,f,quante){const p=PERS()[pid];const mans=(p&&p
     if(ultimo&&mans.includes(ultimo)&&(pronti.includes(ultimo)||!pronti.length)){lav=ultimo;perche=`${p.nome} sta già facendo «${lavNome(lav)}».`;}
     else return {chiedi:pronti.length?pronti:mans};}}
   else return {chiedi:(DNA().lavori||[]).map(l=>l.id),nuovo:true};}
- const man=f&&arr(f.st).includes('manca');
- if(!unita.length&&man){const tutte=liberi(lav,f),q=quante||6;unita=tutte.slice(0,q);perche+=(perche?' ':'')+(unita.length?`${unita.length} ${unita.length>1?'mancanze':'mancanza'} da risolvere`+(tutte.length>q?` (su ${tutte.length})`:'')+'.':'');const alt=unita.filter(n=>{const a=ass(n,lav);return a&&a!==pid;});if(alt.length)avviso=`${alt.join(', ')} ${alt.length>1?'erano':'era'} di un altro: se applichi, ${alt.length>1?'passano':'passa'} a ${p.nome}`;}
- else if(!unita.length){const tutte=liberi(lav,f);const pr=tutte.filter(n=>pronto(n,lav));const q=quante||6;
-  unita=(pr.length?pr:tutte).slice(0,q);perche+=(perche?' ':'')+gU('Prese le prime','Presi i primi')+` ${unita.length} `+gU('libere','liberi')+(pr.length?' dove il lavoro è pronto.':'.');
+ const man=f&&arr(f.st).includes('manca'),posto=f&&['l1','l2','tipo','lato'].some(k=>arr(f[k]).length);
+ /* v0.12.4: niente più «6 di base». Con un posto detto (ponte, zona, tipo) → tutte; senza → una zona intera, quella con più pronte */
+ if(!unita.length&&!quante&&!posto&&!man){const T=liberi(lav,f),Z=new Map();for(const n of T){const r=U(n);const k=r[1]+'|'+r[2];if(!Z.has(k))Z.set(k,{l1:r[1],l2:r[2],u:[],pr:0});const z=Z.get(k);z.u.push(n);if(pronto(n,lav))z.pr++;}
+  const best=[...Z.values()].sort((a,b)=>b.pr-a.pr||natur(a.l1,b.l1)||natur(a.l2,b.l2))[0];if(best){f=Object.assign({},f||{},{l1:[String(best.l1)]},DNA().livelli[1]?{l2:[String(best.l2)]}:{});perche+=(perche?' ':'')+`Presa la zona intera con più ${gU('pronte','pronti')}: ${agDove(best)}.`;}}
+ if(quante==='tutte')quante=null;const tuttePosto=!quante;
+ if(!unita.length&&man){const tutte=liberi(lav,f),q=quante||tutte.length;unita=tutte.slice(0,q);perche+=(perche?' ':'')+(unita.length?`${unita.length} ${unita.length>1?'mancanze':'mancanza'} da risolvere`+(tutte.length>q?` (su ${tutte.length})`:'')+'.':'');const alt=unita.filter(n=>{const a=ass(n,lav);return a&&a!==pid;});if(alt.length)avviso=`${alt.join(', ')} ${alt.length>1?'erano':'era'} di un altro: se applichi, ${alt.length>1?'passano':'passa'} a ${p.nome}`;}
+ else if(!unita.length){const tutte=liberi(lav,f);const pr=tutte.filter(n=>pronto(n,lav));const q=quante||(pr.length?pr.length:tutte.length);
+  unita=(pr.length?pr:tutte).slice(0,q);perche+=(perche?' ':'')+(quante?gU('Prese le prime','Presi i primi')+` ${unita.length} `:gU('Prese tutte le','Presi tutti i')+` ${unita.length} `)+gU('libere','liberi')+(pr.length?' dove il lavoro è pronto':'')+(pr.length&&pr.length<tutte.length?` (altre ${tutte.length-pr.length} aspettano ${(LAV(lav).dopo||[]).map(lavNome).join(' + ')})`:'')+'.';
   if(!pr.length&&tutte.length&&(LAV(lav).dopo||[]).length)avviso=`il lavoro prima (${LAV(lav).dopo.map(lavNome).join(', ')}) non risulta ancora fatto lì`;}
  else{const occ=unita.filter(n=>{const a=ass(n,lav);return a&&a!==pid;});if(occ.length)avviso=`${occ.join(', ')} già di qualcun altro: se applichi, passano a ${p.nome}`;}
- const T=liberi(lav,f),q2=Math.min(40,Math.max(12,(quante||6)+10)),cand=(man?T:[...T.filter(n=>pronto(n,lav)),...T.filter(n=>!pronto(n,lav))]).slice(0,q2);
- return {lav,unita,perche,avviso,domande,giorno,alt:mans.filter(x=>x!==lav),tot:T.length,cand};}
+ const T=liberi(lav,f),q2=Math.min(120,Math.max(12,unita.length+10)),cand=(man?T:[...T.filter(n=>pronto(n,lav)),...T.filter(n=>!pronto(n,lav))]).slice(0,q2);
+ return {lav,unita,perche,avviso,domande,giorno,alt:mans.filter(x=>x!==lav),tot:T.length,cand,filtro:f};}
 
 /* ---------------- capire i messaggi senza AI (veloce, gratis) ---------------- */
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
@@ -457,6 +480,7 @@ async function manda(){const T=$('#t');const testo=T.value.trim();if(!testo)retu
  if(!manda.muto)io(testo);if(norm(testo)==='ok'||norm(testo)==='no')return;
  /* v0.11.0: un messaggio con @nome va ai colleghi anche se il progetto non c'è ancora */
  if(/(^|\s)@[\wÀ-ú]/.test(testo))return mandaCollega(testo);
+ if(/\b(tien\w*|fiss\w*|mett\w*|blocc\w*)\b.*\bin alto\b|^fissal[oa]\b|^📌$/i.test(testo)){const m=[...CH].reverse().find(x=>x.card&&PINT.includes(x.card.tipo));if(m){if(!PIN.includes(m.id))pinToggle(m.id);return cap('📌 Fissata in alto: toccala per aprirla, tirala su per toglierla.');}}
  if(!DNA()){const pre=capisciPre(norm(testo));if(pre)return eseguiPre(pre,testo);if(isCapo()&&chiave())return chiediAI(testo);return cap(isCapo()?'Il cantiere è ancora vuoto. Importa il progetto, oppure crealo da zero (☰ → Progetto).':'Il capo non ha ancora caricato il progetto. Puoi già scrivere ai colleghi con @.',isCapo()?{tipo:'import'}:null);}
  let x=capisci(testo);
  const tl=testo.match(/ · ([^·]+)$/);if(tl&&x){const lv=DNA().lavori.find(l=>norm(l.nome)===norm(tl[1].trim()));if(lv)x.lav=lv.id;}
@@ -1331,7 +1355,8 @@ document.addEventListener('contextmenu',e=>{if(e.target.closest('[data-nm]'))e.p
 function riga(m){return ledTesto(riga0(m));}
 function riga0(m){if(m.k==='ev')return `<div class="evw" data-m="${m.id}"><div class="ev">${LED[m.ic]||''}<span>${m.testo}</span></div>${m.card?carta(m):''}</div>`;const tag=s=>esc(s).replace(/(@[\wÀ-ú]+)/g,'<b style="color:var(--ass)">$1</b>');
  if(m.k==='me')return `<div class="me" data-m="${m.id}">${m.html?m.testo:tag(m.testo)}</div>`;
- const AU=window.speechSynthesis?`<button class="au" data-a="leggi" data-id="${m.id}" aria-label="leggi ad alta voce">🔊</button>`:'';
+ const PN=m.card&&PINT.includes(m.card.tipo)&&m.k!=='me'?`<button class="au" data-a="pin" data-id="${m.id}" aria-label="fissa in alto" style="${PIN.includes(m.id)?'opacity:1':'opacity:.55'}">📌</button>`:'';
+ const AU=(window.speechSynthesis?`<button class="au" data-a="leggi" data-id="${m.id}" aria-label="leggi ad alta voce">🔊</button>`:'')+PN;
  if(m.k==='col')return `<div class="col" data-m="${m.id}"><div class="who" style="color:${colore(m.da)}">👷 ${esc(nomeP(m.da))}${AU}</div>${m.tr?`${tag(m.tr)}<details class="orig"><summary>🌐 originale · ${esc(linNome(m.lin))}</summary>${tag(m.testo)}</details>`:tag(m.testo)+(m.lin&&m.lin!==miaLin()?`<div><button class="chip" data-a="trad" data-id="${m.id}">🌐 Traduci</button></div>`:'')}${m.doc?`<div class="act">${icB('giu','Scarica il documento',`data-a="docScarica" data-v="${esc(m.doc)}"`,1)}</div>`:''}</div>`;
  if(m.k==='day')return `<div class="day">${esc(m.testo)}</div>`;
  return `<div class="cap" data-m="${m.id}"><div class="who">${BUS} CAPITANO${AU}</div>${m.testo?m.testo:''}${m.card?carta(m):''}</div>`;}
@@ -1359,7 +1384,9 @@ const ctrlBlocca=R=>R.some(r=>r[0]<0);
 function ctrlHTML(R){if(!R.length)return '';const ok=R.filter(r=>r[0]>0).length,w=R.filter(r=>r[0]===0).length,k=R.filter(r=>r[0]<0).length;
  return `<details class="ctrl" ${w||k?'open':''}><summary>🛡 Controllore: ${ok} ✓${w?` · <span style="color:var(--acc)">${w} ⚠</span>`:''}${k?` · <span style="color:var(--ko)">${k} ✗</span>`:''} <span class="mut">▾</span></summary>${R.map(r=>`<div class="rr" style="justify-content:flex-start"><span class="bdg ${r[0]>0?'g':r[0]<0?'r':'y'}">${r[0]>0?'✓':r[0]<0?'✗':'⚠'}</span><span style="font-size:13px">${esc(r[1])}</span></div>`).join('')}</details>`;}
 
-function carta(m){const c=m.card;try{
+function carta(m){const h=carta0(m),c=m.card||{};const viva=(c.tipo==='ass'&&!c.stato||c.tipo==='ass'&&c.stato==='bozza')||(c.tipo==='lista'&&c.lav&&isCapo()&&!DIT())||c.tipo==='mon'||(c.tipo==='mie'&&agConta(c.unita||[],c.lav).ft+agConta(c.unita||[],c.lav).at<(c.unita||[]).length)||(c.tipo==='rap'&&c.stato==='bozza');
+ return viva?`<div class="vv" style="--vc:${c.lav&&LAV(c.lav)?agColP(c.lav):'var(--ass)'}">${h}</div>`:h;}
+function carta0(m){const c=m.card;try{
  if(c.tipo==='rap'){const r=c.rid&&rapGet(c.rid);const stato=r?r.stato:(c.rid?'tolto':c.stato);const cls=stato==='ok'?'ok':stato==='no'||stato==='tolto'?'no':'';
   const righe=(r?r.righe:c.righe)||[];
   return `<div class="box ${cls}"><h4>📋 Rapportino <small>${esc(lavNome((r||c).lav))}${r&&r.chi!==CFG.me?' · '+esc(nomeP(r.chi)):''}</small></h4>${(()=>{const riga=x=>`<div class="rr"><b>${esc(x.u)}</b>${x.s==='fatta'?'<span class="bdg g">'+gU('fatta','fatto')+'</span>':`<span class="bdg y">${esc(x.nota?'manca '+x.nota:'da finire')}</span>`}</div>`;
@@ -1371,21 +1398,21 @@ function carta(m){const c=m.card;try{
  if(c.tipo==='ass'){const fatto=c.stato==='fatto',no=c.stato==='no',viva=!fatto&&!no,ff=c.filtro||{},R=viva?controllore(c):[];
   return `<div class="box ${fatto?'ok':no?'no':''}"><h4>🎯 Assegnazione <small>${c.domande?'1 domanda':'senza domande'}</small></h4>
   <div>👷 <b>${esc(nomeP(c.pid))}</b> · 🔧 <span class="chip on" style="margin:0">${esc(lavNome(c.lav))}</span>${viva?(c.alt||[]).map(a=>`<button class="chip" data-a="assLav" data-v="${a}" data-id="${m.id}">${esc(lavNome(a))}</button>`).join(''):''}</div>
+  ${viva?`<div style="margin-top:6px"><button class="chip" data-a="assF" data-id="${m.id}">🔎 ${esc(riassF(ff,1)||uTutte())} ${c.fap?'▴':'▾'}</button>${c.tot&&c.unita.length<c.tot?`<button class="chip" data-a="assQ" data-v="tutte" data-id="${m.id}">Tutte (${c.tot})</button>`:''}</div>${c.fap?`<div class="box" style="margin:6px 0 0">${filtriCorpo(ff,{soloCampi:1,cosa:1})}</div>`:''}`:''}
   ${(()=>{const man=arr((c.filtro||{}).st).includes('manca'),cand=viva?[...new Set([...(c.unita||[]),...(c.cand||[])])]:c.unita;if(!cand.length)return '<div class="mut" style="margin-top:6px">nessuna '+esc(uNome().toLowerCase())+(man?' da finire':' libera')+' con questi filtri</div>';
    return `<div class="ag"><div class="dst"><span class="ic">👷</span><div style="min-width:0"><div class="nm">${esc(nomeP(c.pid).split(' ')[0])}</div>${c.unita.length?`<div class="mi">${c.unita.map(n=>`<button ${viva?`data-a="assPick" data-v="${esc(n)}" data-id="${m.id}"`:''} style="--c:${agColP(c.lav)}">${esc(n)}</button>`).join('')}</div>`:'<div class="mut" style="font-size:12px">tocca le cabine qui sotto</div>'}</div><div class="ct"><b>${c.unita.length}</b><br>${esc(uPlur().toLowerCase())}</div></div>
    <div class="sb">${c.tot!=null?`<span>${c.tot} ${man?(c.tot===1?'mancanza':'mancanze'):gU('libere','liberi')} con questi filtri${viva&&c.tot>cand.length?' · qui le prime '+cand.length:''}</span>`:''}</div>${agGriglia(cand,c.lav,viva?{pick:c.unita,act:'assPick',id:m.id}:{})}</div>`;})()}
-  ${viva?`<div style="margin-top:6px"><button class="chip" data-a="assF" data-id="${m.id}">🔎 ${esc(riassF(ff,1)||uTutte())} ${c.fap?'▴':'▾'}</button>${[4,6,10,20].map(q=>`<button class="chip ${(c.quante||6)===q?'on':''}" data-a="assQ" data-v="${q}" data-id="${m.id}">${q}</button>`).join('')}</div>${c.fap?`<div class="box" style="margin:6px 0 0">${filtriCorpo(ff,{soloCampi:1,cosa:1})}</div>`:''}`:''}
   ${c.perche?`<div class="mut" style="margin-top:6px">💡 ${esc(c.perche)}</div>`:''}${viva&&c.giorno?`<div><button class="chip" data-a="assDim" data-id="${m.id}">📌 scelta di oggi ✕</button></div>`:''}${c.avviso?`<div class="mut" style="margin-top:4px;color:var(--acc)">⚠ ${esc(c.avviso)}</div>`:''}${ctrlHTML(R)}
   ${fatto?`<div style="margin-top:6px"><span class="bdg g">✓ assegnate ${c.unita.length} · ${esc(nomeP(c.pid))} avvisato</span></div>`:no?'<div style="margin-top:6px"><span class="bdg r">annullata</span></div>':`<div class="act"><button class="p" data-a="assOk" data-id="${m.id}" ${c.unita.length&&!ctrlBlocca(R)?'':'disabled'}>✓ Manda ${c.unita.length} a ${esc(nomeP(c.pid).split(' ')[0])}</button><button data-a="annulla" data-id="${m.id}">Annulla</button></div>`}</div>`;}
  if(c.tipo==='mie')return mieHTML(m);
  if(c.tipo==='pz'){if(c.ok)return `<span class="bdg g">✓ ${esc(c.n)}: ${esc(c.ok==='noi'?'nostro':c.ok)}</span>`;return `<div class="chs" style="margin-top:4px"><button class="chip" data-a="pzSi" data-v="noi" data-id="${m.id}">👷 nostro (blocca)</button>${DITTE().map(x=>`<button class="chip" data-a="pzSi" data-v="${esc(x)}" data-id="${m.id}">🏢 ${esc(x)}</button>`).join('')}</div>`;}
  if(c.tipo==='mon'){const L=mdTutte({},c.ditta||null).filter(x=>!c.f||inFiltro(U(x.n),c.f));if(!L.length)return `<div class="box"><b>🔧 Da montare</b><div class="mut">niente di aperto 👍</div></div>`;
   return `<div class="box"><b>🔧 Da montare${c.ditta?' · '+esc(c.ditta):''}</b> <span class="mut">${L.length}</span>${L.slice(0,c.ap?999:40).map(x=>`<div class="rr" style="border-bottom:1px solid rgba(var(--ln),.08);padding:6px 0"><span><b>${esc(x.n)}</b> · ${esc(x.p)} <span class="mut">${esc(lavNome(x.lav))}${c.ditta||x.d===lavNome(x.lav)?'':' · '+esc(x.d)}</span></span><button class="chip" data-a="monOk" data-v="${esc(x.n+'|'+x.k)}" data-id="${m.id}">✓ montato</button></div>`).join('')}${!c.ap&&L.length>40?`<button class="big2" data-a="listaTutte" data-id="${m.id}">Mostra tutte (${L.length})</button>`:''}</div>`;}
- if(c.tipo==='lista'){const u=c.u||[];if(!u.length)return `<div class="box"><b>📋 ${esc(c.tit)}</b><div class="mut">nessuna</div></div>`;
+ if(c.tipo==='lista'){const u=c.u||[];if(!u.length)return `<div class="box"><b>📋 ${esc(c.tit)}</b>${listaFil(m)}<div class="mut">nessuna</div></div>`;
   if(c.cn==='da_finire'){const d=DNA(),rig=u.slice().sort(natur).map(n=>{const mm=(c.lav?[LAV(c.lav)]:d.lavori).filter(l=>statoU(n,l.id)==='manca').map(l=>{const s=st(n,l.id)||{};return `<b>${esc(l.nome)}</b> · ${esc(s.nota||'mancanza')}${s.chi?' <span class="mut">('+esc(nomeP(s.chi).split(' ')[0])+(s.t?' '+new Date(s.t).toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit'}):'')+')</span>':''}`;});
     return `<div class="rr" style="align-items:flex-start;border-bottom:1px solid rgba(var(--ln),.08);padding:6px 0"><span class="mi"><button ${c.lav&&isCapo()?`data-a="listaSel" data-v="${esc(n)}" data-id="${m.id}"`:`data-cab="${esc(n)}"`} class="${(c.sel||[]).includes(n)?'on':''} ${c._pop===n?'pop':''}" style="--c:var(--ko);font-weight:600">${esc(n)}</button></span><span style="flex:1;margin-left:10px;font-size:13.5px">${mm.join('<br>')||'—'}</span></div>`;});
-   return `<div class="box ag"><div class="hd"><span class="dt" style="--c:var(--ko)"></span><b>${esc(String(c.tit).toUpperCase())}</b><small>${u.length} ${esc(uPlur().toLowerCase())}</small></div>${rig.slice(0,c.ap?999:30).join('')}${!c.ap&&rig.length>30?`<button class="big2" data-a="listaTutte" data-id="${m.id}">Mostra tutte (${rig.length})</button>`:''}<div class="act"><button data-a="listaPdf" data-id="${m.id}">📄 PDF</button></div>${listaAss(m)}</div>`;}
-  const Z=agZone(u),col=c.lav?agColP(c.lav):'rgba(var(--ln),.5)';return `<div class="box ag"><div class="hd"><span class="dt" style="--c:${col}"></span><b>${esc(String(c.tit).toUpperCase())}</b><small>${u.length} ${esc(uPlur().toLowerCase())}</small></div>
+   return `<div class="box ag"><div class="hd"><span class="dt" style="--c:var(--ko)"></span><b>${esc(String(c.tit).toUpperCase())}</b><small>${u.length} ${esc(uPlur().toLowerCase())}</small></div>${listaFil(m)}${rig.slice(0,c.ap?999:30).join('')}${!c.ap&&rig.length>30?`<button class="big2" data-a="listaTutte" data-id="${m.id}">Mostra tutte (${rig.length})</button>`:''}<div class="act"><button data-a="listaPdf" data-id="${m.id}">📄 PDF</button></div>${listaAss(m)}</div>`;}
+  const Z=agZone(u),col=c.lav?agColP(c.lav):'rgba(var(--ln),.5)';return `<div class="box ag"><div class="hd"><span class="dt" style="--c:${col}"></span><b>${esc(String(c.tit).toUpperCase())}</b><small>${u.length} ${esc(uPlur().toLowerCase())}</small></div>${listaFil(m)}
   ${(c.ap||u.length<=40?Z:Z.slice(0,4)).map(z=>`<div class="zt">${esc(agDove(z))} · ${z.u.length}</div><div class="mi">${z.u.sort(natur).map(n=>{const k=c.lav?agStato(n,c.lav):'';const cc=k==='ft'||k==='at'?'var(--gr)':k==='mc'?'var(--ko)':k==='pr'?col:'rgba(var(--ln),.45)';const sl=(c.sel||[]).includes(n),gh=c.lav&&!!ass(n,c.lav)&&k!=='ft';return `<button ${c.lav&&isCapo()&&!DIT()?`data-a="listaSel" data-v="${esc(n)}" data-id="${m.id}"`:`data-cab="${esc(n)}"`} class="${sl?'on':''} ${gh?'g':''} ${c._pop===n?'pop':''}" style="--c:${cc};font-size:13px;${c._onda&&sl?`animation-delay:${(c._onda.indexOf(n)*18)}ms`:''}" ${c._onda&&sl?'data-onda="1"':''}>${k==='ft'?'✓ ':k==='mc'?'! ':''}${esc(n)}</button>`;}).join('')}</div>`).join('')}
   ${!c.ap&&u.length>40&&Z.length>4?`<button class="big2" data-a="listaTutte" data-id="${m.id}">Mostra tutte (${Z.length} zone)</button>`:''}<div class="act"><button data-a="listaPdf" data-id="${m.id}">📄 PDF</button></div>${listaAss(m)}</div>`;}
  if(c.tipo==='rit'){const fatto=c.stato==='fatto',no=c.stato==='no';return `<div class="box"><b>✂ Togli a ${esc(nomeP(c.pid))}</b> <span class="mut">${c.righe.length} ${esc(uPlur().toLowerCase())}</span>
@@ -1422,9 +1449,11 @@ function carta(m){const c=m.card;try{
  }catch(e){return `<div class="mut">[scheda non leggibile]</div>`;}return '';}
 
 /* ---- tasti dentro la chat ---- */
+window.FLOWCLICK=null;const _fAdd=flow.addEventListener.bind(flow);flow.addEventListener=(t,f,o)=>{if(t==='click')window.FLOWCLICK=f;return _fAdd(t,f,o);};
 flow.addEventListener('click',e=>{
  const cab=e.target.closest('[data-cab]');if(cab){const bx=cab.closest('.box');const o=bx&&bx.querySelector('.cabinfo');if(o)o.innerHTML=infoUnita(cab.dataset.cab,bx.dataset.lav||null);return;}
- const bf=e.target.closest('[data-f]');if(bf){const el=bf.closest('[data-m]');const m=el&&CH.find(x=>x.id===el.dataset.m);if(m&&m.card&&m.card.tipo==='ass'){m.card.filtro=m.card.filtro||{};filtriSet(m.card.filtro,bf.dataset.f);rifaiAss(m);}return;}
+ const bf=e.target.closest('[data-f]');if(bf){const el=bf.closest('[data-m]');const m=el&&CH.find(x=>x.id===el.dataset.m);if(m&&m.card&&m.card.tipo==='ass'){m.card.filtro=m.card.filtro||{};filtriSet(m.card.filtro,bf.dataset.f);rifaiAss(m);}
+  else if(m&&m.card&&m.card.tipo==='lista'){m.card.f=m.card.f||{};filtriSet(m.card.f,bf.dataset.f);listaRifai(m);}return;}
  const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,m=CH.find(x=>x.id===b.dataset.id),v=b.dataset.v;
  if(a==='dici'){$('#t').value=v;manda();return;}
  if(a==='apri'){apriSheet(v);return;}
@@ -1443,13 +1472,15 @@ flow.addEventListener('click',e=>{
  if(a==='assTogli'&&m){m.card.unita=m.card.unita.filter(x=>x!==v);ridisegna(m);return;}
  if(a==='assPick'&&m){const c=m.card,dentro=c.unita.includes(v);if(dentro)c.unita=c.unita.filter(x=>x!==v);else{c.unita=[...c.unita,v];c.cand=c.cand||[];}c.quante=c.unita.length;const sy=flow.scrollTop;ridisegna(m);flow.scrollTop=sy;agVola(m.id,v,!dentro);return;}
  if(a==='assF'&&m){m.card.fap=!m.card.fap;ridisegna(m);return;}
- if(a==='assQ'&&m){m.card.quante=+v;rifaiAss(m);return;}
+ if(a==='assQ'&&m){m.card.quante=v==='tutte'?'tutte':+v;rifaiAss(m);return;}
+ if(a==='pin'&&m){pinToggle(m.id);return;}
  if(a==='assOk'&&m){applicaAss(m);return;}
  if(a==='pzSi'&&m){const c=m.card;c.ok=v;salvaPezzo({n:c.n,sin:[],lav:c.lav,chi:v});
   if(v!=='noi'){const upd={},t=Date.now();for(const r of DNA().elenco){const n=String(r[0]),s0=st(n,c.lav);if(s0&&s0.s==='manca'&&norm(s0.nota||'').replace(/^manca(no)?\s+/,'').trim()===c.n)mdUpd(upd,n,c.lav,{n:c.n,chi:v},t,true);}
    if(Object.keys(upd).length)fai(`«${c.n}» va alla ditta ${v}: ${Object.keys(upd).length/2} ${uPlur().toLowerCase()} passano a fatte`,upd,{k:'rap'});}ridisegna(m);return;}
  if(a==='monOk'&&m){const [n,k]=v.split('|'),x=((DB.st||{})[ku(n)]||{})[k];if(!x)return;fai(`Montato ${x.p} nella ${n} (${x.d})`,{[`st/${ku(n)}/${k}`]:Object.assign({},x,{a:0,chi:CFG.me,t:Date.now(),conf:0})},{k:'rap'});setTimeout(()=>ridisegna(m),300);toast('✓ '+n+' · '+x.p);return;}
  if(a==='listaTutte'&&m){m.card.ap=1;ridisegna(m);return;}
+ if(a==='listaF'&&m){m.card.fap=!m.card.fap;const sy=flow.scrollTop;ridisegna(m);flow.scrollTop=sy;return;}
  if(a&&a.startsWith('lista')&&m&&['listaSel','listaTut','listaNo','listaChi','listaLav','listaAssOk'].includes(a)){const c=m.card,sy=flow.scrollTop,rr=()=>{ridisegna(m);flow.scrollTop=sy;c._pop=null;c._onda=null;};c.sel=c.sel||[];c.fatto='';
   if(a==='listaLav'){c.lav=v;c.sel=[];c.chi=null;c.tit=lavNome(v)+' · '+c.tit;return rr();}
   if(a==='listaSel'){if(ass(v,c.lav)&&statoU(v,c.lav)!=='fatta'&&!c.sel.includes(v)){toast(`${v} è già di ${nomeP(ass(v,c.lav)).split(' ')[0]}`);}if(statoU(v,c.lav)==='fatta')return toast(`${v} è già ${gU('fatta','fatto')}`);const i=c.sel.indexOf(v);i>=0?c.sel.splice(i,1):c.sel.push(v);c._pop=v;return rr();}
@@ -1481,6 +1512,7 @@ flow.addEventListener('click',e=>{
   esegui({f:'rap',righe:S.map(x=>({u:x.u,s:x.s,nota:x.nota||''})),lav:m.card.lav},S.map(x=>x.u).join(' ')+' fatte');
   const r=CH.slice(n0).find(q=>q.card&&q.card.tipo==='rap'&&q.card.stato==='bozza');if(r&&!ctrlBlocca(controllore(r.card)))mandaRap(r);return;}
  if(a==='mieMappa'&&m){cap('',{tipo:'g',g:'mappa',f:{lav:m.card.lav,op:[CFG.me]}});return;}
+ if(a==='mieDis'&&m){const S=mieSel(m.card);disChat('mostra disegno '+(S.length?S[S.length-1].u:(m.card.unita||[])[0]||''));return;}
  if(a==='miePdf'&&m){cap('',{tipo:'doc',f:{lav:m.card.lav,op:[CFG.me]}});return;}
  if(a==='gApri'&&m){FG=clona(m.card.f||{});salvaFG();GV=m.card.g;PILA=[];apriSheet('grafiche');return;}
  if(a==='gDoc'&&m){FG=clona(m.card.f||{});salvaFG();PILA=[];apriSheet('doc');return;}
@@ -1528,7 +1560,7 @@ function mieHTML(m){const c=m.card,l=c.lav,un=c.unita||[],sel=mieSel(c),o=agCont
  <div class="sb">${agSub(un,l)}${c.da?`<span>da ${esc(nomeP(c.da).split(' ')[0])}</span>`:''}</div>
  ${fin?'':`<div class="dst"><span class="ic">📋</span><div style="min-width:0"><div class="nm">Rapportino</div>${sel.length?`<div class="mi">${sel.map(x=>`<button data-a="mieRig" data-v="${esc(x.u)}" data-id="${m.id}" style="--c:${x.s==='fatta'?'var(--gr)':'var(--ko)'}">${x.s==='fatta'?'✓ ':'! '}${esc(x.u)}${x.s==='manca'?' '+esc(String(x.nota||'').slice(0,16)):''}</button>`).join('')}</div>`:`<div class="mut" style="font-size:12px">tocca ${uArt()} ${esc(uPlur().toLowerCase())} ${gU('finite','finiti')}</div>`}</div><div class="ct"><b>${sel.length}</b><br>${nm?nf+' ✓ · '+nm+' !':gU('fatte','fatti')}</div></div>`}
  ${agGriglia(un,l,{pick:sel.map(x=>x.u),act:fin?null:'mieSel',id:m.id})}${agLeg(l)}
- ${fin?`<div style="margin-top:8px"><span class="bdg g">✓ ${gU('tutte fatte','tutti fatti')}</span></div>`:`<div class="act"><button class="p" data-a="mieManda" data-id="${m.id}">📋 Manda rapportino${sel.length?' ('+sel.length+')':''}</button><button data-a="mieMappa" data-id="${m.id}">🗺 Mappa</button><button data-a="miePdf" data-id="${m.id}">📄 PDF</button></div>
+ ${fin?`<div style="margin-top:8px"><span class="bdg g">✓ ${gU('tutte fatte','tutti fatti')}</span></div>`:`<div class="act"><button class="p" data-a="mieManda" data-id="${m.id}">📋 Manda rapportino${sel.length?' ('+sel.length+')':''}</button><button data-a="mieMappa" data-id="${m.id}">🗺 Mappa</button><button data-a="miePdf" data-id="${m.id}">📄 PDF</button><button data-a="mieDis" data-id="${m.id}">📐 Disegno</button></div>
  <div class="mut" style="margin-top:6px;font-size:12.5px">${sel.length?'Nella casella: tocca una cabina per dire cosa manca, toccala ancora per toglierla.':`Oppure dimmi «${esc(un.slice(0,2).join(' '))} fatte» o «${esc(un[0]||'')} manca presa».`}</div>`}</div>`;}
 /* arriva un'assegnazione: saluto + scheda */
 function mieArriva(x){const me=ME(),l=x.lav,un=(x.u||[]).map(String).filter(n=>U(n));if(!LAV(l)||!un.length)return push({k:'col',da:x.da,testo:x.testo,t:x.t,lin:x.lin||null});
@@ -1537,7 +1569,7 @@ function mieArriva(x){const me=ME(),l=x.lav,un=(x.u||[]).map(String).filter(n=>U
  else if((lv.dopo||[]).length)dove=` Per ora aspettano ${esc(lv.dopo.map(lavNome).join(' + '))}.`;
  cap(`Ciao <b>${esc(me?me.nome.split(' ')[0]:'')}</b> 👋 <b>${esc(nomeP(x.da).split(' ')[0])}</b> ${x.man?`ti ha mandato <b>${un.length} ${un.length>1?'mancanze':'mancanza'} da risolvere</b> per ${esc(uArtL(l))}<b>${esc(lavNome(l))}</b>.`:`ti ha assegnato <b>${un.length} ${esc(uPlur().toLowerCase())}</b> per ${esc(uArtL(l))}<b>${esc(lavNome(l))}</b>.${dove}`}`,{tipo:'mie',lav:l,unita:un,da:x.da,t:x.t,sel:[]});}
 const uArtL=l=>{const w=norm(lavNome(l)).split(/\s+/)[0]||'';return /^[aeiou]/.test(w)?'l\'':/^(s[^aeiou]|z|gn|ps|x)/.test(w)?(/i$/.test(w)?'gli ':'lo '):/a$/.test(w)?'la ':/e$/.test(w)?'le ':/i$/.test(w)?'i ':'il ';};
-function rifaiAss(m,pre){const c=m.card,prima=(c.unita||[]).join(),r=preparaAss(c.pid,c.lav,[],c.filtro,c.quante);c.unita=r.unita||[];c.tot=r.tot;c.cand=r.cand;c.perche=(pre||'')+(r.perche||'');c.avviso=r.avviso;
+function rifaiAss(m,pre){const c=m.card,prima=(c.unita||[]).join(),r=preparaAss(c.pid,c.lav,[],c.filtro,c.quante);c.unita=r.unita||[];c.tot=r.tot;c.cand=r.cand;if(r.filtro)c.filtro=r.filtro;c.perche=(pre||'')+(r.perche||'');c.avviso=r.avviso;
  const sy=flow.scrollTop;ridisegna(m);flow.scrollTop=sy;if(prima===c.unita.join())toast(c.unita.length?`Stesse ${c.unita.length}: con questi filtri ${gU('vengono','vengono')} prima queste`:'Niente di libero con questi filtri');}
 
 function mandaRap(m){const c=m.card,rid=uid('r'),upd={},capo=isCapo(),t=Date.now();
@@ -1557,6 +1589,11 @@ function assegnaUnita(pid,lav,unita){const upd={};for(const n of unita)upd[`ass/
  fai(`${gU('Assegnate','Assegnati')} a ${nomeP(pid)} (${lavNome(lav)}): ${unita.join(', ')}`,upd,{k:'ass'});}
 /* v0.12.3 · ASSEGNA DALL'ELENCO: solo chi ha quella mansione; animazioni (pop, onda, volo, contatore) */
 const daFareDi=(pid,lav)=>DNA().elenco.filter(r=>ass(String(r[0]),lav)===pid&&statoU(String(r[0]),lav)!=='fatta').length;
+function listaFil(m){const c=m.card;if(!c.f)return '';const ff=Object.assign({},c.f);delete ff.lav;
+ return `<div style="margin:6px 0 2px"><button class="chip" data-a="listaF" data-id="${m.id}">🔎 ${esc(riassF(ff,1)||uTutte())} ${c.fap?'▴':'▾'}</button></div>${c.fap?`<div class="box" style="margin:4px 0 6px">${filtriCorpo(ff,{soloCampi:1})}</div>`:''}`;}
+function listaRifai(m){const c=m.card,L=c.lav||null,cn=c.cn||'tutte',d=DNA();const f=Object.assign({},c.f||{});if(L)f.lav=L;
+ const rows=righeF(f).filter(r=>{const n=String(r[0]);if(cn==='tutte')return true;const k=CONDST[cn](n);return L?k(L):(cn==='da_finire'?d.lavori:LAVN()).some(l=>k(l.id));}).sort((p,q)=>natur(p[0],q[0]));
+ c.u=rows.map(r=>String(r[0]));c.sel=(c.sel||[]).filter(n=>c.u.includes(n));c.tit=[L?lavNome(L):'',cn!=='tutte'?cn.replace('_',' '):'',riassF(f,1)].filter(Boolean).join(' · ')||'tutte';const sy=flow.scrollTop;ridisegna(m);flow.scrollTop=sy;}
 function listaAss(m){const c=m.card;if(!isCapo()||DIT())return '';const u=c.u||[];
  if(!c.lav)return `<div class="lbl" style="margin-top:10px">Per assegnare: quale lavoro?</div><div class="chs">${LAVN().map(l=>`<button class="chip" data-a="listaLav" data-v="${esc(l.id)}" data-id="${m.id}">${esc(l.nome)}</button>`).join('')}</div>`;
  const P=Object.entries(PERS()).filter(([id,p])=>(p.mansioni||[]).includes(c.lav)),sel=c.sel||[];
@@ -1598,7 +1635,7 @@ function capisci(t){const d=DNA();const l=norm(t);
  if(/^(ricorda|impara|regola)\b/.test(l))return {f:'impara',testo:t.replace(/^\s*\w+\s*:?\s*/,''),tipo:/^regola/.test(l)?'regola':'piccola'};
  const lv=lavDaFrase(t);if(lv)return lv;
  const un=trovaUnita(t);
- if(/\b(manda|assegna|dai)\b.*\b(a|ad)\s+\w+/.test(l)||/\b(manda|assegna) lavoro\b/.test(l)){const pid=trovaPers(t);if(pid){const q=(l.match(/\b(\d{1,2})\s+(cabin|unit|appart|camer|stanz)/)||[])[1];const ff=trovaFiltro(t);if(/\b(mancan\w*|da finire|da sistemare|da risolvere|incomplet\w*)\b/.test(l))ff.st=['manca'];return {f:'ass',pid,lav:trovaLav(t),unita:un,filtro:Object.keys(ff).length?ff:null,quante:q?+q:null};}}
+ if(/\b(manda|assegna|dai)\b.*\b(a|ad)\s+\w+/.test(l)||/\b(manda|assegna) lavoro\b/.test(l)){const pid=trovaPers(t);if(pid){const q=/\b(tutt[aeio]|intera|intero|complet[ao])\b/.test(l)?'tutte':(l.match(/\b(\d{1,3})\s+(cabin|unit|appart|camer|stanz)/)||[])[1];const ff=trovaFiltro(t)||{};if(/\b(mancan\w*|da finire|da sistemare|da risolvere|incomplet\w*)\b/.test(l))ff.st=['manca'];return {f:'ass',pid,lav:trovaLav(t),unita:un,filtro:Object.keys(ff).length?ff:null,quante:q==='tutte'?'tutte':q?+q:null};}}
  if(un.length&&/(fatt|finit|\bok\b|mancan?|manca|completat|chius)/.test(l)){const righe=[];const tutto=t;t=t.split(' · ')[0];/* il « · Lavoro» aggiunto dai tasti non è una nota */const pos=un.filter(n=>t.indexOf(n)>=0).map(n=>({n,i:t.indexOf(n)}));if(!pos.length)return null;pos.sort((a,b)=>a.i-b.i);
   pos.forEach((p,k)=>{const seg=norm(t.slice(p.i+p.n.length,k+1<pos.length?pos[k+1].i:t.length));const mm=seg.match(/manca(?:no)?\s+(?:il |la |lo |l'|un |una |i |le |gli )?([^,.;]+)/);
    righe.push(mm?{u:p.n,s:'manca',nota:mm[1].trim().slice(0,40)}:{u:p.n,s:'fatta'});});
@@ -1624,7 +1661,7 @@ function esegui(x,testo){{const r0=eseguiPre(x,testo);if(r0!==undefined)return r
    return cap(`${esc(nome)} ha più mansioni e da qui non riesco a capire quale. <b>Quale?</b>`,{tipo:'scegli',opz:r.chiedi.map(l=>[lavNome(l),testo+' · '+lavNome(l)])});}
   if(/salva mansione/.test(testo)){const p=PERS()[x.pid];const mm=[...new Set([...(p.mansioni||[]),r.lav])];fai(`Mansione «${lavNome(r.lav)}» salvata per ${nome}`,{[`pers/${x.pid}/mansioni`]:mm},{k:'pers'});r.perche=`Ho salvato «${lavNome(r.lav)}» nella scheda di ${nome}. `+r.perche;}
   if(/ · /.test(testo)&&r.lav&&!/salva mansione/.test(testo)&&((PERS()[x.pid]||{}).mansioni||[]).length>1){gioSet(x.pid,r.lav);r.giorno=1;}
-  return cap('',{tipo:'ass',tot:r.tot,cand:r.cand,giorno:r.giorno,pid:x.pid,lav:r.lav,alt:r.alt,unita:r.unita,perche:r.perche,avviso:r.avviso,filtro:x.filtro,quante:x.quante,domande:/ · /.test(testo),stato:'bozza'});}
+  return cap('',{tipo:'ass',tot:r.tot,cand:r.cand,giorno:r.giorno,pid:x.pid,lav:r.lav,alt:r.alt,unita:r.unita,perche:r.perche,avviso:r.avviso,filtro:r.filtro||x.filtro,quante:x.quante,domande:/ · /.test(testo),stato:'bozza'});}
  if(x.f==='graf'){const f=Object.assign({},x.filtro||{});const m=(me&&me.mansioni||[]).filter(LAV);f.lav=x.lav||(m.length===1?m[0]:null);return cap(grafTesto(x.g||'ponti',f),{tipo:'g',g:x.g||'ponti',f});}
  if(x.f==='doc'){const f=Object.assign({},x.filtro||{});f.lav=x.lav||null;return cap('',{tipo:'doc',f});}
  if(x.f==='lav'){if(!isCapo())return cap('L\'ordine dei lavori lo cambia solo il capo.');if(x.err)return cap('⚠ '+esc(x.err),{tipo:'apri',v:'lavori',t:'🔧 Apri lavori e ordine'});
@@ -1646,11 +1683,12 @@ function suggerimenti(){const d=DNA();if(!d)return isCapo()?['importa progetto']
 const P_FILTRO={lavoro:{type:'STRING',description:'id del lavoro (vuoto = tutti)'},livello1:{type:'STRING'},livello2:{type:'STRING'},tipo:{type:'STRING',description:'codice del tipo di cabina (es. S01). MAI il nome del lavoro'},operaio:{type:'STRING',description:'nome della persona'},stato:{type:'STRING',enum:['libera','ass','manca','attesa','fatta'],description:'libera=da fare, ass=assegnata, manca=da finire, attesa=fatta da confermare'}};
 const TOOLS=[{functionDeclarations:[
  {name:'rapportino',description:'Prepara un rapportino (unità fatte o con mancanze). Non lo manda: la persona conferma.',parameters:{type:'OBJECT',properties:{lavoro:{type:'STRING',description:'id del lavoro, vuoto se non chiaro'},righe:{type:'ARRAY',items:{type:'OBJECT',properties:{unita:{type:'STRING'},stato:{type:'STRING',enum:['fatta','manca']},nota:{type:'STRING'}},required:['unita','stato']}}},required:['righe']}},
- {name:'assegna',description:'Solo capo: prepara un\'assegnazione di lavoro a una persona. Se lavoro o unità mancano, li deduce l\'app.',parameters:{type:'OBJECT',properties:{persona:{type:'STRING'},lavoro:{type:'STRING'},unita:{type:'ARRAY',items:{type:'STRING'}},livello1:{type:'STRING'},livello2:{type:'STRING'},tipo:{type:'STRING',description:'codice del tipo di cabina (es. S01, HS02). MAI il nome del lavoro: il lavoro va in «lavoro»'},stato:{type:'STRING',enum:['libera','manca'],description:'libera = da fare (di base), manca = mancanze da risolvere'},quante:{type:'NUMBER'}},required:['persona']}},
+ {name:'assegna',description:'Solo capo: prepara un\'assegnazione di lavoro a una persona. Se lavoro o unità mancano, li deduce l\'app.',parameters:{type:'OBJECT',properties:{persona:{type:'STRING'},lavoro:{type:'STRING'},unita:{type:'ARRAY',items:{type:'STRING'}},livello1:{type:'STRING'},livello2:{type:'STRING'},tipo:{type:'STRING',description:'codice del tipo di cabina (es. S01, HS02). MAI il nome del lavoro: il lavoro va in «lavoro»'},stato:{type:'STRING',enum:['libera','manca'],description:'libera = da fare (di base), manca = mancanze da risolvere'},quante:{type:'NUMBER',description:'SOLO se dice un numero («dai 10 cabine»). «tutta la zona / tutte / intera» = NON metterlo: prende tutte quelle del posto'}},required:['persona']}},
  {name:'grafico',description:'Mostra un grafico. I numeri li calcola l\'app: tu scegli solo quale grafico e con quali filtri.',parameters:{type:'OBJECT',properties:{grafico:{type:'STRING',enum:['ponti','lavori','stati','andamento','operai','mappa','tipi'],description:'ponti=avanzamento per livello1 e livello2, stati=ciambella, mappa=tutte le unità colorate'},...P_FILTRO},required:['grafico']}},
  {name:'segna_zone',description:'Segna un lavoro su livelli INTERI o zone intere in un colpo solo (es. «segna il ponte 8 fatto per le serrature», «ponte 9 zona 2 e 3 frutti fatti»). Non elencare le unità una per una: l\'app le trova e mostra una scheda con il numero da confermare. livello2 vuoto = tutto il livello1.',parameters:{type:'OBJECT',properties:{lavoro:{type:'STRING',description:'id del lavoro'},livello1:{type:'ARRAY',items:{type:'STRING'}},livello2:{type:'ARRAY',items:{type:'STRING'},description:'vuoto = tutto'},tipo:{type:'STRING'},stato:{type:'STRING',enum:['fatta','manca'],description:'di base fatta'},nota:{type:'STRING'}},required:['livello1']}},
  {name:'documento',description:'Prepara l\'anteprima di un PDF/rapportino con i filtri dati. Non lo manda a nessuno.',parameters:{type:'OBJECT',properties:{...P_FILTRO}}},
  {name:'lavori',description:'Solo capo: prepara una modifica ai lavori e al loro ordine (scheda da confermare).',parameters:{type:'OBJECT',properties:{azione:{type:'STRING',enum:['aggiungi','elimina','sposta']},nome:{type:'STRING',description:'nome del lavoro'},dopo:{type:'ARRAY',items:{type:'STRING'},description:'id dei lavori che vengono prima'},prima_di:{type:'ARRAY',items:{type:'STRING'},description:'id dei lavori che devono aspettare questo'}},required:['azione','nome']}},
+ {name:'mostra_disegno',description:'Mostra in chat il disegno (schema / pianta) di una unità, di un tipo o di una zona, o evidenzia un cavo. Per «disegno 6070», «schema S01», «dove passa il cavo 17».',parameters:{type:'OBJECT',properties:{cosa:{type:'STRING',description:'la frase: numero unità, tipo, zona o nome del cavo'}},required:['cosa']}},
  {name:'mie_unita',description:'Elenca le unità assegnate alla persona che scrive, con lo stato.',parameters:{type:'OBJECT',properties:{}}},
  {name:'info_unita',description:'Informazioni su una unità: dove sta, tipo, stato dei lavori, a chi è assegnata.',parameters:{type:'OBJECT',properties:{unita:{type:'STRING'}},required:['unita']}},
  {name:'conta',description:'CONTA con i numeri veri dell\'app: quante unità ci sono e a che punto sono, per lavoro (fatte, in attesa, da finire, da fare, pronte, bloccate, assegnate). Per OGNI domanda «quante / a che punto / quanto manca». per = come dividere il conto.',parameters:{type:'OBJECT',properties:{...P_FILTRO,per:{type:'STRING',enum:['lavoro','livello1','livello2','tipo','operaio'],description:'di base: lavoro'}}}},
@@ -1745,7 +1783,7 @@ function strAnnuncio(a){if(!isCapo())return 'Rifiutato: solo il capo.';const t=S
  if(!q||/^tutt/.test(q))dest=P.map(x=>x[0]);else{const M=trovaLav(q)||lavDaPezzo(q);if(M)dest=P.filter(([,p])=>(p.mansioni||[]).includes(M)).map(x=>x[0]);else dest=q.split(/\s*(?:,|\be\b)\s*/).map(trovaPers).filter(Boolean);}
  if(!dest.length)return 'Non trovo a chi mandarlo: '+(a.a_chi||'');cap('',{tipo:'ann',testo:t,dest,imp:a.livello==='importante'});return `Scheda annuncio mostrata (${dest.length} persone). Il capo conferma con il tasto.`;}
 function strumento(n,a,testo){const d=DNA();regS(n);
- if(DIT()){if(!['rapportino','mie_unita','info_unita','elenco_unita','conta','vicine','da_montare','segna_zone','documento','materiale'].includes(n))return 'Non disponibile per una ditta esterna.';const ml=(DIT().mansioni||[]).filter(LAV);a=Object.assign({},a||{});if(['conta','elenco_unita','documento'].includes(n)){if(ml.length)a.lavoro=ml[0];else if(n!=='documento')return 'La ditta vede solo i suoi pezzi da montare: usa da_montare.';}}
+ if(DIT()){if(!['rapportino','mie_unita','info_unita','elenco_unita','conta','vicine','da_montare','segna_zone','documento','materiale','mostra_disegno'].includes(n))return 'Non disponibile per una ditta esterna.';const ml=(DIT().mansioni||[]).filter(LAV);a=Object.assign({},a||{});if(['conta','elenco_unita','documento'].includes(n)){if(ml.length)a.lavoro=ml[0];else if(n!=='documento')return 'La ditta vede solo i suoi pezzi da montare: usa da_montare.';}}
  try{if(n==='crea_cantiere')return isCapo()?crDaAI(a||{}):'Solo il capo può creare un cantiere.';if(!d)return 'Non c\'è ancora un progetto: si può solo crearne uno.';
   if(n==='rapportino'){const righe=(a.righe||[]).filter(r=>U(r.unita)).map(r=>({u:String(r.unita),s:r.stato==='manca'?'manca':'fatta',nota:r.nota||''}));const sbagliate=(a.righe||[]).filter(r=>!U(r.unita)).map(r=>r.unita);
    if(!righe.length)return 'Nessuna unità valida: '+sbagliate.join(', ')+' non esistono nel progetto. Chiedi di ricontrollare i numeri.';
@@ -1762,6 +1800,7 @@ function strumento(n,a,testo){const d=DNA();regS(n);
   if(n==='da_montare'){const D=DIT()?DIT().ditta:(a.ditta?dittaDa(a.ditta):null);if(a.ditta&&!D)return 'Ditta non trovata. Ci sono: '+DITTE().join(', ');const x=filtroOk({livello1:a.livello1,livello2:a.livello2});if(x.err)return x.err;
    const L=mdTutte(x.f,D);cap('',{tipo:'mon',ditta:D,f:x.f});if(!L.length)return 'Niente da montare'+(D?' per '+D:'')+'.';const per={};for(const y of L){const k=y.d+' · '+y.p;per[k]=(per[k]||0)+1;}
    return `Elenco in chat: ${L.length} pezzi da montare. ${Object.entries(per).map(([k,v])=>k+': '+v).join('; ')}.`;}
+  if(n==='mostra_disegno'){disChat('mostra disegno '+String((a||{}).cosa||''));return 'Cerco il disegno: se c\'è lo mostro in chat, altrimenti apro l\'elenco dei disegni.';}
   if(n==='conta')return strConta(a||{},testo);if(n==='elenco_unita')return strElenco(a||{},testo);if(n==='situazione')return strSituazione(a||{});if(n==='vicine')return strVicine(a||{});if(n==='persone')return strPersone(a||{});
   if(n==='togli_assegnazione')return strTogli(a||{},testo);if(n==='annuncio')return strAnnuncio(a||{});
   if(n==='info_unita'){const r=U(a.unita);if(!r)return 'Non esiste: '+a.unita;const nn=String(r[0]);return `${r[0]}: ${uDove(r)}, tipo ${r[3]||'?'}${r[4]?', lato '+((d.lati||{})[r[4]]||r[4]):''}. Lavori: ${d.lavori.map(l=>{const s=st(nn,l.id),z=ass(nn,l.id),k=statoU(nn,l.id);return l.nome+' = '+STATI[k][0]+(s&&s.nota?' «'+s.nota+'»':'')+(s&&s.chi?' da '+nomeP(s.chi).split(' ')[0]+' '+gg2(s.t):'')+(z&&k!=='fatta'?' [assegnata a '+nomeP(z).split(' ')[0]+']':'')+mdAperte(nn).filter(x=>x.lav===l.id).map(x=>' · da montare: '+mdTxt(x)).join('')+(!['fatta','attesa'].includes(k)&&!pronto(nn,l.id)?' (aspetta '+(l.dopo||[]).filter(x=>!fatta(nn,x)).map(lavNome).join(' + ')+')':'');}).join('; ')}`;}
@@ -2117,9 +2156,12 @@ function graficaHTML(g,f){const d=DNA();if(!d)return '';const rows=righeF(f),l=f
   const sotto=(lv,o)=>`<span>${o.fat} fatte${(lv.dopo||[]).length?'':' su '+N}</span>${o.att?`<span style="color:var(--att)">${o.att} da confermare</span>`:''}${(lv.dopo||[]).length?`<span style="color:var(--gr)">${o.pro} pronte</span><span style="color:var(--ko)">${o.blo} bloccate</span>`:''}${o.man?`<span style="color:var(--ko)">${o.man} mancanze</span>`:''}`;
   if(!l){const L=LAVN(),D=L.map(x=>[x,dati(x.id)]),tot=N*L.length,fatte=D.reduce((a,[,o])=>a+o.fat,0),att=D.reduce((a,[,o])=>a+o.att,0),man=D.reduce((a,[,o])=>a+o.man,0),as=D.reduce((a,[,o])=>a+o.ass,0),fin=R2.filter(r=>statoU(String(r[0]),null)==='fatta').length;
    const voce=(c,et,v)=>`<div class="rl" style="--c:${c}"><i></i><span>${et}</span><b data-n="${v}">${v}</b></div>`;
-   const righe=D.map(([x,o])=>barra(x.nome,o,tag(x),sotto(x,o)));
-   return box('tutti i lavori',N+' '+un,`<div style="display:flex;align-items:center;gap:14px">${svgAnello([['fatti',fatte,'var(--fat)','fatta']],tot,'LAVORI FATTI')}<div style="flex:1"><div class="rl" style="--c:var(--fat)"><i></i><span>Lavori fatti</span><b>${fatte} / ${tot}</b></div>${voce('var(--att)','In attesa del capo',att)}${voce('var(--ko)','Mancanze',man)}${voce('var(--ass)','Assegnati',as)}</div></div>
-    <div class="sec" style="margin:12px 0 4px">PER LAVORO</div>${righe.slice(0,5).join('')}${righe.length>5?`<details><summary class="mut" style="font-size:12px">▾ altri ${righe.length-5} lavori</summary>${righe.slice(5).join('')}</details>`:''}
+   /* v0.12.5: una riga per lavoro, dettagli piccoli solo dove servono: tutti i lavori in una schermata */
+   const righe=D.map(([x,o])=>{const v=N?Math.round(o.fat/N*100):0,dp=(x.dopo||[]).length,asp=dp&&o.blo?(x.dopo||[]).filter(y=>R2.some(r=>!fatta(String(r[0]),y))).map(lavNome).join(' + '):'';
+    const sub=[o.att?`<span style="color:var(--att)">${o.att} da confermare</span>`:'',dp&&o.pro?`<span style="color:var(--gr)">${o.pro} pronte</span>`:'',dp&&o.blo?`<span style="color:var(--ko)">${o.blo} bloccate</span>`:'',o.man?`<span style="color:var(--ko)">${o.man} ${o.man>1?'mancanze':'mancanza'}</span>`:'',asp?`<span>aspetta: ${esc(asp)}</span>`:''].filter(Boolean);
+    return `<div class="crow"><span class="cn">${esc(x.nome)}</span><div class="p"><i class="glw" style="--c:var(--fat)" data-w="${N?(o.fat/N*100).toFixed(1):0}"></i>${dp&&o.pro?`<i style="--c:var(--gr);opacity:.45" data-w="${(o.pro/N*100).toFixed(1)}"></i>`:''}${o.man?`<i style="--c:var(--ko)" data-w="${(o.man/N*100).toFixed(1)}"></i>`:''}${dp&&o.blo?`<i style="--c:var(--ko);opacity:.28" data-w="${(o.blo/N*100).toFixed(1)}"></i>`:''}</div><span class="cp">${v}%</span>${sub.length&&v<100?`<div class="cs">${sub.join('')}</div>`:''}</div>`;});
+   return box('tutti i lavori',N+' '+un,`<div class="cmp" style="display:flex;align-items:center;gap:12px">${svgAnello([['fatti',fatte,'var(--fat)','fatta']],tot,'LAVORI FATTI')}<div style="flex:1"><div class="rl" style="--c:var(--fat)"><i></i><span>Lavori fatti</span><b>${fatte} / ${tot}</b></div>${voce('var(--att)','In attesa del capo',att)}${voce('var(--ko)','Mancanze',man)}${voce('var(--ass)','Assegnati',as)}</div></div>
+    <div class="sec" style="margin:8px 0 2px">PER LAVORO</div>${righe.join('')}
     <div class="rr" style="margin-top:8px;border-top:1px solid rgba(var(--ln),.08);padding-top:8px"><span class="mut">${esc(uPlur())} finite del tutto</span><b>${fin} / ${N}</b></div>`);}
   const lv=LAV(l),o=dati(l),cat=(lv.dopo||[]).length,fatte=o.fat;
   const parti=[['fatte',o.fat,'var(--fat)','fatta'],['attesa',o.att,'var(--att)','attesa'],['manca',o.man,'var(--ko)','manca']].concat(cat?[['pronte',o.pro,'color-mix(in srgb,var(--gr) 55%,transparent)','ass']]:[]);
@@ -3079,7 +3121,7 @@ const REGOLE="{\n \"rules\": {\n  \".read\": false,\n  \".write\": false,\n  \"p
 <script id="cant-boot">
 /* GUSCIO: sceglie quale versione far partire (quella del file, o una più nuova firmata e già controllata).
    Dopo 2 avvii falliti torna da solo alla versione del file. Questo pezzo NON si aggiorna a distanza: tienilo piccolo. */
-(function(){var W=window,D=document,L=localStorage;W.__CANT_BASE='0.12.3';
+(function(){var W=window,D=document,L=localStorage;W.__CANT_BASE='0.12.5';
  var html='<!DOCTYPE html>\n'+D.documentElement.outerHTML,code=D.getElementById('cant-js').textContent,a=null,h=null;
  try{a=JSON.parse(L.getItem('cant-agg')||'null');h=L.getItem('cant-agg-html');}catch(e){}
  var nv=function(v){return String(v||'').split('.').map(function(x){return parseInt(x,10)||0;});},piu=function(x,y){x=nv(x);y=nv(y);for(var i=0;i<4;i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0);}return false;};
