@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Capo · schermata (esempio)</title>
+<style>
+:root{--bg:#07080a;--tx:#e9ecef;--m:#7f8795;--l:#23262c;--p:#0d0f13;--sv:126,214,165;--sr:232,140,140;--sa:240,240,240}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--tx);font:13.5px/1.38 system-ui,sans-serif;max-width:430px;margin:0 auto;min-height:100vh}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.q{display:inline-flex;width:15px;height:15px;border:1px solid var(--m);border-radius:50%;font-size:9.5px;align-items:center;justify-content:center;color:var(--m);margin-left:4px;flex:none}
+.hp{display:none;font-size:11.5px;color:var(--m);margin:4px 0}.hp.on{display:block}
+/* simboli e colore tenue della mansione */
+.sim{width:28px;height:28px;flex:none;stroke:rgb(var(--mcl,255,255,255));fill:none;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;animation:res 3.2s ease-in-out infinite}.sim.p{width:20px;height:20px;animation:none;opacity:.9}
+@keyframes res{0%,100%{filter:drop-shadow(0 0 1px rgba(var(--mcl,255,255,255),.35));opacity:.75}50%{filter:drop-shadow(0 0 5px rgba(var(--mcl,255,255,255),.95));opacity:1}}
+.man{font-size:12.5px;font-weight:600;letter-spacing:.14em;color:rgb(var(--mcl,255,255,255));animation:mg 3.2s ease-in-out infinite}@keyframes mg{0%,100%{text-shadow:0 0 4px rgba(var(--mcl,255,255,255),.5)}50%{text-shadow:0 0 6px rgb(var(--mcl,255,255,255)),0 0 16px rgba(var(--mcl,255,255,255),.7)}}
+.d{width:6px;height:6px;border-radius:50%;display:inline-block;background:#fff;flex:none}.d.v{background:rgb(var(--sv));box-shadow:0 0 5px rgb(var(--sv))}.d.r{background:rgb(var(--sr));box-shadow:0 0 5px rgb(var(--sr))}.d.a{background:#fff;animation:lam 1.4s infinite}@keyframes lam{50%{opacity:.2}}.d.s{background:#3a3d44}
+/* barra in alto */
+.hd{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid rgba(255,255,255,.06)}
+.hd .me{flex:1;font-size:12px;color:var(--m)}.hd .me b{color:#fff;font-weight:600}
+.ib{width:38px;height:38px;border:1px solid var(--l);border-radius:10px;display:flex;align-items:center;justify-content:center}.ib svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:1.6;stroke-linecap:round}
+.spie{display:flex;gap:5px;padding:6px 10px;font-size:11px;color:var(--m);overflow-x:auto}.spie span{display:flex;align-items:center;gap:5px;border:1px solid var(--l);border-radius:999px;padding:3px 9px;white-space:nowrap}
+/* chat */
+.flow{padding:4px 10px 90px}
+.day{text-align:center;font-size:10.5px;letter-spacing:.14em;color:var(--m);text-transform:uppercase;margin:10px 0}
+.cp{margin:6px 0;max-width:94%}.cp>p{margin:0 0 4px;background:var(--p);border-radius:12px 12px 12px 4px;padding:8px 10px;display:inline-block}
+.io{margin:6px 0 6px auto;max-width:80%;background:#16181d;border-radius:12px 12px 4px 12px;padding:8px 10px;width:max-content}
+.bx{border:1px solid var(--l);border-radius:12px;padding:9px;background:#0a0b0e;margin-top:4px}
+.bh{display:flex;align-items:center;gap:7px;margin-bottom:6px}.bh .t{flex:1;font-size:10.5px;letter-spacing:.14em;color:var(--m);text-transform:uppercase}.bh .t b{color:#fff;letter-spacing:0;font-size:13px;text-transform:none;font-weight:600}
+.big{font-size:26px;font-weight:700;color:#fff;line-height:1}.sub{font-size:11.5px;color:var(--m)}
+.av{display:grid;grid-template-columns:22px 1fr 96px 36px;align-items:center;gap:6px;min-height:30px;font-size:12px}
+.tr{height:5px;background:#1a1c21;border-radius:3px;overflow:hidden}.tr i{display:block;height:100%;background:rgba(var(--mcl,255,255,255),.85)}
+.av b{text-align:right;font-weight:600}
+.row{display:flex;align-items:center;gap:8px;min-height:34px;border-bottom:1px solid rgba(255,255,255,.05);font-size:12.5px}.row:last-child{border:0}.row .w{flex:1;color:var(--m)}.row b{min-width:40px}
+.act{display:flex;gap:5px;margin-top:8px}.bt{min-height:40px;padding:0 12px;border:1px solid #34373e;border-radius:10px;font-size:12.5px;flex:1}.bt.p{border-color:#fff;color:#fff;box-shadow:0 0 8px rgba(255,255,255,.18)}
+.chips{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0}.chips button{min-height:34px;padding:0 10px;border:1px solid var(--l);border-radius:999px;font-size:12px;color:var(--m)}.chips button.on{color:#fff;border-color:#fff}
+.chips.mn button.on{color:rgb(var(--mcl));border-color:rgb(var(--mcl));box-shadow:0 0 8px rgba(var(--mcl),.35)}
+.nv{display:flex;gap:4px;margin:6px 0}.nv button{flex:1;min-height:38px;border:1px solid var(--l);border-radius:9px;font-size:12px;color:var(--m)}.nv button.on{color:#fff;border-color:#fff}
+.zb{display:grid;grid-template-columns:70px 1fr 30px;align-items:center;gap:6px;min-height:34px;font-size:12px;color:var(--m)}.zb.on{color:#fff}.zb b{text-align:right}.zb .tr{height:6px}.zb .tr i{background:rgb(var(--mcl));box-shadow:0 0 6px rgba(var(--mcl),.6)}
+.pp{display:grid;grid-template-columns:20px 1fr auto;align-items:center;gap:8px;min-height:40px;border-bottom:1px solid rgba(255,255,255,.05);font-size:12.5px}.pp .w{color:var(--m);font-size:11.5px}.pp:last-child{border:0}
+/* barra di scrittura */
+.bar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:linear-gradient(transparent,var(--bg) 25%);padding:14px 10px 10px;display:flex;gap:6px}
+.bar input{flex:1;min-height:44px;background:#0d0f13;border:1px solid var(--l);border-radius:22px;color:var(--tx);padding:0 14px;font:inherit}
+.mic{width:44px;height:44px;border-radius:50%;border:1px solid #fff;display:flex;align-items:center;justify-content:center;box-shadow:0 0 10px rgba(255,255,255,.25)}.mic svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:1.8}
+/* menu */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;z-index:20}.ov.on{display:block}
+.sh{position:absolute;top:0;bottom:0;left:0;width:86%;max-width:360px;background:#0a0b0e;border-right:1px solid var(--l);padding:10px;overflow:auto}
+.sh h2{margin:4px 2px 8px;font-size:12px;letter-spacing:.2em;color:#fff;font-weight:600}
+details.s{border-bottom:1px solid rgba(255,255,255,.06);padding:4px 0}details.s>summary{list-style:none;display:flex;align-items:center;gap:6px;min-height:34px;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--m)}
+details.s>summary::-webkit-details-marker{display:none}details.s>summary::before{content:'▸';color:#fff;transition:transform .2s}details.s[open]>summary::before{transform:rotate(90deg)}details.s>summary b{margin-left:auto;color:#fff;letter-spacing:0;font-weight:500}
+.mv{display:flex;align-items:center;gap:9px;min-height:42px;width:100%;text-align:left;padding:0 4px;font-size:13.5px}.mv small{color:var(--m);font-size:11.5px;display:block}.mv span{flex:1}.mv i{font-style:normal;color:var(--m)}
+.mv svg.ic{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ver{text-align:center;color:var(--m);font-size:11px;margin-top:14px}
+.toast{position:fixed;bottom:76px;left:50%;transform:translateX(-50%);background:#16181d;border:1px solid #34373e;border-radius:9px;padding:7px 12px;font-size:12.5px;opacity:0;transition:opacity .25s;z-index:40;pointer-events:none}.toast.on{opacity:1}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="s-fru" viewBox="0 0 32 32"><rect x="3" y="3" width="26" height="26" rx="2.5"/><path d="M12.6 7.6 A9 9 0 0 0 7.2 13.3 L7.2 18.7 A9 9 0 0 0 12.6 24.4 M19.4 7.6 A9 9 0 0 1 24.8 13.3 L24.8 18.7 A9 9 0 0 1 19.4 24.4"/><path d="M14 6.6h4v2.6h-4zM14 22.8h4v2.6h-4z"/><circle cx="10.6" cy="16" r="1.5"/><circle cx="16" cy="16" r="1.2"/><circle cx="21.4" cy="16" r="1.5"/></symbol>
+<symbol id="s-ser" viewBox="0 0 32 32"><rect x="3" y="10" width="15" height="11" rx="1.8" transform="rotate(-12 10.5 15.5)"/><path d="M5 25.5c2-1.6 4.5-2 6.5-1.4l3.2-2.4c.9-.7 2.1.4 1.4 1.4l-2.6 3.3M5 25.5l-1.5 1.8"/><circle cx="23" cy="16" r="1.6"/><path d="M20.3 12.6a4.4 4.4 0 0 1 0 6.8M22.6 9.4a8.2 8.2 0 0 1 4.6 6.6M24.6 6.8a11.5 11.5 0 0 1 5 6.4"/></symbol>
+<symbol id="s-cab" viewBox="0 0 32 32"><path d="M2 14.5h10.5"/><path d="M2 14l.8.5-.8.5"/><rect x="12.5" y="12" width="7" height="5" rx="2"/><path d="M17 12C18.6 8.6 23.4 7.4 26.6 9.6C29.6 11.8 30 17 27.6 20.4L25.6 23.2"/><path d="M17.4 11.8c1.4-.9 3.3-.6 4.1.9"/><path d="M18.2 17c-.2 1.9 2.6 2.4 3 .4M21.2 18.6c-.2 1.9 2.6 2.4 3 .4M24.2 19.4c.1 1.6 2.2 1.8 2.7.3"/><path d="M25.6 23.2l2 6M20.6 21.8l1.8 7.4"/></symbol>
+<symbol id="s-lod" viewBox="0 0 32 32"><ellipse cx="16" cy="11" rx="12" ry="5"/><ellipse cx="16" cy="11" rx="5.5" ry="2.2"/><path d="M4 11v9c0 2.8 5.4 5 12 5s12-2.2 12-5v-9"/><path d="M4 14.5c0 2.8 5.4 5 12 5s12-2.2 12-5M4 17.8c0 2.8 5.4 5 12 5s12-2.2 12-5"/></symbol>
+<symbol id="s-col" viewBox="0 0 32 32"><rect x="4" y="4" width="14" height="22" rx="2.2"/><rect x="6.5" y="6.5" width="9" height="5" rx=".8"/><circle cx="11" cy="17" r="3.2"/><path d="M9.5 18.5l3-3"/><circle cx="7.5" cy="23" r=".9"/><circle cx="11" cy="23" r=".9"/><circle cx="14.5" cy="23" r=".9"/><path d="M10 26v1.5c0 2.5 2 3 4 3s4-.6 4-3V12M12 26v.8c0 1.6 1.2 2 2.4 2s2.8-.6 2.8-2.4"/><path d="M24 4l.8 2.5v12.5c0 1.6-.6 2.2-1.4 2.2M28 4l.8 2.5v12.5c0 3-1 4.2-2.6 4.2"/><path d="M23 6.5h3.6M27 6.5h3.6"/></symbol>
+<symbol id="s-carp" viewBox="0 0 32 32"><g transform="rotate(45 16 16)"><path d="M13.6 14.2C10.2 12.6 9 9.6 9.6 6.6L11.9 3.4L13.4 4.8V8.6H18.6V4.8L20.1 3.4C22.6 6.4 22.4 11.8 18.4 14.2"/><rect x="13.6" y="13.6" width="4.8" height="16" rx="2.4"/><path d="M16 16.5v7.5"/><circle cx="16" cy="26.8" r="1"/><path d="M14.6 10.4h2.8M14.6 12h2.8"/></g></symbol>
+<symbol id="s-con" viewBox="0 0 32 32"><circle cx="10" cy="16" r="5"/><path d="M15 16h13M24 16v4M28 16v3"/></symbol>
+</defs></svg>
+<div class="toast" id="toast"></div>
+<div class="hd"><button class="ib" id="menuB"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><div class="me"><b>Hafid</b> · capo · C6322</div><span class="q" data-q="h0">?</span></div>
+<div class="hp" id="h0" style="padding:0 10px">Esempio con dati finti. Bianco e nero; ogni mansione ha simbolo e colore tenue; il colore di stato è solo nelle spie piccole (verde fatto, rosso problema, bianco che lampeggia = da confermare). Tocca ☰ per il menu.</div>
+<div class="spie"><span><i class="d v"></i>rete</span><span><i class="d s"></i>chiamata</span><span><i class="d s"></i>riunione</span><span><i class="d"></i>voce</span><span style="margin-left:auto"><i class="d v"></i>AI</span></div>
+
+<div class="flow">
+ <div class="day">venerdì 4 dicembre</div>
+ <div class="cp"><p>Buongiorno Hafid. Ieri 18 fatte, 3 problemi. Ci sono 2 rapportini da confermare.</p>
+  <div class="bx"><div class="bh"><div class="t">Situazione nave</div><span class="q" data-q="h1">?</span></div><div class="hp" id="h1">Media dei lavori su tutta la nave. Ogni riga è un lavoro, col suo simbolo e colore. La spia: verde = finito, rosso = ci sono problemi aperti.</div>
+   <div style="display:flex;align-items:flex-end;gap:10px;margin-bottom:6px"><div class="big">46%</div><div class="sub">media dei lavori · 461 cabine · 58 finite del tutto</div></div>
+   <div id="av"></div></div></div>
+
+ <div class="cp"><p>Rapportino da Noor.</p>
+  <div class="bx" data-k="ser"><div class="bh"><svg class="sim p"><use href="#s-ser"/></svg><div class="t"><b>Serratura</b> · DK 6 MVZ 2</div><i class="d a"></i></div>
+   <div class="row"><b>6031</b><span class="w">S01</span><i class="d v"></i></div>
+   <div class="row"><b>6033</b><span class="w">S02</span><i class="d v"></i></div>
+   <div class="row"><b>6035</b><span class="w">manca batterie</span><i class="d r"></i></div>
+   <div class="act"><button class="bt" data-t="Rimandato a Noor">Rimanda</button><button class="bt p" data-t="Rapportino confermato">Conferma</button></div></div></div>
+
+ <div class="io">apri assegnazione a Leo</div>
+ <div class="cp" style="max-width:100%">
+  <div class="bx" id="ass" data-k="fru"><div class="bh"><svg class="sim"><use href="#s-fru"/></svg><div class="t" style="display:flex;flex-direction:column"><span class="man" id="manT">FRUTTI E FARETTI</span><span style="letter-spacing:0;text-transform:none">assegnazione · Leo</span></div><span class="q" data-q="h2">?</span></div>
+   <div class="hp" id="h2">Il simbolo e la scritta brillano col colore della mansione: sai sempre su quale lavoro stai assegnando.</div>
+   <div class="chips mn" id="mans"><button class="on" data-m="fru">Frutti</button><button data-m="ser">Serratura</button><button data-m="col">Collaudo</button><button data-m="cab">Cablaggio</button></div>
+   <div class="chips" id="pers"><button class="on">Leo 12</button><button>Noor 4</button><button>Sami 0</button></div>
+   <div class="nv" id="nv"><button>DK 6</button><button>DK 7</button><button>DK 8</button><button>DK 9</button><button class="on">DK 10</button></div>
+   <div id="zb"></div>
+   <div class="act" style="align-items:center"><div style="flex:1.2;font-size:12.5px;color:var(--m)"><b style="color:#fff;font-size:18px" id="sc">21</b> scelte</div><button class="bt">Togli tutto</button><button class="bt p" data-t="Mandate 21 cabine a Leo">Manda</button></div></div></div>
+
+ <div class="io">chi c'è oggi?</div>
+ <div class="cp" style="max-width:100%"><div class="bx"><div class="bh"><div class="t">Persone</div></div>
+  <div class="pp" data-k="ser"><svg class="sim p"><use href="#s-ser"/></svg><span><b>Noor</b> <span class="w">· Serratura · 4 da fare</span></span><span class="w">10:42 <i class="d v"></i></span></div>
+  <div class="pp" data-k="fru"><svg class="sim p"><use href="#s-fru"/></svg><span><b>Leo</b> <span class="w">· Frutti e faretti · 12 da fare</span></span><span class="w">09:15 <i class="d v"></i></span></div>
+  <div class="pp" data-k="cab"><svg class="sim p"><use href="#s-cab"/></svg><span><b>Sami</b> <span class="w">· Cablaggio · 0 da fare</span></span><span class="w">ieri <i class="d s"></i></span></div>
+  <div class="pp" data-k="col"><svg class="sim p"><use href="#s-col"/></svg><span><b>Karim</b> <span class="w">· Collaudo · 6 da fare</span></span><span class="w">08:02 <i class="d r"></i></span></div></div></div>
+</div>
+
+<div class="bar"><input placeholder="Scrivi al Capitano…"><button class="mic"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>
+
+<div class="ov" id="ov"><div class="sh"><h2>MENU</h2>
+ <details class="s" open><summary>Lavoro<b>2</b></summary>
+  <button class="mv"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="8" height="7" rx="1.5"/><rect x="13" y="4" width="8" height="7" rx="1.5"/><rect x="3" y="13" width="8" height="7" rx="1.5"/><path d="M15 16.5h5M17.5 14v5"/></svg><span>Assegnazione<small>chi fa cosa e dove</small></span><i>›</i></button>
+  <button class="mv"><svg class="ic" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg><span>Rapportino<small>2 da confermare <i class="d a"></i></small></span><i>›</i></button>
+  <button class="mv"><svg class="ic" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg><span>Crea documento<small>PDF, stili, a chi mandarlo</small></span><i>›</i></button>
+  <button class="mv"><svg class="ic" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M16 5a3 3 0 0 1 0 6M18 14c2 .8 3 2.8 3 6"/></svg><span>Persone e mansioni<small>6 persone</small></span><i>›</i></button></details>
+ <details class="s"><summary>Cantiere<b>461</b></summary>
+  <button class="mv"><svg class="ic" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Grafiche<small>avanzamento, stati, mappa</small></span><i>›</i></button>
+  <button class="mv"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/></svg><span>Cabine con i filtri<small>scegli, segna, assegna</small></span><i>›</i></button>
+  <button class="mv"><svg class="ic" viewBox="0 0 24 24"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></svg><span>Disegni e cavi<small>12 disegni</small></span><i>›</i></button></details>
+ <details class="s"><summary>Cervello madre</summary>
+  <button class="mv"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16M4 12h10M4 17h7"/></svg><span>Lavori, simboli e colori<small>7 lavori · cosa manca spesso</small></span><i>›</i></button>
+  <button class="mv"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/></svg><span>Progetto<small>Nave C.6322 · 461 cabine</small></span><i>›</i></button>
+  <button class="mv"><svg class="ic" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.3M4 4v4h4"/></svg><span>Storico e annulla</span><i>›</i></button></details>
+ <details class="s"><summary>Impostazioni</summary>
+  <button class="mv"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg><span>Capitano, voce, chiave AI</span><i>›</i></button>
+  <button class="mv"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M9 10a3 3 0 1 1 3 3v2M12 18h.01"/></svg><span>Anima<small>16 funzioni</small></span><i>›</i></button></details>
+ <div class="ver">Cantiere v0.15.0</div></div></div>
+
+<script>
+const MCOL={fru:'232,213,138',ser:'143,201,217',cab:'169,166,232',lod:'159,195,230',col:'215,166,208',carp:'201,180,138',con:'184,200,160'};
+const NOMI={carp:'Carpenteria',lod:'Stesura cavi',cab:'Cablaggio',fru:'Frutti e faretti',ser:'Serratura',col:'Collaudo',con:'Consegna'};
+const $=s=>document.querySelector(s);const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2000);};
+const AV=[['carp',100,''],['lod',100,''],['cab',64,''],['fru',31,'r'],['ser',24,'r'],['col',6,''],['con',0,'']];
+$('#av').innerHTML=AV.map(([k,v,s])=>`<div class="av" style="--mcl:${MCOL[k]}"><svg class="sim p"><use href="#s-${k}"/></svg><span>${NOMI[k]} ${v===100?'<i class="d v"></i>':s==='r'?'<i class="d r"></i>':''}</span><div class="tr"><i style="width:${v}%"></i></div><b>${v}%</b></div>`).join('');
+const Z={fru:[2,28,36],ser:[0,12,30],col:[1,4,9],cab:[2,0,15]};
+function zone(k){const z=Z[k],mx=Math.max(...z,1);$('#zb').innerHTML=['MVZ 1 poppa','MVZ 2','MVZ 3 prua'].map((n,i)=>`<div class="zb ${i===1?'on':''}"><span>${n}</span><div class="tr"><i style="width:${z[i]/mx*100}%"></i></div><b>${z[i]}</b></div>`).join('');}
+function tinge(){document.querySelectorAll('[data-k]').forEach(e=>e.style.setProperty('--mcl',MCOL[e.dataset.k]));}
+$('#mans').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;document.querySelectorAll('#mans button').forEach(x=>x.classList.toggle('on',x===b));const k=b.dataset.m,a=$('#ass');a.dataset.k=k;a.querySelector('.sim use').setAttribute('href','#s-'+k);$('#manT').textContent=NOMI[k].toUpperCase();tinge();zone(k);};
+$('#nv').onclick=e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('#nv button').forEach(x=>x.classList.toggle('on',x===b));};
+$('#pers').onclick=e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('#pers button').forEach(x=>x.classList.toggle('on',x===b));};
+document.addEventListener('click',e=>{const q=e.target.closest('[data-q]');if(q){$('#'+q.dataset.q).classList.toggle('on');return;}const t=e.target.closest('[data-t]');if(t)toast(t.dataset.t);});
+$('#menuB').onclick=()=>$('#ov').classList.add('on');$('#ov').onclick=e=>{if(e.target.id==='ov')$('#ov').classList.remove('on');};
+tinge();zone('fru');
+</script></body></html>
