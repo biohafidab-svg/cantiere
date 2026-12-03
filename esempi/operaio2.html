@@ -2,7 +2,7 @@
 <html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Operaio · cabine (esempio)</title>
 <style>
-:root{--bg:#07080a;--tx:#e9ecef;--m:#7f8795;--g:#3dff8f;--ln:61,255,143;--w:#f4f6f8;--wl:255,255,255;--ko:#ff6b6b;--y:#ffc94d;--p:#0f1115}
+:root{--bg:#07080a;--tx:#e9ecef;--m:#7f8795;--g:#f4f6f8;--ln:255,255,255;--w:#f4f6f8;--wl:255,255,255;--ko:#f4f6f8;--ok:#f4f6f8;--y:#ffc94d;--p:#0f1115}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--tx);font:13.5px/1.35 system-ui,sans-serif;max-width:430px;margin:0 auto;min-height:100vh}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
@@ -26,8 +26,8 @@ details.z>summary::-webkit-details-marker{display:none}details.z>summary::before
 .c:active{transform:scale(.96)}
 .c.as{border:1.5px solid rgba(var(--wl),.85);color:#fff}.c.as small{color:#c9ced6}
 .c.nx{animation:pul 1.8s ease-in-out infinite}@keyframes pul{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,0);border-color:rgba(255,255,255,.55)}50%{box-shadow:0 0 12px 2px rgba(255,255,255,.55);border-color:#fff}}
-.c.ok{border-color:#2a2d33}.c.ok b{color:#cfd3d9}.c.ok small{color:#cfd3d9;font-size:15px}.c.ok::after,.c.mc::after{content:'';position:absolute;top:5px;right:5px;width:5px;height:5px;border-radius:50%;background:var(--g);box-shadow:0 0 5px var(--g)}
-.c.mc{border-color:#2a2d33}.c.mc small{color:#ff9b9b}.c.mc::after{background:var(--ko);box-shadow:0 0 5px var(--ko)}
+.c.ok{border-color:#2a2d33}.c.ok b{color:#cfd3d9}.c.ok small{color:#cfd3d9;font-size:15px}.c.ok::after,.c.mc::after{content:'';position:absolute;top:5px;right:5px;width:5px;height:5px;border-radius:50%;background:var(--ok);box-shadow:0 0 5px var(--ok)}
+.c.mc{border:1px dashed #9aa0a8}.c.mc small{color:#fff;font-weight:600}.c.mc::after{background:var(--ko);box-shadow:0 0 5px var(--ko)}
 .c.al{background:#121317;border-color:#202228;color:#5f646d}.c.al small{color:#8a8f99}
 .c.bl{opacity:.38}
 .c.nuova{animation:fl .35s 3}@keyframes fl{50%{background:#fff;color:#000}}
@@ -70,10 +70,22 @@ body.flash::after{content:'';position:fixed;inset:0;background:rgba(255,255,255,
 @media print{body{background:#fff;color:#000;max-width:none}.top,.fo,.per,.date,.tabs,.pbtn{display:none!important}.pag{display:none!important}#pStorico{display:block!important;padding:0}details.z{border-color:#ccc}details.z>summary{color:#000}.rg{border-color:#ddd}.rg .w,.rg .no{color:#444}.rg .s{color:#0a7a3a}.rg .s.k{color:#b00}.ph{display:block!important}}
 .ph{display:none;font:600 15px system-ui;margin-bottom:8px}
 .nota2{font-size:11px;color:var(--m);margin-top:10px;border-top:1px dashed rgba(var(--ln),.15);padding-top:6px}
+body.spie{--ok:#3dff8f}body.spie .c.mc::after{background:#ff6b6b;box-shadow:0 0 5px #ff6b6b}body.spie .c.mc small{color:#ff9b9b}
+/* mansione: scritta con più bagliore, respira */
+.wh b{font-size:13px;color:#fff;animation:man 3.2s ease-in-out infinite}@keyframes man{0%,100%{text-shadow:0 0 4px rgba(255,255,255,.55),0 0 10px rgba(255,255,255,.25)}50%{text-shadow:0 0 6px #fff,0 0 16px rgba(255,255,255,.8),0 0 28px rgba(255,255,255,.35)}}
+.tw{display:flex;align-items:center;gap:6px;margin:0 0 6px}.sp{margin-left:auto;font-size:10.5px;letter-spacing:.1em;color:var(--m);border:1px solid #2a2d33;border-radius:999px;padding:3px 9px}.sp.on{color:#fff;border-color:#fff}
+/* amministratore */
+.sb{display:flex;gap:5px;align-items:center;font-size:11px;color:var(--m);margin-bottom:8px}.sb i{width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 5px #fff;display:inline-block;margin-right:4px}.sb span{border:1px solid #23262c;border-radius:999px;padding:3px 8px}
+.bx{border:1px solid #23262c;border-radius:12px;padding:9px;margin:8px 0;background:#0b0c0f}
+.chips{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0}.chips button{min-height:34px;padding:0 10px;border:1px solid #2a2d33;border-radius:999px;font-size:12px;color:var(--m)}.chips button.on{color:#fff;border-color:#fff;box-shadow:0 0 8px rgba(255,255,255,.3)}
+.nv{display:flex;gap:4px;margin:6px 0}.nv button{flex:1;min-height:38px;border:1px solid #2a2d33;border-radius:9px;font-size:12px;color:var(--m)}.nv button.on{color:#fff;border-color:#fff}
+.zb{display:grid;grid-template-columns:62px 1fr 34px;align-items:center;gap:6px;min-height:34px;font-size:12px}.zb .tr{height:6px;background:#1a1c21;border-radius:3px;overflow:hidden}.zb .tr i{display:block;height:100%;background:#fff;box-shadow:0 0 6px #fff}.zb b{text-align:right}.zb.on{color:#fff}.zb:not(.on){color:var(--m)}
+.av{display:grid;grid-template-columns:24px 1fr 1fr 40px;align-items:center;gap:6px;min-height:32px;font-size:12px}.av .tr{height:5px;background:#1a1c21;border-radius:3px;overflow:hidden}.av .tr i{display:block;height:100%;background:#fff}
+.rp{display:flex;align-items:center;gap:8px;font-size:12.5px}.rp .t{flex:1;color:var(--m)}.rp .t b{color:#fff}
 </style></head><body>
 <div class="ban" id="ban"><b>Nuove cabine dal capo</b> · 2 cabine Frutti e faretti, DK 7 MVZ 2</div>
 <div class="toast" id="toast"></div>
-<div class="top"><div class="tabs"><button class="on" data-t="pCab">Cabine</button><button data-t="pChat">Chat</button><button data-t="pCapo">Capo</button><button data-t="pStorico">Storico</button></div></div>
+<div class="top"><div class="tabs"><button class="on" data-t="pCab">Cabine</button><button data-t="pChat">Chat</button><button data-t="pAdm">Ammin.</button><button data-t="pCapo">Mansioni</button><button data-t="pStorico">Storico</button></div><div class="tw" style="margin:0"><span class="q" data-q="h7">?</span><button class="sp" id="spB">spie colorate</button></div><div class="hp" id="h7">Di base tutto bianco e nero. «Spie colorate» accende solo i puntini piccoli: verde = fatta, rosso = problema.</div></div>
 
 <!-- 1 · CABINE -->
 <div class="pag on" id="pCab">
@@ -95,6 +107,22 @@ body.flash::after{content:'';position:fixed;inset:0;background:rgba(255,255,255,
 </div>
 
 <!-- 3 · CAPO: COSA MANCA SPESSO -->
+<div class="pag" id="pAdm">
+ <div class="sb"><span><i></i>rete</span><span>0:00</span><span>riunione</span><span style="margin-left:auto">AI <i></i></span></div>
+ <div class="msg">Apri assegnazione a Leo</div>
+ <div class="bx"><div class="wh"><svg class="sim"><use href="#s-fru"/></svg><div><b>FRUTTI E FARETTI</b><br><small>assegnazione · Leo</small></div><span class="q" data-q="h5">?</span></div>
+  <div class="hp" id="h5">Il simbolo e la scritta della mansione brillano: così sai sempre su quale lavoro stai assegnando. Ruota mansioni, persone, ponti e zone come oggi.</div>
+  <div class="chips" id="mans"><button class="on" data-m="fru">Frutti</button><button data-m="ser">Serratura</button><button data-m="col">Collaudo</button><button data-m="cab">Cablaggio</button></div>
+  <div class="chips"><button class="on">Leo 12</button><button>Noor 4</button><button>Sami 0</button></div>
+  <div class="nv"><button>DK 6</button><button>DK 7</button><button>DK 8</button><button>DK 9</button><button class="on">DK 10</button></div>
+  <div class="zb"><span>MVZ 1 poppa</span><div class="tr"><i style="width:6%"></i></div><b>2</b></div>
+  <div class="zb on"><span>MVZ 2</span><div class="tr"><i style="width:78%"></i></div><b>28</b></div>
+  <div class="zb"><span>MVZ 3 prua</span><div class="tr"><i style="width:100%"></i></div><b>36</b></div>
+  <div class="fo" style="position:static;transform:none;background:none;padding:8px 0 0"><div class="cnt"><b>21</b> scelte</div><button class="bt">Togli tutto</button><button class="bt p">Manda</button></div></div>
+ <div class="bx"><div class="tw"><b style="font-size:11px;letter-spacing:.14em;color:var(--m)">AVANZAMENTO</b><span class="q" data-q="h6">?</span></div><div class="hp" id="h6">Niente colori per lavoro: ogni lavoro ha il suo simbolo bianco.</div>
+  <div id="av"></div></div>
+ <div class="bx"><div class="rp"><svg class="sim p"><use href="#s-ser"/></svg><div class="t"><b>Rapportino di Noor</b><br>Serratura · DK 6 MVZ 2 · 5 fatte · 1 problema</div><button class="bt">Vedi</button><button class="bt p">Conferma</button></div></div>
+</div>
 <div class="pag" id="pCapo">
  <div class="cmp">capo · lavori e mansioni</div>
  <details class="z"><summary><svg class="sim p"><use href="#s-carp"/></svg>Carpenteria<b>3</b></summary></details>
@@ -202,6 +230,11 @@ $('#stampa').onclick=()=>window.print();
 let SC='fru';const simD=()=>{$('#sims').innerHTML=['fru','ser','cab','lod','col','carp','con'].map(k=>`<button class="${k===SC?'on':''}" data-s="${k}">${SIMP(k)}</button>`).join('');};
 $('#sims').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;SC=b.dataset.s;simD();document.querySelectorAll('.wh .sim use, #pCapo details.z[open]>summary>.sim use').forEach(u=>u.setAttribute('href','#s-'+SC));};
 disegna();cmD();stoD('oggi');simD();
+$('#spB').onclick=()=>{document.body.classList.toggle('spie');$('#spB').classList.toggle('on');};
+const LAVS=[['carp','Carpenteria',100],['lod','Stesura cavi',100],['cab','Cablaggio',64],['fru','Frutti e faretti',31],['ser','Serratura',24],['col','Collaudo',6],['con','Consegna',0]];
+$('#av').innerHTML=LAVS.map(([k,n,v])=>`<div class="av">${SIMP(k)}<span>${n}</span><div class="tr"><i style="width:${v}%"></i></div><b style="text-align:right">${v}%</b></div>`).join('');
+const MN={fru:'FRUTTI E FARETTI',ser:'SERRATURA',col:'COLLAUDO',cab:'CABLAGGIO'};
+$('#mans').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;document.querySelectorAll('#mans button').forEach(x=>x.classList.toggle('on',x===b));const bx=b.closest('.bx');bx.querySelector('.wh b').textContent=MN[b.dataset.m];bx.querySelector('.wh .sim use').setAttribute('href','#s-'+b.dataset.m);};
 </script>
 <div class="pag on" style="padding-top:0;padding-bottom:80px"><div class="nota2">Esempio con dati finti. Schede in alto solo per l'esempio: Cabine · Chat (prima e dopo) · Capo (Cosa manca spesso) · Storico.</div></div>
 </body></html>
