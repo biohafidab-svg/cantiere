@@ -260,7 +260,7 @@ html.siem #sheet .pn{background:#121417}
    MAPPA DEL CODICE: cerca «===== [» per saltare da una parte all'altra
    ====================================================================== */
 const OWN=window.__CANT_HTML||('<!DOCTYPE html>\n'+document.documentElement.outerHTML); /* copia pulita per «manda app» (la prepara il guscio) */
-const VER='0.12.1';
+const VER='0.12.2';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){if(LS.fermo)return;try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
@@ -310,7 +310,26 @@ const ass=(n,l)=>{const k=ku(n);return (DB.ass&&DB.ass[k]&&DB.ass[k][l])||null;}
 const PERS=()=>DB.pers||{};
 const ME=()=>CFG&&PERS()[CFG.me]||null;
 const isCapo=()=>conAuth()?CAPOF:(ADMIN||!!(ME()&&ME().ruolo==='capo'));
-const nomeP=id=>(PERS()[id]||{}).nome||'?';
+const nomeP=id=>{const p=PERS()[id];if(!p)return '?';const me=ME&&ME();if(me&&me.ruolo==='ditta'&&id!==CFG.me)return p.ruolo==='capo'?'Capo':'Squadra';return p.nome||'?';};/* v0.12.2: la ditta esterna non vede i nomi */
+/* v0.12.2 · i lavori NOSTRI (senza le ditte esterne): solo questi contano in grafici, percentuali e «finite del tutto» */
+const LAVN=()=>(DNA()?DNA().lavori:[]).filter(l=>!l.est);
+/* v0.12.2 · DITTE ESTERNE E DIZIONARIO DEI PEZZI (da SIEM: «guscio@serrature», «carter@arredo»)
+   ogni pezzo ha: nome, sinonimi, lavoro, di chi (noi / una ditta). «manca guscio» su un pezzo di una ditta: per noi il lavoro è FATTO,
+   e si apre una mancanza per la ditta in st/<cabina>/~<pezzo>@<lavoro> = {s:'md',a:1 aperta|0 montato,p,d,lav,chi,t,conf:0} */
+const DIT=()=>{const m=ME();return m&&m.ruolo==='ditta'?m:null;};
+const DITTE=()=>{const d=DNA();if(!d)return [];return [...new Set([...(d.ditte||[]),...d.lavori.filter(l=>l.est).map(l=>l.nome)])];};
+const PEZZI=()=>(DNA()&&DNA().pezzi)||[];
+const slug=t=>norm(t).replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'').slice(0,30)||'x';
+function dittaDa(t){const q=norm(t).trim();if(!q)return null;if(/^(noi|nostr|siem|interno)/.test(q))return 'noi';const D=DITTE();return D.find(x=>norm(x)===q)||D.find(x=>norm(x).startsWith(q)||q.startsWith(norm(x).split(' ')[0]))||D.find(x=>norm(x).includes(q))||null;}
+function pezzoDi(testo,lav){const t=norm(String(testo||'')).replace(/^manca(no)?\s+/,'');if(!t)return null;
+ const at=String(testo).match(/([\wÀ-ú ]+?)\s*@\s*([\wÀ-ú ]+)/);if(at){const chi=dittaDa(at[2]);const n=norm(at[1]).replace(/^manca(no)?\s+/,'').trim();if(chi)return {n,chi,nuovo:!PEZZI().some(p=>norm(p.n)===n)};}
+ const P=PEZZI().filter(p=>(!p.lav||!lav||p.lav===lav)&&[p.n,...(p.sin||[])].some(w=>w&&new RegExp('\\b'+norm(w).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b').test(t)));
+ return P.sort((a,b)=>(b.lav===lav)-(a.lav===lav))[0]||null;}
+function mdAperte(n,ditta){const o=(DB.st||{})[ku(n)]||{},out=[];for(const [k,v] of Object.entries(o))if(k[0]==='~'&&v&&v.s==='md'&&v.a&&(!ditta||v.d===ditta))out.push(Object.assign({k},v));return out;}
+function mdTutte(f,ditta){const out=[];for(const r of righeF(f||{}))for(const x of mdAperte(String(r[0]),ditta))out.push(Object.assign({n:String(r[0])},x));return out.sort((a,b)=>natur(a.n,b.n));}
+const mdTxt=x=>`${x.p} → ${x.d}`;
+/* scrive: per noi fatto, per la ditta la mancanza */
+function mdUpd(upd,n,lav,P,t,capo){upd[`st/${ku(n)}/${lav}`]={s:'fatta',nota:'',chi:CFG.me,t,conf:capo?1:0};upd[`st/${ku(n)}/~${slug(P.n)}@${lav}`]={s:'md',a:1,p:P.n,d:P.chi,lav,chi:CFG.me,t,conf:0};}
 const pronto=(n,l)=>{const lv=LAV(l);return !lv||!(lv.dopo||[]).length||lv.dopo.every(x=>fatta(n,x));};
 
 /* ---------------- validazione e anteprima pacchetto ---------------- */
@@ -490,11 +509,13 @@ function blocchiEsterni(rows){const d=DNA(),E=d.lavori.filter(l=>l.est).map(l=>l
  return [...m.values()].sort((a,b)=>b.n-a.n);}
 function quadroRiu(){const d=DNA(),rows=d.elenco,t=rows.length,g0=new Date();g0.setHours(0,0,0,0);const s1=+g0-6*864e5,s0=s1-7*864e5;let a=0,b=0;
  for(const v of Object.values(DB.st||{}))for(const x of Object.values(v||{}))if(x&&x.s==='fatta'&&x.conf&&x.t){if(x.t>=s1)a++;else if(x.t>=s0)b++;}
- const lav=d.lavori.map(l=>`${l.nome}${l.est?' (ditta esterna)':''} ${pct(rows,l.id)}%`).join(', '),be=blocchiEsterni(rows);
- return `${t} ${uPlur().toLowerCase()}. Lavori: ${lav}. Finite del tutto: ${rows.filter(r=>d.lavori.every(l=>statoU(String(r[0]),l.id)==='fatta')).length}. Questa settimana ${a} lavori fatti, la settimana prima ${b}${a>b?' (più veloci)':a<b?' (più lenti)':''}. Mancanze in tutto: ${Object.values(DB.st||{}).reduce((q,v)=>q+Object.values(v||{}).filter(x=>x&&x.s==='manca').length,0)}.`
+ const lav=LAVN().map(l=>`${l.nome} ${pct(rows,l.id)}%`).join(', '),be=blocchiEsterni(rows);
+ return `${t} ${uPlur().toLowerCase()}. Lavori: ${lav}. Finite del tutto: ${rows.filter(r=>LAVN().every(l=>statoU(String(r[0]),l.id)==='fatta')).length}. Questa settimana ${a} lavori fatti, la settimana prima ${b}${a>b?' (più veloci)':a<b?' (più lenti)':''}. Mancanze in tutto: ${Object.values(DB.st||{}).reduce((q,v)=>q+Object.values(v||{}).filter(x=>x&&x.s==='manca').length,0)}.`
   +(be.length?' BLOCCHI DITTE ESTERNE: '+be.slice(0,6).map(o=>`${lavNome(o.lav)} fermi su ${o.n} (${Object.entries(o.dove).sort((p,q)=>q[1]-p[1]).slice(0,3).map(([w,c])=>w+': '+c).join(', ')}) perché aspettano ${lavNome(o.est)}`).join('; ')+'.':' Nessun blocco dovuto a ditte esterne.');}
+function salvaPezzo(P){const d=DNA();if(!d||!isCapo())return;const L=(d.pezzi||[]).filter(x=>!(norm(x.n)===norm(P.n)&&(x.lav||'')===(P.lav||'')));L.push({n:P.n,sin:P.sin||[],lav:P.lav||'',chi:P.chi||'noi'});
+ const ditte=[...new Set([...(d.ditte||[]),...(P.chi&&P.chi!=='noi'&&!d.lavori.some(l=>l.est&&l.nome===P.chi)?[P.chi]:[])])];fai(`Pezzo «${P.n}»: ${P.chi==='noi'?'nostro':'ditta '+P.chi}`,{'dna/pezzi':L,'dna/ditte':ditte},{k:'dna'});}
 function quadro(){const d=DNA(),rows=d.elenco,L1=d.livelli[0],L2=d.livelli[1],et=(L,v)=>((L.breve||L.nome)+' '+v).trim(),un=uPlur().toLowerCase();
- const g1=datiGruppo(rows,null,1,v=>et(L1,v)).map(x=>[x[0],x[1],x[2]]),og=datiOggi(rows,null),lav=d.lavori.map(l=>[l.nome,pct(rows,l.id)]);
+ const g1=datiGruppo(rows,null,1,v=>et(L1,v)).map(x=>[x[0],x[1],x[2]]),og=datiOggi(rows,null),lav=LAVN().map(l=>[l.nome,pct(rows,l.id)]);
  const celle=[];if(L2){const m=new Map();for(const r of rows){const k=r[1]+'|'+r[2];(m.get(k)||m.set(k,[]).get(k)).push(r);}for(const [k,v] of m){const [a,b]=k.split('|');celle.push([et(L1,a)+' · '+et(L2,b),pct(v,null),v.length]);}}
  const ind=(celle.length?celle:g1).slice().sort((a,b)=>a[1]-b[1]).slice(0,3),tot=pct(rows,null);
  const P={};for(const [k,o] of Object.entries(DB.ass||{}))for(const [lv,pid] of Object.entries(o)){if(!LAV(lv))continue;(P[pid]=P[pid]||[0,0])[1]++;if(fatta(uk(k),lv))P[pid][0]++;}
@@ -541,9 +562,10 @@ const TOOLCREA={name:'crea_cantiere',description:'Solo capo: prepara la BOZZA di
 const CARATT={serio:'Tono serio e formale.',normale:'Tono da collega esperto, tranquillo, dai del tu.',amico:'Tono amichevole e incoraggiante, dai del tu.',diretto:'Rispondi in modo diretto, poche parole, numeri prima.',maestro:'Spiega con pazienza, frasi semplici.'};
 function costituzione(testo){const me=ME();return `Sei il Capitano, assistente di cantiere dentro la chat di ${me?me.nome:'un utente'} (${isCapo()?'CAPO cantiere':'operaio'}${me&&me.mansioni&&me.mansioni.length?', mansioni: '+me.mansioni.map(lavNome).join(', '):''}).
 Rispondi in italiano${me&&me.lingua&&me.lingua!=='it'?' (ma se la persona scrive in un\'altra lingua, rispondi nella sua lingua)':''}, corto e chiaro. ${CARATT[PREF.carattere]||''} ${RIU&&isCapo()&&DNA()?RIUTXT+'\nQUADRO: '+quadroRiu():(LUN[PREF.lun]||LUN.normale)[1]}
-Mai scrivere il nome del progetto o del cantiere: è già sullo schermo. Niente frasi di apertura («Ecco…», «Certo…», «Ricevuto…»): comincia dai numeri. Non chiudere con una domanda, se non serve una scelta. Se mostri un grafico o una scheda non ripetere i numeri che si vedono lì: di' solo la cosa più importante che la scheda non mostra.${isCapo()?'\nCREARE UN CANTIERE: se il capo descrive un cantiere nuovo usa lo strumento crea_cantiere.':''}${RIU&&isCapo()&&DNA()?'\nMODALITÀ RIUNIONE con i responsabili: parla del quadro generale ('+DNA().livelli.map(l=>plu(l,2).toLowerCase()).join(', ')+', lavori, problemi, materiale), non delle singole unità se non te le chiedono. Ordine: avanzamento, dove siamo indietro, problemi, cosa serve. Usa SOLO questi numeri, calcolati dall\'app: '+quadro().testo:''}
+Mai scrivere il nome del progetto o del cantiere: è già sullo schermo. Niente frasi di apertura («Ecco…», «Certo…», «Ricevuto…»): comincia dai numeri. Non chiudere MAI con una domanda tipo «ti serve altro?» o «vuoi un'altra vista?», e non commentare cose che non ti hanno chiesto: rispondi e fermati. Se mostri un grafico o una scheda non ripetere i numeri che si vedono lì: di' solo la cosa più importante che la scheda non mostra.${isCapo()?'\nCREARE UN CANTIERE: se il capo descrive un cantiere nuovo usa lo strumento crea_cantiere.':''}${RIU&&isCapo()&&DNA()?'\nMODALITÀ RIUNIONE con i responsabili: parla del quadro generale ('+DNA().livelli.map(l=>plu(l,2).toLowerCase()).join(', ')+', lavori, problemi, materiale), non delle singole unità se non te le chiedono. Ordine: avanzamento, dove siamo indietro, problemi, cosa serve. Usa SOLO questi numeri, calcolati dall\'app: '+quadro().testo:''}
 NUMERI: dici solo i numeri scritti nella risposta di uno strumento (percentuali, quante, quali lavori). Se non li hai, di' «guarda il grafico»: mai indovinare quale lavoro è avanti o indietro.
 Regole: non inventare mai ${uPlur().toLowerCase()} o dati: usa solo gli strumenti. ${(DNA()&&DNA().livelli[0])?DNA().livelli[0].plurale||DNA().livelli[0].nome:'Livelli'} o zone INTERE: usa segna_zone (l'app trova le ${uPlur().toLowerCase()} e mostra la scheda con il numero da confermare); non dire mai che non si può e non elencarle una per una. I dati (funzione di un cavo, stato, numeri) si dicono SOLO dal risultato di uno strumento di questa risposta; se la persona ti corregge, ricontrolla con lo strumento e non indovinare un'altra risposta. Di' «la vedi in chat» solo se lo strumento l'ha messa in chat. Le azioni che cambiano dati preparano una SCHEDA che la persona conferma con un tasto: dillo in una riga, non ripetere la scheda. Non consigliare lavori sotto tensione. «⚠ da verificare sullo schema» SOLO quando si parla di tensione o collegamenti elettrici, mai per numeri o cabine.
+PEZZI DELLE DITTE: «manca guscio / testa letto / led carter…» su un pezzo di una ditta esterna: per noi il lavoro è FATTO, il pezzo va alla ditta. «cosa deve montare l'arredamento / quanti gusci mancano» → da_montare.
 QUALE STRUMENTO: «quante / a che punto / quanto manca» → conta. «quali / fammi vedere / elenco / lista» → elenco_unita. «cosa hanno fatto oggi / ieri / settimana» → situazione. «com'è la 7101» → info_unita. «vicina / accanto / di fronte / la prossima» → vicine. «chi fa… / cosa ha da fare Noor / chi ha lavorato» → persone. Il capo: «togli a Noor…» → togli_assegnazione; «avvisa tutti / di' alla squadra…» → annuncio. Se uno strumento dice 0, è 0 davvero: non cambiare risposta a memoria. Un operaio non può assegnare lavori. Non riferire a un operaio cosa hanno scritto altri.
 ADESSO: ${new Date().toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'Europe/Rome'})}, ore ${new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Rome'})} (ora italiana). Sai che ore sono, ma NON dirla e non parlare di orari se non te lo chiedono.
 ${scheda(testo)}`;}
@@ -1352,7 +1374,13 @@ function carta(m){const c=m.card;try{
   ${c.perche?`<div class="mut" style="margin-top:6px">💡 ${esc(c.perche)}</div>`:''}${viva&&c.giorno?`<div><button class="chip" data-a="assDim" data-id="${m.id}">📌 scelta di oggi ✕</button></div>`:''}${c.avviso?`<div class="mut" style="margin-top:4px;color:var(--acc)">⚠ ${esc(c.avviso)}</div>`:''}${ctrlHTML(R)}
   ${fatto?`<div style="margin-top:6px"><span class="bdg g">✓ assegnate ${c.unita.length} · ${esc(nomeP(c.pid))} avvisato</span></div>`:no?'<div style="margin-top:6px"><span class="bdg r">annullata</span></div>':`<div class="act"><button class="p" data-a="assOk" data-id="${m.id}" ${c.unita.length&&!ctrlBlocca(R)?'':'disabled'}>✓ Manda ${c.unita.length} a ${esc(nomeP(c.pid).split(' ')[0])}</button><button data-a="annulla" data-id="${m.id}">Annulla</button></div>`}</div>`;}
  if(c.tipo==='mie')return mieHTML(m);
+ if(c.tipo==='pz'){if(c.ok)return `<span class="bdg g">✓ ${esc(c.n)}: ${esc(c.ok==='noi'?'nostro':c.ok)}</span>`;return `<div class="chs" style="margin-top:4px"><button class="chip" data-a="pzSi" data-v="noi" data-id="${m.id}">👷 nostro (blocca)</button>${DITTE().map(x=>`<button class="chip" data-a="pzSi" data-v="${esc(x)}" data-id="${m.id}">🏢 ${esc(x)}</button>`).join('')}</div>`;}
+ if(c.tipo==='mon'){const L=mdTutte({},c.ditta||null).filter(x=>!c.f||inFiltro(U(x.n),c.f));if(!L.length)return `<div class="box"><b>🔧 Da montare</b><div class="mut">niente di aperto 👍</div></div>`;
+  return `<div class="box"><b>🔧 Da montare${c.ditta?' · '+esc(c.ditta):''}</b> <span class="mut">${L.length}</span>${L.slice(0,c.ap?999:40).map(x=>`<div class="rr" style="border-bottom:1px solid rgba(var(--ln),.08);padding:6px 0"><span><b>${esc(x.n)}</b> · ${esc(x.p)} <span class="mut">${esc(lavNome(x.lav))}${c.ditta||x.d===lavNome(x.lav)?'':' · '+esc(x.d)}</span></span><button class="chip" data-a="monOk" data-v="${esc(x.n+'|'+x.k)}" data-id="${m.id}">✓ montato</button></div>`).join('')}${!c.ap&&L.length>40?`<button class="big2" data-a="listaTutte" data-id="${m.id}">Mostra tutte (${L.length})</button>`:''}</div>`;}
  if(c.tipo==='lista'){const u=c.u||[];if(!u.length)return `<div class="box"><b>📋 ${esc(c.tit)}</b><div class="mut">nessuna</div></div>`;
+  if(c.cn==='da_finire'){const d=DNA(),rig=u.slice().sort(natur).map(n=>{const mm=(c.lav?[LAV(c.lav)]:d.lavori).filter(l=>statoU(n,l.id)==='manca').map(l=>{const s=st(n,l.id)||{};return `<b>${esc(l.nome)}</b> · ${esc(s.nota||'mancanza')}${s.chi?' <span class="mut">('+esc(nomeP(s.chi).split(' ')[0])+(s.t?' '+new Date(s.t).toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit'}):'')+')</span>':''}`;});
+    return `<div class="rr" style="align-items:flex-start;border-bottom:1px solid rgba(var(--ln),.08);padding:6px 0"><button data-cab="${esc(n)}" style="--c:var(--ko);color:var(--ko);border:1px solid var(--ko);border-radius:8px;padding:2px 8px;background:none;font-weight:600">${esc(n)}</button><span style="flex:1;margin-left:10px;font-size:13.5px">${mm.join('<br>')||'—'}</span></div>`;});
+   return `<div class="box ag"><div class="hd"><span class="dt" style="--c:var(--ko)"></span><b>${esc(String(c.tit).toUpperCase())}</b><small>${u.length} ${esc(uPlur().toLowerCase())}</small></div>${rig.slice(0,c.ap?999:30).join('')}${!c.ap&&rig.length>30?`<button class="big2" data-a="listaTutte" data-id="${m.id}">Mostra tutte (${rig.length})</button>`:''}<div class="act"><button data-a="listaPdf" data-id="${m.id}">📄 PDF</button></div></div>`;}
   const Z=agZone(u),col=c.lav?agColP(c.lav):'rgba(var(--ln),.5)';return `<div class="box ag"><div class="hd"><span class="dt" style="--c:${col}"></span><b>${esc(String(c.tit).toUpperCase())}</b><small>${u.length} ${esc(uPlur().toLowerCase())}</small></div>
   ${(c.ap||u.length<=40?Z:Z.slice(0,4)).map(z=>`<div class="zt">${esc(agDove(z))} · ${z.u.length}</div><div class="mi">${z.u.sort(natur).map(n=>{const k=c.lav?agStato(n,c.lav):'';const cc=k==='ft'||k==='at'?'var(--gr)':k==='mc'?'var(--ko)':k==='pr'?col:'rgba(var(--ln),.45)';return `<button data-cab="${esc(n)}" style="--c:${cc};font-size:13px">${k==='ft'?'✓ ':k==='mc'?'! ':''}${esc(n)}</button>`;}).join('')}</div>`).join('')}
   ${!c.ap&&u.length>40&&Z.length>4?`<button class="big2" data-a="listaTutte" data-id="${m.id}">Mostra tutte (${Z.length} zone)</button>`:''}<div class="act"><button data-a="listaPdf" data-id="${m.id}">📄 PDF</button></div></div>`;}
@@ -1413,8 +1441,12 @@ flow.addEventListener('click',e=>{
  if(a==='assF'&&m){m.card.fap=!m.card.fap;ridisegna(m);return;}
  if(a==='assQ'&&m){m.card.quante=+v;rifaiAss(m);return;}
  if(a==='assOk'&&m){applicaAss(m);return;}
+ if(a==='pzSi'&&m){const c=m.card;c.ok=v;salvaPezzo({n:c.n,sin:[],lav:c.lav,chi:v});
+  if(v!=='noi'){const upd={},t=Date.now();for(const r of DNA().elenco){const n=String(r[0]),s0=st(n,c.lav);if(s0&&s0.s==='manca'&&norm(s0.nota||'').replace(/^manca(no)?\s+/,'').trim()===c.n)mdUpd(upd,n,c.lav,{n:c.n,chi:v},t,true);}
+   if(Object.keys(upd).length)fai(`«${c.n}» va alla ditta ${v}: ${Object.keys(upd).length/2} ${uPlur().toLowerCase()} passano a fatte`,upd,{k:'rap'});}ridisegna(m);return;}
+ if(a==='monOk'&&m){const [n,k]=v.split('|'),x=((DB.st||{})[ku(n)]||{})[k];if(!x)return;fai(`Montato ${x.p} nella ${n} (${x.d})`,{[`st/${ku(n)}/${k}`]:Object.assign({},x,{a:0,chi:CFG.me,t:Date.now(),conf:0})},{k:'rap'});setTimeout(()=>ridisegna(m),300);toast('✓ '+n+' · '+x.p);return;}
  if(a==='listaTutte'&&m){m.card.ap=1;ridisegna(m);return;}
- if(a==='listaPdf'&&m){FG={u:m.card.u.slice()};if(m.card.lav)FG.lav=m.card.lav;salvaFG();apriSheet('doc');return;}
+ if(a==='listaPdf'&&m){const c=m.card;FG=Object.assign({},c.f||{},{u:c.u.slice(),tit:c.tit});if(c.lav)FG.lav=c.lav;salvaFG();apriSheet('doc');return;}
  if(a==='ritNo'&&m){m.card.stato='no';ridisegna(m);return;}
  if(a==='ritOk'&&m){const c=m.card,upd={};for(const [n,l] of c.righe)upd[`ass/${ku(n)}/${l}`]=null;
   upd[`msg/${c.pid}/${uid('k')}`]={da:CFG.me,t:Date.now(),testo:`✂ Ti ho tolto ${c.righe.length} ${uPlur().toLowerCase()}: ${[...new Set(c.righe.map(x=>x[0]))].join(', ')}`,rit:1,u:c.righe.map(x=>x[0]),lin:'it'};
@@ -1497,7 +1529,11 @@ function rifaiAss(m,pre){const c=m.card,prima=(c.unita||[]).join(),r=preparaAss(
 
 function mandaRap(m){const c=m.card,rid=uid('r'),upd={},capo=isCapo(),t=Date.now();
  upd['rap/'+CFG.me+'/'+rid]={chi:CFG.me,lav:c.lav,righe:c.righe,stato:capo?'ok':'attesa',t,...(capo?{okDa:CFG.me}:{})};
- for(const x of c.righe)upd[`st/${ku(x.u)}/${c.lav}`]={s:x.s,nota:x.nota||'',chi:CFG.me,t,conf:capo?1:0,rid};
+ const nuovi=[];for(const x of c.righe){const P=x.s==='manca'?pezzoDi(x.nota,c.lav):null;
+  if(P&&P.chi!=='noi'){mdUpd(upd,x.u,c.lav,P,t,capo);upd[`st/${ku(x.u)}/${c.lav}`].rid=rid;if(P.nuovo&&capo)nuovi.push(P);continue;}
+  upd[`st/${ku(x.u)}/${c.lav}`]={s:x.s,nota:x.nota||'',chi:CFG.me,t,conf:capo?1:0,rid};
+  if(x.s==='manca'&&!P&&capo&&x.nota)nuovi.push({n:norm(String(x.nota)).replace(/^manca(no)?\s+/,'').trim(),chi:null,u:x.u});}
+ if(capo&&nuovi.length&&DITTE().length)setTimeout(()=>{for(const P of nuovi.slice(0,3))if(P.chi){salvaPezzo({n:P.n,sin:[],lav:c.lav,chi:P.chi});}else cap(`🧾 «<b>${esc(P.n)}</b>» (${esc(lavNome(c.lav))}): è un pezzo <b>nostro</b> o di una <b>ditta</b>? Lo ricordo per le prossime volte.`,{tipo:'pz',n:P.n,lav:c.lav,u:P.u});},400);
  c.rid=rid;c.stato=capo?'ok':'attesa';
  fai(`Rapportino ${lavNome(c.lav)}: ${c.righe.map(x=>x.u+(x.s==='fatta'?' ✓':' manca '+(x.nota||''))).join(', ')}`,upd,{k:'rap'});ridisegna(m);}
 function decidiRap(rid,ok){const r=rapGet(rid);if(!r)return;const upd={[`rap/${r.chi}/${rid}/stato`]:ok?'ok':'no',[`rap/${r.chi}/${rid}/okDa`]:CFG.me};
@@ -1592,6 +1628,7 @@ const TOOLS=[{functionDeclarations:[
  {name:'persone',description:'Le persone del cantiere: mansioni, cosa hanno ancora da fare, quante ne hanno fatte, ultimo segno di attività e versione dell\'app. Facoltativi: persona, mansione (= lavoro).',parameters:{type:'OBJECT',properties:{persona:{type:'STRING'},mansione:{type:'STRING'}}}},
  {name:'togli_assegnazione',description:'Solo capo: PROPONE di togliere unità assegnate a una persona (scheda da confermare). Vuoto = tutte quelle non ancora fatte di quella persona.',parameters:{type:'OBJECT',properties:{persona:{type:'STRING'},lavoro:{type:'STRING'},unita:{type:'ARRAY',items:{type:'STRING'}},livello1:{type:'STRING'},livello2:{type:'STRING'}},required:['persona']}},
  {name:'annuncio',description:'Solo capo: PROPONE un avviso alla squadra (scheda da confermare). a_chi: tutti, il nome di una mansione/lavoro, o nomi separati da virgola. livello: normale o importante.',parameters:{type:'OBJECT',properties:{testo:{type:'STRING'},a_chi:{type:'STRING'},livello:{type:'STRING',enum:['normale','importante']}},required:['testo']}},
+ {name:'da_montare',description:'Pezzi che deve montare una ditta esterna (es. guscio, testa letto, led carter): per noi il lavoro è fatto. Facoltativi: ditta, livello1, livello2. Mostra l\'elenco in chat con «✓ montato».',parameters:{type:'OBJECT',properties:{ditta:{type:'STRING'},livello1:{type:'STRING'},livello2:{type:'STRING'}}}},
  {name:'materiale',description:'Aggiunge materiale da ordinare.',parameters:{type:'OBJECT',properties:{cosa:{type:'STRING'},quantita:{type:'NUMBER'},unita:{type:'STRING'}},required:['cosa','quantita']}},
  {name:'impara',description:'Salva una cosa imparata. tipo=piccola (parole, abitudini) o regola (regola di lavoro: va approvata dal capo).',parameters:{type:'OBJECT',properties:{testo:{type:'STRING'},tipo:{type:'STRING',enum:['piccola','regola']}},required:['testo','tipo']}}]}];
 /* v0.9.1 · PONTI E ZONE INTERE (lezione SIEM «segna_zone»): i valori detti a voce («ponte 8», «DK8», «zona 2») si cercano tra quelli veri del DNA */
@@ -1630,7 +1667,7 @@ const contoTxt=(o,nome)=>`${nome}: ${o.fatta}/${o.tot} fatte (${o.tot?Math.round
 function filtroOk(a,testo){const sc=[],f=filtroAI(a,sc);if(sc.length)return {err:'Filtri sbagliati: '+sc.join('; ')+'. Chiedi quale intendeva.'};return {f};}
 function strConta(a,testo){const x=filtroOk(Object.assign({},a,{stato:undefined}),testo);if(x.err)return x.err;const f=x.f,rows=righeF(f),d=DNA(),dove=riassF(f)||'tutto il cantiere';
  if(!rows.length)return `0 ${uPlur().toLowerCase()} con questi filtri (${dove}).`;
- const per=a.per||'lavoro',L=f.lav?[LAV(f.lav)]:d.lavori;let t=`${dove}: ${rows.length} ${uPlur().toLowerCase()}.`;if(!f.lav)t+=` Finite del tutto (tutti i lavori fatti): ${rows.filter(r=>d.lavori.every(l=>statoU(String(r[0]),l.id)==='fatta')).length}; media dei lavori ${pct(rows,null)}%.`;
+ const per=a.per||'lavoro',L=f.lav?[LAV(f.lav)]:LAVN();let t=`${dove}: ${rows.length} ${uPlur().toLowerCase()}.`;if(!f.lav)t+=` Finite del tutto (tutti i lavori fatti): ${rows.filter(r=>LAVN().every(l=>statoU(String(r[0]),l.id)==='fatta')).length}; media dei lavori ${pct(rows,null)}%.`;
  if(per==='lavoro')t+=' '+L.map(l=>contoTxt(contoLav(rows,l.id),l.nome)).join('; ')+'.';
  else{const k=per==='livello1'?1:per==='livello2'?2:per==='tipo'?3:null,G=new Map();
   for(const r of rows){const g=per==='operaio'?(f.lav?(nomeP(ass(String(r[0]),f.lav))||'di nessuno'):'—'):String(r[k]);if(!G.has(g))G.set(g,[]);G.get(g).push(r);}
@@ -1639,14 +1676,17 @@ function strConta(a,testo){const x=filtroOk(Object.assign({},a,{stato:undefined}
 const CONDST={pronte:n=>l=>statoU(n,l)!=='fatta'&&statoU(n,l)!=='attesa'&&pronto(n,l),bloccate:n=>l=>!['fatta','attesa'].includes(statoU(n,l))&&!pronto(n,l),con_nota:n=>l=>!!String((st(n,l)||{}).nota||'').trim(),da_finire:n=>l=>statoU(n,l)==='manca',da_fare:n=>l=>['libera','ass'].includes(statoU(n,l)),fatte:n=>l=>statoU(n,l)==='fatta',assegnate:n=>l=>!!ass(n,l)&&statoU(n,l)!=='fatta',in_attesa:n=>l=>statoU(n,l)==='attesa'};
 function strElenco(a,testo){const x=filtroOk(Object.assign({},a,{stato:undefined}),testo);if(x.err)return x.err;const f=x.f,cn=a.condizione&&CONDST[a.condizione]?a.condizione:'tutte',L=f.lav||null,d=DNA();
  if(cn!=='tutte'&&cn!=='con_nota'&&!L&&['pronte','bloccate'].includes(cn))return 'Per «'+cn+'» serve il lavoro: chiedi quale.';
- const rows=righeF(f).filter(r=>{const n=String(r[0]);if(cn==='tutte')return true;const c=CONDST[cn](n);return L?c(L):d.lavori.some(l=>c(l.id));}).sort((p,q)=>natur(p[0],q[0]));
+ const rows=righeF(f).filter(r=>{const n=String(r[0]);if(cn==='tutte')return true;const c=CONDST[cn](n);return L?c(L):(cn==='da_finire'?d.lavori:LAVN()).some(l=>c(l.id));}).sort((p,q)=>natur(p[0],q[0]));
  const tit=[L?lavNome(L):'',cn!=='tutte'?cn.replace('_',' '):'',riassF(f,1)].filter(Boolean).join(' · ')||'tutte';
- cap('',{tipo:'lista',tit,lav:L,u:rows.map(r=>String(r[0])),cn});
+ cap('',{tipo:'lista',tit,lav:L,u:rows.map(r=>String(r[0])),cn,f});
  if(!rows.length)return `0 ${uPlur().toLowerCase()} (${tit}).`;
+ if(cn==='da_finire'){const det=[];for(const r of rows){const n=String(r[0]);for(const l of (L?[LAV(L)]:d.lavori))if(statoU(n,l.id)==='manca')det.push(`${n} ${l.nome}: ${(st(n,l.id)||{}).nota||'mancanza'}`);}
+  const perL={};for(const x of det){const k=x.split(': ')[0].replace(/^\S+\s/,'');perL[k]=(perL[k]||0)+1;}
+  return `Elenco mostrato in chat: ${det.length} mancanze in ${rows.length} ${uPlur().toLowerCase()} (${tit}). Per lavoro: ${Object.entries(perL).map(([k,v])=>k+' '+v).join(', ')}. ${det.length<=8?'Dettaglio: '+det.join('; ')+'.':'Prime: '+det.slice(0,8).join('; ')+' …'} Di' lavoro e cosa manca, non solo quante.`;}
  return `Elenco mostrato in chat: ${rows.length} ${uPlur().toLowerCase()} (${tit}). Prime: ${rows.slice(0,25).map(r=>r[0]).join(', ')}${rows.length>25?' …':''}. Non leggerle tutte: di' quante sono e dove.`;}
 function strSituazione(a){const d=DNA(),per=a.periodo||'oggi',g0=new Date();g0.setHours(0,0,0,0);let da=+g0,a2=Date.now()+1;if(per==='ieri'){a2=da;da-=864e5;}else if(per==='settimana')da-=6*864e5;else if(per==='sempre')da=0;
  const L=a.lavoro?(LAV(a.lavoro)?a.lavoro:trovaLav(String(a.lavoro))||lavDaPezzo(String(a.lavoro))):null,P=a.persona?trovaPers(a.persona):null,chi={},man=[],att=[];
- for(const [k,v] of Object.entries(DB.st||{}))for(const [l,s] of Object.entries(v||{})){if(!s||!s.t||s.t<da||s.t>=a2)continue;if(L&&l!==L)continue;if(P&&s.chi!==P)continue;const n=unku(k);
+ for(const [k,v] of Object.entries(DB.st||{}))for(const [l,s] of Object.entries(v||{})){if(l[0]==='~'||!s||!s.t||s.t<da||s.t>=a2)continue;if(L&&l!==L)continue;if(P&&s.chi!==P)continue;const n=unku(k);
   if(s.s==='manca')man.push(`${n} ${lavNome(l)}: «${s.nota||'mancanza'}»${s.chi?' ('+nomeP(s.chi).split(' ')[0]+')':''}`);else{const c=s.chi||'?';(chi[c]=chi[c]||{})[l]=((chi[c]||{})[l]||[]).concat(n);if(!s.conf)att.push(n);}}
  const righe=Object.entries(chi).map(([c,ls])=>`${c==='?'?'qualcuno':nomeP(c).split(' ')[0]}: `+Object.entries(ls).map(([l,u])=>`${lavNome(l)} ${u.length} (${u.sort(natur).slice(0,12).join(', ')}${u.length>12?' …':''})`).join(', '));
  if(!righe.length&&!man.length)return `Nel periodo «${per}» non risulta niente di segnato${L?' per '+lavNome(L):''}${P?' da '+nomeP(P):''}.`;
@@ -1673,6 +1713,7 @@ function strAnnuncio(a){if(!isCapo())return 'Rifiutato: solo il capo.';const t=S
  if(!q||/^tutt/.test(q))dest=P.map(x=>x[0]);else{const M=trovaLav(q)||lavDaPezzo(q);if(M)dest=P.filter(([,p])=>(p.mansioni||[]).includes(M)).map(x=>x[0]);else dest=q.split(/\s*(?:,|\be\b)\s*/).map(trovaPers).filter(Boolean);}
  if(!dest.length)return 'Non trovo a chi mandarlo: '+(a.a_chi||'');cap('',{tipo:'ann',testo:t,dest,imp:a.livello==='importante'});return `Scheda annuncio mostrata (${dest.length} persone). Il capo conferma con il tasto.`;}
 function strumento(n,a,testo){const d=DNA();regS(n);
+ if(DIT()){if(!['rapportino','mie_unita','info_unita','elenco_unita','conta','vicine','da_montare','segna_zone','documento','materiale'].includes(n))return 'Non disponibile per una ditta esterna.';const ml=(DIT().mansioni||[]).filter(LAV);a=Object.assign({},a||{});if(['conta','elenco_unita','documento'].includes(n)){if(ml.length)a.lavoro=ml[0];else if(n!=='documento')return 'La ditta vede solo i suoi pezzi da montare: usa da_montare.';}}
  try{if(n==='crea_cantiere')return isCapo()?crDaAI(a||{}):'Solo il capo può creare un cantiere.';if(!d)return 'Non c\'è ancora un progetto: si può solo crearne uno.';
   if(n==='rapportino'){const righe=(a.righe||[]).filter(r=>U(r.unita)).map(r=>({u:String(r.unita),s:r.stato==='manca'?'manca':'fatta',nota:r.nota||''}));const sbagliate=(a.righe||[]).filter(r=>!U(r.unita)).map(r=>r.unita);
    if(!righe.length)return 'Nessuna unità valida: '+sbagliate.join(', ')+' non esistono nel progetto. Chiedi di ricontrollare i numeri.';
@@ -1686,9 +1727,12 @@ function strumento(n,a,testo){const d=DNA();regS(n);
   if(n==='documento'){const sc=[],f=filtroAI(a,sc),q=righeF(f).length;if(sc.length)return 'Non mostrato.'+scartiTxt(sc)+' Chiedi quale intendeva.';if(!q)return 'Non mostrato: 0 unità con questi filtri ('+riassF(f)+').'+scartiTxt(sc);cap('',{tipo:'doc',f});return 'Anteprima mostrata: '+q+' unità. La persona sceglie stile e a chi mandarla.'+scartiTxt(sc);}
   if(n==='lavori'){if(!isCapo())return 'Rifiutato: solo il capo.';const x=lavDaAI(a);if(x.err)return 'Non fatto: '+x.err;esegui(x,testo);return 'Scheda «cosa cambia» mostrata: la persona conferma con Applica.';}
   if(n==='mie_unita'){const c=mie();cap('',c);return c.sub;}
+  if(n==='da_montare'){const D=DIT()?DIT().ditta:(a.ditta?dittaDa(a.ditta):null);if(a.ditta&&!D)return 'Ditta non trovata. Ci sono: '+DITTE().join(', ');const x=filtroOk({livello1:a.livello1,livello2:a.livello2});if(x.err)return x.err;
+   const L=mdTutte(x.f,D);cap('',{tipo:'mon',ditta:D,f:x.f});if(!L.length)return 'Niente da montare'+(D?' per '+D:'')+'.';const per={};for(const y of L){const k=y.d+' · '+y.p;per[k]=(per[k]||0)+1;}
+   return `Elenco in chat: ${L.length} pezzi da montare. ${Object.entries(per).map(([k,v])=>k+': '+v).join('; ')}.`;}
   if(n==='conta')return strConta(a||{},testo);if(n==='elenco_unita')return strElenco(a||{},testo);if(n==='situazione')return strSituazione(a||{});if(n==='vicine')return strVicine(a||{});if(n==='persone')return strPersone(a||{});
   if(n==='togli_assegnazione')return strTogli(a||{},testo);if(n==='annuncio')return strAnnuncio(a||{});
-  if(n==='info_unita'){const r=U(a.unita);if(!r)return 'Non esiste: '+a.unita;const nn=String(r[0]);return `${r[0]}: ${uDove(r)}, tipo ${r[3]||'?'}${r[4]?', lato '+((d.lati||{})[r[4]]||r[4]):''}. Lavori: ${d.lavori.map(l=>{const s=st(nn,l.id),z=ass(nn,l.id),k=statoU(nn,l.id);return l.nome+' = '+STATI[k][0]+(s&&s.nota?' «'+s.nota+'»':'')+(s&&s.chi?' da '+nomeP(s.chi).split(' ')[0]+' '+gg2(s.t):'')+(z&&k!=='fatta'?' [assegnata a '+nomeP(z).split(' ')[0]+']':'')+(!['fatta','attesa'].includes(k)&&!pronto(nn,l.id)?' (aspetta '+(l.dopo||[]).filter(x=>!fatta(nn,x)).map(lavNome).join(' + ')+')':'');}).join('; ')}`;}
+  if(n==='info_unita'){const r=U(a.unita);if(!r)return 'Non esiste: '+a.unita;const nn=String(r[0]);return `${r[0]}: ${uDove(r)}, tipo ${r[3]||'?'}${r[4]?', lato '+((d.lati||{})[r[4]]||r[4]):''}. Lavori: ${d.lavori.map(l=>{const s=st(nn,l.id),z=ass(nn,l.id),k=statoU(nn,l.id);return l.nome+' = '+STATI[k][0]+(s&&s.nota?' «'+s.nota+'»':'')+(s&&s.chi?' da '+nomeP(s.chi).split(' ')[0]+' '+gg2(s.t):'')+(z&&k!=='fatta'?' [assegnata a '+nomeP(z).split(' ')[0]+']':'')+mdAperte(nn).filter(x=>x.lav===l.id).map(x=>' · da montare: '+mdTxt(x)).join('')+(!['fatta','attesa'].includes(k)&&!pronto(nn,l.id)?' (aspetta '+(l.dopo||[]).filter(x=>!fatta(nn,x)).map(lavNome).join(' + ')+')':'');}).join('; ')}`;}
   if(n==='materiale'){if(VS&&VS.inFrase){VS.pend={testo:`servono ${a.quantita} ${a.cosa}${a.unita?' per '+a.unita:''}`,dire:`Materiale da ordinare: ${a.quantita} ${a.cosa}.`};return 'Preparato: la persona conferma a voce.';}esegui({f:'mat',cosa:a.cosa,qta:a.quantita,u:a.unita||''});return 'Aggiunto.';}
   if(n==='impara'){if(VS&&VS.inFrase){VS.pend={testo:(a.tipo==='regola'?'regola: ':'ricorda: ')+a.testo,dire:`Devo ricordare: ${a.testo}.`};return 'Preparato: la persona conferma a voce.';}impara(a.testo,a.tipo);return 'Fatto.';}
  }catch(e){return 'Errore: '+e.message;}return 'Strumento sconosciuto';}
@@ -1765,7 +1809,7 @@ const STATIm={Libere:'Liberi',Assegnate:'Assegnati',Fatte:'Fatti',assegnata:'ass
 /* stesse chiavi; le parole seguono il genere dell'unità (cabine fatte · appartamenti fatti) */
 const STATI=new Proxy(STATI0,{get:(o,k)=>{const v=o[k];return Array.isArray(v)&&!uF()?v.map(x=>STATIm[x]||x):v;}});
 function statoU(n,l){if(l){const s=st(n,l);if(s)return s.s==='fatta'?(s.conf?'fatta':'attesa'):'manca';return ass(n,l)?'ass':'libera';}
- const L=DNA().lavori;let f=0,r='libera';for(const x of L){const s=statoU(n,x.id);if(s==='fatta')f++;else if(s==='manca')r='manca';else if(s==='attesa'&&r!=='manca')r='attesa';else if(s==='ass'&&r==='libera')r='ass';}return L.length&&f===L.length?'fatta':r;}
+ const L=LAVN();let f=0,r='libera';for(const x of L){const s=statoU(n,x.id);if(s==='fatta')f++;else if(s==='manca')r='manca';else if(s==='attesa'&&r!=='manca')r='attesa';else if(s==='ass'&&r==='libera')r='ass';}return L.length&&f===L.length?'fatta':r;}
 function campi(){const ix=indice();if(!ix)return [];if(ix.campi)return ix.campi;const d=DNA(),c=[];
  d.livelli.forEach((l,i)=>{if(i<2)c.push({k:'l'+(i+1),i:i+1,nome:l.nome,breve:l.breve||''});});
  c.push({k:'tipo',i:3,nome:'Tipo',breve:''});if(d.lati)c.push({k:'lato',i:4,nome:'Lato',breve:'',et:d.lati});
@@ -1778,9 +1822,10 @@ function inFiltro(r,f,lav){if(!f)return true;
  const l=lav!==undefined?lav:(f.lav||null),n=String(r[0]);
  const o=arr(f.op);if(o.length){const chi=[...new Set((l?[ass(n,l),(st(n,l)||{}).chi]:[...Object.values((DB.ass||{})[ku(n)]||{}),...DNA().lavori.map(x=>(st(n,x.id)||{}).chi)]).filter(Boolean))];/* v0.11.3: conta anche chi l'ha fatta senza assegnazione */if(!o.some(p=>p==='nessuno'?!chi.length:chi.includes(p)))return false;}
  const s=arr(f.st);if(s.length){const k=statoU(n,l);if(!(s.includes(k)||(k==='ass'&&s.includes('libera'))))return false;}/* v0.11.4: «da fare» = non ancora fatta, anche se assegnata */
- if(arr(f.nota).length){const ha=x=>{const y=st(n,x);return !!(y&&String(y.nota||'').trim());};if(!(l?ha(l):DNA().lavori.some(x=>ha(x.id))))return false;}
+ if(arr(f.md).length&&!mdAperte(n).some(x=>arr(f.md).includes(x.d)))return false;
+ if(arr(f.nota).length){const ha=x=>{const y=st(n,x);return !!(y&&String(y.nota||'').trim());};if(!(l?ha(l):DNA().lavori.some(x=>ha(x.id)))&&!mdAperte(n).some(x=>!l||x.lav===l))return false;}
  return true;}
-const righeF=f=>DNA()?DNA().elenco.filter(r=>inFiltro(r,f)):[];
+const righeF=f=>{if(!DNA())return [];const dt=DIT(),cm=dt&&dt.campo&&Object.keys(dt.campo).length?dt.campo:null;return DNA().elenco.filter(r=>inFiltro(r,f)&&(!cm||inFiltro(r,cm,null)));};/* v0.12.2: la ditta vede solo il suo campo */
 function liberi(lav,f){const g=Object.assign({},f||{}),man=arr(g.st).includes('manca');delete g.op;delete g.st;
  /* v0.11.1: «da finire» = le mancanze da risolvere, anche se erano di un altro */
  if(man)return DNA().elenco.filter(r=>inFiltro(r,g,lav)&&statoU(String(r[0]),lav)==='manca').map(r=>String(r[0]));
@@ -1800,7 +1845,7 @@ function filtriSet(f,kv){const i=kv.indexOf('|'),k=kv.slice(0,i),v=kv.slice(i+1)
 const FOPEN=new Set(),FZI={lav:['🔧','Il lavoro di cui parli. Con «tutti» una cabina è fatta solo se sono fatti tutti i suoi lavori.'],l1:['🏢','Scegli uno o più ponti: puoi sceglierne quanti vuoi.'],l2:['📍','Le zone dentro il ponte: anche più di una.'],
  tipo:['🏷️','Il tipo di cabina scritto nel progetto.'],lato:['↔️','Il lato del corridoio.'],op:['👷','Solo le cabine assegnate (o fatte) da queste persone. «di nessuno» = non assegnate.'],
  st:['🚦','da fare = non ancora fatta (anche se assegnata) · da finire = c\'è una mancanza · in attesa = fatta ma non ancora confermata dal capo · fatta = confermata.'],nota:['📝','Solo le cabine dove qualcuno ha scritto una nota o una mancanza.'],
- cosa:['🎯','da fare = cabine libere, senza niente segnato · da finire = mancanze da risolvere (anche se erano di un altro).']};
+ md:['🏢','Solo le cabine con un pezzo da montare da quella ditta (es. guscio, testa letto). Per noi il lavoro è fatto.'],cosa:['🎯','da fare = cabine libere, senza niente segnato · da finire = mancanze da risolvere (anche se erano di un altro).']};
 function sez(k,ic,nome,val,acc,aiuto,corpo){return `<div class="fsz ${FOPEN.has(k)?'op':''}"><div class="fzh" data-fzh="${esc(k)}"><span class="fzi">${ic}</span><span class="fzn">${esc(nome)}</span><span class="fzv ${acc?'on':''}">${esc(val)}</span>${aiuto?'<button class="fzq" data-fzq="1" aria-label="cosa fa">?</button>':''}<span class="fza">▼</span></div>${aiuto?`<div class="fzs">${esc(aiuto)}</div>`:''}<div class="fzb">${corpo}</div></div>`;}
 document.addEventListener('click',e=>{const q=e.target.closest&&e.target.closest('[data-fzq]');if(q){q.closest('.fsz').classList.toggle('aq');e.stopPropagation();e.preventDefault();return;}
  const h=e.target.closest&&e.target.closest('[data-fzh]');if(h){const z=h.parentElement,k=h.dataset.fzh;z.classList.toggle('op');z.classList.contains('op')?FOPEN.add(k):FOPEN.delete(k);e.stopPropagation();e.preventDefault();}},true);
@@ -1812,7 +1857,8 @@ function filtriCorpo(f,o){o=o||{};const d=DNA();if(!d)return '';
  if(!o.soloCampi){const P=Object.entries(PERS()).filter(([id,p])=>p.ruolo!=='capo'||(p.mansioni||[]).length);
   h+=g('op','Operaio',[['','tutti'],...P.map(([id,p])=>[id,p.nome.split(' ')[0]]),['nessuno','di nessuno']]);
   h+=g('st','Stato',[['','tutti'],...Object.entries(STATI).filter(([k])=>k!=='ass').map(([k,s])=>[k,s[0]])]);
-  h+=g('nota','Note',[['','tutte'],['si','solo con una nota']]);}
+  h+=g('nota','Note',[['','tutte'],['si','solo con una nota']]);
+  if(DITTE().length)h+=g('md','Mancanze ditte',[['','tutte'],...DITTE().map(x=>[x,x])]);}
  if(o.cosa)h=g('st','Cosa assegnare',[['','da fare'],['manca','da finire (mancanze)']],'cosa')+h;
  return h;}
 /* filtro «di tutta l'app»: quello che scegli resta uguale in grafiche, PDF e cabine */
@@ -1896,6 +1942,25 @@ function domandeLVE(L,E){const q=[];for(const b of E.prima){const B=L.find(l=>l.
 
 let LVD=null,LVE=null;
 const lvCambiato=()=>LVD&&!uguale(lavNorm(LVD),lavNorm(DNA().lavori));
+let EPZ=null;
+SH.pezzi=()=>{const d=DNA();if(!d)return ['🧾 Dizionario dei pezzi','<span class="mut">Prima importa il progetto.</span>'];const P=PEZZI();
+ if(EPZ){const e=EPZ;return ['🧾 '+(e.i!=null?'Modifica pezzo':'Nuovo pezzo'),`<div class="lbl">Pezzo</div><input id="pzN" value="${esc(e.n||'')}" placeholder="es. guscio">
+  <div class="lbl">Altri nomi <span class="mut">(separati da virgola)</span></div><input id="pzS" value="${esc((e.sin||[]).join(', '))}" placeholder="es. gusci, cover">
+  <div class="lbl">Di quale lavoro</div><div class="chs"><button class="chip ${!e.lav?'on':''}" data-pzl="">tutti</button>${d.lavori.map(l=>`<button class="chip ${e.lav===l.id?'on':''}" data-pzl="${l.id}">${esc(l.nome)}</button>`).join('')}</div>
+  <div class="lbl">Di chi è</div><div class="chs"><button class="chip ${e.chi==='noi'?'on':''}" data-pzc="noi">👷 nostro · se manca il lavoro è da finire</button>${DITTE().map(x=>`<button class="chip ${e.chi===x?'on':''}" data-pzc="${esc(x)}">🏢 ${esc(x)}</button>`).join('')}<button class="chip" data-pzc="+">＋ nuova ditta</button></div>
+  <div class="mut" style="font-size:12px;margin-top:6px">Pezzo di una ditta: se manca, per voi il lavoro è <b>fatto</b> e il pezzo va nella lista «da montare» della ditta.</div>
+  <button class="big" data-pzx="ok">💾 Salva</button>${e.i!=null?'<button class="big2" data-pzx="del" style="color:var(--ko)">🗑 Elimina</button>':''}<button class="big2" data-pzx="no">Annulla</button>`,
+  ()=>{$('#shC').onclick=ev=>{e.n=$('#pzN').value.trim();e.sin=$('#pzS').value.split(',').map(x=>x.trim()).filter(Boolean);const g=x=>ev.target.closest(x);let b;
+   if(b=g('[data-pzl]')){e.lav=b.dataset.pzl;return disegnaSheet();}
+   if(b=g('[data-pzc]')){let v=b.dataset.pzc;if(v==='+'){v=(prompt('Nome della ditta')||'').trim();if(!v)return;}e.chi=v;return disegnaSheet();}
+   if(b=g('[data-pzx]')){const k=b.dataset.pzx;if(k==='no'){EPZ=null;return disegnaSheet();}
+    if(k==='del'){const L=P.filter((_,i)=>i!==e.i);fai('Tolto il pezzo '+P[e.i].n,{'dna/pezzi':L},{k:'dna'});EPZ=null;return disegnaSheet();}
+    if(!e.n)return toast('Scrivi il pezzo');if(!e.chi)return toast('Scegli di chi è');if(e.i!=null){const L=P.filter((_,i)=>i!==e.i);fai('Pezzo '+e.n,{'dna/pezzi':L},{k:'dna'});}setTimeout(()=>salvaPezzo(e),e.i!=null?200:0);EPZ=null;setTimeout(disegnaSheet,400);}};}];}
+ const per={};for(const x of P){const k=x.chi==='noi'?'👷 Nostri':'🏢 '+x.chi;(per[k]=per[k]||[]).push(x);}
+ return ['🧾 Dizionario dei pezzi',`<div class="mut" style="margin-bottom:8px">Per ogni pezzo: di chi è. Si scrive anche veloce: «6070 manca guscio@serrature», «carter@arredo».</div>
+  ${Object.entries(per).map(([k,L])=>`<div class="lbl">${esc(k)}</div><div class="chs">${L.map(x=>`<button class="chip" data-pze="${P.indexOf(x)}">${esc(x.n)}${x.lav?' <span class="mut">· '+esc(lavNome(x.lav))+'</span>':''}</button>`).join('')}</div>`).join('')||'<div class="mut">Nessun pezzo ancora.</div>'}
+  <button class="big" data-pze="+">＋ Nuovo pezzo</button><div class="sec">Ditte</div><div class="mut">${DITTE().map(esc).join(' · ')||'nessuna: le aggiungi qui sopra o mettendo «🏢 ditta esterna» su un lavoro'}</div>`,
+  ()=>{$('#shC').onclick=ev=>{const b=ev.target.closest('[data-pze]');if(!b)return;const v=b.dataset.pze;EPZ=v==='+'?{n:'',sin:[],lav:'',chi:''}:Object.assign({i:+v},JSON.parse(JSON.stringify(P[+v])));disegnaSheet();};}];};
 SH.lavori=()=>{const d=DNA();if(!d)return ['🔧 Lavori e ordine','<span class="mut">Prima importa il progetto.</span>'];if(!isCapo())return ['🔧 Lavori e ordine',schemaLav(lavNorm(d.lavori))];
  if(!LVD)LVD=lavNorm(d.lavori);
  if(LVE){const E=LVE,altri=LVD.filter(l=>l.id!==E.id),prova=x=>haGiro(applicaLVE(LVD,Object.assign({},E,x,{nome:E.nome||'x'})).L);
@@ -1974,7 +2039,7 @@ const GRAF=[['ponti','🚢'],['lavori','🔧'],['stati','🍩'],['andamento','�
 function grafNome(g){const d=DNA(),a=d.livelli[0],b=d.livelli[1];return {ponti:(a.plurale||a.nome)+(b?' e '+(b.plurale||b.nome).toLowerCase():''),lavori:'Tutti i lavori',stati:'Stati',andamento:'Andamento',operai:'Per operaio',mappa:'Mappa '+uPlur().toLowerCase(),tipi:'Per tipo'}[g]||g;}
 let GV='tutte';
 /* percentuale fatta: su un lavoro, oppure su tutti i lavori insieme */
-function pct(rows,l){if(!rows.length)return 0;const L=l?[l]:DNA().lavori.map(x=>x.id);if(!L.length)return 0;let k=0;for(const r of rows)for(const x of L)if(statoU(String(r[0]),x)==='fatta')k++;/* v0.12.1: conta solo le fatte confermate dal capo */return Math.round(k/(rows.length*L.length)*100);}
+function pct(rows,l){if(!rows.length)return 0;const L=l?[l]:LAVN().map(x=>x.id);if(!L.length)return 0;let k=0;for(const r of rows)for(const x of L)if(statoU(String(r[0]),x)==='fatta')k++;/* v0.12.1: conta solo le fatte confermate dal capo */return Math.round(k/(rows.length*L.length)*100);}
 function datiStati(rows,l){const c={};for(const k of Object.keys(STATI))c[k]=0;for(const r of rows)c[statoU(String(r[0]),l)]++;return ['fatta','attesa','manca','ass','libera'].map(k=>[STATI[k][0],c[k],STATI[k][1],k]);}
 function datiGruppo(rows,l,i,et){const m=new Map();for(const r of rows){const k=r[i]==null||r[i]===''?'—':r[i];if(!m.has(k))m.set(k,[]);m.get(k).push(r);}return [...m.entries()].sort((a,b)=>natur(a[0],b[0])).map(([k,v])=>[et?et(k):String(k),pct(v,l),v.length,k]);}
 function datiAndamento(rows,l,giorni){giorni=giorni||7;const set=new Set(rows.map(r=>ku(r[0]))),out=[],g0=new Date();g0.setHours(0,0,0,0);const per={};
@@ -1989,10 +2054,10 @@ function datiOggi(rows,l){const set=new Set(rows.map(r=>ku(r[0]))),g0=new Date()
  o.ordini=Object.values(DB.mat||{}).filter(x=>x.stato!=='ordinato').length;return o;}
 /* due righe del Capitano sopra il grafico, con le parole importanti colorate */
 /* v0.11.4 · i numeri veri da passare all'AI: per ogni lavoro quanto è fatto e se si può già iniziare */
-function numeriLavori(rows,lavSolo){const d=DNA(),t=rows.length;if(!t)return '0 unità.';const L=lavSolo?[LAV(lavSolo)].filter(Boolean):d.lavori;
+function numeriLavori(rows,lavSolo){const d=DNA(),t=rows.length;if(!t)return '0 unità.';const L=lavSolo?[LAV(lavSolo)].filter(Boolean):LAVN();
  const p=L.map(l=>{const f=rows.filter(r=>statoU(String(r[0]),l.id)==='fatta').length,m=rows.filter(r=>statoU(String(r[0]),l.id)==='manca').length,a=rows.filter(r=>statoU(String(r[0]),l.id)==='attesa').length,pr=rows.some(r=>pronto(String(r[0]),l.id));
   return `${l.nome} ${Math.round(f/t*100)}% (${f}/${t} fatte${m?', '+m+' da finire':''})${!f&&!pr?' non ancora iniziabile, aspetta '+(l.dopo||[]).map(lavNome).join(' + '):''}`;});
- const o=datiOggi(rows,lavSolo||null);return p.join('; ')+(lavSolo?'':`; media di tutti i lavori ${pct(rows,null)}%; finite del tutto (tutti i lavori fatti) ${rows.filter(r=>d.lavori.every(l=>statoU(String(r[0]),l.id)==='fatta')).length}/${t}`)+`. Oggi: +${o.fatte||0} fatte, ${o.manca||0} mancanze.`;}
+ const o=datiOggi(rows,lavSolo||null);return p.join('; ')+(lavSolo?'':`; media di tutti i lavori ${pct(rows,null)}%; finite del tutto (tutti i lavori fatti) ${rows.filter(r=>LAVN().every(l=>statoU(String(r[0]),l.id)==='fatta')).length}/${t}`)+`. Oggi: +${o.fatte||0} fatte, ${o.manca||0} mancanze.`;}
 function grafTesto(g,f){const rows=righeF(Object.assign({},f,{st:undefined})),l=f.lav&&LAV(f.lav)?f.lav:null,o=datiOggi(rows,l),p=pct(rows,l);if(!rows.length)return 'Con questi filtri non trovo niente.';
  return `${l?esc(lavNome(l)):'Tutti i lavori'} al <b>${p}%</b>${riassF(f,1)?' · '+esc(riassF(f,1)):''}.${o.manca?` <span style="color:var(--ko)">${o.manca} ${o.manca===1?'mancanza':'mancanze'}</span> da guardare.`:''}${o.fatte?` Oggi <b style="color:var(--gr)">+${o.fatte}</b>.`:''}`;}
 const svgAnello=(parti,tot,et)=>{const r=58,C=2*Math.PI*r,gap=3;let a=0;tot=tot||1;
@@ -2009,26 +2074,26 @@ function graficaHTML(g,f){const d=DNA();if(!d)return '';const rows=righeF(f),l=f
   return box(ln+(dentro?' · '+etV(c1,arr(f.l1)[0]):''),`oggi <b style="color:var(--gr)">+${o.fatte}</b>`,`<div style="display:flex;align-items:baseline;gap:8px;margin-bottom:10px"><span class="num" data-n="${P}">${P}</span><span style="font-size:20px">%</span><span style="margin-left:auto;font-size:12px;color:var(--mu)"><span data-n="${fatte}">${fatte}</span>/${rows.length}</span></div>${vv.map(strato).join('')}
    <div class="leg">${['fatta','attesa','manca','ass','libera'].map(k=>`<span><i style="--c:${STATI[k][1]}"></i>${STATI[k][4].toLowerCase()}</span>`).join('')}</div>`);}
  if(g==='lavori'){const g2=Object.assign({},f);delete g2.lav;delete g2.st;delete g2.op;const rr=righeF(g2),oo=datiOggi(rr,null);
-  return box(d.id+' · tutti i lavori',`${rr.length} ${un}`,d.lavori.map(x=>{const k=rr.filter(r=>fatta(r[0],x.id)).length,v=rr.length?Math.round(k/rr.length*100):0;return tubo(x.nome,v,lavCol(x.id),k?v+'%':'—');}).join(''))
+  return box(d.id+' · tutti i lavori',`${rr.length} ${un}`,LAVN().map(x=>{const k=rr.filter(r=>statoU(String(r[0]),x.id)==='fatta').length,v=rr.length?Math.round(k/rr.length*100):0;return tubo(x.nome,v,lavCol(x.id),k?v+'%':'—');}).join(''))
    +box('Oggi',new Date().toLocaleDateString('it-IT',{day:'numeric',month:'short'}),`<div class="oggi">${[['+',oo.fatte,'fatte','var(--fat)'],['',oo.attesa,'in attesa','var(--att)'],['',oo.manca,'mancanze','var(--ko)'],['',oo.ordini,'ordini','var(--ass)']].map(x=>`<div style="--c:${x[3]}"><b>${x[0]}<span data-n="${x[1]}">${x[1]}</span></b><span>${x[2].toUpperCase()}</span></div>`).join('')}</div>`);}
  if(g==='stati'){/* v0.10.1: le percentuali si calcolano su tutto il campo scelto, senza il filtro dello stato (che sceglie solo cosa elencare) */
   const g2=Object.assign({},f);delete g2.st;const R2=righeF(g2),N=R2.length,nome=x=>esc(lavNome(x));
   const dati=lid=>{const lv=LAV(lid),o={fat:0,att:0,man:0,ass:0,pro:0,blo:0};for(const r of R2){const n=String(r[0]),s=st(n,lid);
-    if(s&&s.s==='fatta'){if(s.conf)o.fat++;else o.att++;continue;}if(s&&s.s==='manca')o.man++;if(ass(n,lid))o.ass++;if((lv.dopo||[]).length){if(pronto(n,lid))o.pro++;else o.blo++;}}return o;};
-  const barra=(et,o,tag,sotto)=>{const fatte=o.fat+o.att,v=N?Math.round(fatte/N*100):0;return `<div class="stk"><span class="l" style="width:104px">${esc(et)}</span><div class="p"><i class="glw" style="--c:var(--fat)" data-w="${N?(fatte/N*100).toFixed(1):0}"></i>${o.pro?`<i style="--c:var(--gr);opacity:.45" data-w="${(o.pro/N*100).toFixed(1)}"></i>`:''}</div><span class="n">${v}%</span></div><div class="mut" style="font-size:11px;margin:-4px 0 8px 114px;display:flex;gap:8px;flex-wrap:wrap">${tag}${sotto}</div>`;};
+    if(s&&s.s==='fatta'){if(s.conf)o.fat++;else o.att++;continue;}if(s&&s.s==='manca'){o.man++;continue;}/* v0.12.2: una mancanza non è anche «pronta» */if(ass(n,lid))o.ass++;if((lv.dopo||[]).length){if(pronto(n,lid))o.pro++;else o.blo++;}}return o;};
+  const barra=(et,o,tag,sotto)=>{const fatte=o.fat,v=N?Math.round(fatte/N*100):0;return `<div class="stk"><span class="l" style="width:104px">${esc(et)}</span><div class="p"><i class="glw" style="--c:var(--fat)" data-w="${N?(fatte/N*100).toFixed(1):0}"></i>${o.pro?`<i style="--c:var(--gr);opacity:.45" data-w="${(o.pro/N*100).toFixed(1)}"></i>`:''}</div><span class="n">${v}%</span></div><div class="mut" style="font-size:11px;margin:-4px 0 8px 114px;display:flex;gap:8px;flex-wrap:wrap">${tag}${sotto}</div>`;};
   const tag=lv=>(lv.dopo||[]).length?`<span class="bdg n">dopo ${esc(lv.dopo.map(lavNome).join(' + '))}</span>`:'<span class="bdg b">indipendente</span>';
-  const sotto=(lv,o)=>`<span>${o.fat+o.att} fatte${(lv.dopo||[]).length?'':' su '+N}</span>${o.att?`<span style="color:var(--att)">${o.att} da confermare</span>`:''}${(lv.dopo||[]).length?`<span style="color:var(--gr)">${o.pro} pronte</span><span style="color:var(--ko)">${o.blo} bloccate</span>`:''}${o.man?`<span style="color:var(--ko)">${o.man} mancanze</span>`:''}`;
-  if(!l){const L=d.lavori,D=L.map(x=>[x,dati(x.id)]),tot=N*L.length,fatte=D.reduce((a,[,o])=>a+o.fat+o.att,0),att=D.reduce((a,[,o])=>a+o.att,0),man=D.reduce((a,[,o])=>a+o.man,0),as=D.reduce((a,[,o])=>a+o.ass,0),fin=R2.filter(r=>statoU(String(r[0]),null)==='fatta').length;
+  const sotto=(lv,o)=>`<span>${o.fat} fatte${(lv.dopo||[]).length?'':' su '+N}</span>${o.att?`<span style="color:var(--att)">${o.att} da confermare</span>`:''}${(lv.dopo||[]).length?`<span style="color:var(--gr)">${o.pro} pronte</span><span style="color:var(--ko)">${o.blo} bloccate</span>`:''}${o.man?`<span style="color:var(--ko)">${o.man} mancanze</span>`:''}`;
+  if(!l){const L=LAVN(),D=L.map(x=>[x,dati(x.id)]),tot=N*L.length,fatte=D.reduce((a,[,o])=>a+o.fat,0),att=D.reduce((a,[,o])=>a+o.att,0),man=D.reduce((a,[,o])=>a+o.man,0),as=D.reduce((a,[,o])=>a+o.ass,0),fin=R2.filter(r=>statoU(String(r[0]),null)==='fatta').length;
    const voce=(c,et,v)=>`<div class="rl" style="--c:${c}"><i></i><span>${et}</span><b data-n="${v}">${v}</b></div>`;
    const righe=D.map(([x,o])=>barra(x.nome,o,tag(x),sotto(x,o)));
    return box('tutti i lavori',N+' '+un,`<div style="display:flex;align-items:center;gap:14px">${svgAnello([['fatti',fatte,'var(--fat)','fatta']],tot,'LAVORI FATTI')}<div style="flex:1"><div class="rl" style="--c:var(--fat)"><i></i><span>Lavori fatti</span><b>${fatte} / ${tot}</b></div>${voce('var(--att)','In attesa del capo',att)}${voce('var(--ko)','Mancanze',man)}${voce('var(--ass)','Assegnati',as)}</div></div>
     <div class="sec" style="margin:12px 0 4px">PER LAVORO</div>${righe.slice(0,5).join('')}${righe.length>5?`<details><summary class="mut" style="font-size:12px">▾ altri ${righe.length-5} lavori</summary>${righe.slice(5).join('')}</details>`:''}
     <div class="rr" style="margin-top:8px;border-top:1px solid rgba(var(--ln),.08);padding-top:8px"><span class="mut">${esc(uPlur())} finite del tutto</span><b>${fin} / ${N}</b></div>`);}
-  const lv=LAV(l),o=dati(l),cat=(lv.dopo||[]).length,fatte=o.fat+o.att;
+  const lv=LAV(l),o=dati(l),cat=(lv.dopo||[]).length,fatte=o.fat;
   const parti=[['fatte',o.fat,'var(--fat)','fatta'],['attesa',o.att,'var(--att)','attesa'],['manca',o.man,'var(--ko)','manca']].concat(cat?[['pronte',o.pro,'color-mix(in srgb,var(--gr) 55%,transparent)','ass']]:[]);
   const voce=(c,et,v)=>`<div class="rl" style="--c:${c}"><i></i><span>${et}</span><b data-n="${v}">${v}</b></div>`;
   const cc=arr(f.l1).length===1&&c2?c2:c1,vv=cc?[...new Set(R2.map(r=>r[cc.i]))].sort(natur):[];
-  const perZ=vv.map(v=>{const q=R2.filter(r=>r[cc.i]===v),k=q.filter(r=>fatta(String(r[0]),l)).length,p=q.filter(r=>!fatta(String(r[0]),l)&&cat&&pronto(String(r[0]),l)).length;
+  const perZ=vv.map(v=>{const q=R2.filter(r=>r[cc.i]===v),k=q.filter(r=>statoU(String(r[0]),l)==='fatta').length,p=q.filter(r=>['libera','ass'].includes(statoU(String(r[0]),l))&&cat&&pronto(String(r[0]),l)).length;
    return `<div class="stk"><span class="l">${esc(etV(cc,v))}</span><div class="p"><i class="glw" style="--c:var(--fat)" data-w="${(k/q.length*100).toFixed(1)}"></i>${p?`<i style="--c:var(--gr);opacity:.45" data-w="${(p/q.length*100).toFixed(1)}"></i>`:''}</div><span class="n">${Math.round(k/q.length*100)}%</span></div>`;}).join('');
   const parte=riassF(g2,1);
   return box(ln+(parte?' · '+parte:''),N+' '+un+(cat?' · dopo '+esc(lv.dopo.map(lavNome).join(' + ')):' · indipendente'),`<div style="display:flex;align-items:center;gap:14px">${svgAnello([['fatte',fatte,'var(--fat)','fatta']].concat(parti.slice(1)),N)}<div style="flex:1">${voce('var(--fat)','Fatte',o.fat)}${o.att?voce('var(--att)','In attesa del capo',o.att):''}${o.man?voce('var(--ko)','Mancanze',o.man):''}${cat?voce('var(--gr)','Pronte ('+esc(lv.dopo.map(lavNome).join(' + '))+' fatto)',o.pro)+voce('var(--ko)','Bloccate (aspettano)',o.blo):voce('var(--ass)','Assegnate',o.ass)+voce('var(--mu)','Da fare',N-fatte-o.man)}</div></div>
@@ -2081,28 +2146,28 @@ let DOCC=Object.assign({stile:'classico',cols:['n','l1','l2','tipo','stato','op'
 const GRPDF=[['riep','Riepilogo numeri'],['donut','Grafico stati'],['ponti','Avanzamento'],['andam','Andamento settimana'],['oper','Per operaio']];
 function colonneTutte(){const d=DNA();return [['n',uNome(),1.15],['l1',d.livelli[0].nome,.95],d.livelli[1]?['l2',d.livelli[1].nome,.95]:null,['tipo','Tipo',1],['lav','Lavoro',1.7],['stato','Stato',1.25],['op','Operaio',1.6],['data','Data',.85],['nota','Note',3],['foto','Foto',.7]].filter(Boolean);}
 /* colonne vere del foglio: senza un lavoro scelto, Lavoro/Stato/Data diventano una colonnina per ogni lavoro */
-function colonneDoc(C,L){const out=[];for(const c of colonneTutte()){if(!C.cols.includes(c[0]))continue;if(!L&&['lav','stato','data'].includes(c[0])){if(!out.some(x=>x.lav))for(const l of DNA().lavori)out.push({k:'w',lav:l.id,t:l.nome.slice(0,4),w:.6});continue;}out.push({k:c[0],t:c[1],w:c[2]});}
+function colonneDoc(C,L){const out=[];for(const c of colonneTutte()){if(!C.cols.includes(c[0]))continue;if(!L&&['lav','stato','data'].includes(c[0])){if(!out.some(x=>x.lav))for(const l of LAVN())out.push({k:'w',lav:l.id,t:l.nome.slice(0,4),w:.6});continue;}out.push({k:c[0],t:c[1],w:c[2]});}
  return out.length?out:[{k:'n',t:uNome(),w:1}];}
 function cellaDoc(r,k,L){const n=String(r[0]),d=DNA(),s=L?st(n,L):null;
  if(k==='n')return n;if(k==='l1')return ((d.livelli[0].breve||'')+' '+r[1]).trim();if(k==='l2')return ((d.livelli[1].breve||'')+' '+(r[2]==null?'':r[2])).trim();if(k==='tipo')return r[3]||'';
  if(k==='lav')return lavNome(L);if(k==='stato')return STATI[statoU(n,L)][0];
  if(k==='op'){if(L){const a=ass(n,L)||(s&&s.chi);return a?nomeP(a):'';}return [...new Set(Object.values((DB.ass||{})[ku(n)]||{}))].map(p=>nomeP(p).split(' ')[0]).join(', ');}
  if(k==='data')return s&&s.t?new Date(s.t).toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit'}):'';
- if(k==='nota'){if(L)return s&&s.nota?(s.s==='manca'?'manca '+s.nota:s.nota):'';return d.lavori.map(l=>{const x=st(n,l.id);return x&&x.nota?l.nome+': '+(x.s==='manca'?'manca ':'')+x.nota:'';}).filter(Boolean).join('; ');}
+ if(k==='nota'){const md=mdAperte(n).filter(x=>!L||x.lav===L).map(x=>'manca '+x.p+' ('+x.d+')').join('; ');if(L)return [s&&s.nota?(s.s==='manca'?'manca '+s.nota:s.nota):'',md].filter(Boolean).join('; ');return [...d.lavori.map(l=>{const x=st(n,l.id);return x&&x.nota?l.nome+': '+(x.s==='manca'?'manca ':'')+x.nota:'';}),md].filter(Boolean).join('; ');}
  if(k==='foto'){return s&&s.foto?'si':'';}return '';}
 function gruppoDoc(r,g,L){const d=DNA();if(g==='l1')return ((d.livelli[0].breve||d.livelli[0].nome)+' '+r[1]);if(g==='l2'&&d.livelli[1])return (d.livelli[0].breve||d.livelli[0].nome)+' '+r[1]+' · '+(d.livelli[1].breve||d.livelli[1].nome)+' '+r[2];
  if(g==='op'){return cellaDoc(r,'op',L)||'non assegnate';}if(g==='tipo')return r[3]||'senza tipo';return '';}
 
 /* ---- il disegno: pagine fatte di operazioni R(ettangolo) T(esto) L(inea) A(rco) P(olilinea) ---- */
 /* v0.11.3 · titolo dai filtri: «Serratura · fatte · DK 7 · MVZ 2» */
-function titoloF(F){const d=DNA(),L=F.lav&&LAV(F.lav)?F.lav:null,p=[L?lavNome(L):'Tutti i lavori'];
+function titoloF(F){if(F.tit)return String(F.tit).charAt(0).toUpperCase()+String(F.tit).slice(1);const d=DNA(),L=F.lav&&LAV(F.lav)?F.lav:null,p=[L?lavNome(L):'Tutti i lavori'];
  const SN={libera:'da fare',ass:'assegnate',manca:'da finire',attesa:'in attesa',fatta:'fatte'};const s=arr(F.st);if(s.length)p.push(s.map(k=>SN[k]||k).join(' + '));
  for(const c of campi()){const v=arr(F[c.k]);if(v.length)p.push(v.map(x=>etV(c,x)).join(' + '));}
- const o=arr(F.op);if(o.length)p.push(o.map(x=>x==='nessuno'?'non assegnate':nomeP(x).split(' ')[0]).join(' + '));if(arr(F.nota).length)p.push('con nota');return p.join(' · ');}
-function filtriEt(F){const d=DNA(),L=F.lav&&LAV(F.lav)?F.lav:null,on=[],off=[];on.push(['Lavoro',L?lavNome(L):'tutti']);
+ const o=arr(F.op);if(o.length)p.push(o.map(x=>x==='nessuno'?'non assegnate':nomeP(x).split(' ')[0]).join(' + '));if(arr(F.nota).length)p.push('con nota');if(arr(F.md).length)p.push('da montare: '+arr(F.md).join(' + '));return p.join(' · ');}
+function filtriEt(F){const d=DNA(),L=F.lav&&LAV(F.lav)?F.lav:null,on=[],off=[];on.push(['Lavoro',L?lavNome(L):'tutti']);if(arr(F.u).length)on.push(['Elenco',arr(F.u).length+' '+uPlur().toLowerCase()]);
  for(const c of campi()){const v=arr(F[c.k]);if(v.length)on.push([c.nome,v.map(x=>etV(c,x)).join(', ')]);else off.push(c.nome.toLowerCase());}
  const o=arr(F.op);if(o.length)on.push(['Operaio',o.map(x=>x==='nessuno'?'di nessuno':nomeP(x).split(' ')[0]).join(', ')]);else off.push('operaio');
- const s=arr(F.st);if(s.length)on.push(['Stato',s.map(k=>STATI[k]?STATI[k][0]:k).join(', ')]);else off.push('stato');if(arr(F.nota).length)on.push(['Note','solo con nota']);return {on,off};}
+ const s=arr(F.st);if(s.length)on.push(['Stato',s.map(k=>STATI[k]?STATI[k][0]:k).join(', ')]);else off.push('stato');if(arr(F.nota).length)on.push(['Note','solo con nota']);if(arr(F.md).length)on.push(['Da montare',arr(F.md).join(', ')]);return {on,off};}
 /* perché una cabina non è fatta: mancanza, in attesa, assegnata, cosa aspetta */
 function motivo(n,l){const s=st(n,l),a=ass(n,l),gg=t=>t?new Date(t).toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit'}):'';
  if(s&&s.s==='manca')return ['manca',`«${s.nota||'mancanza'}»`,[s.chi?'segnata da '+nomeP(s.chi).split(' ')[0]:'',gg(s.t),a?'assegnata a '+nomeP(a).split(' ')[0]:'non assegnata'].filter(Boolean).join(' · ')];
@@ -2110,7 +2175,7 @@ function motivo(n,l){const s=st(n,l),a=ass(n,l),gg=t=>t?new Date(t).toLocaleDate
  if(a)return ['ass',`Assegnata a ${nomeP(a).split(' ')[0]}, non ancora fatta`,pronto(n,l)?'pronta':'aspetta '+((LAV(l)||{}).dopo||[]).filter(x=>!fatta(n,x)).map(lavNome).join(' + ')];
  if(!pronto(n,l))return ['libera','Aspetta '+((LAV(l)||{}).dopo||[]).filter(x=>!fatta(n,x)).map(lavNome).join(' + ')+' (non ancora fatto lì)','non assegnata'];
  return ['libera','Pronta, nessuno ci ha ancora lavorato','non assegnata'];}
-function motivoTutti(n){const d=DNA(),p=[];for(const l of d.lavori){if(statoU(n,l.id)==='fatta')continue;const m=motivo(n,l.id);p.push(l.nome+': '+(m[0]==='manca'?'manca '+m[1]:STATI[m[0]]?STATI[m[0]][0]:m[0]));}
+function motivoTutti(n){const d=DNA(),p=[];for(const l of LAVN()){if(statoU(n,l.id)==='fatta')continue;const m=motivo(n,l.id);p.push(l.nome+': '+(m[0]==='manca'?'manca '+m[1]:STATI[m[0]]?STATI[m[0]][0]:m[0]));}
  const k=statoU(n,null);return [k,p.slice(0,3).join(' · ')+(p.length>3?` · +${p.length-3}`:''),''];}
 function docCrea(F,C,lim){const d=DNA(),S=stileDoc(C.stile),W=C.or==='o'?842:595,H=C.or==='o'?595:842,M=30,L=F.lav&&LAV(F.lav)?F.lav:null,rows=righeF(F).slice(),filSt=arr(F.st).length>0,rowsS=filSt?righeF(Object.assign({},F,{st:undefined})):rows;/* v0.10.1: il filtro dello stato sceglie solo le righe da elencare; i conti si fanno su tutto il campo */
  const fs=S.fs,lh=fs*S.den,pag=[],AV=W-2*M;let ops,y,stop=false;
@@ -2124,7 +2189,7 @@ function docCrea(F,C,lim){const d=DNA(),S=stileDoc(C.stile),W=C.or==='o'?842:595
  const FA=Object.assign({},F,{st:undefined,op:undefined,nota:undefined}),rowsA=(arr(F.st).length||arr(F.op).length||arr(F.nota).length)?righeF(FA):rows,dentro=new Set(rows.map(r=>String(r[0]))),
       fuoriT=rowsA.filter(r=>{const n=String(r[0]);return !dentro.has(n)&&(L?statoU(n,L)!=='fatta':statoU(n,null)!=='fatta');}),
   /* v0.11.4: si elencano solo i problemi veri (da finire, in attesa); da fare e assegnate solo contate */
-  kU=n=>L?statoU(n,L):(DNA().lavori.some(x=>statoU(n,x.id)==='manca')?'manca':DNA().lavori.some(x=>statoU(n,x.id)==='attesa')?'attesa':statoU(n,null)),
+  kU=n=>L?statoU(n,L):(LAVN().some(x=>statoU(n,x.id)==='manca')?'manca':LAVN().some(x=>statoU(n,x.id)==='attesa')?'attesa':statoU(n,null)),
   fuori=fuoriT.filter(r=>['manca','attesa'].includes(kU(String(r[0])))).sort((a,b)=>natur(a[0],b[0])),altriF=fuoriT.length-fuori.length;
  const SC=k=>k==='fatta'?'#1a8a4a':STATI[k][3];/* v0.11.3: verde = fatta, come nell'app */
  nuova();
@@ -2144,18 +2209,20 @@ function docCrea(F,C,lim){const d=DNA(),S=stileDoc(C.stile),W=C.or==='o'?842:595
  const G=C.graf||[],ps=datiStati(rowsS,L).map(p=>[!L&&p[3]==='fatta'?p[0]+' (tutti i lavori)':p[0],p[1],SC(p[3]),p[3]]);/* v0.9.1: con «tutti i lavori» una unità è fatta solo se sono fatti TUTTI i suoi lavori: le colonne dei singoli lavori possono essere piene anche con «fatta: 0» */
 if(filSt&&rowsA===rows){const t=`Elenco: solo ${arr(F.st).map(k=>STATI[k]?STATI[k][4].toLowerCase():k).join(' + ')} (${rows.length}) · Avanzamento calcolato su tutte le ${rowsS.length} ${uPlur().toLowerCase()}`;R(M,y,AV,16,'#f1f4f9');R(M,y,2.5,16,'#2f6fd6');T(M+8,y+11,t,8,0,'#333333','l',AV-12);y+=22;}
  if(G.includes('riep')){const q=ps.filter(p=>p[1]>0).concat([['totale',rowsS.length,S.tx]]),bw=(AV-(q.length-1)*6)/q.length;q.forEach((p,i)=>{const x=M+i*(bw+6);R(x,y,bw,30,null,S.ln,.8);T(x+bw/2,y+15,String(p[1]),13,1,S.tx,'c');T(x+bw/2,y+25,p[0],7,0,S.m,'c');});y+=40;}
- const hd=G.includes('donut'),ha=G.includes('andam');
+ const hd=G.includes('donut'),ha=G.includes('andam')&&!arr(F.u).length;
  if(hd||ha){const h0=96;let x=M;
   if(hd){const cx=x+44,cy=y+46,tot=rowsS.length||1;let a=-Math.PI/2;ops.push(['A',cx,cy,32,0,Math.PI*2,S.vuoto,13]);for(const p of ps){if(!p[1])continue;const b=a+p[1]/tot*Math.PI*2;ops.push(['A',cx,cy,32,a,b,p[2],13]);a=b;}
-   T(cx,cy+2,(L?Math.round(ps[0][1]/tot*100):pct(rowsS,null))+'%',13,1,S.tx,'c');T(cx,cy+12,L?ps[0][0]:'lavori fatti',6.5,0,S.m,'c');
+   T(cx,cy+2,Math.round(ps[0][1]/tot*100)+'%',13,1,S.tx,'c');T(cx,cy+12,L?ps[0][0]:'finite del tutto',6.5,0,S.m,'c');if(!L)T(x,y+96,'media dei lavori: '+pct(rowsS,null)+'%',7,0,S.m);/* v0.12.2: al centro la stessa cosa della legenda */
    ps.forEach((p,i)=>{R(x+96,y+14+i*14,7,7,p[2]);T(x+107,y+20.5+i*14,`${p[0]}: ${p[1]}`,8,0,S.tx);});x+=210;}
   if(ha){const v=datiAndamento(rowsS,L),w=Math.min(W-M-x,300),mx=Math.max(...v.map(a=>a[1]),1),stp=w/(v.length-1),Y=n=>y+h0-18-(n/mx)*(h0-38);T(x,y+8,uPlur()+' fatte al giorno',7.5,1,S.m);
    ops.push(['P',v.map((a,i)=>[x+i*stp,Y(a[1])]),S.ac,1.6]);v.forEach((a,i)=>{R(x+i*stp-1.6,Y(a[1])-1.6,3.2,3.2,S.ac);T(x+i*stp,y+h0-6,a[0],6.5,0,S.m,'c');T(x+i*stp,Y(a[1])-5,String(a[1]),6.5,0,S.tx,'c');});}
   y+=h0+6;}
  const barrePdf=(tit,R2)=>{if(!R2.length)return;serve(14+R2.length*11);T(M,y+8,tit,7.5,1,S.m);y+=13;for(const b of R2){T(M,y+6.5,b[0],8,0,S.tx,'l',84);R(M+90,y,AV-140,7,S.vuoto);if(b[1])R(M+90,y,(AV-140)*b[1]/100,7,S.ac);T(W-M,y+6.5,b[2],8,0,S.tx,'r');y+=11;}y+=6;};
- if(G.includes('ponti'))barrePdf('Avanzamento per '+d.livelli[0].nome.toLowerCase(),datiGruppo(rowsS,L,1,v=>((d.livelli[0].breve||'')+' '+v).trim()).map(x=>[x[0],x[1],x[1]+'%']));
- if(G.includes('oper'))barrePdf('Per operaio (fatte / assegnate)',datiOperai(rowsS,L).map(x=>[x[0],x[2]?Math.round(x[1]/x[2]*100):0,`${x[1]}/${x[2]}`]));
+ const corto=arr(F.u).length>0;/* PDF da un elenco: niente grafici di avanzamento, non direbbero niente */
+ if(G.includes('ponti')&&!corto)barrePdf((L?'Avanzamento '+lavNome(L)+' per ':'Media dei lavori per ')+d.livelli[0].nome.toLowerCase(),datiGruppo(rowsS,L,1,v=>((d.livelli[0].breve||'')+' '+v).trim()).map(x=>[x[0],x[1],x[1]+'%']));
+ if(G.includes('oper')&&L&&!corto)barrePdf('Per operaio · '+lavNome(L)+' (fatte / assegnate)',datiOperai(rowsS,L).map(x=>[x[0],x[2]?Math.round(x[1]/x[2]*100):0,`${x[1]}/${x[2]}`]));
  /* righe ordinate e raggruppate */
+ if(arr(F.u).length&&F.tit){C=Object.assign({},C,{cols:[...new Set([...C.cols,'lav','nota'])],gruppo:DNA().livelli[1]?'l2':'l1'});}
  const g=C.gruppo||'',gr=new Map();rows.sort((a,b)=>natur(a[0],b[0]));for(const r of rows){const k=gruppoDoc(r,g,L);if(!gr.has(k))gr.set(k,[]);gr.get(k).push(r);}
  const gruppi=[...gr.entries()].sort((a,b)=>natur(a[0],b[0])),cols=colonneDoc(C,L),sw=cols.reduce((a,c)=>a+c.w,0);let x0=M;for(const c of cols){c.x=x0;c.px=c.w/sw*AV;x0+=c.px;}
  const testa=()=>{R(M,y,AV,lh+1,S.hb);for(const c of cols)T(c.lav?c.x+c.px/2:c.x+4,y+lh/2+fs*.32,c.t.toUpperCase(),fs-1.5,1,S.hf,c.lav?'c':'l',c.px-5);y+=lh+1;};
@@ -2285,7 +2352,7 @@ SH.menu=()=>{const me=ME();const d=DNA();const m=d?mie():null;const nMat=Object.
  let h=`<div class="sec">Io</div>${voce('progetti','🔀','Progetti',(()=>{const L=progLista(),a=L.find(p=>p.att);return (a?a.nome:CFG.prog)+(L.length>1?' · altri '+(L.length-1):'');})())}${voce('mansione','👷','La mia mansione',me?(me.mansioni||[]).filter(LAV).map(lavNome).join(', ')||'nessuna':'')}${d?voce('mie','🚪',uMie(),m.sub):''}${voce('mat','📦','Materiale da ordinare',nMat+' in lista')}${voce('tasca','🎧','Modalità tasca','telefono in tasca: parli e senti')}`;
  if(d)h+=`<div class="sec">Cantiere</div>${voce('unita','🗂',uPlur()+' con i filtri','scegli, segna fatte'+(isCapo()?', assegna':''))}${voce('grafiche','📊','Grafiche','avanzamento, stati, mappa')}${voce('doc','📄','PDF e documenti','anteprima, stili, a chi mandarlo')}${voce('disegni','📐','Disegni e cavi',Object.keys(LS.get(disK(),{})).length+' disegni')}`;
  if(isCapo()){const nP=Object.keys(PERS()).length;const nZ=Object.values(DB.lez||{}).filter(z=>z.stato==='proposta').length,a=DB.agg||{};
-  h+=`<div class="sec">Cervello madre</div>${voce('progetto','📦','Progetto',d?`${esc(d.nome)} · ${d.elenco.length} ${uPlur().toLowerCase()}`:'vuoto · importa')}${d?voce('lavori','🔧','Lavori e ordine',d.lavori.length+' lavori'):''}${voce('persone','👥','Persone e mansioni',nP+' persone')}${voce('lezioni','🧠','Cose imparate',nZ?nZ+' da approvare':'')}${voce('storico','↩','Storico e annulla','chi, quando, cosa c\'era prima')}${voce('agg','🔄','Aggiornamenti dell\'app',a.prova?'in prova: '+esc(a.prova.ver):a.cur&&a.cur.ver!=='base'?'per tutti: '+esc(a.cur.ver):'versione '+VER)}`;}
+  h+=`<div class="sec">Cervello madre</div>${voce('progetto','📦','Progetto',d?`${esc(d.nome)} · ${d.elenco.length} ${uPlur().toLowerCase()}`:'vuoto · importa')}${d?voce('lavori','🔧','Lavori e ordine',d.lavori.length+' lavori')+voce('pezzi','🧾','Dizionario dei pezzi',PEZZI().length+' pezzi · '+DITTE().length+' ditte'):''}${voce('persone','👥','Persone e mansioni',nP+' persone')}${voce('lezioni','🧠','Cose imparate',nZ?nZ+' da approvare':'')}${voce('storico','↩','Storico e annulla','chi, quando, cosa c\'era prima')}${voce('agg','🔄','Aggiornamenti dell\'app',a.prova?'in prova: '+esc(a.prova.ver):a.cur&&a.cur.ver!=='base'?'per tutti: '+esc(a.cur.ver):'versione '+VER)}`;}
  h+=`<div class="sec">Impostazioni</div>${voce('imp','⚙️','Capitano, voce, chiave AI','')}${voce('registro','🧾','Registro per le correzioni',REG.length+' frasi'+(REG.some(x=>x.ko)?' · '+REG.filter(x=>x.ko).length+' 👎':''))}${ADMIN||conAuth()?'':voce('admin','🔑','Amministratore','password')}`;
  h+=`<div class="mut" style="margin-top:18px;text-align:center">Cantiere v${VER}${window.__CANT_AGG?' · aggiornata':''}</div>`;return ['☰ Menu',h,()=>{$('#shC').onclick=e=>{const b=e.target.closest('[data-go]');if(!b)return;if(b.dataset.go==='tasca'){apriSheet(null);return tascaSu();}apriSheet(b.dataset.go);};}];};
 
@@ -2643,16 +2710,21 @@ function mandaLink(id){const p=PERS()[id],l=linkPersona(id),t=`App del cantiere 
 function copiaCodice(id){const c='CANT1:'+b64u(JSON.stringify(invito(id)));try{navigator.clipboard.writeText(c);toast('🔗 Codice copiato: mandalo a '+nomeP(id));}catch(e){prompt('Codice di accesso',c);}}
 SH.persone=()=>{const P=Object.entries(PERS());const d=DNA();
  if(EDP){const p=EDP,web=webApp();return ['👥 '+(p.id?'Modifica':'Nuova persona'),`<div class="lbl">Nome</div><input id="pNome" value="${esc(p.nome||'')}" placeholder="Nome e cognome">
-  <div class="lbl">Ruolo</div><button class="chip ${p.ruolo!=='capo'?'on':''}" data-r="op">👷 Operaio</button><button class="chip ${p.ruolo==='capo'?'on':''}" data-r="capo">👑 Capo</button>
+  <div class="lbl">Ruolo</div><button class="chip ${p.ruolo!=='capo'&&p.ruolo!=='ditta'?'on':''}" data-r="op">👷 Operaio</button><button class="chip ${p.ruolo==='capo'?'on':''}" data-r="capo">👑 Capo</button><button class="chip ${p.ruolo==='ditta'?'on':''}" data-r="ditta">🏢 Ditta esterna</button>
+  ${p.ruolo==='ditta'?`<div class="lbl">Quale ditta</div><div class="chs">${DITTE().map(x=>`<button class="chip ${p.ditta===x?'on':''}" data-pdt="${esc(x)}">🏢 ${esc(x)}</button>`).join('')}<button class="chip" data-pdt="+">＋ nuova</button></div>
+  <div class="lbl">Il suo campo <span class="mut">(vuoto = tutto)</span></div>${campi().filter(c=>c.k==='l1'||c.k==='l2').map(c=>`<div class="chs">${valori(c).map(v=>{const on=arr((p.campo||{})[c.k]).map(String).includes(String(v));return `<button class="chip ${on?'on':''} ms" data-pcm="${c.k}|${esc(v)}">${esc(etV(c,v))}</button>`;}).join('')}</div>`).join('')}
+  <div class="mut" style="font-size:12px">Nella sua app vede solo il suo lavoro e i suoi pezzi da montare, senza i vostri nomi.</div>`:''}
   <div class="lbl">Mansioni</div>${d?d.lavori.map(l=>`<button class="chip ${(p.mansioni||[]).includes(l.id)?'on':''}" data-ml="${l.id}">${(p.mansioni||[]).includes(l.id)?'✓ ':''}${esc(l.nome)}</button>`).join(''):'<span class="mut">prima importa il progetto</span>'}
   <div class="lbl">Lingua</div><select id="pLin">${[['it','Italiano'],['ro','Română'],['ar','العربية'],['en','English'],['bn','বাংলা'],['sq','Shqip'],['uk','Українська']].map(x=>`<option value="${x[0]}" ${p.lingua===x[0]?'selected':''}>${x[1]}</option>`).join('')}</select>
   <button class="big" data-pp="salva">💾 Salva</button>${p.id&&p.id!==CFG.me?`${web?`<button class="big2" data-pp="link" style="color:var(--tx);border-color:var(--tx)">🔗 Manda il link a ${esc((p.nome||'').split(' ')[0])}</button>`:''}${web?(CFG.corto?'<div class="mut" style="margin-top:4px">🔗 link corto attivo</div>':`<button class="big2" data-pp="corto">✂ Link più corto: scarica «${esc(cortoNome())}»</button>`):''}<button class="big2" data-pp="app">📤 Manda il file dell'app a ${esc((p.nome||'').split(' ')[0])}</button><button class="big2" data-pp="cod">🔗 Copia codice di accesso</button>${web?'':'<div class="mut" style="margin-top:4px">Se metti l\'app su un indirizzo web (☰ → Impostazioni) puoi mandare solo un link.</div>'}<button class="big2" data-pp="rev" style="color:var(--ko)">🔒 Blocca l'accesso (telefono perso)</button>`:''}<button class="big2" data-pp="no">Annulla</button>`,
   ()=>{$('#shC').onclick=e=>{const r=e.target.closest('[data-r]'),ml=e.target.closest('[data-ml]'),b=e.target.closest('[data-pp]');p.nome=$('#pNome').value.trim();p.lingua=$('#pLin').value;
-   if(r){p.ruolo=r.dataset.r;disegnaSheet();}if(ml){const s=new Set(p.mansioni||[]);s.has(ml.dataset.ml)?s.delete(ml.dataset.ml):s.add(ml.dataset.ml);p.mansioni=[...s];disegnaSheet();}
+   if(r){p.ruolo=r.dataset.r;disegnaSheet();}
+   const pdt=e.target.closest('[data-pdt]');if(pdt){let v=pdt.dataset.pdt;if(v==='+'){v=(prompt('Nome della ditta (es. Ditta serrature)')||'').trim();if(!v)return;const d=DNA();if(d&&!DITTE().includes(v))fai('Nuova ditta '+v,{'dna/ditte':[...(d.ditte||[]),v]},{k:'dna'});}p.ditta=v;disegnaSheet();return;}
+   const pcm=e.target.closest('[data-pcm]');if(pcm){const [k,v]=pcm.dataset.pcm.split('|');p.campo=p.campo||{};const a=arr(p.campo[k]).map(String),i=a.indexOf(v);i>=0?a.splice(i,1):a.push(v);p.campo[k]=a;if(!a.length)delete p.campo[k];disegnaSheet();return;}if(ml){const s=new Set(p.mansioni||[]);s.has(ml.dataset.ml)?s.delete(ml.dataset.ml):s.add(ml.dataset.ml);p.mansioni=[...s];disegnaSheet();}
    if(!b)return;const k=b.dataset.pp;
    if(k==='no'){EDP=null;disegnaSheet();}
    if(k==='salva'){if(!p.nome)return toast('Scrivi il nome');const id=p.id||uid('p'),vecchio=PERS()[id]||{};
-    const up={['pers/'+id]:Object.assign({},vecchio,{nome:p.nome,ruolo:p.ruolo||'op',mansioni:p.mansioni||[],lingua:p.lingua||'it'})};if(!invitoDi(id)&&id!==CFG.me)up['inviti/'+gettone()]=id;fai(`${p.id?'Modificata':'Aggiunta'} la persona ${p.nome}`,up,{k:'pers'});EDP=null;disegnaSheet();toast('💾 Salvato');}
+    const up={['pers/'+id]:Object.assign({},vecchio,{nome:p.nome,ruolo:p.ruolo||'op',mansioni:p.mansioni||[],lingua:p.lingua||'it'},p.ruolo==='ditta'?{ditta:p.ditta||'',campo:p.campo||{}}:{})};if(p.ruolo==='ditta'&&!p.ditta)return toast('Scegli quale ditta');if(!invitoDi(id)&&id!==CFG.me)up['inviti/'+gettone()]=id;fai(`${p.id?'Modificata':'Aggiunta'} la persona ${p.nome}`,up,{k:'pers'});EDP=null;disegnaSheet();toast('💾 Salvato');}
    if(k==='app')mandaApp(p.id);if(k==='cod')copiaCodice(p.id);if(k==='link')mandaLink(p.id);
    if(k==='corto'){scaricaBlob(cortoNome(),new Blob([JSON.stringify(cortoDati(),null,1)],{type:'application/json'}));toast('Caricalo su GitHub accanto a cantiere.html (o mandalo a chi ti aiuta)');setTimeout(cortoControlla,60000);}
    if(k==='rev'&&confirm('Bloccare il vecchio telefono? Dovrai mandare l\'app di nuovo.')){fai(`Bloccato l'accesso di ${p.nome} (telefono perso)`,invitoNuovo(p.id),{k:'pers'});EDP=null;disegnaSheet();toast('🔒 Vecchio accesso bloccato');}};}];}
@@ -2975,7 +3047,7 @@ const REGOLE="{\n \"rules\": {\n  \".read\": false,\n  \".write\": false,\n  \"p
 <script id="cant-boot">
 /* GUSCIO: sceglie quale versione far partire (quella del file, o una più nuova firmata e già controllata).
    Dopo 2 avvii falliti torna da solo alla versione del file. Questo pezzo NON si aggiorna a distanza: tienilo piccolo. */
-(function(){var W=window,D=document,L=localStorage;W.__CANT_BASE='0.12.1';
+(function(){var W=window,D=document,L=localStorage;W.__CANT_BASE='0.12.2';
  var html='<!DOCTYPE html>\n'+D.documentElement.outerHTML,code=D.getElementById('cant-js').textContent,a=null,h=null;
  try{a=JSON.parse(L.getItem('cant-agg')||'null');h=L.getItem('cant-agg-html');}catch(e){}
  var nv=function(v){return String(v||'').split('.').map(function(x){return parseInt(x,10)||0;});},piu=function(x,y){x=nv(x);y=nv(y);for(var i=0;i<4;i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0);}return false;};
