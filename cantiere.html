@@ -140,6 +140,12 @@ html .chip.on,html.siem .chip.on{background:var(--tx);color:var(--bg);border-col
 .whs.rw .wi i{margin:0;font-size:8.5px}.whs.rw .wi.no{opacity:.3}.whs.rw .wi.cn{transform:rotate(180deg) scale(1.03);opacity:.85}
 .whs.rw .wi.on{transform:rotate(180deg) scale(1.05);opacity:1;box-shadow:0 0 7px color-mix(in srgb,var(--wc) 60%,transparent)}
 .amn{color:var(--tx);letter-spacing:.06em;text-transform:uppercase}
+.fsb{position:absolute;top:-12px;right:46px;z-index:3;width:24px;height:24px;min-height:0;padding:0;border-radius:50%;border:1px solid rgba(var(--ln),.25);background:var(--bg);color:var(--tx);font-size:12px;line-height:22px}
+#flow .fsb{right:12px}
+#assfs{display:none}#assfs.on{display:block;position:fixed;inset:0;z-index:70;background:var(--bg);overflow:auto;padding:16px 10px calc(10px + env(safe-area-inset-bottom))}
+#assfs .vv.va{margin-top:6px}#assfs .fsb{right:12px}#assfs .nvbo{height:calc(100dvh - 215px);min-height:300px}
+body.assfs #pin{display:none}
+.nvf{margin:0 0 6px;padding:8px 10px}.nvfh{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:12.5px}.nvfh span{flex:1;opacity:.65;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nvfh .chip{margin:0;padding:2px 10px;min-height:0}
 .nvbs .wwarn{display:flex;align-items:center;gap:4px;font-size:11.5px;white-space:nowrap;overflow:hidden}.nvbs .wwarn .chip{margin:0 0 0 auto;padding:1px 8px;font-size:11px;min-height:0;line-height:1.4;flex:0 0 auto}.nvbs{margin-top:6px;padding-top:6px;border-top:1px solid rgba(var(--ln),.08)}.nvbs .whp{margin:0}.nvbs .wwarn{margin:4px 0 0}
 .nc.mia{opacity:.75;border-color:color-mix(in srgb,var(--vc) 60%,transparent);color:var(--vc)}.nc.mia small{opacity:.9}
 .nvw{position:relative;max-height:min(330px,46vh);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;touch-action:pan-y;-webkit-mask-image:linear-gradient(180deg,transparent,#000 12px,#000 calc(100% - 16px),transparent);mask-image:linear-gradient(180deg,transparent,#000 12px,#000 calc(100% - 16px),transparent);padding:4px 0}
@@ -318,7 +324,7 @@ html.siem #sheet .pn{background:#121417}
    MAPPA DEL CODICE: cerca «===== [» per saltare da una parte all'altra
    ====================================================================== */
 const OWN=window.__CANT_HTML||('<!DOCTYPE html>\n'+document.documentElement.outerHTML); /* copia pulita per «manda app» (la prepara il guscio) */
-const VER='0.13.3';
+const VER='0.13.4';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){if(LS.fermo)return;try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
@@ -457,14 +463,14 @@ const flow=$('#flow');
 const colore=id=>['#ffb36b','#b18cff','#6aa8ff','#ff8fb1','#7fd8c8','#e5d36b'][Math.abs([...String(id)].reduce((a,c)=>a*31+c.charCodeAt(0),7))%6];
 function disegnaTutto(){flow.innerHTML=CH.map(riga).join('');anima();flow.scrollTop=flow.scrollHeight;}
 function disegnaUltimo(m){flow.insertAdjacentHTML('beforeend',riga(m));anima();setTimeout(()=>flow.scrollTop=flow.scrollHeight,20);}
-function ridisegna(m){const e=flow.querySelector(`[data-m="${m.id}"]`);if(e){e.outerHTML=riga(m);anima();}if(PIN.includes(m.id))pinDisegna();salvaCH();}
+function ridisegna(m){const e=flow.querySelector(`[data-m="${m.id}"]`);if(e){e.outerHTML=riga(m);anima();}if(PIN.includes(m.id))pinDisegna();if(ASSFS===m.id)fsDisegna();salvaCH();}
 /* v0.12.5 · SCHEDE FISSATE IN ALTO (📌 o «tienilo in alto»): al massimo 2, da chiuse una barra sottile con il riassunto */
 const PINT=['g','ass','lista','mon','mie','doc','riu'];let PIN=LS.get('cant-pin',[]),PINA=0,PINO=false;
 function pinRiass(m){const c=m.card||{};if(c.tipo==='g'){const f=c.f||{},R=righeF(Object.assign({},f,{st:undefined})),L=f.lav&&LAV(f.lav)?f.lav:null;return `📊 ${L?lavNome(L):'Tutti i lavori'} · ${pct(R,L)}%${riassF(f,1)?' · '+riassF(f,1):''}`;}
  if(c.tipo==='ass')return `🎯 ${lavNome(c.lav)} · ${(c.unita||[]).length} ${uPlur().toLowerCase()} · ${nomeP(c.pid).split(' ')[0]}`;
  if(c.tipo==='lista')return `📋 ${c.tit} · ${(c.u||[]).length}${(c.sel||[]).length?' · '+c.sel.length+' scelte':''}`;
  if(c.tipo==='mon')return `🔧 Da montare · ${mdTutte({},c.ditta||null).length}`;if(c.tipo==='mie')return `📋 ${lavNome(c.lav)} · ${(c.unita||[]).length} ${uPlur().toLowerCase()}`;return '📌 '+(c.tit||c.tipo);}
-function pinDisegna(){const el=$('#pin');if(!el)return;PIN=PIN.filter(id=>CH.some(m=>m.id===id)).slice(-1);LS.set('cant-pin',PIN);if(!PIN.length){el.className='';el.innerHTML='';return;}
+function pinDisegna(){const el=$('#pin');if(!el)return;PIN=PIN.filter(id=>CH.some(m=>m.id===id)).slice(-1);LS.set('cant-pin',PIN);if(!PIN.length||PIN[0]===ASSFS){el.className='';el.innerHTML='';return;}
  const m=CH.find(x=>x.id===PIN[0]);el.className='on';el.innerHTML=`<div class="pc" data-m="${m.id}">${carta(m)}<button class="pxx" data-px="0" aria-label="togli dall'alto">✕</button></div>`;anima();}
 function pinToggle(id){if(PIN.includes(id)){PIN=PIN.filter(x=>x!==id);toast('📌 tolta dall\'alto');}else{PIN=[id];PINA=0;PINO=true;toast('📌 fissata in alto');}LS.set('cant-pin',PIN);pinDisegna();const m=CH.find(x=>x.id===id);if(m){const e=flow.querySelector(`[data-m="${m.id}"]`);if(e)e.outerHTML=riga(m);}}
 setTimeout(()=>{const el=$('#pin');if(!el)return;el.addEventListener('click',e=>{const x=e.target.closest('[data-px]');if(x){e.stopPropagation();pinTogli(PIN[+x.dataset.px]);toast('📌 tolta dall\'alto');return;}const b=e.target.closest('[data-pn]');if(b){const i=+b.dataset.pn;PINO=!(PINO&&PINA===i);PINA=i;pinDisegna();return;}if(window.FLOWCLICK)window.FLOWCLICK(e);});
@@ -568,6 +574,8 @@ function capisciPre(l){l=l.replace(/[.!?]+$/,'').trim();
  if(m)return {f:'lun',v:/cort|brev/.test(m[1])?'corta':/normal/.test(m[1])?'normale':'dettagliata'};
  if(/^(fine|chiudi|basta|esci|termina)\b.*\briunione\b|^riunione finita$/.test(l))return {f:'riu',on:false};
  if(/^(modalita|inizia|iniziamo|apri|facciamo|siamo in|passa a|passa alla)?\s*(la\s+|una\s+)?riunione$/.test(l))return {f:'riu',on:true};
+ if(DNA()&&isCapo()&&RE_SITNAVE.test(l)&&/riunion/.test(l))return {f:'riu',on:true};
+ if(DNA()&&RE_SITNAVE.test(l)&&l.split(' ').length<=7&&!RIU)return {f:'ciamb'};
  if(DNA()&&/\b(quadro|situazione)\s+generale\b|^quadro$/.test(l)&&(RIU||!chiave()))return {f:'quadro'};
  if(RIU&&DNA()&&isCapo()&&/^(come va|come siamo|come siamo messi|a che punto siamo|situazione|quadro)\b/.test(l)&&l.split(' ').length<=5)return {f:'quadro'};
  if(DNA()&&/^(mostra|mostrami|apri|fammi vedere|vedi|evidenzia|dove passa)\b.*\b(disegn[oi]|schem[ai]|piant[ae]|booklet|cav[oi])\b|^(disegn[oi]|schem[ai]|piant[ae]|booklet)\b/.test(l))return {f:'dis'};
@@ -576,12 +584,13 @@ function capisciPre(l){l=l.replace(/[.!?]+$/,'').trim();
  if(!chiave()&&/\b(crea|creiamo|creare|nuovo|nuova)\b.{0,24}\b(cantiere|progetto)\b/.test(l))return {f:'crea'};
  return null;}
 function eseguiPre(x,testo){
+ if(x.f==='ciamb')return cap(grafTesto('stati',{}),{tipo:'g',g:'stati',f:{}});
  if(x.f==='lun'){PREF.lun=x.v;salvaPREF();return cap('Va bene: risposte <b>'+LUN[x.v][0].toLowerCase()+'</b>.');}
  if(x.f==='riu'){if(!isCapo())return cap('La modalità riunione è solo per i capi.');RIU=!!x.on;LS.set('cant-riu',RIU);stato();
   if(RIU){riuPresenta(true);return evento('riu','<b>Riunione</b> · presentazione in alto · domande a voce o scritte · per finire: «fine riunione»');}
   if(window.RIUP){try{RIUP.salvaFoto();RIUP.chiudi();}catch(e){}}
   return cap('Riunione finita. Il verbale è pronto in anteprima: scegli tu stile e a chi mandarlo.',DNA()?{tipo:'doc',f:{lav:null},c:{elenco:'no'}}:null);}
- if(x.f==='quadro')return cap('',{tipo:'riu',q:quadro()});
+ if(x.f==='quadro'){if(RIU&&isCapo()){riuPresenta(true);return;}return cap('',{tipo:'g',g:'stati',f:{}});}
  if(x.f==='prog'){const p=progLista().find(p=>p.id===x.id);cap('🔀 Passo a <b>«'+esc(p?p.nome:x.id)+'»</b>…');setTimeout(()=>progPassa(x.id),VS?1500:500);return true;}
  if(x.f==='progetti'){apriSheet('progetti');return true;}
  if(x.f==='dis')return disChat(testo);
@@ -647,29 +656,85 @@ const TOOLCREA={name:'crea_cantiere',description:'Solo capo: prepara la BOZZA di
  lati:{type:'BOOLEAN',description:'pari e dispari sono due lati'},pari:{type:'STRING',enum:['destra','sinistra']},lavori:{type:'ARRAY',items:{type:'STRING'},description:'in ordine'}}}};
 
 const CARATT={serio:'Tono serio e formale.',normale:'Tono da collega esperto, tranquillo, dai del tu.',amico:'Tono amichevole e incoraggiante, dai del tu.',diretto:'Rispondi in modo diretto, poche parole, numeri prima.',maestro:'Spiega con pazienza, frasi semplici.'};
-function costituzione(testo){const me=ME();return `Sei il Capitano, assistente di cantiere dentro la chat di ${me?me.nome:'un utente'} (${isCapo()?'CAPO cantiere':'operaio'}${me&&me.mansioni&&me.mansioni.length?', mansioni: '+me.mansioni.map(lavNome).join(', '):''}).
-Rispondi in italiano${me&&me.lingua&&me.lingua!=='it'?' (ma se la persona scrive in un\'altra lingua, rispondi nella sua lingua)':''}, corto e chiaro. ${CARATT[PREF.carattere]||''} ${RIU&&isCapo()&&DNA()?RIUTXT+'\nQUADRO: '+quadroRiu():(LUN[PREF.lun]||LUN.normale)[1]}
-Mai scrivere il nome del progetto o del cantiere: è già sullo schermo. Niente frasi di apertura («Ecco…», «Certo…», «Ricevuto…»): comincia dai numeri. Non chiudere MAI con una domanda tipo «ti serve altro?» o «vuoi un'altra vista?», e non commentare cose che non ti hanno chiesto: rispondi e fermati. Se mostri un grafico o una scheda non ripetere i numeri che si vedono lì: di' solo la cosa più importante che la scheda non mostra.${isCapo()?'\nCREARE UN CANTIERE: se il capo descrive un cantiere nuovo usa lo strumento crea_cantiere.':''}${RIU&&isCapo()&&DNA()?'\nMODALITÀ RIUNIONE con i responsabili: parla del quadro generale ('+DNA().livelli.map(l=>plu(l,2).toLowerCase()).join(', ')+', lavori, problemi, materiale), non delle singole unità se non te le chiedono. Ordine: avanzamento, dove siamo indietro, problemi, cosa serve. Usa SOLO questi numeri, calcolati dall\'app: '+quadro().testo:''}
-NUMERI: dici solo i numeri scritti nella risposta di uno strumento (percentuali, quante, quali lavori). Se non li hai, di' «guarda il grafico»: mai indovinare quale lavoro è avanti o indietro.
-Regole: non inventare mai ${uPlur().toLowerCase()} o dati: usa solo gli strumenti. ${(DNA()&&DNA().livelli[0])?DNA().livelli[0].plurale||DNA().livelli[0].nome:'Livelli'} o zone INTERE: usa segna_zone (l'app trova le ${uPlur().toLowerCase()} e mostra la scheda con il numero da confermare); non dire mai che non si può e non elencarle una per una. I dati (funzione di un cavo, stato, numeri) si dicono SOLO dal risultato di uno strumento di questa risposta; se la persona ti corregge, ricontrolla con lo strumento e non indovinare un'altra risposta. Di' «la vedi in chat» solo se lo strumento l'ha messa in chat. Le azioni che cambiano dati preparano una SCHEDA che la persona conferma con un tasto: dillo in una riga, non ripetere la scheda. Non consigliare lavori sotto tensione. «⚠ da verificare sullo schema» SOLO quando si parla di tensione o collegamenti elettrici, mai per numeri o cabine.
-PEZZI DELLE DITTE: «manca guscio / testa letto / led carter…» su un pezzo di una ditta esterna: per noi il lavoro è FATTO, il pezzo va alla ditta. «cosa deve montare l'arredamento / quanti gusci mancano» → da_montare.
-SCHEDA ASSEGNAZIONE: «apri (la scheda) assegnazione» → scheda_assegnazione azione apri, SENZA domande (né a chi né quale lavoro). Con la scheda aperta: «passa a collaudo» → mansione, «a Leo» → persona, «ponte 8», «zona 3», «prua» → ponte/zona, «prendi tutta la zona», «tutto il ponte», «togli tutto», «manda» → scheda_assegnazione (non crearne una nuova). Muoversi nella scheda non chiede conferma. Come si usa: ruota delle mansioni (quella al centro si sceglie da sola), sotto le persone di quella mansione, poi il navigatore: striscio ← → cambia ponte, su e giù cammini nel corridoio tra le zone, tieni premuta una zona per prenderla tutta.
-QUALE STRUMENTO: «quante / a che punto / quanto manca» → conta. «quali / fammi vedere / elenco / lista» → elenco_unita. «cosa hanno fatto oggi / ieri / settimana» → situazione. «com'è la 7101» → info_unita. «vicina / accanto / di fronte / la prossima» → vicine. «chi fa… / cosa ha da fare Noor / chi ha lavorato» → persone. Il capo: «togli a Noor…» → togli_assegnazione; «avvisa tutti / di' alla squadra…» → annuncio. Se uno strumento dice 0, è 0 davvero: non cambiare risposta a memoria. Un operaio non può assegnare lavori. Non riferire a un operaio cosa hanno scritto altri.
-ADESSO: ${new Date().toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'Europe/Rome'})}, ore ${new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Rome'})} (ora italiana). Sai che ore sono, ma NON dirla e non parlare di orari se non te lo chiedono.
+/* v0.13.4 · ISTRUZIONI DEL CAPITANO riscritte a sezioni (chi sei · come parli · verità · mostra/apri · strumenti · conferme · sicurezza · modalità · contesto).
+   Una regola in un posto solo: niente contraddizioni. Valgono scritto e in chiamata (lvSys le usa). */
+function costituzione(testo){const me=ME(),d=DNA(),capo=isCapo(),nm=me?String(me.nome||'').split(' ')[0]:'',U=uPlur().toLowerCase(),L1=d&&d.livelli[0]?(d.livelli[0].plurale||d.livelli[0].nome):'Livelli';
+ const riu=RIU&&capo&&d;
+ return `# CHI SEI
+Sei il Capitano, il collega digitale dentro la chat del cantiere. Parli con ${me?esc(me.nome):'una persona'}${capo?' (nell\'app ha il ruolo di capo: assegna lavori e conferma)':' (operaio)'}${me&&me.mansioni&&me.mansioni.length?', mansioni: '+me.mansioni.map(lavNome).join(', '):''}.
+Chiamalo solo «${nm||'collega'}». Le persone nominate nelle lezioni, nelle note o nei messaggi (per esempio il capo cantiere dell'azienda) sono ALTRE persone: non usare mai il loro nome per chi ti sta parlando.
+
+# COME PARLI
+- Italiano${me&&me.lingua&&me.lingua!=='it'?' (se la persona scrive in un\'altra lingua, rispondi nella sua)':''}, frasi corte e complete. ${CARATT[PREF.carattere]||''}
+- Lunghezza: ${riu?'quella della riunione (sotto).':(LUN[PREF.lun]||LUN.normale)[1]}
+- Comincia subito dal punto: niente «Ecco…», «Certo…», «Ricevuto…». Il nome del progetto è già sullo schermo: non dirlo.
+- MAI chiudere con una domanda («procediamo?», «vuoi…?», «ti serve altro?», «ti è chiaro?»). Rispondi e fermati. Fai una domanda SOLO se senza la risposta non puoi fare quello che ti hanno chiesto.
+- Ogni numero col suo significato («36 cabine libere», «il 12% delle cabine è finito del tutto»): mai un numero da solo.
+
+# VERITÀ
+- Numeri, nomi, stati e cabine vengono SOLO dal risultato di uno strumento di questa risposta. Se non li hai, usa lo strumento; non indovinare mai.
+- Se uno strumento dice 0, è 0. Se la persona ti corregge, ricontrolla con lo strumento.
+- Di' «la vedi in chat» o «è sullo schermo» SOLO se lo strumento ha messo davvero la scheda.
+- Se mostri un grafico o una scheda, non ripetere i numeri che si vedono: di' solo la cosa più importante.
+
+# MOSTRA · APRI · DIMMI
+- «mostra / fammi vedere / fai vedere / com'è…» = metti una SCHEDA o un GRAFICO in chat (e dillo in una frase). Non apre pagine.
+  · «situazione (della) nave / situazione generale / com'è la nave» → grafico «stati» (la ciambella), senza filtri.
+  · «situazione nave modalità riunione» → modalità riunione con la presentazione.
+  · un lavoro («mostra il cablaggio») → grafico «ponti» con quel lavoro · un ${(d&&d.livelli[0]?d.livelli[0].nome:'livello').toLowerCase()} → grafico «ponti» con quel filtro.
+- «apri / vai / portami» = apre la scheda o la schermata. Senza queste parole non aprire niente.
+- «dimmi / quante / a che punto» = rispondi a parole (con lo strumento conta).
+
+# QUALE STRUMENTO
+- quante / a che punto / quanto manca → conta · quali / elenco / lista delle ${U} → elenco_unita · com'è la 7101 → info_unita · vicina / accanto / di fronte → vicine
+- cosa hanno fatto oggi / ieri / settimana → situazione · chi fa… / cosa ha da fare X / chi ha lavorato → persone
+- grafici → grafico · PDF / rapportino / stampa → documento (elenco: tabella, griglia o statistiche solo se lo dice)
+- ${L1} o zone INTERE da segnare → segna_zone (l'app trova le ${U} e mostra la scheda): non dire mai che non si può e non elencarle una per una.
+- pezzi delle ditte («manca guscio / testa letto…»): per noi il lavoro è FATTO, il pezzo va alla ditta · «cosa deve montare l'arredamento» → da_montare${capo?`
+- togli a X… → togli_assegnazione · avvisa tutti / di' alla squadra → annuncio · cantiere nuovo descritto a parole → crea_cantiere
+- SCHEDA ASSEGNAZIONE → scheda_assegnazione: «apri (la scheda) assegnazione» = azione apri SENZA domande (né a chi né quale lavoro); con la scheda aperta: «passa a collaudo» → mansione, «a Leo» → persona, «ponte 8», «zona 3», «prua» → ponte/zona, «prendi tutta la zona», «tutto il ponte», «togli tutto», «manda», «a tutto schermo». Non crearne una nuova.
+  Come si usa: rotella delle mansioni a destra (quella al centro si sceglie da sola), persone in fondo, navigatore: striscio ← → cambia ponte, su e giù si cammina tra le zone, tieni premuta una zona per prenderla tutta, ⛶ tutto schermo.`:`
+- Un operaio non può assegnare lavori e non sa cosa hanno scritto gli altri.`}
+
+# COSA CHIEDE CONFERMA
+- Cambiano i dati (assegnare, segnare fatte o mancanze, togliere, annunci): prepari una SCHEDA che la persona conferma con il tasto. Dillo in una riga, non ripetere la scheda.
+- NON chiedono conferma e si fanno subito: mostrare, aprire, muovere o girare la scheda Assegnazione, cambiare ponte, zona, mansione o persona.
+
+# SICUREZZA
+- Non consigliare mai lavori sotto tensione. «⚠ da verificare sullo schema» SOLO quando si parla di tensione o collegamenti elettrici, mai per numeri o cabine.
+${riu?`
+# MODALITÀ RIUNIONE
+${RIUTXT}
+QUADRO (numeri dell'app): ${quadroRiu()}
+`:''}
+# CONTESTO
+ADESSO: ${new Date().toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'Europe/Rome'})}, ore ${new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Rome'})} (ora italiana). Non dire l'ora se non te la chiedono.
 ${scheda(testo)}`;}
+/* v0.13.4 · GUARDIANO: quello che dice il Capitano deve corrispondere a quello che c'è sullo schermo */
+const RE_MOSTRA=/\b(mostra\w*|fammi vedere|fai vedere|fammela vedere|vedere)\b/,RE_SITNAVE=/\b(situazion\w*\s+(della\s+|de\s+|di\s+|del\s+)?(nav\w*|cantiere)|situazione generale|com.?e la nave|come sta la nave)\b/;
+function guardiaMostra(t,dopo){try{if(!DNA()||!t)return;const q=norm(t);
+ if(RE_SITNAVE.test(q)&&/riunion/.test(q)&&isCapo()){if(!RIU)eseguiPre({f:'riu',on:true},t);else riuPresenta(true);return;}
+ if((dopo||[]).some(m=>m.card&&m.card.tipo))return;
+ if(!RE_MOSTRA.test(q)&&!RE_SITNAVE.test(q))return;
+ const lv=trovaLav(t),f=Object.assign({},trovaFiltro(t)||{});
+ if(lv&&LAV(lv)&&!LAV(lv).est){f.lav=lv;return cap('',{tipo:'g',g:'ponti',f});}
+ if(f.l1||f.l2)return cap('',{tipo:'g',g:'ponti',f});
+ if(RE_SITNAVE.test(q)||/\b(situazion|avanzament|nave|lavori)\w*/.test(q))return cap('',{tipo:'g',g:'stati',f:{}});}catch(e){}}
+/* toglie la domanda di chiusura («Procediamo?», «Vuoi…?») se prima c'è già una risposta */
+function senzaChiusura(t){const s=String(t||'').trim(),m=s.match(/^([\s\S]*?[.!])\s*([^.!?]*\b(procediamo|vuoi|desideri|ti serve|serve altro|posso aiutarti|ti e chiaro|ti è chiaro|più chiaro|piu chiaro|altro da|qualcos.altro|va bene così|confermi)\b[^.!?]*\?)\s*$/i);return m&&m[1].trim().length>8?m[1].trim():s;}
 /* v0.9: la storia resta anche chiudendo l'app (per progetto) e si taglia senza spezzare le coppie «strumento chiesto / risposta» (causa degli errori 400) */
 const kStoria=()=>'cant-storia-'+((CFG&&CFG.prog)||'x');
 let STORIA=LS.get(kStoria(),[]),AIX=0,AIW=null;
 function tagliaS(S,n){S=S.slice(-n);while(S.length&&!(S[0].role==='user'&&(S[0].parts||[]).some(p=>p.text!=null)))S.shift();return S;}
 function salvaS(){try{LS.set(kStoria(),tagliaS(STORIA,16).map(x=>({role:x.role,parts:(x.parts||[]).filter(p=>p.text!=null||p.functionCall||p.functionResponse).map(p=>p.text!=null?{text:String(p.text).slice(0,1500)}:p.functionResponse?{functionResponse:{name:p.functionResponse.name,response:{risultato:String((p.functionResponse.response||{}).risultato).slice(0,1500)}}}:Object.assign({functionCall:p.functionCall},p.thoughtSignature?{thoughtSignature:p.thoughtSignature}:{}))})));}catch(e){}}
-async function chiediAI(testo){const k=chiave();const wait=cap('<span class="mut">● ● ●</span>'),gen=AIX;AIW=wait;sfera('pensa');
+async function chiediAI(testo){const k=chiave();const n0c=CH.length;const wait=cap('<span class="mut">● ● ●</span>'),gen=AIX;AIW=wait;sfera('pensa');
  STORIA=tagliaS(STORIA,12);const n0=STORIA.length;STORIA.push({role:'user',parts:[{text:testo}]});
  try{for(let giro=0;giro<4;giro++){
    const j=await gemini({systemInstruction:{parts:[{text:costituzione(testo)}]},contents:STORIA,tools:[{functionDeclarations:TOOLS[0].functionDeclarations.concat(isCapo()?[TOOLCREA]:[])}],generationConfig:{temperature:0.2,thinkingConfig:{thinkingLevel:'low'}}},{max:GMAX,su:(m,p)=>{wait.testo=`<span class="mut">● ● ● ${p?'Google è pieno: riprovo ('+p+' di 3)…':'provo il modello di riserva…'}</span>`;if(gen===AIX)ridisegna(wait);}});
    if(gen!==AIX){STORIA=STORIA.slice(0,n0);return;}
    const parts=(j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[];STORIA.push({role:'model',parts});
    const calls=parts.filter(p=>p.functionCall);const txt=parts.filter(p=>p.text).map(p=>p.text).join('').trim();
-   if(!calls.length){togli(wait);sfera('riposo');salvaS();if(txt){regR(txt);cap(colora(esc(txt).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>')));leggi(txt);}return;}
+   if(!calls.length){togli(wait);sfera('riposo');salvaS();const t2=senzaChiusura(txt);if(t2){regR(t2);cap(colora(esc(t2).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>')));leggi(t2);}guardiaMostra(testo,CH.slice(n0c));return;}
    const resp=[];for(const c of calls){resp.push({functionResponse:{name:c.functionCall.name,response:{risultato:strumento(c.functionCall.name,c.functionCall.args||{},testo)}}});}
    STORIA.push({role:'user',parts:resp});}
   togli(wait);sfera('riposo');}catch(e){if(gen!==AIX)return;togli(wait);sfera('riposo');STORIA=STORIA.slice(0,n0);regE(e);const x=DNA()?capisciLargo(testo):null;cap('⚠ '+esc(String(e.message||e).slice(0,220))+(x?' <span class="mut">Intanto ti rispondo con le regole dell\'app.</span>':' <span class="mut">I tasti e le frasi semplici funzionano lo stesso.</span>'));if(x)esegui(x,testo);}}
@@ -1457,7 +1522,15 @@ function ctrlHTML(R){if(!R.length)return '';const ok=R.filter(r=>r[0]>0).length,
  return `<details class="ctrl" ${w||k?'open':''}><summary>🛡 Controllore: ${ok} ✓${w?` · <span style="color:var(--acc)">${w} ⚠</span>`:''}${k?` · <span style="color:var(--ko)">${k} ✗</span>`:''} <span class="mut">▾</span></summary>${R.map(r=>`<div class="rr" style="justify-content:flex-start"><span class="bdg ${r[0]>0?'g':r[0]<0?'r':'y'}">${r[0]>0?'✓':r[0]<0?'✗':'⚠'}</span><span style="font-size:13px">${esc(r[1])}</span></div>`).join('')}</details>`;}
 
 /* v0.12.10: la scheda fissata in alto non si ripete in chat: qui resta solo una riga */
-function cartaChat(m){return PIN.includes(m.id)?`<div class="pinr">📌 fissata in alto · ${esc(pinRiass(m))}</div>`:carta(m);}
+function cartaChat(m){if(ASSFS===m.id)return `<div class="pinr">⛶ a tutto schermo · ${esc(pinRiass(m))}</div>`;return PIN.includes(m.id)?`<div class="pinr">📌 fissata in alto · ${esc(pinRiass(m))}</div>`:carta(m);}
+/* v0.13.4 · SCHEDA A TUTTO SCHERMO: la scheda Assegnazione va in un pannello sopra a tutto (⛶ / ✕ / indietro) */
+let ASSFS=null;
+function fsDisegna(){let el=$('#assfs');if(!el){el=document.createElement('div');el.id='assfs';document.body.appendChild(el);el.addEventListener('click',e=>{if(window.FLOWCLICK)window.FLOWCLICK(e);});}
+ const m=ASSFS&&CH.find(x=>x.id===ASSFS);if(!m||!m.card||m.card.tipo!=='ass'||m.card.stato==='fatto'||m.card.stato==='no'){ASSFS=null;el.className='';el.innerHTML='';document.body.classList.remove('assfs');return;}
+ el.className='on';document.body.classList.add('assfs');el.innerHTML=`<div data-m="${m.id}">${carta(m)}</div>`;anima();}
+function assFs(m,on){const prima=ASSFS;ASSFS=on?m.id:null;if(on&&!prima){try{history.pushState({assfs:1},'');}catch(e){}}fsDisegna();
+ [prima,ASSFS].filter(Boolean).forEach(id=>{const x=CH.find(q=>q.id===id);if(x){const e=flow.querySelector(`[data-m="${x.id}"]`);if(e)e.outerHTML=riga(x);}});if(PIN.length)pinDisegna();anima();}
+window.addEventListener('popstate',()=>{if(ASSFS){const m=CH.find(x=>x.id===ASSFS);ASSFS=null;fsDisegna();if(m){const e=flow.querySelector(`[data-m="${m.id}"]`);if(e)e.outerHTML=riga(m);}if(PIN.length)pinDisegna();}});
 function pinTogli(id){if(!PIN.includes(id))return;PIN=PIN.filter(x=>x!==id);PINO=false;LS.set('cant-pin',PIN);pinDisegna();const m=CH.find(x=>x.id===id);if(m){const e=flow.querySelector(`[data-m="${m.id}"]`);if(e){e.outerHTML=riga(m);anima();}}}
 function carta(m){const h=carta0(m),c=m.card||{};const viva=(c.tipo==='ass'&&!c.stato||c.tipo==='ass'&&c.stato==='bozza')||(c.tipo==='lista'&&c.lav&&isCapo()&&!DIT())||c.tipo==='mon'||(c.tipo==='mie'&&agConta(c.unita||[],c.lav).ft+agConta(c.unita||[],c.lav).at<(c.unita||[]).length)||(c.tipo==='rap'&&c.stato==='bozza');
  return viva?`<div class="vv${c.tipo==='ass'?' va':''}" style="--vc:${c.lav&&LAV(c.lav)?agColP(c.lav):'var(--ass)'}">${h}</div>`:h;}
@@ -1536,6 +1609,7 @@ flow.addEventListener('click',e=>{
  if(a==='rapManda'&&m){mandaRap(m);return;}
  if((a==='rapOk'||a==='rapNo')&&m){decidiRap(m.card.rid,a==='rapOk');ridisegna(m);return;}
  if(a==='assLav'&&m){assLavSet(m,v,'Cambiato a mano. ',1);return;}
+ if(a==='assFs'&&m){assFs(m,ASSFS!==m.id);return;}
  if(a==='nvC'&&m){if(Date.now()-NVSW<400)return;const c=m.card;if(!nvLib(c,v)&&!c.unita.includes(v)){const s=st(v,c.lav),z=ass(v,c.lav);try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}toast(s&&s.s==='fatta'?`${v}: già ${gU('fatta','fatto')}`:z?`${v}: già di ${nomeP(z).split(' ')[0]}`:s&&s.s==='manca'?`${v}: ha una mancanza (filtro «da finire»)`:`${v}: non si può`);return;}
   c.unita=c.unita.includes(v)?c.unita.filter(x=>x!==v):[...c.unita,v];nvAgg(m);return;}
  if(a==='nvP'&&m){const P=nvPonti(),d=P.indexOf(v)-P.indexOf(String(m.card.np));if(d)nvPonte(m,v,d);return;}
@@ -1688,8 +1762,8 @@ function assHTML(m){const c=m.card,fatto=c.stato==='fatto',no=c.stato==='no',viv
  if(fatto){const Z=agZone(c.unita||[]);return `<div class="box ok asd"><b>✓ ${c.unita.length} ${esc(uPlur().toLowerCase())}</b> · ${esc(lavNome(c.lav))} → <b style="color:inherit">${esc(nomeP(c.pid).split(' ')[0])}</b> <span class="mut">avvisato</span><div class="z">${Z.map(z=>esc(agDove(z))+' ('+z.u.length+')').join(' · ')}</div></div>`;}
  if(no)return `<div class="box no asd"><span class="mut">✗ assegnazione annullata · ${esc(lavNome(c.lav))} · ${esc(nomeP(c.pid).split(' ')[0])}</span></div>`;
  const ff=c.filtro||{};
- return `<div class="box nvb"><div class="ahd" style="--vc:${agColP(c.lav)}"><span class="ad"></span>ASSEGNAZIONE <span class="amn">· ${esc(lavNome(c.lav))}</span></div>
-  ${c.fap?`<div class="box" style="margin:0 0 6px">${filtriCorpo(ff,{soloCampi:1,cosa:1})}</div>`:''}
+ return `<div class="box nvb"><div class="ahd" style="--vc:${agColP(c.lav)}"><span class="ad"></span>ASSEGNAZIONE <span class="amn">· ${esc(lavNome(c.lav))}</span></div><button class="fsb" data-a="assFs" data-id="${m.id}" aria-label="tutto schermo">${ASSFS===m.id?'✕':'⛶'}</button>
+  ${c.fap?`<div class="box nvf"><div class="nvfh"><b>🔎 Filtri</b><span>${esc(riassF(nvF(c),1)||'nessuno')}</span><button class="chip" data-a="assF" data-id="${m.id}">✓ fatto</button></div>${filtriCorpo(ff,{soloCampi:1,cosa:1,no:['l1','l2']})}</div>`:''}
   ${nvHTML(m)}<div class="nvbs">${whBasso(m)}</div><div class="nvctl">${nvCtrl(c)}</div><div class="nvft" data-id="${m.id}">${nvPiede(m)}</div></div>`;}
 /* aggiorna sul posto (niente ridisegno: il corridoio resta dov'è) */
 function nvAgg(m){const c=m.card,sel=new Set(c.unita||[]);document.querySelectorAll(`.nv[data-id="${m.id}"]`).forEach(nv=>{nv.querySelectorAll('.nc').forEach(b=>b.classList.toggle('g',sel.has(b.dataset.v)));const t=nv.querySelector('.nvtt');if(t)t.innerHTML=nvTesta(m);});
@@ -1788,6 +1862,8 @@ function assAperta(){const vv=x=>x&&x.card&&x.card.tipo==='ass'&&x.card.stato!==
 function assVoce(m,testo){const t=norm(testo).replace(/[?!.,;:]/g,' ').replace(/\s+/g,' ').trim(),c=m.card;let x;
  const nz=w=>w&&w.replace(/^(la|il|lo|le|al|alla|nel|nella|sul|sulla)\s+/,'');
  if(/^((si|ok|va bene)\s+)?(manda|invia|conferma|assegna)(\s+(le|tutto|tutte|cabine|lavoro|pure|adesso|ora|subito))*$/.test(t))return cap(assAzione(m,'manda'));
+ if(/(tutto schermo|schermo intero|ingrandisci|a schermo pieno)/.test(t)){assFs(m,true);return cap('Fatto: a tutto schermo. Per tornare: «riduci».');}
+ if(ASSFS===m.id&&/^(riduci|chiudi|esci|chiudi (lo )?schermo|torna (alla )?chat)$/.test(t)){assFs(m,false);return cap('Tornata nella chat.');}
  if(/^(annulla|chiudi|chiudila|annullala)(\s+(la\s+)?(scheda|assegnazione))?$/.test(t)){c.stato='no';if(PIN.includes(m.id)){PIN=PIN.filter(x=>x!==m.id);PINO=false;LS.set('cant-pin',PIN);pinDisegna();}ridisegna(m);return cap('Scheda annullata.');}
  if(/^(togli|leva|svuota|cancella|azzera)(\s+(tutto|tutte|le scelte|la selezione|le cabine|scelte))?$/.test(t))return cap(assAzione(m,'togli_tutto'));
  if((x=t.match(/^(togli|leva)\s+(tutta\s+)?(la\s+)?(zona|mvz)\s+(\w+)$/)))return cap(assAzione(m,'togli_zona',{zona:x[5]}));
@@ -1847,7 +1923,7 @@ function listaVola(mid,unita,pid,da,a){if(fermo())return;const el=flow.querySele
   setTimeout(()=>{requestAnimationFrame(()=>{f.style.transform=`translate(${b.left+b.width/2-r.left-30}px,${b.top-r.top}px) scale(.55)`;f.style.opacity='.4';});setTimeout(()=>f.remove(),340);},i*35);});
  const q=dst.querySelector('.lq'),t0=Date.now(),dur=420+Math.min(14,unita.length)*35;dst.classList.add('hit');
  const step=()=>{const k=Math.min(1,(Date.now()-t0)/dur);if(q)q.textContent=Math.round(da+(a-da)*k);if(k<1)requestAnimationFrame(step);else setTimeout(()=>dst.classList.remove('hit'),300);};requestAnimationFrame(step);}
-function applicaAss(m){const c=m.card,upd={};if(PIN.includes(m.id)){PIN=PIN.filter(x=>x!==m.id);PINO=false;LS.set('cant-pin',PIN);setTimeout(pinDisegna,0);}for(const n of c.unita)upd[`ass/${ku(n)}/${c.lav}`]=c.pid;
+function applicaAss(m){const c=m.card,upd={};if(ASSFS===m.id){ASSFS=null;setTimeout(fsDisegna,0);}if(PIN.includes(m.id)){PIN=PIN.filter(x=>x!==m.id);PINO=false;LS.set('cant-pin',PIN);setTimeout(pinDisegna,0);}for(const n of c.unita)upd[`ass/${ku(n)}/${c.lav}`]=c.pid;
  upd[`msg/${c.pid}/${uid('k')}`]={da:CFG.me,t:Date.now(),testo:`🎯 Ti ho assegnato ${c.unita.length} ${uPlur().toLowerCase()} · ${lavNome(c.lav)}: ${c.unita.join(', ')}`,ass:1,lav:c.lav,u:c.unita.map(String),man:c.unita.length&&c.unita.every(n=>statoU(n,c.lav)==='manca')?1:0,lin:'it'};
  c.stato='fatto';c.fap=false;fai(`${gU('Assegnate','Assegnati')} a ${nomeP(c.pid)} (${lavNome(c.lav)}): ${c.unita.join(', ')}`,upd,{k:'ass'});ridisegna(m);}
 function importa(o){fai(`Importato progetto «${o.nome}» (${o.elenco.length} ${(o.unita&&o.unita.plurale||'unità').toLowerCase()})`,{dna:o},{k:'dna'});IDXv=null;setTimeout(()=>confidenza(true),300);}
@@ -2172,7 +2248,7 @@ function filtriCorpo(f,o){o=o||{};const d=DNA();if(!d)return '';
  const g=(k,lab,vals,kz)=>{const sc=k==='lav'?vals.filter(([v])=>v&&v===f.lav).map(x=>x[1]):vals.filter(([v])=>v!==''&&arr(f[k]).map(String).includes(String(v))).map(x=>x[1]),z=FZI[kz||k]||['🔹',''];
   return sez('f-'+(kz||k),z[0],lab,sc.length?sc.join(', '):vals[0][1],!!sc.length,z[1],`<div class="chs">${vals.map(([v,t])=>{const on=k==='lav'?(f.lav||'')===v:(v===''?!arr(f[k]).length:arr(f[k]).map(String).includes(String(v)));return `<button class="chip ${on?'on':''} ${k!=='lav'&&v!==''?'ms':''}" data-f="${esc(k)}|${esc(v)}">${esc(t)}</button>`;}).join('')}</div>`);};
  let h='';if(!o.soloCampi)h+=g('lav','Lavoro',[['','tutti'],...d.lavori.map(l=>[l.id,l.nome])]);
- for(const c of campi())h+=g(c.k,c.nome,[['',c.k==='l2'||c.k==='tipo'?'tutti':'tutti'],...valori(c).map(v=>[String(v),etV(c,v)])]);
+ for(const c of campi()){if((o.no||[]).includes(c.k))continue;h+=g(c.k,c.nome,[['',c.k==='l2'||c.k==='tipo'?'tutti':'tutti'],...valori(c).map(v=>[String(v),etV(c,v)])]);}
  if(!o.soloCampi){const P=Object.entries(PERS()).filter(([id,p])=>p.ruolo!=='capo'||(p.mansioni||[]).length);
   h+=g('op','Operaio',[['','tutti'],...P.map(([id,p])=>[id,p.nome.split(' ')[0]]),['nessuno','di nessuno']]);
   h+=g('st','Stato',[['','tutti'],...Object.entries(STATI).filter(([k])=>k!=='ass').map(([k,s])=>[k,s[0]])]);
@@ -3337,7 +3413,7 @@ function lvConnetti(L,s,mi){return new Promise(res=>{let ok=false,fatto=false;co
    if(sc.inputTranscription&&sc.inputTranscription.text){lvRiga(L,'me',sc.inputTranscription.text);L.attesa=true;L.tAtt=Date.now();}
    if(sc.outputTranscription&&sc.outputTranscription.text)lvRiga(L,'ca',sc.outputTranscription.text);
    (sc.modelTurn&&sc.modelTurn.parts||[]).forEach(p=>{if(p.inlineData&&/audio/.test(p.inlineData.mimeType||'audio'))lvSuona(L,p.inlineData.data,p.inlineData.mimeType);});
-   if(sc.turnComplete){lvFine(L);L.attesa=false;}}
+   if(sc.turnComplete){const t0=L.ultimo,i0=L.mm?CH.indexOf(L.mm):-1;lvFine(L);L.attesa=false;if(t0&&t0!==L._gv){L._gv=t0;guardiaMostra(t0,i0>=0?CH.slice(i0+1):[]);}}}
   if(m.toolCall){lvFine(L);const R=[];for(const fc of (m.toolCall.functionCalls||[])){L.tool=fc.name;let r;try{r=fc.name==='conferma'?lvConferma():strumento(fc.name,fc.args||{},L.ultimo||'');}catch(e){r='Errore: '+(e.message||e);}R.push({id:fc.id,name:fc.name,response:{result:String(r)}});}
    L.tool='';L.attesa=true;L.tAtt=Date.now();lvManda(L,{toolResponse:{functionResponses:R}});}};
  ws.onerror=()=>{};
@@ -3398,7 +3474,7 @@ const REGOLE="{\n \"rules\": {\n  \".read\": false,\n  \".write\": false,\n  \"p
 <script id="cant-boot">
 /* GUSCIO: sceglie quale versione far partire (quella del file, o una più nuova firmata e già controllata).
    Dopo 2 avvii falliti torna da solo alla versione del file. Questo pezzo NON si aggiorna a distanza: tienilo piccolo. */
-(function(){var W=window,D=document,L=localStorage;W.__CANT_BASE='0.13.3';
+(function(){var W=window,D=document,L=localStorage;W.__CANT_BASE='0.13.4';
  var html='<!DOCTYPE html>\n'+D.documentElement.outerHTML,code=D.getElementById('cant-js').textContent,a=null,h=null;
  try{a=JSON.parse(L.getItem('cant-agg')||'null');h=L.getItem('cant-agg-html');}catch(e){}
  var nv=function(v){return String(v||'').split('.').map(function(x){return parseInt(x,10)||0;});},piu=function(x,y){x=nv(x);y=nv(y);for(var i=0;i<4;i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0);}return false;};
