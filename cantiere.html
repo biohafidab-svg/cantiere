@@ -106,6 +106,7 @@ html .chip.on,html.siem .chip.on{background:var(--tx);color:var(--bg);border-col
 .ag .dst{display:flex;align-items:center;gap:9px;border:1.5px solid rgba(var(--ln),.3);border-radius:12px;padding:8px 10px;margin:6px 0 4px;transition:border-color .2s}.ag .dst.hit{border-color:var(--gr)}.ag .dst .ic{font-size:20px}.ag .dst .nm{font-weight:600;font-size:14px}.ag .dst .ct{margin-left:auto;font-size:12px;color:var(--m);text-align:right;white-space:nowrap}.ag .dst .ct b{font-size:20px;color:var(--tx)}
 .ag .mi{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.ag .mi button{font-size:12px;padding:2px 7px;border-radius:7px;border:1px solid var(--c);color:var(--c);background:color-mix(in srgb,var(--c) 12%,transparent)}
 .agfly{position:fixed;z-index:99;pointer-events:none;border:1.5px solid var(--gr);border-radius:9px;padding:4px 8px;font-size:14px;background:var(--bg);color:var(--tx);transition:transform .32s cubic-bezier(.3,.7,.2,1),opacity .32s}
+.fsz{border:1px solid rgba(var(--ln),.18);border-radius:12px;margin:5px 0}.fzh{display:flex;align-items:center;gap:8px;padding:7px 9px;cursor:pointer;user-select:none}.fzi{width:28px;height:28px;border-radius:8px;background:rgba(var(--ln),.08);display:flex;align-items:center;justify-content:center;font-size:15px;flex:none}.fzn{font-weight:600;font-size:14px;white-space:nowrap}.fzv{margin-left:auto;font-size:12.5px;color:var(--m);max-width:46%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fzv.on{color:var(--acc);font-weight:600}.fzq{width:24px;height:24px;min-height:0;border-radius:50%;border:1px solid rgba(var(--ln),.3);font-size:11.5px;padding:0;color:var(--m);background:none;flex:none}.fza{color:var(--m);transition:transform .2s;font-size:12px;flex:none}.fsz.op .fza{transform:rotate(180deg)}.fzs{display:none;font-size:12.5px;color:var(--m);padding:0 10px 7px 45px;line-height:1.45}.fsz.aq .fzs{display:block}.fzb{display:none;padding:0 9px 9px}.fsz.op .fzb{display:block}
 .ag .lg{display:flex;gap:10px;flex-wrap:wrap;font-size:11.5px;color:var(--m);margin-top:8px}.ag .lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px;border:1px solid var(--c)}
 .act button{border-color:rgba(var(--ln),.25)}.act button.p{border-color:var(--tx);color:var(--tx)}
 .big{border-color:var(--tx);color:var(--tx)}.big2{border-color:rgba(var(--ln),.25)}
@@ -259,7 +260,7 @@ html.siem #sheet .pn{background:#121417}
    MAPPA DEL CODICE: cerca «===== [» per saltare da una parte all'altra
    ====================================================================== */
 const OWN=window.__CANT_HTML||('<!DOCTYPE html>\n'+document.documentElement.outerHTML); /* copia pulita per «manda app» (la prepara il guscio) */
-const VER='0.11.2';
+const VER='0.11.3';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){if(LS.fermo)return;try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
@@ -1333,6 +1334,7 @@ function carta(m){const c=m.card;try{
   ${c.perche?`<div class="mut" style="margin-top:6px">💡 ${esc(c.perche)}</div>`:''}${viva&&c.giorno?`<div><button class="chip" data-a="assDim" data-id="${m.id}">📌 scelta di oggi ✕</button></div>`:''}${c.avviso?`<div class="mut" style="margin-top:4px;color:var(--acc)">⚠ ${esc(c.avviso)}</div>`:''}${ctrlHTML(R)}
   ${fatto?`<div style="margin-top:6px"><span class="bdg g">✓ assegnate ${c.unita.length} · ${esc(nomeP(c.pid))} avvisato</span></div>`:no?'<div style="margin-top:6px"><span class="bdg r">annullata</span></div>':`<div class="act"><button class="p" data-a="assOk" data-id="${m.id}" ${c.unita.length&&!ctrlBlocca(R)?'':'disabled'}>✓ Manda ${c.unita.length} a ${esc(nomeP(c.pid).split(' ')[0])}</button><button data-a="annulla" data-id="${m.id}">Annulla</button></div>`}</div>`;}
  if(c.tipo==='mie')return mieHTML(m);
+ if(c.tipo==='rif')return c.ver&&vcmp(VER,c.ver)>=0?`<span class="bdg g">✓ hai già la v${esc(VER)}</span>`:`<div class="act"><button class="p" data-a="riavvia" data-id="${m.id}">🔄 Riavvia adesso</button></div>`;
  if(c.tipo==='scegli')return `<div>${c.opz.map(o=>`<button class="chip" data-a="dici" data-v="${esc(o[1])}">${esc(o[0])}</button>`).join('')}</div>`;
  if(c.tipo==='graf')return `<div class="box"><h4>📊 ${esc(c.titolo)} <small>${esc(c.sub||'')}</small></h4>${barre(c.righe)}</div>`;
  if(c.tipo==='g')return graficaHTML(c.g,c.f||{})+`<div class="act">${icB('lente','Filtri e grafico',`data-a="gApri" data-id="${m.id}"`)}${icB('foglio','Mettilo in un PDF',`data-a="gDoc" data-id="${m.id}"`)}</div>`;
@@ -1384,6 +1386,7 @@ flow.addEventListener('click',e=>{
  if(a==='assF'&&m){m.card.fap=!m.card.fap;ridisegna(m);return;}
  if(a==='assQ'&&m){m.card.quante=+v;rifaiAss(m);return;}
  if(a==='assOk'&&m){applicaAss(m);return;}
+ if(a==='riavvia'){toast('Riavvio…');(async()=>{try{const rs=navigator.serviceWorker?await navigator.serviceWorker.getRegistrations():[];await Promise.all(rs.map(r=>r.update().catch(()=>{})));if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)));}}catch(e){}location.reload();})();return;}
  if(a==='mieSel'&&m){const c=m.card,S=mieSel(c),i=S.findIndex(x=>x.u===v),k=agStato(v,c.lav);
   if(i>=0){S.splice(i,1);const sy=flow.scrollTop;ridisegna(m);flow.scrollTop=sy;agVola(m.id,v,false);return;}
   if(k==='ft'||k==='at')return toast(`${v} è già ${gU('fatta','fatto')}`);if(k==='bl')toast(`⚠ ${v}: prima va finito ${(LAV(c.lav).dopo||[]).map(lavNome).join(' + ')}`);
@@ -1587,7 +1590,7 @@ function strumento(n,a,testo){const d=DNA();regS(n);
 function dopoCambio(){IDXv=null;stato();if(!CFG||!CFG.me)return;if(VISTI==null)VISTI={};const nuovi=[];
  if(!CFG.pk&&DB.agg&&DB.agg.pk){CFG.pk=DB.agg.pk;salvaCFG();}   /* prima volta: si fida della chiave che trova, poi non la cambia più */
  const giaVisto=k=>{if(VISTI[k])return true;VISTI[k]=1;return false;};const vecchio=t=>PRIMO&&Date.now()-(t||0)>3*864e5;
- for(const [k,m] of Object.entries((DB.msg||{})[CFG.me]||{})){if(!giaVisto('m'+k)&&!vecchio(m.t))nuovi.push({t:m.t,f:()=>m.ass&&m.u&&m.lav&&DNA()?mieArriva(m):push({k:'col',da:m.da,testo:m.testo,t:m.t,doc:m.doc||null,lin:m.lin||null})});}
+ for(const [k,m] of Object.entries((DB.msg||{})[CFG.me]||{})){if(!giaVisto('m'+k)&&!vecchio(m.t))nuovi.push({t:m.t,f:()=>m.rif?cap(`🔄 <b>${esc(nomeP(m.da).split(' ')[0])}</b> ti chiede di aggiornare l'app alla <b>v${esc(m.ver||'')}</b>.`,{tipo:'rif',ver:m.ver||''}):m.ass&&m.u&&m.lav&&DNA()?mieArriva(m):push({k:'col',da:m.da,testo:m.testo,t:m.t,doc:m.doc||null,lin:m.lin||null})});}
  if(!PRIMO)for(const m of CH.filter(m=>m.card&&m.card.tipo==='mie').slice(-4)){const g=JSON.stringify(agConta(m.card.unita||[],m.card.lav));if(m._g!==g){const sy=flow.scrollTop;if(m._g)ridisegna(m);m._g=g;flow.scrollTop=sy;}}
  if(isCapo())for(const [k,r] of rapTutti()){if(r.stato==='attesa'&&r.chi!==CFG.me&&!giaVisto('r'+k))nuovi.push({t:r.t,f:()=>cap(`Rapportino da <b>${esc(nomeP(r.chi))}</b>:`,{tipo:'rap',rid:k,ruolo:'capo'})});}
  for(const [k,r] of rapTutti()){if(r.chi===CFG.me&&r.stato!=='attesa'&&r.okDa!==CFG.me&&!giaVisto('e'+k+r.stato)&&!PRIMO)nuovi.push({t:Date.now(),f:()=>{for(const m of CH)if(m.card&&m.card.rid===k)ridisegna(m);cap(r.stato==='ok'?`✓ ${esc(nomeP(r.okDa))} ha confermato il tuo rapportino.`:`↩ ${esc(nomeP(r.okDa))} ha rimandato indietro il tuo rapportino: ricontrolla.`);}});}
@@ -1665,7 +1668,7 @@ const arr=v=>v==null||v===''?[]:Array.isArray(v)?v:[v];
 function inFiltro(r,f,lav){if(!f)return true;
  for(const c of campi()){const a=arr(f[c.k]);if(a.length&&!a.some(v=>String(v)===String(r[c.i])))return false;}
  const l=lav!==undefined?lav:(f.lav||null),n=String(r[0]);
- const o=arr(f.op);if(o.length){const chi=(l?[ass(n,l)]:Object.values((DB.ass||{})[ku(n)]||{})).filter(Boolean);if(!o.some(p=>p==='nessuno'?!chi.length:chi.includes(p)))return false;}
+ const o=arr(f.op);if(o.length){const chi=[...new Set((l?[ass(n,l),(st(n,l)||{}).chi]:[...Object.values((DB.ass||{})[ku(n)]||{}),...DNA().lavori.map(x=>(st(n,x.id)||{}).chi)]).filter(Boolean))];/* v0.11.3: conta anche chi l'ha fatta senza assegnazione */if(!o.some(p=>p==='nessuno'?!chi.length:chi.includes(p)))return false;}
  const s=arr(f.st);if(s.length&&!s.includes(statoU(n,l)))return false;
  if(arr(f.nota).length){const ha=x=>{const y=st(n,x);return !!(y&&String(y.nota||'').trim());};if(!(l?ha(l):DNA().lavori.some(x=>ha(x.id))))return false;}
  return true;}
@@ -1685,20 +1688,28 @@ function riassF(f,senzaLav){f=f||{};const p=[];if(!senzaLav)p.push(f.lav&&LAV(f.
 function filtriSet(f,kv){const i=kv.indexOf('|'),k=kv.slice(0,i),v=kv.slice(i+1);
  if(k==='lav'){f.lav=v||null;return;}if(v===''){delete f[k];return;}
  const a=arr(f[k]).map(String);const j=a.indexOf(v);if(j>=0)a.splice(j,1);else a.push(v);if(a.length)f[k]=a;else delete f[k];}
+/* v0.11.3 · SEZIONI CHIUDIBILI: icona · nome · cosa hai scelto · (?) · freccia. Restano aperte/chiuse finché non chiudi l'app */
+const FOPEN=new Set(),FZI={lav:['🔧','Il lavoro di cui parli. Con «tutti» una cabina è fatta solo se sono fatti tutti i suoi lavori.'],l1:['🏢','Scegli uno o più ponti: puoi sceglierne quanti vuoi.'],l2:['📍','Le zone dentro il ponte: anche più di una.'],
+ tipo:['🏷️','Il tipo di cabina scritto nel progetto.'],lato:['↔️','Il lato del corridoio.'],op:['👷','Solo le cabine assegnate (o fatte) da queste persone. «di nessuno» = non assegnate.'],
+ st:['🚦','da fare = niente segnato · assegnata = data a qualcuno · da finire = c\'è una mancanza · in attesa = fatta ma non ancora confermata dal capo · fatta = confermata.'],nota:['📝','Solo le cabine dove qualcuno ha scritto una nota o una mancanza.'],
+ cosa:['🎯','da fare = cabine libere, senza niente segnato · da finire = mancanze da risolvere (anche se erano di un altro).']};
+function sez(k,ic,nome,val,acc,aiuto,corpo){return `<div class="fsz ${FOPEN.has(k)?'op':''}"><div class="fzh" data-fzh="${esc(k)}"><span class="fzi">${ic}</span><span class="fzn">${esc(nome)}</span><span class="fzv ${acc?'on':''}">${esc(val)}</span>${aiuto?'<button class="fzq" data-fzq="1" aria-label="cosa fa">?</button>':''}<span class="fza">▼</span></div>${aiuto?`<div class="fzs">${esc(aiuto)}</div>`:''}<div class="fzb">${corpo}</div></div>`;}
+document.addEventListener('click',e=>{const q=e.target.closest&&e.target.closest('[data-fzq]');if(q){q.closest('.fsz').classList.toggle('aq');e.stopPropagation();e.preventDefault();return;}
+ const h=e.target.closest&&e.target.closest('[data-fzh]');if(h){const z=h.parentElement,k=h.dataset.fzh;z.classList.toggle('op');z.classList.contains('op')?FOPEN.add(k):FOPEN.delete(k);e.stopPropagation();e.preventDefault();}},true);
 function filtriCorpo(f,o){o=o||{};const d=DNA();if(!d)return '';
- const g=(k,lab,vals)=>{const sc=k==='lav'?[]:vals.filter(([v])=>v!==''&&arr(f[k]).map(String).includes(String(v))).map(x=>x[1]);
-  return `<div class="lbl">${esc(lab)}${sc.length?` · <span class="sc">${sc.length>1?'scelti':'scelto'}: ${esc(sc.join(', '))}</span>`:''}</div><div class="chs">${vals.map(([v,t])=>{const on=k==='lav'?(f.lav||'')===v:(v===''?!arr(f[k]).length:arr(f[k]).map(String).includes(String(v)));return `<button class="chip ${on?'on':''} ${k!=='lav'&&v!==''?'ms':''}" data-f="${esc(k)}|${esc(v)}">${esc(t)}</button>`;}).join('')}</div>`;};
+ const g=(k,lab,vals,kz)=>{const sc=k==='lav'?vals.filter(([v])=>v&&v===f.lav).map(x=>x[1]):vals.filter(([v])=>v!==''&&arr(f[k]).map(String).includes(String(v))).map(x=>x[1]),z=FZI[kz||k]||['🔹',''];
+  return sez('f-'+(kz||k),z[0],lab,sc.length?sc.join(', '):vals[0][1],!!sc.length,z[1],`<div class="chs">${vals.map(([v,t])=>{const on=k==='lav'?(f.lav||'')===v:(v===''?!arr(f[k]).length:arr(f[k]).map(String).includes(String(v)));return `<button class="chip ${on?'on':''} ${k!=='lav'&&v!==''?'ms':''}" data-f="${esc(k)}|${esc(v)}">${esc(t)}</button>`;}).join('')}</div>`);};
  let h='';if(!o.soloCampi)h+=g('lav','Lavoro',[['','tutti'],...d.lavori.map(l=>[l.id,l.nome])]);
  for(const c of campi())h+=g(c.k,c.nome,[['',c.k==='l2'||c.k==='tipo'?'tutti':'tutti'],...valori(c).map(v=>[String(v),etV(c,v)])]);
  if(!o.soloCampi){const P=Object.entries(PERS()).filter(([id,p])=>p.ruolo!=='capo'||(p.mansioni||[]).length);
   h+=g('op','Operaio',[['','tutti'],...P.map(([id,p])=>[id,p.nome.split(' ')[0]]),['nessuno','di nessuno']]);
   h+=g('st','Stato',[['','tutti'],...Object.entries(STATI).map(([k,s])=>[k,s[0]])]);
   h+=g('nota','Note',[['','tutte'],['si','solo con una nota']]);}
- if(o.cosa)h=g('st','Cosa assegnare',[['','da fare'],['manca','da finire (mancanze)']])+h;
+ if(o.cosa)h=g('st','Cosa assegnare',[['','da fare'],['manca','da finire (mancanze)']],'cosa')+h;
  return h;}
 /* filtro «di tutta l'app»: quello che scegli resta uguale in grafiche, PDF e cabine */
 let FG=LS.get('cant-f',{});const salvaFG=()=>LS.set('cant-f',FG);
-let FSAL=LS.get('cant-fs',[]);let FAP=false;
+let FSAL=LS.get('cant-fs',[]);let FAP=true;
 function filtriHTML(f,o){o=o||{};const n=righeF(f).length;
  const sal=FSAL.length||true?`<div class="chs" style="margin-top:6px">${FSAL.map((s,i)=>`<button class="chip ${uguale(s.f,f)?'on':''}" data-fs="${i}">★ ${esc(s.n)}</button>${uguale(s.f,f)?`<button class="chip" data-fs="x${i}" style="color:var(--ko)">✕</button>`:''}`).join('')}<button class="chip" data-fs="+">💾 Salva come tasto</button><button class="chip" data-fs="0x">✕ Pulisci</button></div>`:'';
  return `<details class="box fl" ${FAP||o.aperto?'open':''}><summary><h4 style="margin:0">🔎 Filtri <small style="color:var(--acc)">${esc(riassF(f))} → ${n} ${uPlur().toLowerCase()} ▾</small></h4></summary>${sal}${filtriCorpo(f,o)}</details>`;}
@@ -1968,6 +1979,24 @@ function gruppoDoc(r,g,L){const d=DNA();if(g==='l1')return ((d.livelli[0].breve|
  if(g==='op'){return cellaDoc(r,'op',L)||'non assegnate';}if(g==='tipo')return r[3]||'senza tipo';return '';}
 
 /* ---- il disegno: pagine fatte di operazioni R(ettangolo) T(esto) L(inea) A(rco) P(olilinea) ---- */
+/* v0.11.3 · titolo dai filtri: «Serratura · fatte · DK 7 · MVZ 2» */
+function titoloF(F){const d=DNA(),L=F.lav&&LAV(F.lav)?F.lav:null,p=[L?lavNome(L):'Tutti i lavori'];
+ const SN={libera:'da fare',ass:'assegnate',manca:'da finire',attesa:'in attesa',fatta:'fatte'};const s=arr(F.st);if(s.length)p.push(s.map(k=>SN[k]||k).join(' + '));
+ for(const c of campi()){const v=arr(F[c.k]);if(v.length)p.push(v.map(x=>etV(c,x)).join(' + '));}
+ const o=arr(F.op);if(o.length)p.push(o.map(x=>x==='nessuno'?'non assegnate':nomeP(x).split(' ')[0]).join(' + '));if(arr(F.nota).length)p.push('con nota');return p.join(' · ');}
+function filtriEt(F){const d=DNA(),L=F.lav&&LAV(F.lav)?F.lav:null,on=[],off=[];on.push(['Lavoro',L?lavNome(L):'tutti']);
+ for(const c of campi()){const v=arr(F[c.k]);if(v.length)on.push([c.nome,v.map(x=>etV(c,x)).join(', ')]);else off.push(c.nome.toLowerCase());}
+ const o=arr(F.op);if(o.length)on.push(['Operaio',o.map(x=>x==='nessuno'?'di nessuno':nomeP(x).split(' ')[0]).join(', ')]);else off.push('operaio');
+ const s=arr(F.st);if(s.length)on.push(['Stato',s.map(k=>STATI[k]?STATI[k][0]:k).join(', ')]);else off.push('stato');if(arr(F.nota).length)on.push(['Note','solo con nota']);return {on,off};}
+/* perché una cabina non è fatta: mancanza, in attesa, assegnata, cosa aspetta */
+function motivo(n,l){const s=st(n,l),a=ass(n,l),gg=t=>t?new Date(t).toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit'}):'';
+ if(s&&s.s==='manca')return ['manca',`«${s.nota||'mancanza'}»`,[s.chi?'segnata da '+nomeP(s.chi).split(' ')[0]:'',gg(s.t),a?'assegnata a '+nomeP(a).split(' ')[0]:'non assegnata'].filter(Boolean).join(' · ')];
+ if(s&&s.s==='fatta'&&!s.conf)return ['attesa',`Fatta${s.chi?' da '+nomeP(s.chi).split(' ')[0]:''}, il capo non l'ha ancora confermata`,[gg(s.t),s.nota?'nota: '+s.nota:''].filter(Boolean).join(' · ')];
+ if(a)return ['ass',`Assegnata a ${nomeP(a).split(' ')[0]}, non ancora fatta`,pronto(n,l)?'pronta':'aspetta '+((LAV(l)||{}).dopo||[]).filter(x=>!fatta(n,x)).map(lavNome).join(' + ')];
+ if(!pronto(n,l))return ['libera','Aspetta '+((LAV(l)||{}).dopo||[]).filter(x=>!fatta(n,x)).map(lavNome).join(' + ')+' (non ancora fatto lì)','non assegnata'];
+ return ['libera','Pronta, nessuno ci ha ancora lavorato','non assegnata'];}
+function motivoTutti(n){const d=DNA(),p=[];for(const l of d.lavori){if(statoU(n,l.id)==='fatta')continue;const m=motivo(n,l.id);p.push(l.nome+': '+(m[0]==='manca'?'manca '+m[1]:STATI[m[0]]?STATI[m[0]][0]:m[0]));}
+ const k=statoU(n,null);return [k,p.slice(0,3).join(' · ')+(p.length>3?` · +${p.length-3}`:''),''];}
 function docCrea(F,C,lim){const d=DNA(),S=stileDoc(C.stile),W=C.or==='o'?842:595,H=C.or==='o'?595:842,M=30,L=F.lav&&LAV(F.lav)?F.lav:null,rows=righeF(F).slice(),filSt=arr(F.st).length>0,rowsS=filSt?righeF(Object.assign({},F,{st:undefined})):rows;/* v0.10.1: il filtro dello stato sceglie solo le righe da elencare; i conti si fanno su tutto il campo */
  const fs=S.fs,lh=fs*S.den,pag=[],AV=W-2*M;let ops,y,stop=false;
  const T=(x,yy,t,size,b,col,al,mw)=>{t=pdfT(t);if(mw)t=taglia(t,mw,size,b);if(t)ops.push(['T',x,yy,t,size,b?1:0,col||S.tx,al||'l']);};
@@ -1975,14 +2004,27 @@ function docCrea(F,C,lim){const d=DNA(),S=stileDoc(C.stile),W=C.or==='o'?842:595
  const Ln=(a,b,c,e,col,lw)=>ops.push(['L',a,b,c,e,col||S.ln,lw||.6]);
  const nuova=()=>{if(lim&&pag.length>=lim){stop=true;return false;}ops=[];pag.push(ops);if(S.bg!=='#ffffff')R(0,0,W,H,S.bg);y=M;return true;};
  const serve=h=>{if(y+h<=H-M-16)return true;return nuova();};
- const titolo=(S.int?S.int+' · ':'')+(C.titolo||'Rapportino')+' · '+(L?lavNome(L):'tutti i lavori'),sub=`${d.nome} · ${riassF(F,1)||'tutto'} · ${new Date().toLocaleDateString('it-IT')}`;
+ const titolo=(S.int?S.int+' · ':'')+titoloF(F),sub=`${d.nome} · ${new Date().toLocaleDateString('it-IT')} ${new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})}${CFG&&CFG.me?' · preparato da '+nomeP(CFG.me).split(' ')[0]:''}`;
+ /* la zona intera (stessi posti, senza stato/operaio/note): serve per «Da sapere» */
+ const FA=Object.assign({},F,{st:undefined,op:undefined,nota:undefined}),rowsA=(arr(F.st).length||arr(F.op).length||arr(F.nota).length)?righeF(FA):rows,dentro=new Set(rows.map(r=>String(r[0]))),
+  fuori=rowsA.filter(r=>{const n=String(r[0]);return !dentro.has(n)&&(L?statoU(n,L)!=='fatta':statoU(n,null)!=='fatta');}).sort((a,b)=>natur(a[0],b[0]));
+ const SC=k=>k==='fatta'?'#1a8a4a':STATI[k][3];/* v0.11.3: verde = fatta, come nell'app */
  nuova();
  const logo=(yy,col)=>{const t=pdfT(d.id),w=wdT(t,9,1)+12;R(W-M-w,yy,w,17,null,col,1.3);T(W-M-w/2,yy+12,t,9,1,col,'c');};
  if(S.banda){R(0,0,W,60,S.banda);T(M,27,titolo,15,1,'#ffffff','l',AV-80);T(M,43,sub,8.5,0,'#dfe6f3','l',AV-80);logo(20,'#ffffff');y=74;}
  else{T(M,y+14,titolo,15,1,S.ti,'l',AV-80);T(M,y+27,sub,8.5,0,S.m,'l',AV-80);logo(y+2,S.ti);Ln(M,y+34,W-M,y+34,S.rg,1.6);if(S.doppia)Ln(M,y+37.5,W-M,y+37.5,S.rg,.6);y+=48;}
+ /* etichette dei filtri */
+ {const E=filtriEt(F);let x=M;const et=(t,b,col)=>{const w=wdT(t,7.5,b)+12;if(x+w>W-M){x=M;y+=15;}R(x,y,w,12,null,col||'#bbbbbb',.7);T(x+6,y+8.6,t,7.5,b,col||S.tx);x+=w+5;};
+  for(const [k,v] of E.on)et(k+': '+v,1);if(E.off.length)et(E.off.join(', ')+': tutti',0,'#999999');y+=20;}
+ /* i tre numeri e la barra della zona intera: solo quando il filtro lascia fuori qualcosa */
+ if(rowsA!==rows){const bw=(AV-12)/3,box=(i,tt,v,s2,col)=>{const x=M+i*(bw+6);R(x,y,bw,34,null,col||S.ln,col?1.2:.8);T(x+8,y+10,tt,6.5,1,col||S.m);T(x+8,y+24,String(v),14,1,col||S.tx);T(x+8+wdT(String(v),14,1)+5,y+24,s2,7.5,0,col||S.m,'l',bw-30);};
+  const qA=L?statoU:(n=>statoU(n,null));box(0,'NEL PDF',rows.length,uPlur().toLowerCase());box(1,'STESSI POSTI IN TUTTO',rowsA.length,uPlur().toLowerCase());box(2,'DA SAPERE',fuori.length,fuori.length?'non fatte → in fondo':'niente',fuori.length?'#b07a00':null);y+=40;
+  const cn={};for(const r of rowsA){const k=L?statoU(String(r[0]),L):statoU(String(r[0]),null);cn[k]=(cn[k]||0)+1;}const tot=rowsA.length||1;let x=M;
+  for(const k of ['fatta','attesa','manca','ass','libera']){if(!cn[k])continue;const w=AV*cn[k]/tot;R(x,y,w,7,k==='libera'?S.vuoto:SC(k));x+=w;}y+=10;
+  T(M,y+7,`${Math.round((cn.fatta||0)/tot*100)}% ${L?'fatto':'finito del tutto'} in questi posti · `+['fatta','attesa','manca','ass','libera'].filter(k=>cn[k]).map(k=>STATI[k][0]+' '+cn[k]).join(' · '),7.5,0,S.m,'l',AV);y+=16;}
  /* grafici in testa */
- const SC=k=>k==='fatta'&&S.bg!=='#ffffff'?'#f5f5f5':STATI[k][3],G=C.graf||[],ps=datiStati(rowsS,L).map(p=>[!L&&p[3]==='fatta'?p[0]+' (tutti i lavori)':p[0],p[1],SC(p[3]),p[3]]);/* v0.9.1: con «tutti i lavori» una unità è fatta solo se sono fatti TUTTI i suoi lavori: le colonne dei singoli lavori possono essere piene anche con «fatta: 0» */
- if(filSt){const t=`Elenco: solo ${arr(F.st).map(k=>STATI[k]?STATI[k][4].toLowerCase():k).join(' + ')} (${rows.length}) · Avanzamento calcolato su tutte le ${rowsS.length} ${uPlur().toLowerCase()}`;R(M,y,AV,16,'#f1f4f9');R(M,y,2.5,16,'#2f6fd6');T(M+8,y+11,t,8,0,'#333333','l',AV-12);y+=22;}
+ const G=C.graf||[],ps=datiStati(rowsS,L).map(p=>[!L&&p[3]==='fatta'?p[0]+' (tutti i lavori)':p[0],p[1],SC(p[3]),p[3]]);/* v0.9.1: con «tutti i lavori» una unità è fatta solo se sono fatti TUTTI i suoi lavori: le colonne dei singoli lavori possono essere piene anche con «fatta: 0» */
+if(filSt&&rowsA===rows){const t=`Elenco: solo ${arr(F.st).map(k=>STATI[k]?STATI[k][4].toLowerCase():k).join(' + ')} (${rows.length}) · Avanzamento calcolato su tutte le ${rowsS.length} ${uPlur().toLowerCase()}`;R(M,y,AV,16,'#f1f4f9');R(M,y,2.5,16,'#2f6fd6');T(M+8,y+11,t,8,0,'#333333','l',AV-12);y+=22;}
  if(G.includes('riep')){const q=ps.filter(p=>p[1]>0).concat([['totale',rowsS.length,S.tx]]),bw=(AV-(q.length-1)*6)/q.length;q.forEach((p,i)=>{const x=M+i*(bw+6);R(x,y,bw,30,null,S.ln,.8);T(x+bw/2,y+15,String(p[1]),13,1,S.tx,'c');T(x+bw/2,y+25,p[0],7,0,S.m,'c');});y+=40;}
  const hd=G.includes('donut'),ha=G.includes('andam');
  if(hd||ha){const h0=96;let x=M;
@@ -2014,11 +2056,20 @@ function docCrea(F,C,lim){const d=DNA(),S=stileDoc(C.stile),W=C.or==='o'?842:595
    for(const c of cols){if(c.lav){segno(c,n);continue;}if(c.k==='nota'){nl.forEach((t,q)=>T(c.x+4,y+fs+(lh-fs)*.4+q*(fs+1.5),t,fs,0,S.tx));continue;}T(c.x+4,y+fs+(lh-fs)*.4,cellaDoc(r,c.k,L),fs,c.k==='n',S.tx,'l',c.px-6);}
    y+=h;Ln(M,y,W-M,y,S.ln,.5);});
   y+=6;}
+ if(fuori.length&&!stop){const MX=80,FF=fuori.slice(0,MX),dz=(()=>{const p=[];for(const c of campi()){const v=arr(F[c.k]);if(v.length)p.push(v.map(x=>etV(c,x)).join('+'));}return p.join(' · ')||'questi posti';})();
+  const hh=44;if(serve(hh+20)){y+=6;R(M,y,AV,hh,'#fff8e6','#e0a100',1.1);T(M+10,y+15,`! Da sapere: in ${dz} ${fuori.length===1?'c\'è 1 '+uNome().toLowerCase()+' non fatta':'ci sono '+fuori.length+' '+uPlur().toLowerCase()+' non fatte'}`,10,1,'#6b4d00','l',AV-20);
+   T(M+10,y+29,`Non rientrano nel filtro${arr(F.st).length?' «'+arr(F.st).map(k=>STATI[k][0]).join(', ')+'»':''}, ma sono negli stessi posti: senza queste non è finito.`,7.5,0,'#6b5200','l',AV-20);y+=hh-6;
+   for(const r of FF){const n=String(r[0]),m=L?motivo(n,L):motivoTutti(n),tl=aCapo(pdfT(m[1]),AV-170,8,2),h=Math.max(20,tl.length*10+(m[2]?10:2)+6);
+    if(y+h>H-M-16){if(!nuova())break;}R(M,y,AV,h,'#fff8e6');Ln(M+8,y,W-M-8,y,'#f0dca8',.6);Ln(M,y,M,y+h,'#e0a100',1.1);Ln(W-M,y,W-M,y+h,'#e0a100',1.1);T(M+10,y+13,n,10,1,'#222222');
+    const k=m[0],lab=STATI[k]?STATI[k][0]:k,bc={manca:['#fde3e3','#b11111'],attesa:['#fff0c7','#8a6200'],ass:['#e4ecfb','#2f5fb0'],libera:['#eeeeee','#555555']}[k]||['#eeeeee','#555555'];
+    R(M+62,y+5,82,11,bc[0]);T(M+67,y+13,lab,7.5,1,bc[1],'l',76);tl.forEach((t,q)=>T(M+152,y+12+q*10,t,8,0,'#222222'));if(m[2])T(M+152,y+12+tl.length*10,m[2],7,0,'#777777','l',AV-160);y+=h;}
+   Ln(M,y,W-M,y,'#e0a100',1.1);
+   if(fuori.length>MX&&serve(14)){T(M+10,y+10,`… e altre ${fuori.length-MX}: filtra di più per vederle tutte`,7.5,0,'#6b5200');y+=14;}y+=8;}}
  if(cols.some(c=>c.lav)&&!stop&&serve(16)){let x=M;T(x,y+8,'Segni:',7,1,S.m);x+=30;for(const k of ['fatta','attesa','manca','ass','libera']){if(k==='libera')R(x,y+2,6.5,6.5,null,S.ln,.7);else if(k==='ass')R(x,y+2,6.5,6.5,null,SC('ass'),1.2);else R(x,y+2,6.5,6.5,SC(k));T(x+10,y+8,STATI[k][0],7,0,S.m);x+=22+wdT(STATI[k][0],7);}y+=18;}
  if(S.firma&&!stop&&serve(64)){y+=34;const w=(AV-40)/2;[['Capo cantiere',M],['Committente / Ditta',M+w+40]].forEach(([t,x])=>{Ln(x,y,x+w,y,S.tx,.8);T(x,y+11,t,8,0,S.m);});T(M,y+26,'Data: ____ / ____ / ________',8,0,S.m);y+=34;}
  pag.forEach((o,i)=>{ops=o;T(W-M,H-14,`Pagina ${i+1}${lim?'':'/'+pag.length} · creato dalla piattaforma cantiere · ${rows.length} ${uPlur().toLowerCase()}`,7,0,S.m,'r');});
- const nome=pdfT(`${C.titolo||'Rapportino'}-${d.id}-${L?lavNome(L):'tutti'}-${oggi()}`).replace(/[^\w\-]+/g,'_');
- return {W,H,pag,n:rows.length,titolo:(C.titolo||'Rapportino')+' · '+(L?lavNome(L):'tutti i lavori'),nome,bg:S.bg};}
+ const nome=pdfT(`${d.id}-${titoloF(F)}-${oggi()}`).replace(/[^\w\-]+/g,'_').replace(/_+/g,'_').slice(0,90);
+ return {W,H,pag,n:rows.length,titolo:titoloF(F),nome,bg:S.bg,fuori:fuori.length};}
 /* arco → curve (uguali per SVG e PDF) */
 function arcoCurve(cx,cy,r,a0,a1){const out=[],n=Math.max(1,Math.ceil(Math.abs(a1-a0)/(Math.PI/2)-1e-9)),st=(a1-a0)/n,k=4/3*Math.tan(st/4);
  for(let i=0;i<n;i++){const a=a0+i*st,b=a+st,ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b);out.push([cx+r*ca,cy+r*sa,cx+r*(ca-k*sa),cy+r*(sa+k*ca),cx+r*(cb+k*sb),cy+r*(sb-k*cb),cx+r*cb,cy+r*sb]);}return out;}
@@ -2067,18 +2118,19 @@ let DED=null,DEST=new Set(),DPAG=2;
 SH.doc=()=>{const d=DNA();if(!d)return ['📄 PDF e documenti','<span class="mut">Nessun progetto</span>'];
  const doc=docCrea(FG,DOCC),miei=Object.entries(DB.stili||{}),ch=(on,attr,t,st)=>`<button class="chip ${on?'on':''}" ${attr}${st?` style="${st}"`:''}>${t}</button>`;
  const h=`${filtriHTML(FG)}
- <details class="box fl2" ${SH.doc._ap?'open':''}><summary><h4 style="margin:0">🎨 Stile e contenuto <small>${esc(stileDoc(DOCC.stile).n||'')} ▾</small></h4></summary>
- <div class="lbl">Stile</div><div class="chs">${Object.entries(STILI).map(([k,s])=>ch(DOCC.stile===k,`data-ds="${k}"`,esc(s.n))).join('')}${miei.map(([k,m])=>ch(DOCC.stile===k,`data-ds="${esc(k)}"`,'★ '+esc(m.nome),`border-color:${esc(m.col)}`)).join('')}</div>
- ${isCapo()?`<div class="chs" style="margin-top:4px"><button class="chip" data-dn="nuovo">＋ Stile mio</button><button class="chip" data-dn="foto">🤖 Stile come la foto</button>${(DB.stili||{})[DOCC.stile]?'<button class="chip" data-dn="mod">✏️ Modifica</button><button class="chip" data-dn="del" style="color:var(--ko)">🗑</button>':''}</div>`:''}
+ <details class="box fl2" ${SH.doc._ap!==false?'open':''}><summary><h4 style="margin:0">🎨 Stile e contenuto <small>${esc(stileDoc(DOCC.stile).n||'')} ▾</small></h4></summary>
+ ${sez('d-stile','🎨','Stile',stileDoc(DOCC.stile).n||'',false,'I colori e la forma del PDF. «Stile mio» = i tuoi colori; «come la foto» li copia da un foglio fotografato.',`<div class="chs">${Object.entries(STILI).map(([k,s])=>ch(DOCC.stile===k,`data-ds="${k}"`,esc(s.n))).join('')}${miei.map(([k,m])=>ch(DOCC.stile===k,`data-ds="${esc(k)}"`,'★ '+esc(m.nome),`border-color:${esc(m.col)}`)).join('')}</div>
+ ${isCapo()?`<div class="chs" style="margin-top:4px"><button class="chip" data-dn="nuovo">＋ Stile mio</button><button class="chip" data-dn="foto">🤖 Stile come la foto</button>${(DB.stili||{})[DOCC.stile]?'<button class="chip" data-dn="mod">✏️ Modifica</button><button class="chip" data-dn="del" style="color:var(--ko)">🗑</button>':''}</div>`:''}`)}
  ${DED?`<div class="box" style="border-color:rgba(var(--ln),.3)"><b>✏️ ${esc(DED.nome)}</b>${DED.foto?'<div class="mut">Letto dalla foto. Controlla e salva.</div>':''}
   <div class="lbl">Colore</div><div class="chs">${['#1f7a4a','#14305e','#8a1c2b','#c45a00','#5b2a86','#222222',...(DED.foto&&!['#1f7a4a','#14305e','#8a1c2b','#c45a00','#5b2a86','#222222'].includes(DED.col)?[DED.col]:[])].map(c=>ch(DED.col===c,`data-ec="${c}"`,'●',`background:${c};color:#fff`)).join('')}</div>
   <div class="lbl">Intestazione</div><input id="dInt" value="${esc(DED.int)}" placeholder="es. Ufficio tecnico (vuoto = nessuna)"><div class="chs">${['',d.nome,'Ufficio tecnico','Ditta elettrica'].map(t=>ch(DED.int===t,`data-ei="${esc(t)}"`,esc(t||'nessuna'))).join('')}</div>
   <div class="lbl">Grandezza scritte</div><div class="chs">${[['p','piccole'],['n','normali'],['g','grandi']].map(x=>ch(DED.fs===x[0],`data-ef="${x[0]}"`,x[1])).join('')}${ch(DED.firma,'data-ef="firma"','con firma')}</div>
   <div class="act"><button class="p" data-dn="salva">💾 Salva stile</button><button data-dn="no">Annulla</button></div></div>`:''}
- <div class="lbl">Colonne visibili</div><div class="chs">${colonneTutte().map(c=>ch(DOCC.cols.includes(c[0]),`data-dc="${c[0]}"`,(DOCC.cols.includes(c[0])?'✓ ':'')+esc(c[1]))).join('')}</div>
- <div class="lbl">Grafici nel PDF</div><div class="chs">${GRPDF.map(c=>ch(DOCC.graf.includes(c[0]),`data-dg="${c[0]}"`,(DOCC.graf.includes(c[0])?'✓ ':'')+c[1])).join('')}</div>
- <div class="lbl">Raggruppa per</div><div class="chs">${[['','nessuno'],['l1',d.livelli[0].nome.toLowerCase()],d.livelli[1]?['l2',d.livelli[1].nome.toLowerCase()]:null,['op','operaio'],['tipo','tipo']].filter(Boolean).map(g=>ch(DOCC.gruppo===g[0],`data-dr="${g[0]}"`,esc(g[1]))).join('')}</div>
- <div class="lbl">Foglio</div><div class="chs">${ch(DOCC.or!=='o','data-do="v"','verticale')}${ch(DOCC.or==='o','data-do="o"','orizzontale')}</div>
+ ${(()=>{const CT=colonneTutte(),RG=[['','nessuno'],['l1',d.livelli[0].nome.toLowerCase()],d.livelli[1]?['l2',d.livelli[1].nome.toLowerCase()]:null,['op','operaio'],['tipo','tipo']].filter(Boolean);
+  return sez('d-col','📊','Colonne',CT.filter(c=>DOCC.cols.includes(c[0])).map(c=>c[1]).join(', '),false,'Le colonne della tabella. Senza un lavoro scelto, Lavoro/Stato/Data diventano un quadretto per ogni lavoro.',`<div class="chs">${CT.map(c=>ch(DOCC.cols.includes(c[0]),`data-dc="${c[0]}"`,(DOCC.cols.includes(c[0])?'✓ ':'')+esc(c[1]))).join('')}</div>`)
+  +sez('d-gra','📈','Grafici',GRPDF.filter(c=>DOCC.graf.includes(c[0])).map(c=>c[1]).join(', ')||'nessuno',false,'I grafici da mettere in cima al PDF.',`<div class="chs">${GRPDF.map(c=>ch(DOCC.graf.includes(c[0]),`data-dg="${c[0]}"`,(DOCC.graf.includes(c[0])?'✓ ':'')+c[1])).join('')}</div>`)
+  +sez('d-rag','🗂️','Raggruppa',(RG.find(g=>g[0]===(DOCC.gruppo||''))||RG[0])[1],false,'Divide la tabella a blocchi, con un titolo per ogni blocco.',`<div class="chs">${RG.map(g=>ch(DOCC.gruppo===g[0],`data-dr="${g[0]}"`,esc(g[1]))).join('')}</div>`)
+  +sez('d-fog','📄','Foglio',DOCC.or==='o'?'orizzontale':'verticale',false,'Il verso del foglio A4.',`<div class="chs">${ch(DOCC.or!=='o','data-do="v"','verticale')}${ch(DOCC.or==='o','data-do="o"','orizzontale')}</div>`);})()}
  <div style="margin-top:8px"><span class="bdg b">★ ricordato per i prossimi documenti</span></div></details>
  <div class="sec">Anteprima · ${doc.pag.length} ${doc.pag.length===1?'pagina':'pagine'} · ${doc.n} ${esc(uPlur().toLowerCase())}</div>
  <div class="pgs">${doc.pag.slice(0,DPAG).map((_,i)=>`<div class="pg">${docSVG(doc,i)}</div>`).join('')}</div>${doc.pag.length>DPAG?`<button class="big2" data-dx="tutte">Mostra tutte le ${doc.pag.length} pagine</button>`:''}
@@ -2548,9 +2600,14 @@ SH.agg=()=>{const a=DB.agg||{},cm=chiaveMadre(),P=Object.entries(PERS()),sicuro=
  else h+=`<button class="big" data-ag="carica">📥 Carica versione nuova (file cantiere.html)</button><div class="mut" style="margin-top:4px">È il file che ti prepara Claude. Prima lo provi su un telefono, poi lo mandi a tutti. Chat, chiave AI e scelte di ogni persona restano.</div>`;
  if(a.prova)h+=`<div class="box warn"><h4>🧪 In prova: ${esc(a.prova.ver)} <small>${ora(a.prova.t)}</small></h4><div class="mut">Su: ${(a.prova.solo||[]).map(id=>esc(nomeP(id))+(id===CFG.me?' (tu)':'')).join(', ')}${a.prova.nota?' · '+esc(a.prova.nota):''}</div><div class="act"><button class="p" data-ag="tutti">📣 Va bene: manda a tutti</button><button data-ag="noprova">✗ Togli la prova</button></div></div>`;
  if(a.cur)h+=`<div class="box ok"><h4>📣 Per tutti: ${a.cur.ver==='base'?'la versione del file':esc(a.cur.ver)} <small>${ora(a.cur.t)}</small></h4>${a.cur.nota?`<div class="mut">${esc(a.cur.nota)}</div>`:''}${a.cur.ver!=='base'?`<div class="act"><button data-ag="indietro">↩ Torna alla versione di prima (${a.prev&&a.prev.ver!=='base'?esc(a.prev.ver):'quella del file'})</button></div>`:''}</div>`;
- h+=`<div class="sec">Chi ha quale versione</div>${P.map(([id,p])=>{if(id===CFG.me)p=Object.assign({},p,{ver:VER});return `<div class="rr" style="border-bottom:1px solid rgba(var(--ln),.09);padding:7px 0"><span>${esc(p.nome)}${id===CFG.me?' <span class="mut">· questo telefono</span>':''}${p.aggKo?`<br><span class="mut" style="color:var(--acc)">⚠ ${esc(p.aggKo)}</span>`:''}</span><span class="bdg ${p.ver&&a.cur&&p.ver===a.cur.ver?'g':'b'}">${p.ver?'v'+esc(p.ver):'mai aperta'}</span></div>`;}).join('')}`;
+ const VERT=a.cur&&a.cur.ver&&a.cur.ver!=='base'?a.cur.ver:(window.__CANT_BASE||VER);
+ if(!a.cur||a.cur.ver==='base')h+=`<div class="mut" style="margin:6px 2px">La versione del file (v${esc(VERT)}) arriva da sola: ognuno la prende quando apre l'app. Chi è indietro non l'ha ancora riaperta.</div>`;
+ h+=`<div class="sec">Chi ha quale versione</div>${P.map(([id,p])=>{if(id===CFG.me)p=Object.assign({},p,{ver:VER});return `<div class="rr" style="border-bottom:1px solid rgba(var(--ln),.09);padding:7px 0"><span>${esc(p.nome)}${id===CFG.me?' <span class="mut">· questo telefono</span>':''}${p.aggKo?`<br><span class="mut" style="color:var(--acc)">⚠ ${esc(p.aggKo)}</span>`:''}</span><span style="display:flex;gap:6px;align-items:center">${id!==CFG.me&&!p.ver?`<button class="chip" data-ag2="link" data-id="${esc(id)}">🔗 Rimanda il link</button>`:id!==CFG.me&&vcmp(p.ver,VERT)<0?`<button class="chip" data-ag2="chiedi" data-id="${esc(id)}">📣 Chiedi di aggiornare</button>`:''}<span class="bdg ${p.ver&&vcmp(p.ver,VERT)>=0?'g':'b'}">${p.ver?'v'+esc(p.ver):'mai aperta'}</span></span></div>`;}).join('')}`;
  return ['🔄 Aggiornamenti dell\'app',h,()=>{$('#shC').onclick=async e=>{const s=e.target.closest('[data-as]');if(PAGG&&$('#agN'))PAGG.nota=$('#agN').value.trim();
   if(s){ASOLO.has(s.dataset.as)?ASOLO.delete(s.dataset.as):ASOLO.add(s.dataset.as);return disegnaSheet();}
+  const a2=e.target.closest('[data-ag2]');if(a2){const id=a2.dataset.id;if(a2.dataset.ag2==='link')return mandaLink(id);
+   const VT=(DB.agg&&DB.agg.cur&&DB.agg.cur.ver!=='base'&&DB.agg.cur.ver)||window.__CANT_BASE||VER,k=uid('k');
+   fai('Chiesto a '+nomeP(id)+' di aggiornare',{[`msg/${id}/${k}`]:{da:CFG.me,t:Date.now(),testo:`🔄 C'è la versione nuova v${VT}: tocca «Riavvia adesso».`,rif:1,ver:VT,lin:'it'}},{k:'msg'});toast('📣 Chiesto a '+nomeP(id).split(' ')[0]);a2.disabled=true;a2.textContent='📣 Chiesto';return;}
   if(e.target.closest('[data-ris]>summary')){SH.agg._ris=!e.target.closest('details').open;return;}
   const b=e.target.closest('[data-ag]');if(!b)return;const k=b.dataset.ag;
   if(k==='riserva'){const pw=$('#rsP').value;if(pw.length<8)return toast('La password deve avere almeno 8 lettere o numeri');try{const t=await riservaCrea(pw),nome=`cantiere-riserva-${CFG.prog}.json`;
@@ -2800,7 +2857,7 @@ const REGOLE="{\n \"rules\": {\n  \".read\": false,\n  \".write\": false,\n  \"p
 <script id="cant-boot">
 /* GUSCIO: sceglie quale versione far partire (quella del file, o una più nuova firmata e già controllata).
    Dopo 2 avvii falliti torna da solo alla versione del file. Questo pezzo NON si aggiorna a distanza: tienilo piccolo. */
-(function(){var W=window,D=document,L=localStorage;W.__CANT_BASE='0.11.2';
+(function(){var W=window,D=document,L=localStorage;W.__CANT_BASE='0.11.3';
  var html='<!DOCTYPE html>\n'+D.documentElement.outerHTML,code=D.getElementById('cant-js').textContent,a=null,h=null;
  try{a=JSON.parse(L.getItem('cant-agg')||'null');h=L.getItem('cant-agg-html');}catch(e){}
  var nv=function(v){return String(v||'').split('.').map(function(x){return parseInt(x,10)||0;});},piu=function(x,y){x=nv(x);y=nv(y);for(var i=0;i<4;i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0);}return false;};
