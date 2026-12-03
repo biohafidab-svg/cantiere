@@ -2,7 +2,7 @@
 <html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Operaio · cabine (esempio)</title>
 <style>
-:root{--bg:#07080a;--tx:#e9ecef;--m:#7f8795;--g:#3dff8f;--ln:61,255,143;--vio:#b18cff;--viof:#7d4dff;--ko:#ff6b6b;--y:#ffc94d;--p:#0f1115}
+:root{--bg:#07080a;--tx:#e9ecef;--m:#7f8795;--g:#3dff8f;--ln:61,255,143;--w:#f4f6f8;--wl:255,255,255;--ko:#ff6b6b;--y:#ffc94d;--p:#0f1115}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--tx);font:13.5px/1.35 system-ui,sans-serif;max-width:430px;margin:0 auto;min-height:100vh}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
@@ -12,7 +12,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .q{display:inline-flex;width:15px;height:15px;border:1px solid var(--m);border-radius:50%;font-size:9.5px;align-items:center;justify-content:center;color:var(--m);vertical-align:middle;margin-left:4px}
 .hp{display:none;font-size:11.5px;color:var(--m);margin:4px 0}.hp.on{display:block}
 /* intestazione schermata di lavoro */
-.wh{display:flex;align-items:center;gap:8px;margin-bottom:6px}.wh b{color:var(--vio);letter-spacing:.14em;font-size:12px}.wh small{color:var(--m);font-size:11px}.wh .x{margin-left:auto;width:38px;height:38px;border:1px solid rgba(var(--ln),.25);border-radius:9px;color:var(--m)}
+.wh{display:flex;align-items:center;gap:8px;margin-bottom:6px}.wh b{color:var(--w);letter-spacing:.14em;font-size:12px}.wh small{color:var(--m);font-size:11px}.wh .x{margin-left:auto;width:38px;height:38px;border:1px solid rgba(var(--ln),.25);border-radius:9px;color:var(--m)}
 .fil{display:flex;gap:4px}.fil button{flex:1;min-height:36px;border:1px solid rgba(var(--ln),.2);border-radius:9px;font-size:12px;color:var(--m)}.fil button.on{color:var(--g);border-color:var(--g);background:rgba(var(--ln),.07)}.fil button i{font-style:normal;font-size:10.5px;opacity:.75;margin-left:3px}
 /* zone */
 details.z{border-bottom:1px solid rgba(var(--ln),.08);padding:5px 0}details.z>summary{list-style:none;display:flex;align-items:center;gap:6px;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--m);min-height:30px}
@@ -24,16 +24,21 @@ details.z>summary::-webkit-details-marker{display:none}details.z>summary::before
 .c{position:relative;min-height:40px;border:1px solid rgba(var(--ln),.16);border-radius:8px;display:flex;align-items:center;justify-content:space-between;padding:0 8px;gap:4px;user-select:none;transition:transform .1s}
 .c b{font-size:13.5px;font-weight:600;letter-spacing:.02em}.c small{font-size:10.5px;color:var(--m);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60%}
 .c:active{transform:scale(.96)}
-.c.as{background:var(--viof);border-color:var(--vio);color:#fff}.c.as small{color:#e6dcff}
-.c.nx{animation:pul 1.8s ease-in-out infinite}@keyframes pul{0%,100%{box-shadow:0 0 0 0 rgba(177,140,255,.0)}50%{box-shadow:0 0 14px 3px rgba(177,140,255,.75)}}
-.c.ok{border-color:rgba(var(--ln),.5)}.c.ok small{color:var(--g);font-size:15px}.c.ok b{color:var(--g)}
-.c.mc{border-color:var(--ko)}.c.mc small{color:var(--ko)}
-.c.al{background:#16181d;border-color:#2a2d34;color:#8a8f99}.c.al small{color:#a394c9}
+.c.as{border:1.5px solid rgba(var(--wl),.85);color:#fff}.c.as small{color:#c9ced6}
+.c.nx{animation:pul 1.8s ease-in-out infinite}@keyframes pul{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,0);border-color:rgba(255,255,255,.55)}50%{box-shadow:0 0 12px 2px rgba(255,255,255,.55);border-color:#fff}}
+.c.ok{border-color:#2a2d33}.c.ok b{color:#cfd3d9}.c.ok small{color:#cfd3d9;font-size:15px}.c.ok::after,.c.mc::after{content:'';position:absolute;top:5px;right:5px;width:5px;height:5px;border-radius:50%;background:var(--g);box-shadow:0 0 5px var(--g)}
+.c.mc{border-color:#2a2d33}.c.mc small{color:#ff9b9b}.c.mc::after{background:var(--ko);box-shadow:0 0 5px var(--ko)}
+.c.al{background:#121317;border-color:#202228;color:#5f646d}.c.al small{color:#8a8f99}
 .c.bl{opacity:.38}
 .c.nuova{animation:fl .35s 3}@keyframes fl{50%{background:#fff;color:#000}}
+.c:not(.as):not(.ok):not(.mc):not(.al){border-color:#2a2d33;color:#aab0b8}
+/* simboli delle mansioni: tratto bianco sottile che respira */
+.sim{width:30px;height:30px;flex:none;stroke:#fff;fill:none;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;animation:res 3.2s ease-in-out infinite}.sim.p{width:22px;height:22px;animation:none;opacity:.85}
+@keyframes res{0%,100%{filter:drop-shadow(0 0 1px rgba(255,255,255,.35));opacity:.75}50%{filter:drop-shadow(0 0 5px rgba(255,255,255,.95));opacity:1}}
+.sims{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}.sims button{width:44px;height:44px;border:1px solid #2a2d33;border-radius:9px;display:flex;align-items:center;justify-content:center}.sims button.on{border-color:#fff}
 /* fondo */
 .fo{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:430px;background:linear-gradient(transparent,var(--bg) 30%);padding:14px 10px 10px;display:flex;align-items:center;gap:6px}
-.cnt{flex:1;font-size:13px;color:var(--m)}.cnt b{color:var(--tx);font-size:18px}.cnt em{font-style:normal;color:var(--vio)}
+.cnt{flex:1;font-size:13px;color:var(--m)}.cnt b{color:var(--tx);font-size:18px}.cnt em{font-style:normal;color:#c9ced6}
 .bt{min-height:40px;padding:0 12px;border:1px solid rgba(var(--ln),.35);border-radius:10px;color:var(--g);font-size:12.5px}.bt.p{background:rgba(var(--ln),.1)}.bt:disabled{opacity:.35}
 /* fogli sopra */
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center;z-index:20}.ov.on{display:flex}
@@ -43,16 +48,16 @@ details.z>summary::-webkit-details-marker{display:none}details.z>summary::before
 .nota{display:flex;gap:5px;margin-top:7px}.nota textarea{flex:1;min-height:42px;background:#0a0b0e;border:1px solid rgba(var(--ln),.2);border-radius:9px;color:var(--tx);font:inherit;padding:7px;resize:none}
 .mic{width:42px;border:1px solid rgba(var(--ln),.3);border-radius:9px;display:flex;align-items:center;justify-content:center}.mic svg{width:16px;height:16px;stroke:var(--g)}
 .fin{display:flex;gap:5px;margin-top:8px}.fin .bt{flex:1;font-size:12px;padding:0 6px;white-space:nowrap}.fin .bt.p{flex:1.6}
-.dlg p{margin:0 0 10px;font-size:14px}.dlg p b{color:#a394c9}
+.dlg p{margin:0 0 10px;font-size:14px}.dlg p b{color:#fff}
 /* avviso nuove cabine */
-.ban{position:fixed;top:8px;left:50%;transform:translate(-50%,-140%);width:calc(100% - 20px);max-width:410px;background:#150f24;border:1px solid var(--vio);border-radius:11px;padding:9px 11px;z-index:30;transition:transform .3s;font-size:13px}.ban.on{transform:translate(-50%,0)}.ban b{color:var(--vio)}
-body.flash::after{content:'';position:fixed;inset:0;background:rgba(177,140,255,.28);animation:fz .9s forwards;pointer-events:none;z-index:25}@keyframes fz{to{opacity:0}}
+.ban{position:fixed;top:8px;left:50%;transform:translate(-50%,-140%);width:calc(100% - 20px);max-width:410px;background:#111216;border:1px solid #fff;box-shadow:0 0 14px rgba(255,255,255,.25);border-radius:11px;padding:9px 11px;z-index:30;transition:transform .3s;font-size:13px}.ban.on{transform:translate(-50%,0)}.ban b{color:#fff}
+body.flash::after{content:'';position:fixed;inset:0;background:rgba(255,255,255,.22);animation:fz .9s forwards;pointer-events:none;z-index:25}@keyframes fz{to{opacity:0}}
 .toast{position:fixed;bottom:70px;left:50%;transform:translateX(-50%);background:#1b1e24;border:1px solid rgba(var(--ln),.3);border-radius:9px;padding:7px 12px;font-size:12.5px;opacity:0;transition:opacity .25s;z-index:40;pointer-events:none}.toast.on{opacity:1}
 /* chat */
 .msg{background:var(--p);border-radius:12px;padding:8px 10px;margin:6px 0;max-width:88%}
-.card{display:flex;align-items:center;gap:8px;border:1px solid rgba(177,140,255,.45);border-radius:10px;padding:6px 8px;margin-top:4px}
-.card .n{font-size:20px;font-weight:700;color:var(--vio);min-width:28px;text-align:center}.card .t{flex:1;font-size:12px;color:var(--m)}.card .t b{color:var(--tx);font-size:12.5px}.card .bt{min-height:36px}
-.bar{height:3px;background:#1d2027;border-radius:2px;margin-top:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--vio)}
+.card{display:flex;align-items:center;gap:8px;border:1px solid #2a2d33;border-radius:10px;padding:6px 8px;margin-top:4px}
+.card .n{font-size:20px;font-weight:700;color:#fff;min-width:28px;text-align:center}.card .t{flex:1;font-size:12px;color:var(--m)}.card .t b{color:var(--tx);font-size:12.5px}.card .bt{min-height:36px}
+.bar{height:3px;background:#1d2027;border-radius:2px;margin-top:4px;overflow:hidden}.bar i{display:block;height:100%;background:#fff;box-shadow:0 0 4px #fff}
 .cmp{font-size:10.5px;color:var(--m);letter-spacing:.12em;text-transform:uppercase;margin:12px 0 2px}
 /* capo: mansioni */
 .it{display:flex;align-items:center;gap:6px;min-height:40px;border-bottom:1px solid rgba(var(--ln),.07)}.it span{flex:1}.it input{flex:1;background:none;border:0;border-bottom:1px solid rgba(var(--ln),.3);color:var(--tx);font:inherit;padding:4px 0}
@@ -72,8 +77,8 @@ body.flash::after{content:'';position:fixed;inset:0;background:rgba(177,140,255,
 
 <!-- 1 · CABINE -->
 <div class="pag on" id="pCab">
- <div class="wh"><div><b>FRUTTI E FARETTI</b><br><small>DK 7 · MVZ 2–3</small></div><span class="q" data-q="h1">?</span><button class="x" id="dueB" title="celle per lato">▥</button><button class="x">✕</button></div>
- <div class="hp" id="h1">Tocca una cabina viola = fatta (↩ per 5 s). Tieni premuto = cosa c'è. La cabina che pulsa è la prossima. ▥ = una o due cabine per lato.</div>
+ <div class="wh"><svg class="sim"><use href="#s-fru"/></svg><div><b>FRUTTI E FARETTI</b><br><small>DK 7 · MVZ 2–3</small></div><span class="q" data-q="h1">?</span><button class="x" id="dueB" title="celle per lato">▥</button><button class="x">✕</button></div>
+ <div class="hp" id="h1">Tocca una cabina tua (bordo bianco) = fatta (↩ per 5 s). Tieni premuto = cosa c'è. La cabina che pulsa è la prossima. ▥ = una o due cabine per lato.</div>
  <div class="fil" id="fil"><button class="on" data-f="as">Assegnate<i id="nAs"></i></button><button data-f="pr">Pronte<i id="nPr"></i></button><button data-f="ft">Fatte<i id="nFt"></i></button><button data-f="tu">Tutte<i id="nTu"></i></button></div>
  <div id="zone"></div>
  <div style="margin-top:10px"><button class="bt" id="sim">Prova: il capo assegna 2 cabine nuove</button></div>
@@ -85,22 +90,26 @@ body.flash::after{content:'';position:fixed;inset:0;background:rgba(177,140,255,
  <div class="cmp">adesso</div>
  <div class="msg">Capitano · ti ho dato 4 cabine<div class="card" style="border-color:rgba(var(--ln),.25);padding:10px"><div class="t"><b>Frutti e faretti · 4 da fare</b><br>DK 7 · MVZ 2 · 7031, 7033, 7034, 7036</div></div><div class="bt" style="display:inline-block;margin-top:6px;line-height:40px">Apri le cabine</div></div>
  <div class="cmp">nuova, compatta</div>
- <div class="msg">Ti ho dato 4 cabine<div class="card"><div class="n">4</div><div class="t"><b>Frutti e faretti</b> · DK 7 MVZ 2<div class="bar"><i style="width:25%"></i></div></div><button class="bt">Apri</button></div></div>
- <div class="msg">Ieri<div class="card" style="border-color:rgba(var(--ln),.3)"><div class="n" style="color:var(--g)">✓</div><div class="t"><b>Serratura</b> · DK 6 MVZ 3 · 6/6</div><button class="bt">Apri</button></div></div>
+ <div class="msg">Ti ho dato 4 cabine<div class="card"><svg class="sim"><use href="#s-fru"/></svg><div class="n">4</div><div class="t"><b>Frutti e faretti</b> · DK 7 MVZ 2<div class="bar"><i style="width:25%"></i></div></div><button class="bt">Apri</button></div></div>
+ <div class="msg">Ieri<div class="card"><svg class="sim p"><use href="#s-ser"/></svg><div class="n" style="color:var(--g);font-size:15px">✓</div><div class="t"><b>Serratura</b> · DK 6 MVZ 3 · 6/6</div><button class="bt">Apri</button></div></div>
 </div>
 
 <!-- 3 · CAPO: COSA MANCA SPESSO -->
 <div class="pag" id="pCapo">
  <div class="cmp">capo · lavori e mansioni</div>
- <details class="z"><summary>Carpenteria<b>3</b></summary></details>
- <details class="z" open><summary>Frutti e faretti<b id="nCm"></b></summary>
+ <details class="z"><summary><svg class="sim p"><use href="#s-carp"/></svg>Carpenteria<b>3</b></summary></details>
+ <details class="z"><summary><svg class="sim p"><use href="#s-lod"/></svg>Stesura cavi<b>2</b></summary></details>
+ <details class="z"><summary><svg class="sim p"><use href="#s-cab"/></svg>Cablaggio<b>3</b></summary></details>
+ <details class="z" open><summary><svg class="sim p"><use href="#s-fru"/></svg>Frutti e faretti<b id="nCm"></b></summary>
+  <details class="z" style="margin-left:10px"><summary>Simbolo<span class="q" data-q="h4">?</span></summary><div class="hp" id="h4">Il simbolo della mansione: lo vede l'operaio in alto, nella chat e nello storico.</div><div class="sims" id="sims"></div></details>
   <details class="z" open style="margin-left:10px"><summary>Cosa manca spesso<span class="q" data-q="h3">?</span><b id="nCm2"></b></summary>
    <div class="hp" id="h3">Sono i tasti che l'operaio vede quando tiene premuta una cabina di questo lavoro. Tocca un nome per cambiarlo.</div>
    <div id="cmL"></div>
    <div class="add"><input id="cmIn" placeholder="nuovo tasto"><button class="bt" id="cmAdd">Aggiungi</button></div>
   </details></details>
- <details class="z"><summary>Serratura<b>4</b></summary></details>
- <details class="z"><summary>Collaudo<b>2</b></summary></details>
+ <details class="z"><summary><svg class="sim p"><use href="#s-ser"/></svg>Serratura<b>4</b></summary></details>
+ <details class="z"><summary><svg class="sim p"><use href="#s-col"/></svg>Collaudo<b>2</b></summary></details>
+ <details class="z"><summary><svg class="sim p"><use href="#s-con"/></svg>Consegna<b>1</b></summary></details>
 </div>
 
 <!-- 4 · STORICO -->
@@ -117,7 +126,17 @@ body.flash::after{content:'';position:fixed;inset:0;background:rgba(177,140,255,
  <div class="fin"><button class="bt p" id="pzOk">È fatta, nessun problema</button><button class="bt" id="pzSalva">Salva problema</button><button class="bt" id="pzX">Chiudi</button></div></div></div>
 <div class="ov" id="ovAl"><div class="sh dlg"><p id="alT"></p><div class="fin"><button class="bt p" id="alSi">Sì, la faccio io</button><button class="bt" id="alNo">No</button></div></div></div>
 
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="s-fru" viewBox="0 0 32 32"><rect x="3" y="3" width="26" height="26" rx="2.5"/><path d="M12.6 7.6 A9 9 0 0 0 7.2 13.3 L7.2 18.7 A9 9 0 0 0 12.6 24.4 M19.4 7.6 A9 9 0 0 1 24.8 13.3 L24.8 18.7 A9 9 0 0 1 19.4 24.4"/><path d="M14 6.6h4v2.6h-4zM14 22.8h4v2.6h-4z"/><circle cx="10.6" cy="16" r="1.5"/><circle cx="16" cy="16" r="1.2"/><circle cx="21.4" cy="16" r="1.5"/></symbol>
+<symbol id="s-ser" viewBox="0 0 32 32"><rect x="9" y="4" width="14" height="24" rx="2"/><circle cx="16" cy="11" r="2.4"/><path d="M16 13.4v3.4M12.5 21.5h7M12.5 24.3h7"/></symbol>
+<symbol id="s-cab" viewBox="0 0 32 32"><path d="M4 22c5 0 5-12 10-12s5 12 10 12h4"/><path d="M4 22h-0.5M26 19v6M29 19v6"/><circle cx="4" cy="22" r="1.5"/></symbol>
+<symbol id="s-lod" viewBox="0 0 32 32"><circle cx="16" cy="16" r="10"/><circle cx="16" cy="16" r="3.5"/><path d="M16 6v6.5M16 19.5V26M26 16h3"/></symbol>
+<symbol id="s-col" viewBox="0 0 32 32"><rect x="8" y="4" width="16" height="22" rx="2"/><rect x="11" y="7" width="10" height="6" rx="1"/><circle cx="16" cy="19" r="3"/><path d="M12 26l-2 3M20 26l2 3"/></symbol>
+<symbol id="s-carp" viewBox="0 0 32 32"><path d="M6 26V6h6v14h14v6z"/><path d="M6 10h3M6 14h3M6 18h3M16 23v-3M20 23v-3"/></symbol>
+<symbol id="s-con" viewBox="0 0 32 32"><circle cx="10" cy="16" r="5"/><path d="M15 16h13M24 16v4M28 16v3"/></symbol>
+</defs></svg>
 <script>
+const SIM=k=>`<svg class="sim"><use href="#s-${k}"/></svg>`,SIMP=k=>`<svg class="sim p"><use href="#s-${k}"/></svg>`;
 /* dati finti */
 const ME='Noor',ZONE=[{z:'DK 7 · MVZ 2',sx:['7031','7033','7035','7037','7039','7041'],dx:['7032','7034','7036','7038','7040','7042']},{z:'DK 7 · MVZ 3',sx:['7051','7053','7055','7057'],dx:['7052','7054','7056','7058']}];
 const TIPO={};ZONE.forEach(z=>[...z.sx,...z.dx].forEach((n,i)=>TIPO[n]=['S01','S02','SS03','S04'][i%4]));
@@ -180,7 +199,9 @@ const STO=[['Oggi · venerdì 4 dicembre',[['7041','DK 7 · MVZ 2','Frutti e far
 function stoD(p){const L=p==='oggi'?STO.slice(0,1):STO;$('#sto').innerHTML=L.map(([g,R])=>`<details class="z" open><summary>${g}<b>${R.filter(r=>r[3]==='✓').length} fatte${(k=>k?' · '+k+(k===1?' problema':' problemi'):'')(R.filter(r=>r[3]!=='✓').length)}</b></summary>${R.map(r=>`<div class="rg"><b>${r[0]}</b><span class="w">${r[1]} · ${r[2]}</span><span class="s ${r[3]==='✓'?'':'k'}">${r[3]}</span>${r[4]?`<span class="no">${r[4]}</span>`:''}</div>`).join('')}</details>`).join('');}
 $('#per').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;document.querySelectorAll('#per [data-p]').forEach(x=>x.classList.toggle('on',x===b));$('#date').classList.toggle('on',b.dataset.p==='date');stoD(b.dataset.p);};
 $('#stampa').onclick=()=>window.print();
-disegna();cmD();stoD('oggi');
+let SC='fru';const simD=()=>{$('#sims').innerHTML=['fru','ser','cab','lod','col','carp','con'].map(k=>`<button class="${k===SC?'on':''}" data-s="${k}">${SIMP(k)}</button>`).join('');};
+$('#sims').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;SC=b.dataset.s;simD();document.querySelectorAll('.wh .sim use, #pCapo details.z[open]>summary>.sim use').forEach(u=>u.setAttribute('href','#s-'+SC));};
+disegna();cmD();stoD('oggi');simD();
 </script>
 <div class="pag on" style="padding-top:0;padding-bottom:80px"><div class="nota2">Esempio con dati finti. Schede in alto solo per l'esempio: Cabine · Chat (prima e dopo) · Capo (Cosa manca spesso) · Storico.</div></div>
 </body></html>
