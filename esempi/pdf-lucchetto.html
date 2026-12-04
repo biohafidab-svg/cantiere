@@ -37,6 +37,14 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .str div{height:26px;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--m);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 3px;font-variant-numeric:tabular-nums}
 .str div.c{color:var(--tx);font-weight:700;font-size:12.5px;text-shadow:0 0 8px rgba(var(--led),.5)}
 .str div.on::before{content:'✓';color:var(--sp);margin-right:3px;font-size:10px}.str div[data-v=""].on::before{content:''}
+.cb{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;align-items:center;height:30px;margin:0 0 2px}.cb::-webkit-scrollbar{display:none}
+.cb>small{flex:none;font-size:8.5px;letter-spacing:.12em;color:var(--m);margin-right:2px}
+.cb button{flex:none;height:26px;border:1px solid rgba(var(--led),.45);border-radius:8px;padding:0 9px;font-size:11.5px;display:flex;align-items:center;gap:5px;position:relative}
+.cb button svg{width:11px;height:12px}.cb button.on{border-color:var(--sp);box-shadow:0 0 8px rgba(93,255,154,.45)}.cb button.on svg{stroke:var(--sp)}
+.cb button.via{border-color:var(--ko);color:var(--ko)}.cb .piu{border-style:dashed;color:var(--m)}
+.cb.nuova button.ult{animation:nuovo .8s ease-out}
+.sv{display:none;gap:5px;margin:0 0 4px}.sv.on{display:flex}.sv input{flex:1;min-width:0;height:32px;border-radius:9px;border:1px solid rgba(var(--ln),.3);background:rgba(255,255,255,.08);color:var(--tx);padding:0 9px;font:inherit;font-size:13px}
+.sv button{height:32px;padding:0 11px;border-radius:9px;border:1px solid rgba(var(--ln),.3);font-size:12px}.sv .p{background:var(--tx);color:#2c2170;font-weight:700;border-color:var(--tx)}
 .rh{display:flex;justify-content:space-between;font-size:10px;color:var(--m);margin-top:6px;padding:0 2px}
 /* ---- etichette ---- */
 .ch{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;min-height:26px;align-items:center}.ch::-webkit-scrollbar{display:none}
@@ -78,7 +86,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
  <div class="hd"><button class="tb" id="tema" title="tema">◐</button><div class="tt"><small>CREA DOCUMENTO · ESEMPIO</small><b id="tit">C6322 · tutto il cantiere</b></div><button class="q" id="q">?</button><span id="pn" style="font-size:11px;color:var(--m)">1/1</span></div>
  <div class="lk aperto" id="lk">
   <button class="lkh" id="lkh" style="width:100%;color:inherit;text-align:left"><svg viewBox="0 0 24 26" fill="none" stroke="currentColor" stroke-width="2"><path class="sh" d="M7 11V7a5 5 0 0 1 10 0v4"/><rect x="4" y="11" width="16" height="13" rx="3"/></svg><span>LUCCHETTO</span><em id="ria">tutto</em><i id="fr">▴</i></button>
-  <div class="rr" id="rr"></div>
+  <div class="rr"><div class="cb" id="cb"></div><div class="sv" id="sv"><input id="svn" maxlength="24" placeholder="nome (es. 33, controllo sera)"><button class="p" id="svok">Salva</button><button id="svx">✕</button></div><div id="rr"></div></div>
  </div>
  <div class="ch" id="ch"></div>
  <div class="pv"><div class="pg" id="pg"></div></div>
@@ -94,7 +102,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 · Scorri un rullo = scegli un valore.<br>· Tieni premuto un valore = lo aggiungi (più valori insieme, segnati con ✓).<br>
 · Se un rullo ha già 2 o più valori, scorrerlo serve solo a guardare: non cancella le scelte. Per tornare a uno solo tocca «tutti» o togli con ✕.<br>
 · Quando lo dici al Capitano, i rulli girano da soli fino al valore, scattano, e il valore vola nel PDF. Le righe nuove si accendono.<br>
-· Il lucchetto si chiude (verde) quando i filtri sono a posto.<br><br><button id="chiudiA" style="border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:6px 14px">Chiudi</button></div></div>
+· Il lucchetto si chiude (verde) quando i filtri sono a posto.<br>· <b>Combinazioni</b>: «＋ salva» mette da parte tutti i rulli con un nome. Tocca il nome = i rulli girano e tornano a quella combinazione. Tieni premuto = cancella (tocca di nuovo per confermare). Al Capitano: «metti la combinazione 33», «filtro controllo sera», «salva come 33».<br><br><button id="chiudiA" style="border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:6px 14px">Chiudi</button></div></div>
 <script>
 /* ---------- dati finti (niente nomi veri) ---------- */
 const LAV=[['','tutti'],['fru','Frutti'],['ser','Serratura'],['col','Collaudo'],['cab','Cablaggio']];
@@ -166,7 +174,7 @@ function aggiorna(cambiati,daRullo){const L=filtra(),E=etichette(),or=F.or.has('
  <div class="st">${Object.entries(STATI).map(([k,v])=>`<i style="width:${(cnt[k]||0)/tot*100}%;background:${v[1]}"></i>`).join('')}</div>
  <div class="lg">${Object.entries(STATI).map(([k,v])=>`<span><b>${cnt[k]||0}</b> ${v[0].toLowerCase()}</span>`).join('')}</div>${corpo}<div class="ft">Pagina 1 · stile ${R.stile.o.find(o=>o[0]===sti)[1]}</div>`;
  $('#ch').innerHTML=E.length?E.map(([k,v,t])=>`<button data-x="${k}|${v}" class="${(cambiati||[]).includes(k)?'nuovo':''}">${t} <i>✕</i></button>`).join(''):'<span class="mut">tutto il cantiere</span>';
- $('#ria').textContent=E.map(x=>x[2]).join(' · ')||'tutto';$('#pn').textContent='1/'+Math.max(1,Math.ceil(L.length/(or?16:30)));}
+ $('#ria').textContent=E.map(x=>x[2]).join(' · ')||'tutto';if(typeof disegnaC==='function'&&$('#cb'))disegnaC();$('#pn').textContent='1/'+Math.max(1,Math.ceil(L.length/(or?16:30)));}
 /* ---------- il Capitano: capisce la frase e gira i rulli uno alla volta ---------- */
 function capisci(t){const s=' '+t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')+' ',A=[];const nums=(w,lista)=>{const m=s.match(new RegExp('(?:'+w+')s?\\s+((?:\\d+(?:\\s*(?:,|e|\\+)\\s*)?)+)'));return m?m[1].match(/\d+/g).filter(x=>lista.includes(x)):[];};
  if(/\b(togli|pulisci|azzera|tutto il cantiere|niente filtri)\b/.test(s))return 'reset';
@@ -181,7 +189,10 @@ function capisci(t){const s=' '+t.toLowerCase().normalize('NFD').replace(/[\u030
  if(/griglia/.test(s))A.push(['el',['gri']]);else if(/tabell/.test(s))A.push(['el',['tab']]);else if(/statistic/.test(s))A.push(['el',['sta']]);
  for(const [v,n] of [['verde','verde'],['blu','blu'],['comp','compatt'],['pul','pulit']])if(new RegExp('\\b'+n).test(s)&&/stile|verde|blu|compatt/.test(s))A.push(['stile',[v]]);
  return A;}
-let OCC=0;async function capitano(frase){if(OCC)return;const A=capisci(frase);$('#frase').value='';
+let OCC=0;async function capitano(frase){if(OCC)return;$('#frase').value='';
+ const sv=nrm(frase).match(/\bsalva(?:la|mela|la combinazione)?\s+(?:questa\s+)?(?:combinazione\s+)?(?:come|con il nome|col nome)\s+(.+)$/);if(sv){const c=salvaCome(sv[1].replace(/^(combinazione|stile|filtro)\s+/,''));di(c?`Salvata come «${c.nome}». Quando vuoi dimmi «metti ${c.nome}».`:'Dimmi il nome.');return;}
+ const cc=trovaComb(frase);if(cc&&/\b(combinazion|stile|filtr|metti|mettimi|apri|usa|carica|torna)/.test(nrm(frase))||cc&&nrm(frase)===nrm(cc.nome)){di(`Metto la combinazione «${cc.nome}».`);return apriComb(cc);}
+ const A=capisci(frase);
  if(A==='reset'){OCC=1;di('Tolgo tutti i filtri.');$('#lk').classList.add('aperto');$('#lk').classList.remove('chiuso');for(const k of ['lav','p','z','op','s','tipo','lato']){if([...F[k]].join()==='')continue;await giraA(R[k],['']);aggiorna([k]);}OCC=0;return chiudiLucchetto();}
  if(!A.length){di('Non ho capito il filtro. Prova: «ponte 8 e 9, fatte e da finire».');return;}
  OCC=1;const nomi=A.map(([k,v])=>v.map(x=>(R[k].o.find(o=>o[0]===x)||[,x])[1]).join(' e ')).join(', ');di('Metto '+nomi+'.');
@@ -191,12 +202,34 @@ let OCC=0;async function capitano(frase){if(OCC)return;const A=capisci(frase);$(
 function chiudiLucchetto(){setTimeout(()=>{const lk=$('#lk');lk.classList.add('chiuso');suono('chiudi');vib([10,40,20]);setTimeout(()=>{lk.classList.remove('aperto');$('#fr').textContent='▾';},700);},350);}
 function di(t){$('#msg').textContent=t;$('#cp').classList.add('parla');setTimeout(()=>$('#cp').classList.remove('parla'),1500);}
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1600);}
+/* ---------- combinazioni con un nome (nell'esempio stanno sul telefono) ---------- */
+const CHIAVI=['lav','p','z','op','s','stile','el','tipo','lato','or'];const nrm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim();
+let COMB=[];try{COMB=JSON.parse(localStorage.getItem('lucchetto-comb')||'null')||null;}catch(e){}
+if(!COMB)COMB=[{nome:'33',f:{p:['8','9'],s:['fatta','libera','manca'],or:['o']}},{nome:'Controllo sera',f:{s:['manca','attesa'],el:['gri'],stile:['verde']}}];
+const salvaC=()=>{try{localStorage.setItem('lucchetto-comb',JSON.stringify(COMB));}catch(e){}};
+const icoL='<svg viewBox="0 0 24 26" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M7 11V7a5 5 0 0 1 10 0v4"/><rect x="4" y="11" width="16" height="13" rx="3"/></svg>';
+const ora=()=>Object.fromEntries(CHIAVI.map(k=>[k,[...F[k]].filter(x=>x!=='')]).filter(([k,v])=>v.length));
+const uguale=c=>CHIAVI.every(k=>{const a=(c.f[k]||[]).slice().sort().join(),b=[...F[k]].filter(x=>x!=='').sort().join();return a===b||(!a&&SINGOLO.includes(k)&&b===R[k].o[0][0]);});
+let VIA=null;
+function disegnaC(ult){$('#cb').innerHTML='<small>COMB.</small>'+COMB.map((c,i)=>`<button data-c="${i}" class="${uguale(c)?'on':''} ${VIA===i?'via':''} ${ult===i?'ult':''}">${icoL}${VIA===i?'cancella?':c.nome.replace(/</g,'')}</button>`).join('')+'<button class="piu" id="piu">＋ salva</button>';
+ if(ult!=null){const e=$('#cb');e.classList.remove('nuova');void e.offsetWidth;e.classList.add('nuova');}}
+function salvaCome(nome){nome=String(nome||'').trim();if(!nome)return null;const f=ora();const i=COMB.findIndex(c=>nrm(c.nome)===nrm(nome));if(i>=0)COMB[i].f=f;else COMB.push({nome,f});salvaC();const j=COMB.findIndex(c=>nrm(c.nome)===nrm(nome));disegnaC(j);suono('chiudi');return COMB[j];}
+async function apriComb(c){if(OCC)return;OCC=1;const lk=$('#lk');lk.classList.remove('chiuso');lk.classList.add('aperto');$('#fr').textContent='▴';
+ const P=[];let j=0;for(const k of CHIAVI){const vuole=(c.f[k]||[]).length?c.f[k]:(SINGOLO.includes(k)?[R[k].o[0][0]]:['']);const ha=[...F[k]];if(ha.slice().sort().join()===vuole.slice().sort().join())continue;const d=j++*170;P.push(new Promise(r=>setTimeout(r,d)).then(()=>giraA(R[k],vuole)).then(()=>aggiorna([k])));}await Promise.all(P);
+ OCC=0;disegnaC();di(`Combinazione «${c.nome}»: ${filtra().length} cabine nel PDF.`);chiudiLucchetto();}
+function trovaComb(t){const s=nrm(t);let best=null;for(const c of COMB){const n=nrm(c.nome);if(n&&(s===n||new RegExp('(^|\\b|\\s)'+n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'($|\\b|\\s)').test(s))&&(!best||n.length>nrm(best.nome).length))best=c;}return best;}
+{let lp=null,lpT=0;$('#cb').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-c]');if(!b)return;clearTimeout(lp);lp=setTimeout(()=>{lpT=Date.now();VIA=+b.dataset.c;vib(20);disegnaC();},520);});
+ const f=()=>clearTimeout(lp);$('#cb').addEventListener('pointerup',f);$('#cb').addEventListener('pointercancel',f);$('#cb').addEventListener('contextmenu',e=>e.preventDefault());
+ $('#cb').addEventListener('click',e=>{if(Date.now()-lpT<500)return;if(e.target.closest('#piu')){$('#sv').classList.add('on');$('#svn').focus();return;}
+  const b=e.target.closest('[data-c]');if(!b)return;const i=+b.dataset.c;if(VIA===i){const n=COMB[i].nome;COMB.splice(i,1);VIA=null;salvaC();disegnaC();suono('togli');toast(`Cancellata «${n}»`);return;}VIA=null;apriComb(COMB[i]);});}
+$('#svok').onclick=()=>{const c=salvaCome($('#svn').value);if(c){$('#sv').classList.remove('on');$('#svn').value='';toast(`Salvata «${c.nome}»`);}};$('#svx').onclick=()=>$('#sv').classList.remove('on');
+$('#svn').onkeydown=e=>{if(e.key==='Enter')$('#svok').onclick();};
 /* ---------- eventi ---------- */
-const ES=['ponte 8 e 9, fatte, da fare e da finire','zona 2','solo da finire','Frutti, ponte 7','lavori di Leo','foglio orizzontale','griglia','stile verde','togli i filtri'];
+const ES=['metti la combinazione 33','filtro controllo sera','salva come prova mia','ponte 8 e 9, fatte, da fare e da finire','zona 2','solo da finire','Frutti, ponte 7','lavori di Leo','foglio orizzontale','griglia','stile verde','togli i filtri'];
 $('#es').innerHTML=ES.map(e=>`<button>${e}</button>`).join('');$('#es').onclick=e=>{const b=e.target.closest('button');if(b)capitano(b.textContent);};
 $('#vai').onclick=()=>capitano($('#frase').value);$('#frase').onkeydown=e=>{if(e.key==='Enter')capitano($('#frase').value);};
 $('#lkh').onclick=()=>{const lk=$('#lk'),a=lk.classList.toggle('aperto');$('#fr').textContent=a?'▴':'▾';if(a)lk.classList.remove('chiuso');};
 $('#ch').onclick=e=>{const b=e.target.closest('[data-x]');if(!b)return;const [k,v]=b.dataset.x.split('|');F[k].delete(v);if(!F[k].size)F[k].add('');suono('togli');const r=R[k];r.i=Math.max(0,r.o.findIndex(o=>o[0]===[...F[k]][0]));mettiPos(r,r.i);segni(r);aggiorna();};
 $('#tema').onclick=()=>document.documentElement.classList.toggle('notte');$('#q').onclick=()=>$('#aiuto').classList.add('on');$('#chiudiA').onclick=()=>$('#aiuto').classList.remove('on');
-costruisci();aggiorna();
+costruisci();aggiorna();disegnaC();
 </script></body></html>
