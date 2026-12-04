@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Esempio · Capitano cerca guasti</title>
+<style>
+:root{--bg:#05070a;--pan:#0b1016;--ln:#1c2833;--tx:#d8e6ee;--mu:#6f8796;--led:#39ff9c;--or:#ff9a1f;--ko:#ff4d5e;--az:#3aa0ff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:13px/1.35 system-ui,sans-serif}
+.app{display:flex;flex-direction:column;height:100%;max-width:520px;margin:0 auto}
+.top{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--ln)}
+.top b{letter-spacing:.16em;font-size:12px;color:var(--led);text-shadow:0 0 8px #39ff9c66}
+.top .md{margin-left:auto;font-size:10px;letter-spacing:.12em;padding:4px 8px;border-radius:7px;border:1px solid #ff9a1f88;color:var(--or)}
+.chat{flex:1;overflow-y:auto;padding:10px 12px 4px}
+.me{margin:8px 0 8px auto;max-width:80%;width:fit-content;padding:8px 12px;border-radius:14px;border:1px solid var(--ln);background:#0e151c}
+.cap{margin:8px 0}
+.cap small{display:block;color:var(--mu);font-size:10px;letter-spacing:.14em;margin-bottom:3px}
+.card{margin:6px 0 10px;border:1px solid var(--ln);border-radius:14px;background:var(--pan);overflow:hidden}
+.ch{display:flex;align-items:center;gap:8px;padding:9px 11px;border-bottom:1px solid var(--ln)}
+.ch b{font-size:13px}.ch .n{color:var(--or);font-weight:700;font-size:16px}
+.ch .q{margin-left:auto;width:20px;height:20px;border-radius:50%;border:1px solid var(--ln);background:none;color:var(--mu);font-size:10px}
+.av{margin:8px 11px 0;padding:6px 9px;border-radius:9px;background:#2a1305;border:1px solid #ff9a1f55;color:#ffc27a;font-size:11px}
+.sp{padding:6px 11px 10px}
+.st{display:flex;gap:9px;padding:8px 0;border-bottom:1px dashed #1c283399;opacity:.45}
+.st:last-child{border-bottom:0}
+.st.on{opacity:1}.st.ok{opacity:.8}
+.st .k{flex:none;width:22px;height:22px;border-radius:50%;border:1px solid var(--ln);display:grid;place-items:center;font-size:11px;color:var(--mu)}
+.st.on .k{border-color:var(--led);color:var(--led);box-shadow:0 0 10px #39ff9c55}
+.st.ok .k{background:#0f2a1d;border-color:#39ff9c66;color:var(--led)}
+.st.no .k{border-color:#ff4d5e88;color:var(--ko)}
+.st p{margin:0}.st p i{font-style:normal;color:var(--mu);font-size:11px}
+.bt{display:flex;gap:6px;margin-top:7px}
+[hidden]{display:none!important}
+.bt button,.chips button{padding:7px 11px;border-radius:9px;border:1px solid var(--ln);background:#121a22;color:var(--tx);font-size:12px}
+.bt .g{border-color:#39ff9c88;color:var(--led)}.bt .r{border-color:#ff4d5e77;color:#ff9aa4}
+.chips{display:flex;gap:6px;flex-wrap:wrap;padding:8px 11px}
+svg{display:block;width:100%}
+.inp{display:flex;gap:6px;padding:8px 12px 12px;border-top:1px solid var(--ln)}
+.inp input{flex:1;padding:10px 12px;border-radius:12px;border:1px solid var(--ln);background:#0b1016;color:var(--tx);font-size:14px}
+.inp button{padding:0 14px;border-radius:12px;border:1px solid #39ff9c88;background:#0f2a1d;color:var(--led)}
+.sug{display:flex;gap:6px;overflow-x:auto;padding:0 12px 4px;scrollbar-width:none}
+.sug::-webkit-scrollbar{display:none}
+.sug button{flex:none;padding:6px 10px;border-radius:20px;border:1px solid var(--ln);background:none;color:var(--mu);font-size:11px}
+.tip{display:none;margin:0 11px 8px;padding:8px;border-radius:9px;background:#0e151c;color:var(--mu);font-size:11px}.tip.on{display:block}
+.fine{padding:9px 11px;color:var(--led);font-size:12px}
+</style></head><body>
+<div class="app">
+ <div class="top"><b>CAPITANO</b><span style="color:var(--mu);font-size:11px">esempio · dati finti</span><span class="md">CERCA GUASTI</span></div>
+ <div class="chat" id="chat"></div>
+ <div class="sug" id="sug"></div>
+ <div class="inp"><input id="in" placeholder="es. lo specchio non va nella 8095"><button id="vai">invia</button></div>
+</div>
+<script>
+const $=s=>document.querySelector(s),chat=$('#chat');
+/* dati finti: un tipo di cabina X01, il suo quadretto e i cavi */
+const CAB={'8095':'X01','8097':'X01','7031':'X01'};
+const Q={Q1:'Fan coil',Q2:'Luci cabina',Q3:'Prese',Q4:'Bagno'};
+const CAVI=[
+ {n:'57',m:'57-58',d:'Vanity mirror light',it:'luce dello specchio',q:'Q4',kc:true,arr:[[150,70,'specchio']],p:'M300 150 L300 70 L150 70'},
+ {n:'59',m:'59-60',d:'Shaver socket',it:'presa del rasoio',q:'Q4',kc:true,arr:[[110,70,'presa rasoio']],p:'M300 150 L300 70 L110 70'},
+ {n:'17',m:'17-18',d:'Fan Coil power supply',it:'alimentazione fan coil',q:'Q1',kc:false,arr:[[420,40,'fan coil']],p:'M300 150 L420 150 L420 40'},
+ {n:'31',m:'31-32',d:'Bedside light',it:'luce del comodino',q:'Q2',kc:true,arr:[[80,200,'comodino SN'],[230,200,'comodino DX']],p:'M300 150 L300 200 L80 200 M155 200 L230 200'},
+ {n:'21',m:'21-22',d:'Corridor cleaning socket',it:'presa pulizie corridoio',q:'Q3',kc:false,arr:[[470,190,'presa corridoio']],p:'M300 150 L470 150 L470 190'}];
+const SIN={specchio:['mirror','vanity','specchio'],rasoio:['shaver','rasoio'],fan:['fan','coil','condizionatore','clima','aria'],comodino:['bedside','comodino','letto'],presa:['socket','presa','prese'],pulizie:['cleaning','pulizie','corridoio'],luce:['light','luce','luci']};
+function trova(t){t=t.toLowerCase();const par=new Set();for(const [k,v] of Object.entries(SIN))if(v.some(w=>t.includes(w))){v.forEach(w=>par.add(w));}
+ const num=(t.match(/cavo\s*(\d+)/)||[])[1];if(num)return CAVI.filter(c=>c.n===num);
+ if(/niente|tutto|nulla/.test(t))return 'tutto';
+ const sc=CAVI.map(c=>{const s=(c.d+' '+c.it).toLowerCase();let p=0;par.forEach(w=>{if(s.includes(w))p+=w==='light'||w==='luce'||w==='presa'||w==='socket'?1:3;});return [c,p];}).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
+ if(!sc.length)return [];const top=sc[0][1];return sc.filter(x=>x[1]>=top-0).map(x=>x[0]);}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+const me=t=>{const d=document.createElement('div');d.className='me';d.textContent=t;chat.appendChild(d);};
+const cap=h=>{const d=document.createElement('div');d.className='cap';d.innerHTML='<small>CAPITANO</small>'+h;chat.appendChild(d);chat.scrollTop=1e6;return d;};
+function quadretto(c){return `<svg viewBox="0 0 520 150"><rect x="6" y="6" width="508" height="138" rx="10" fill="#070b0f" stroke="#1c2833"/><text x="16" y="24" fill="#6f8796" font-size="10" letter-spacing="2">QUADRETTO DI CABINA</text>
+ ${Object.entries(Q).map(([k,v],i)=>{const on=k===c.q;return `<g transform="translate(${20+i*62},34)"><rect width="50" height="62" rx="6" fill="${on?'#2a1305':'#0e151c'}" stroke="${on?'#ff9a1f':'#2a3a46'}" ${on?'filter="drop-shadow(0 0 6px #ff9a1f)"':''}/><rect x="17" y="12" width="16" height="22" rx="3" fill="${on?'#ff9a1f':'#3a4a56'}"/><text x="25" y="50" text-anchor="middle" fill="${on?'#ffc27a':'#8fa3b0'}" font-size="12" font-weight="700">${k}</text></g><text x="${45+i*62}" y="112" text-anchor="middle" fill="${on?'#ffc27a':'#6f8796'}" font-size="8.5">${v}</text>`;}).join('')}
+ <text x="280" y="44" fill="#6f8796" font-size="9" letter-spacing="1.5">MORSETTIERA</text>
+ ${['17','18','21','22','31','32','57','58','59','60'].map((m,i)=>{const on=c.m.split('-').includes(m);return `<g transform="translate(${280+i*22},52)"><rect width="18" height="44" rx="3" fill="${on?'#0f2a1d':'#0e151c'}" stroke="${on?'#39ff9c':'#2a3a46'}" ${on?'filter="drop-shadow(0 0 5px #39ff9c)"':''}/><circle cx="9" cy="10" r="4" fill="none" stroke="${on?'#39ff9c':'#4a5a66'}"/><text x="9" y="36" text-anchor="middle" fill="${on?'#39ff9c':'#8fa3b0'}" font-size="8.5">${m}</text></g>`;}).join('')}
+ <text x="280" y="122" fill="#6f8796" font-size="9">cavo ${c.n} · morsetti ${c.m} · termico ${c.q}</text></svg>`;}
+function pianta(c){return `<svg viewBox="0 0 520 240" style="background:#f4f3ee"><g fill="none" stroke="#9aa2a6" stroke-width="1"><rect x="20" y="20" width="480" height="200"/><line x1="260" y1="20" x2="260" y2="120"/><rect x="40" y="40" width="160" height="60"/><circle cx="150" cy="70" r="14"/><rect x="40" y="170" width="220" height="40"/><rect x="380" y="25" width="80" height="40"/></g>
+ <text x="44" y="36" fill="#9aa2a6" font-size="9">BAGNO</text><text x="44" y="166" fill="#9aa2a6" font-size="9">LETTO</text>
+ <path d="${c.p}" fill="none" stroke="#ff9a1f" stroke-opacity=".2" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+ <path class="cvp" d="${c.p}" fill="none" stroke="#ff7a00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+ <g transform="translate(300,150)"><circle r="9" fill="#fff" stroke="#1f6fe5" stroke-width="2"/><text y="4" text-anchor="middle" font-size="10" font-weight="700" fill="#1f6fe5">A</text></g>
+ ${c.arr.map((a,i)=>`<g transform="translate(${a[0]},${a[1]})"><circle r="9" fill="#fff" stroke="#ff7a00" stroke-width="2"/><text y="4" text-anchor="middle" font-size="10" font-weight="700" fill="#ff7a00">${i+1}</text><text y="-13" text-anchor="middle" font-size="9" fill="#c25a00">${esc(a[2])}</text></g>`).join('')}</svg>`;}
+function passi(c,u){const P=[];
+ if(c.kc)P.push(['Tessera','Metti la tessera nella tasca KeyCard: il cavo '+c.n+' è <b>sotto KeyCard</b>.',null]);
+ P.push(['Termico '+c.q,'Nel quadretto guarda il termico <b>'+c.q+'</b> ('+Q[c.q]+'): è giù? Rialzalo una volta. Se scatta di nuovo, non insistere: c\'è un corto, vai avanti.','q']);
+ P.push(['Morsetti '+c.m,'A <b>quadro senza tensione</b> controlla i morsetti <b>'+c.m+'</b>: fili serrati, niente rame scoperto.','q']);
+ P.push(['Arrivo','Vai all\'arrivo «'+c.arr.map(a=>a[2]).join('», «')+'»: controlla il collegamento sull\'apparecchio.','p']);
+ return P;}
+function guasto(c,u){const P=passi(c,u),el=cap(`Cabina <b>${u||'?'}</b> · tipo X01 · cavo <b>${c.n}</b>: ${esc(c.it)} <i style="color:#6f8796">(${esc(c.d)})</i>. Facciamo i controlli in ordine.`);
+ const k=document.createElement('div');k.className='card';k.innerHTML=`<div class="ch"><span class="n">${c.n}</span><b>${esc(c.it)}</b><button class="q">?</button></div>
+ <div class="tip">Morsetti, termico e KeyCard vengono dal libretto. I termici presi dallo schema restano «da confermare» finché non li controlli.</div>
+ <div class="av">⚠ da verificare sullo schema · mai lavori sotto tensione</div><div class="vis"></div>
+ <div class="sp">${P.map((p,i)=>`<div class="st" data-i="${i}"><span class="k">${i+1}</span><div><p><b>${p[0]}</b><br><i>${p[1]}</i></p><div class="bt" hidden><button class="g" data-r="ok">✓ ora va</button><button class="r" data-r="no">✗ ancora no</button></div></div></div>`).join('')}</div><div class="fine" hidden></div>`;
+ el.appendChild(k);k.querySelector('.q').onclick=()=>k.querySelector('.tip').classList.toggle('on');
+ const vis=k.querySelector('.vis'),S=[...k.querySelectorAll('.st')];let i=0;
+ const mostra=()=>{S.forEach((s,j)=>{s.classList.toggle('on',j===i);s.querySelector('.bt').hidden=j!==i;});const t=P[i]&&P[i][2];vis.innerHTML=t==='q'?quadretto(c):t==='p'?pianta(c):'';
+  const p=vis.querySelector('.cvp');if(p){const l=p.getTotalLength();p.style.strokeDasharray=l;p.style.strokeDashoffset=l;p.getBoundingClientRect();p.style.transition='stroke-dashoffset 1.2s ease';p.style.strokeDashoffset=0;}chat.scrollTop=1e6;};
+ k.querySelector('.sp').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;const s=S[i];s.classList.remove('on');s.classList.add(b.dataset.r==='ok'?'ok':'no');s.querySelector('.k').textContent=b.dataset.r==='ok'?'✓':'✗';s.querySelector('.bt').hidden=true;
+  const f=k.querySelector('.fine');if(b.dataset.r==='ok'){vis.innerHTML='';f.hidden=false;f.textContent='✓ Risolto al passo «'+P[i][0]+'». Lo scrivo nelle note della cabina '+(u||'')+'.';return;}
+  i++;if(i>=P.length){vis.innerHTML='';f.hidden=false;f.style.color='#ff9aa4';f.textContent='Ancora guasto dopo tutti i controlli. Segno la cabina '+(u||'')+' «da finire» con nota: cavo '+c.n+' da verificare (apparecchio o cavo interrotto).';return;}mostra();};
+ mostra();}
+function chiedi(t){me(t);const u=(t.match(/\b(\d{4})\b/)||[])[1],r=trova(t);
+ if(u&&!CAB[u]){cap('La cabina '+u+' non c\'è (in questo esempio: 8095, 8097, 7031).');return;}
+ if(r==='tutto'){const c={n:'—',m:'—',q:'Q1',it:'tutta la cabina'};cap('Se non va niente, il guasto è prima dei cavi. Controlla in ordine: <b>tessera</b> nella KeyCard, <b>interruttore generale</b> del quadretto, poi chiedi al quadrista se arriva tensione alla cabina '+(u||'')+'. <span style="color:#ffc27a">⚠ da verificare sullo schema</span>');return;}
+ if(!r.length){cap('Non capisco quale apparecchio. Dimmi cosa non va: specchio, rasoio, fan coil, comodino, presa corridoio… o il numero del cavo.');return;}
+ if(r.length>1){const el=cap('Ci sono '+r.length+' cavi possibili'+(u?' nella '+u:'')+'. Quale?');const ch=document.createElement('div');ch.className='chips';ch.innerHTML=r.map(c=>`<button data-c="${c.n}">${c.n} · ${esc(c.it)}</button>`).join('');el.appendChild(ch);ch.onclick=e=>{const b=e.target.closest('button');if(!b)return;ch.remove();me('il '+b.dataset.c);guasto(CAVI.find(c=>c.n===b.dataset.c),u);};return;}
+ guasto(r[0],u);}
+const SUG=['lo specchio non va nella 8095','il rasoio non va nella 8097','il fan coil non parte nella 7031','la luce non va nella 8095','non va niente nella 8095','controlla il cavo 31 della 8097'];
+$('#sug').innerHTML=SUG.map(s=>`<button>${s}</button>`).join('');$('#sug').onclick=e=>{const b=e.target.closest('button');if(b)chiedi(b.textContent);};
+const inv=()=>{const t=$('#in').value.trim();if(!t)return;$('#in').value='';chiedi(t);};$('#vai').onclick=inv;$('#in').onkeydown=e=>{if(e.key==='Enter')inv();};
+cap('Modalità <b>cerca guasti</b>. Dimmi cosa non va e in quale cabina. Prova i suggerimenti qui sotto.');
+</script></body></html>
