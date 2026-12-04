@@ -408,6 +408,105 @@ html.st-bn .nc.g{background:rgba(var(--ln),.12)!important;border-color:var(--tx)
 .anp{font-size:11px;white-space:pre-wrap;background:var(--p);border-left:2px solid var(--blu);padding:6px 8px;margin:6px 0 0;border-radius:4px;color:var(--tx)}
 .anu{display:flex;justify-content:space-between;gap:6px;align-items:center}.anu .chip{padding:2px 8px;margin:0 0 0 3px;font-size:12px}
 .anrow{display:flex;gap:4px;margin:6px 0 0 14px}.anrow input{flex:1;min-width:0;font-size:12.5px;padding:5px 7px}.anrow .chip{margin:0;padding:3px 10px}
+/* ===== [V6] v0.16.0 · temi, assegnazione in una schermata, segna, PDF con le ruote ===== */
+/* --- temi con sfondi diversi: cornice LED che respira, schede «vetro» --- */
+html.t-vetro{--bg:#3b2a8f;--tx:#fff;--m:#c9cdf0;--mu:#c9cdf0;--card:rgba(255,255,255,.10);--p:#30237a;--ln:255,255,255;--l:rgba(255,255,255,.28);--trk:rgba(255,255,255,.14);--inp:rgba(255,255,255,.12);--led:255,255,255;
+ --bgi:radial-gradient(80% 60% at 10% 0%,#5b8cff 0%,transparent 60%),radial-gradient(70% 60% at 100% 30%,#b25bff 0%,transparent 60%),radial-gradient(80% 70% at 30% 100%,#2fd2c9 0%,transparent 60%),#3b2a8f}
+html.t-oceano{--bg:#0b3a8f;--tx:#f2f8ff;--m:#a9c4ec;--mu:#a9c4ec;--card:rgba(255,255,255,.08);--p:#0a2d6b;--ln:255,255,255;--l:rgba(255,255,255,.22);--trk:rgba(255,255,255,.12);--inp:rgba(255,255,255,.10);--led:150,220,255;--bgi:linear-gradient(170deg,#1559c9 0%,#0b3a8f 45%,#072a68 100%)}
+html.t-petrolio{--bg:#095a56;--tx:#effffb;--m:#9fd6cb;--mu:#9fd6cb;--card:rgba(0,0,0,.12);--p:#073c3b;--ln:255,255,255;--l:rgba(255,255,255,.2);--trk:rgba(255,255,255,.12);--inp:rgba(0,0,0,.15);--led:140,255,220;--bgi:linear-gradient(160deg,#0f7f78 0%,#095a56 50%,#063f3d 100%)}
+html.t-cemento{--bg:#d2d5d9;--tx:#1d2024;--m:#5f656e;--mu:#5f656e;--card:rgba(255,255,255,.55);--p:#eceef0;--ln:20,24,30;--l:rgba(20,24,30,.16);--trk:rgba(0,0,0,.08);--inp:rgba(255,255,255,.7);--led:30,34,40;
+ --bgi:repeating-radial-gradient(circle at 20% 30%,rgba(0,0,0,.025) 0 1px,transparent 1px 3px),repeating-radial-gradient(circle at 70% 80%,rgba(255,255,255,.4) 0 1px,transparent 1px 4px),linear-gradient(180deg,#d9dcdf,#c7cbcf)}
+html.t-carta{--bg:#f4efe0;--tx:#13294b;--m:#5a7096;--mu:#5a7096;--card:rgba(255,255,255,.55);--p:#f6f1e3;--ln:19,41,75;--l:rgba(19,41,75,.16);--trk:rgba(19,41,75,.08);--inp:rgba(255,255,255,.7);--led:30,80,160;
+ --bgi:linear-gradient(rgba(40,90,170,.12) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,rgba(40,90,170,.12) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(rgba(40,90,170,.05) 1px,transparent 1px) 0 0/6px 6px,linear-gradient(90deg,rgba(40,90,170,.05) 1px,transparent 1px) 0 0/6px 6px,#f4efe0}
+html.t-sabbia{--bg:#efdfc2;--tx:#3a2a18;--m:#8a7154;--mu:#8a7154;--card:rgba(255,255,255,.45);--p:#f3e8d4;--ln:58,42,24;--l:rgba(58,42,24,.16);--trk:rgba(58,42,24,.08);--inp:rgba(255,255,255,.6);--led:180,120,50;--bgi:radial-gradient(120% 80% at 50% 0%,#f6ead3,#e6d2b0)}
+html.tsf,html.tsf body{background:var(--bgi);background-attachment:fixed}
+html.tsf body::after{content:'';position:fixed;inset:3px;border:1.5px solid rgba(var(--led),.5);border-radius:18px;pointer-events:none;z-index:60;animation:v6cor 4s ease-in-out infinite}
+@keyframes v6cor{0%,100%{border-color:rgba(var(--led),.28);box-shadow:none}50%{border-color:rgba(var(--led),.95);box-shadow:0 0 16px rgba(var(--led),.45),inset 0 0 18px rgba(var(--led),.1)}}
+html.tsf .box{backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+html.tsf header,html.tsf #bar,html.tsf footer{background:transparent}
+.v6tm{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0}.v6tm button{border:1px solid rgba(var(--ln),.18);border-radius:10px;padding:5px;display:flex;flex-direction:column;gap:4px;background:none;color:var(--tx);font-size:11.5px}
+.v6tm small{color:var(--m)}.v6tb{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;color:var(--m);margin:2px 0 6px}.v6tb button{border:1px solid rgba(var(--ln),.25);border-radius:999px;background:none;color:var(--tx);padding:4px 10px;font-size:12px}.v6tmb button i{height:16px}
+.v6tm button i{height:26px;border-radius:7px;background-size:cover!important;border:1px solid rgba(var(--ln),.12)}.v6tm button.on{border-color:var(--tx);box-shadow:0 0 8px rgba(var(--ln),.35)}
+
+/* --- ASSEGNAZIONE e SEGNA: tutto in una schermata --- */
+.v6a{--c6sel:var(--tx);--c6on:var(--bg);--c6cb:rgba(var(--ln),.24);--ph:212;position:relative;padding:8px 8px 6px!important}
+.v6r1{display:flex;align-items:center;gap:6px;height:32px}
+.v6r1 .sim{width:20px;height:20px;flex:none}
+.v6r1 .mb{display:flex;align-items:center;gap:5px;min-width:0;flex:1;overflow:hidden;background:none;border:0;padding:0;color:inherit;min-height:0}.v6r1 .mb .man{overflow:hidden;text-overflow:ellipsis;font-size:12px;white-space:nowrap}.v6r1 .mb i{font-style:normal;color:var(--m);font-size:10px}
+.v6pb{flex:none;display:flex;align-items:center;gap:4px;border:1px solid rgba(var(--ln),.22);border-radius:999px;height:30px;padding:0 10px;font-size:12.5px;white-space:nowrap;background:none;color:var(--tx);min-height:0}.v6pb small{color:var(--m)}
+.v6pb em{font-style:normal;font-weight:700;margin-left:2px}
+.v6pb.prende{animation:v6prende .5s ease-out}@keyframes v6prende{30%{transform:scale(1.18);box-shadow:0 0 18px rgba(var(--ln),.8);border-color:var(--tx)}}
+.v6r1 .tb{width:30px;height:30px;min-height:0;padding:0;border:1px solid rgba(var(--ln),.2);border-radius:50%;background:none;color:var(--tx);display:flex;align-items:center;justify-content:center;flex:none}.v6r1 .tb svg{width:15px;height:15px}.v6r1 .tb.on{border-color:var(--tx);box-shadow:0 0 6px rgba(var(--ln),.4)}
+.v6dd{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 2px;padding:6px;border:1px solid rgba(var(--ln),.2);border-radius:12px;background:var(--p)}
+.v6dd button{min-height:34px;padding:0 10px;border:1px solid rgba(var(--ln),.16);border-radius:999px;font-size:12.5px;color:var(--m);display:flex;align-items:center;gap:5px;background:none}.v6dd button b{color:var(--tx);font-weight:600}.v6dd button.on{border-color:var(--tx);color:var(--tx)}.v6dd button.no{opacity:.6}.v6dd .sim{width:15px;height:15px;animation:none}
+.v6a .nv{border:0;padding:0;margin:4px 0 0}
+.v6r2{display:flex;gap:3px;height:36px;margin-top:4px}.v6r2 .v6gg{display:flex;gap:3px;flex:1;min-width:0;background:none;padding:0;border:0}.v6r2 .sep{width:1px;background:rgba(var(--ln),.18);margin:4px 2px}
+.v6r2 button{flex:1;min-width:0;border:1px solid rgba(var(--ln),.18);border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12.5px;color:var(--m);line-height:1.05;position:relative;background:none;padding:0;min-height:0;opacity:1;height:auto}
+.v6r2 button small{font-size:8.5px;opacity:.75}.v6r2 button.on{border-color:var(--tx);color:var(--tx);font-weight:700}
+.v6r2 .pp button::before{content:'';position:absolute;left:22%;right:22%;bottom:3px;height:2px;border-radius:2px;background:hsl(var(--ph),90%,var(--pl));box-shadow:0 0 6px hsl(var(--ph),90%,var(--pl))}
+.v6r2 .pp button.on{box-shadow:0 0 8px hsla(var(--ph),90%,var(--pl),.4)}.v6r2 .pp button.on::before{left:12%;right:12%}
+.v6r2 .nvz{flex:1}.v6r2 .nvz button{background:none;outline:0}.v6r2 .nvz button.on{background:var(--c6sel);color:var(--c6on);border-color:var(--c6sel)}.v6r2 .nvz button.on small{color:var(--c6on)}
+.v6r2 .nvz button span{display:flex;flex-direction:column;align-items:center;line-height:1.05}.v6r2 .nvz button.has{box-shadow:none}
+.v6r2 button.sel:not(.on){color:var(--tx);border-style:dashed}
+.v6r3{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:28px;font-size:10px;letter-spacing:.1em;color:var(--m);margin-top:4px}
+.v6r3 .lt{display:flex;align-items:center;gap:4px;height:26px;border:1px solid rgba(var(--ln),.18);border-radius:7px;padding:0 7px;justify-self:start;background:none;color:var(--m);font-size:10px;min-height:0;letter-spacing:.1em}.v6r3 .lt.dx{justify-self:end}.v6r3 .lt b{font-size:13px;color:var(--tx);letter-spacing:0;font-weight:500}.v6r3 .lt:disabled{opacity:.35}
+.v6r3 .zz{text-align:center;color:var(--tx);letter-spacing:.06em;text-transform:uppercase;font-size:10px}.v6r3 .zz small{display:block;font-size:9.5px;color:var(--m);letter-spacing:.02em;text-transform:none}.v6r3 .dk{color:hsl(var(--ph),90%,62%)}
+.v6tipi{display:flex;gap:4px;overflow-x:auto;height:26px;align-items:center;scrollbar-width:none;margin-top:3px}.v6tipi::-webkit-scrollbar{display:none}
+.v6tipi button{height:24px;padding:0 8px;border:1px solid rgba(var(--ln),.16);border-radius:999px;font-size:11px;white-space:nowrap;display:flex;align-items:center;gap:5px;color:var(--tc);background:none;min-height:0}.v6tipi button i{width:6px;height:6px;border-radius:50%;background:var(--tc);box-shadow:0 0 5px var(--tc)}.v6tipi button small{color:var(--m)}
+.v6a .nvbo{height:min(440px,54vh);display:block;margin-top:5px}.v6a .nvbo:after{display:none}
+.v6a .nvs{height:100%}.v6a .nvw{max-height:none;height:100%;overflow-y:auto;-webkit-mask-image:none;mask-image:none}
+#assfs .v6a .nvbo{height:calc(100dvh - 262px);min-height:260px}
+.v6g{display:grid;grid-template-columns:minmax(0,132px) 1fr minmax(0,132px);height:100%}
+.v6g .col{display:grid;grid-template-rows:repeat(var(--rig),minmax(20px,1fr));gap:3px;height:100%;max-height:calc(var(--rig) * 43px);align-content:start}
+.v6g .cor{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center}.v6g .cor::before{content:'';position:absolute;top:0;bottom:0;left:50%;border-left:1px dashed rgba(var(--ln),.18)}
+.v6g .cor b{position:relative;width:34px;height:34px;border:1px solid var(--tx);border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:14px}
+html.tsf .v6g .cor b{background:var(--card);backdrop-filter:blur(6px)}
+.v6g .nc{height:auto;min-height:0;border:1px solid var(--c6cb);border-radius:7px;display:flex;align-items:center;justify-content:space-between;padding:0 7px;color:var(--tx);opacity:.85;background:none;font-weight:400;position:relative;overflow:hidden;width:100%;line-height:1.1;box-shadow:none;animation:none}
+.v6g .nc b{font-size:13px;font-weight:600}.v6g .nc small{font-size:9px;color:var(--tc);text-shadow:0 0 6px color-mix(in srgb,var(--tc) 50%,transparent);white-space:nowrap;overflow:hidden;max-width:55%;opacity:1}
+html.tsf .v6g .nc{background:var(--card)}
+.v6g .nc.g,html.st-bn .v6g .nc.g{background:var(--c6sel)!important;border-color:var(--c6sel)!important;color:var(--c6on)!important;opacity:1;animation:v6sel .35s ease-out}.v6g .nc.g small{color:var(--c6on)!important;opacity:.7;text-shadow:none}
+@keyframes v6sel{from{box-shadow:0 0 0 3px rgba(var(--ln),.6)}to{box-shadow:none}}
+.v6g .nc.mia{border:1.5px solid rgba(var(--ln),.55);animation:v6mia 2.6s ease-in-out infinite;opacity:1}.v6g .nc.mia small{color:var(--tx);text-shadow:none}
+@keyframes v6mia{0%,100%{border-color:rgba(var(--ln),.25);box-shadow:none}50%{border-color:rgba(var(--ln),.9);box-shadow:0 0 8px rgba(var(--ln),.35)}}
+.v6g .nc.al{opacity:.42;animation:v6al 3.4s ease-in-out infinite}.v6g .nc.al small{color:var(--m);text-shadow:none}@keyframes v6al{50%{border-color:rgba(var(--ln),.4)}}
+.v6g .nc.at{border-color:color-mix(in srgb,var(--sp) 50%,transparent);opacity:.9}.v6g .nc.at small{color:var(--sp)}.v6g .nc.at::after{content:'';position:absolute;top:4px;right:4px;width:5px;height:5px;border-radius:50%;background:var(--tx);animation:v6at 1.2s steps(2,end) infinite}@keyframes v6at{50%{opacity:0}}
+.v6g .nc.ft{border-color:color-mix(in srgb,var(--sp) 60%,transparent);box-shadow:0 0 6px color-mix(in srgb,var(--sp) 20%,transparent);opacity:.75}.v6g .nc.ft small{color:var(--sp);font-size:11px}
+.v6g .nc.mc{border:1px dashed rgba(255,150,150,.7);opacity:1;animation:v6mc 1.6s ease-in-out infinite}.v6g .nc.mc small{color:#ffb3b3;text-shadow:none}html.giorno .v6g .nc.mc small{color:var(--ko)}@keyframes v6mc{0%,100%{border-color:rgba(255,150,150,.35)}50%{box-shadow:0 0 8px rgba(255,120,120,.45);border-color:rgba(255,170,170,.95)}}
+.v6g .nc.bl{border-style:dotted;opacity:.5}.v6g .nc.lib{opacity:.45}
+.v6g .nc.sg{background:color-mix(in srgb,var(--sp) 22%,transparent);border-color:var(--sp);opacity:1;box-shadow:0 0 8px color-mix(in srgb,var(--sp) 40%,transparent)}.v6g .nc.sg small{color:var(--sp);text-shadow:none}
+.v6g .nc.sgm{background:rgba(255,120,120,.12)}
+.nvs.aU{animation:v6inU .22s ease-out}.nvs.aD{animation:v6inD .22s ease-out}.nvs.aL{animation:v6inL .22s ease-out}.nvs.aR{animation:v6inR .22s ease-out}
+@keyframes v6inL{from{transform:translateX(30px);opacity:.2}}@keyframes v6inR{from{transform:translateX(-30px);opacity:.2}}@keyframes v6inU{from{transform:translateY(30px);opacity:.2}}@keyframes v6inD{from{transform:translateY(-30px);opacity:.2}}
+.v6a .nvft{display:flex;align-items:center;gap:6px;height:42px;margin-top:6px}.v6a .nvft .n{flex:1;font-size:11.5px;color:var(--m);white-space:nowrap;opacity:1}.v6a .nvft .n b{font-size:19px;color:var(--tx)}
+.v6a .nvft button{height:38px;padding:0 12px;border:1px solid rgba(var(--ln),.3);border-radius:11px;font-size:12.5px;background:none;color:var(--tx);min-height:0}
+.v6a .nvft .ok{margin-left:0;background:var(--c6sel);color:var(--c6on);border-color:var(--c6sel);font-weight:700}.v6a .nvft button:disabled{opacity:.3}
+.v6vola{position:fixed;z-index:80;pointer-events:none;border-radius:7px;background:var(--tx);color:var(--bg);font:600 13px system-ui;display:flex;align-items:center;padding:0 7px;box-shadow:0 0 12px rgba(var(--ln),.6)}
+.v6ok{color:var(--sp);font-weight:800;text-shadow:0 0 8px color-mix(in srgb,var(--sp) 70%,transparent)}
+.v6fatto.anim{animation:v6fatto 1.4s ease-out}@keyframes v6fatto{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--sp) 90%,transparent);border-color:var(--sp)}25%{box-shadow:0 0 18px 4px color-mix(in srgb,var(--sp) 60%,transparent);border-color:var(--sp);transform:scale(1.03)}100%{box-shadow:none;transform:none}}
+html.fermo .v6g .nc,html.lamp-f .v6g .nc{animation:none!important}
+@media (prefers-reduced-motion:reduce){.v6g .nc,html.tsf body::after{animation:none!important}}
+/* cosa manca (Segna) */
+#v6pr{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.5);display:none;align-items:flex-end}#v6pr.on{display:flex}
+.v6sh{width:100%;max-width:760px;margin:0 auto;background:var(--p);color:var(--tx);border-radius:18px 18px 0 0;padding:12px 12px calc(12px + env(safe-area-inset-bottom));border-top:1px solid rgba(var(--ln),.2)}.v6sh h3{margin:0 0 8px;font-size:16px}.v6sh h3 small{color:var(--m);font-weight:400}
+.v6pz{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}.v6pz button{border:1px solid rgba(var(--ln),.2);border-radius:999px;padding:6px 11px;background:none;color:var(--tx);font-size:13px}.v6pz button.on{border-color:var(--ko);color:var(--ko)}
+.v6fin{display:flex;gap:6px;margin-top:8px}.v6fin button{flex:1;height:40px;border-radius:11px;border:1px solid rgba(var(--ln),.25);background:none;color:var(--tx);font-size:13px}.v6fin .p{background:var(--tx);color:var(--bg);font-weight:700}
+/* --- PDF a tutto schermo con le ruote --- */
+#v6pdf{display:none}#v6pdf.on{display:flex;flex-direction:column;position:fixed;inset:0;z-index:70;background:var(--bgi,var(--bg));color:var(--tx);padding:8px 8px calc(8px + env(safe-area-inset-bottom));gap:6px;max-width:760px;margin:0 auto}
+.v6ph{display:flex;align-items:center;gap:8px;height:34px}.v6ph .tt{flex:1;min-width:0;line-height:1.1}.v6ph .tt small{font-size:9.5px;letter-spacing:.14em;color:var(--m)}.v6ph .tt b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.v6ph .pn{font-size:11px;color:var(--m)}
+.v6ph .tb{width:32px;height:32px;min-height:0;padding:0;border:1px solid rgba(var(--ln),.22);border-radius:50%;background:none;color:var(--tx);display:flex;align-items:center;justify-content:center}.v6ph .tb svg{width:15px;height:15px}
+.v6rt{display:flex;align-items:center;gap:6px;height:32px;border:1px solid rgba(var(--ln),.22);border-radius:10px;background:var(--card);color:var(--tx);padding:0 10px;font-size:11px;letter-spacing:.12em;min-height:0}.v6rt svg{width:16px;height:16px}.v6rt em{flex:1;font-style:normal;letter-spacing:0;color:var(--m);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}.v6rt i{font-style:normal;color:var(--m)}.v6rt.on{border-color:var(--tx)}
+.v6ru{display:none;position:relative}.v6ru.on{display:block;position:absolute;left:8px;right:8px;top:84px;z-index:3;background:var(--p);border:1px solid rgba(var(--ln),.25);border-radius:14px;padding:8px 6px 4px;box-shadow:0 14px 34px rgba(0,0,0,.45)}
+.v6rr{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-bottom:6px}
+.v6rw{display:flex;flex-direction:column;align-items:center;min-width:0}.v6rw>small{font-size:9px;letter-spacing:.12em;color:var(--m);text-transform:uppercase;margin-bottom:2px}
+.v6rw .sc{height:96px;width:100%;overflow-y:auto;scroll-snap-type:y mandatory;padding:32px 0;box-sizing:border-box;scrollbar-width:none;border:1px solid rgba(var(--ln),.14);border-radius:9px;-webkit-mask-image:linear-gradient(180deg,transparent,#000 30%,#000 70%,transparent);mask-image:linear-gradient(180deg,transparent,#000 30%,#000 70%,transparent);touch-action:pan-y;-webkit-user-select:none;user-select:none}
+.v6rw .sc::-webkit-scrollbar{display:none}
+.v6rw .sc button{display:block;width:100%;height:32px;min-height:0;scroll-snap-align:center;background:none;border:0;color:var(--m);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 3px}
+.v6rw .sc button.c{color:var(--tx);font-weight:700;font-size:13px}.v6rw .sc button.on::before{content:'✓ ';color:var(--sp)}.v6rw .sc button[data-rv=""].on::before{content:''}
+.v6rh{text-align:center;font-size:10px;color:var(--m);padding:2px 0 2px}
+.v6ch{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;min-height:26px;align-items:center}.v6ch::-webkit-scrollbar{display:none}.v6ch button{flex:none;height:26px;border:1px solid rgba(var(--ln),.25);border-radius:999px;padding:0 9px;background:none;color:var(--tx);font-size:11.5px;min-height:0}.v6ch button i{font-style:normal;color:var(--m);margin-left:2px}.v6ch .mut{font-size:11.5px}
+.v6pv{flex:1;min-height:0;overflow:auto;display:flex;justify-content:center;align-items:flex-start}.v6pv .pg{width:100%;max-width:560px;box-shadow:0 6px 24px rgba(0,0,0,.35);border-radius:6px}
+.v6dst{display:flex;flex-wrap:wrap;gap:4px}.v6dst button{height:30px;border:1px solid rgba(var(--ln),.22);border-radius:999px;padding:0 10px;background:none;color:var(--tx);font-size:12px;min-height:0}.v6dst button.on{border-color:var(--tx);background:rgba(var(--ln),.12)}.v6dst .p{margin-left:auto;background:var(--tx);color:var(--bg);font-weight:700}.v6dst button:disabled{opacity:.35}
+.v6pf{display:flex;gap:5px}.v6pf button{flex:1;height:44px;min-height:0;border:1px solid rgba(var(--ln),.25);border-radius:12px;background:var(--card);color:var(--tx);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:10.5px;padding:0}.v6pf button svg{width:17px;height:17px}.v6pf .p{background:var(--tx);color:var(--bg);border-color:var(--tx);font-weight:700}.v6pf button.on{border-color:var(--tx)}
 </style></head><body>
 <div id="cant-ui">
 <div id="app">
@@ -432,7 +531,7 @@ html.st-bn .nc.g{background:rgba(var(--ln),.12)!important;border-color:var(--tx)
    MAPPA DEL CODICE: cerca «===== [» per saltare da una parte all'altra
    ====================================================================== */
 const OWN=window.__CANT_HTML||('<!DOCTYPE html>\n'+document.documentElement.outerHTML); /* copia pulita per «manda app» (la prepara il guscio) */
-const VER='0.15.0';
+const VER='0.16.0';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){if(LS.fermo)return;try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
@@ -1164,7 +1263,7 @@ async function riservaApri(txt,pw){let f;try{f=JSON.parse(txt);}catch(e){throw n
 /* ===== [ST] STILE «LED»: tema, pannello ◐, colori dei lavori, animazioni, sfera viva ===== */
 const BUS='<svg width="10" height="10" viewBox="0 0 24 24" style="vertical-align:-1px"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 8.5 13.4 13.4 8.5 15.5 10.6 10.6Z" fill="currentColor"/></svg>';
 let ASP=Object.assign({tema:'led',gl:1,bo:1,sfera:'raggi',zH:30,zC:230,mic:1,su:1,vib:1,vol:.5,sst:'morbido',sera:1},LS.get('cant-asp',{}));const salvaASP=()=>{LS.set('cant-asp',ASP);try{memSalva();}catch(e){}};
-const eGiorno=()=>{const t=ASP.tema;if(t==='giorno')return true;if(t==='ora'){const h=new Date().getHours();return h>=7&&h<18;}if(t==='tel')return !!(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches);return false;};
+const eGiorno=()=>{const t=ASP.tema;if(t==='giorno'||t==='cemento'||t==='carta'||t==='sabbia')return true;if(t==='ora'){const h=new Date().getHours();return h>=7&&h<18;}if(t==='tel')return !!(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches);return false;};
 function aspApplica(){try{stileApplica();}catch(e){}const R=document.documentElement;R.classList.toggle('giorno',eGiorno());R.classList.toggle('siem',ASP.tema==='siem');R.style.setProperty('--gl',ASP.gl);R.style.setProperty('--bo',ASP.bo);R.style.setProperty('--fs',ASP.fs||1);const c=$('#sfH');if(c){c.style.width=c.style.height=ASP.zH+'px';}
  const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=eGiorno()?'#f3f1ec':'#000000';}
 setInterval(()=>{if(ASP.tema==='ora')aspApplica();},300000);
@@ -1735,6 +1834,7 @@ flow.addEventListener('click',e=>{
  const bf=e.target.closest('[data-f]');if(bf){const el=bf.closest('[data-m]');const m=el&&CH.find(x=>x.id===el.dataset.m);if(m&&m.card&&m.card.tipo==='ass'){m.card.filtro=m.card.filtro||{};filtriSet(m.card.filtro,bf.dataset.f);rifaiAss(m);}
   else if(m&&m.card&&m.card.tipo==='lista'){m.card.f=m.card.f||{};filtriSet(m.card.f,bf.dataset.f);listaRifai(m);}return;}
  const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,m=CH.find(x=>x.id===b.dataset.id),v=b.dataset.v;
+ if(window.V6A&&window.V6A(a,m,v,b,e))return;
  if(a==='dici'){$('#t').value=v;manda();return;}
  if(a==='apri'){apriSheet(v);return;}
  if(a==='riavvia'){location.reload();return;}
@@ -3722,6 +3822,7 @@ const ANF=()=>{const d=DNA(),L1=d&&d.livelli[0]?d.livelli[0].nome.toLowerCase():
  cosa:{type:'STRING'},quantita:{type:'NUMBER'},testo:{type:'STRING'},a_chi:{type:'STRING'},importante:{type:'BOOLEAN'},regola:{type:'BOOLEAN',description:'vera = regola di lavoro (la approva il capo)'},
  nome:{type:'STRING'},dopo:{type:'ARRAY',items:{type:'STRING'}},prima_di:{type:'ARRAY',items:{type:'STRING'}},
  schermata:{type:'STRING',enum:['quadro','ponte','zona','lavoro','problemi','ditte','ritmo','obiettivi']},
+ lato:{type:'STRING',description:'lato del corridoio: sinistra/destra (o la sigla del progetto)'},stile:{type:'STRING',description:'nome dello stile del PDF'},foglio:{type:'STRING',enum:['verticale','orizzontale']},
  cantiere:Object.assign({description:'il cantiere nuovo descritto a parole'},TOOLCREA.parameters)};};
 function anDecl(){const F=ANF(),dich=(nome,campo,desc)=>{const L=ANIMA.azioni(nome);const P={},usati=new Set(L.flatMap(x=>Object.keys(x.a.dati)));for(const k of usati)if(F[k])P[k]=F[k];
   P[campo]={type:'STRING',enum:L.map(x=>x.k),description:L.map(x=>x.k+(x.a.desc?' = '+x.a.desc:'')).join(' · ')};return {name:nome,description:desc,parameters:{type:'OBJECT',properties:P,required:[campo]}};};
@@ -4111,11 +4212,322 @@ function lavSimHTML(E){const fake={nome:E.nome,sim:E.sim,tinta:E.tinta};return `
  <div class="lvm"><input id="lvMn" placeholder="nuovo tasto"><button data-lma="1">＋</button></div></details>`;}
 let LVEX={};
 
+/* ===== [V6] v0.16.0 · ASSEGNAZIONE IN UNA SCHERMATA, SEGNA DEL CAPO, PDF CON LE RUOTE, TEMI, CAPITANO =====
+   Assegnazione: una zona per volta, ← → ponte, ↑ ↓ zona; la cabina scelta vola verso la persona.
+   Segna: il capo segna le fatte al posto dell'operaio (tocca = fatta, tieni premuto = cosa manca, ✓ lato).
+   PDF: anteprima ferma a tutto schermo, ruote sopra (tieni premuto = più valori).
+   Temi: Vetro (di base per tutti), Notte, Oceano, Petrolio, Cemento, Carta tecnica, Sabbia. */
+const V6I={pin:svgI('<path d="M9 4h6l-1 5 3 3H7l3-3z"/><path d="M12 12v8"/>'),full:svgI('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'),x:svgI('<path d="M6 6l12 12M18 6L6 18"/>'),
+ ruote:svgI('<circle cx="7" cy="12" r="3"/><circle cx="17" cy="12" r="3"/><path d="M7 4v5M7 15v5M17 4v5M17 15v5"/>'),cond:svgI('<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 11l7.6-3.8M8.2 13l7.6 3.8"/>'),
+ invia:svgI('<path d="M4 12l16-8-6 16-2-6z"/>'),altro:svgI('<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>')};
+const v6Liv=i=>((DNA()&&DNA().livelli[i])||{});
+const v6Nome=i=>String(v6Liv(i).nome||'').toLowerCase();
+const v6Tc=t=>{if(!t)return 'var(--m)';let h=0;for(const ch of String(t))h=(h*31+ch.charCodeAt(0))%360;return `hsl(${h},72%,${document.documentElement.classList.contains('giorno')?'34%':'76%'})`;};
+let V6SW=0,V6LP=0;
+
+/* ---------- il Capitano dice «ponte» e «zona», «da fare»; niente «Confermo?» in fondo ---------- */
+function v6Chiaro(t){const d=DNA();if(!d||t==null)return t;let s=String(t);
+ for(const i of [0,1]){const L=d.livelli[i];if(!L||!L.breve||!L.nome||norm(L.breve)===norm(L.nome))continue;const b=L.breve.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),n=L.nome.toLowerCase();
+  s=s.replace(new RegExp('(^|[^\\p{L}\\d])'+b+'\\s*(?=\\d)','giu'),(x,p,o)=>p+((o===0||/[.!?]\s*$/.test(s.slice(0,o+p.length)))?n[0].toUpperCase()+n.slice(1):n)+' ');}
+ s=s.replace(/\b(\d+)\s+(cabine\s+|unità\s+)?libere\b/gi,'$1 $2da fare').replace(/\bcabine libere\b/gi,'cabine da fare').replace(/\bLibere\b(?=\s*[:(])/g,'Da fare');
+ return s;}
+{const o=push;push=function(m){if(m&&m.k==='cap'&&typeof m.testo==='string'&&m.testo)m.testo=v6Chiaro(m.testo);return o(m);};}
+{const o=parla;parla=(t,x)=>o(v6Chiaro(t),x);}
+{const o=senzaChiusura;senzaChiusura=t=>{const s=o(t),m=s.match(/^([\s\S]*?[.!])\s*([^.!?]*\b(confermo|confermiamo|confermate|procedo|lo faccio|la faccio|faccio io|va bene|d'accordo|ok|lo mando|la mando|le mando|mando)\b[^.!?]*\?)\s*$/i);return m&&m[1].trim().length>8?m[1].trim():s;};}
+const V6REG=()=>{const a=v6Liv(0),b=v6Liv(1);return `\n\n# COME PARLI (v0.16)\n- Dici sempre «${(a.nome||'ponte').toLowerCase()}» e «${(b.nome||'zona').toLowerCase()}» (es. «${(a.nome||'ponte').toLowerCase()} 8, ${(b.nome||'zona').toLowerCase()} 2»), mai le sigle ${a.breve||'DK'} o ${b.breve||'MVZ'}.\n- Le unità non segnate e non assegnate si chiamano «da fare», non «libere».\n- Non chiudere con domande tipo «Confermo?» o «Procedo?»: la conferma la dà il tasto sulla scheda.\n- Le schede si possono fissare in alto, aprire a tutto schermo e ridurre: usa schermo.fissa / schermo.tutto / schermo.riduci.`;};
+{const o=costituzione;costituzione=t=>o(t)+V6REG();}
+{const o=lvSys;lvSys=()=>o()+V6REG();}
+
+/* ---------- voce: di base per tutti quella di Gemini e la chiamata veloce (chi l'ha spenta a mano resta com'è) ---------- */
+if(PREF.vg===undefined)PREF.vg=true;
+if(PREF.lvF===undefined)PREF.lvF=true;
+
+/* ---------- temi ---------- */
+const V6TEMI=[['vetro','Vetro','linear-gradient(135deg,#5b8cff,#b25bff 55%,#2fd2c9)'],['led','Notte','#07080a'],['oceano','Oceano','linear-gradient(170deg,#1559c9,#072a68)'],['petrolio','Petrolio','linear-gradient(160deg,#0f7f78,#063f3d)'],
+ ['cemento','Cemento','linear-gradient(180deg,#d9dcdf,#c7cbcf)'],['carta','Carta tecnica','linear-gradient(rgba(40,90,170,.25) 1px,transparent 1px) 0 0/8px 8px,linear-gradient(90deg,rgba(40,90,170,.25) 1px,transparent 1px) 0 0/8px 8px,#f4efe0'],['sabbia','Sabbia','radial-gradient(120% 80% at 50% 0%,#f6ead3,#e6d2b0)'],
+ ['giorno','Giorno','#f3f1ec'],['siem','SIEM','#121417'],['ora','Chiaro 7–18','linear-gradient(90deg,#f3f1ec 50%,#000 50%)'],['tel','Come il telefono','linear-gradient(90deg,#f3f1ec 50%,#000 50%)']];
+const V6SF=['vetro','oceano','petrolio','cemento','carta','sabbia'];
+/* il capo sceglie il tema di base per tutti (cfg/tema); chi sceglie un tema suo lo tiene finché non torna a «quello di base» */
+const v6Base=()=>{const t=(DB.cfg||{}).tema;return V6TEMI.some(x=>x[0]===t)?t:'vetro';};
+if(!ASP.v16){ASP.v16=1;ASP.temaMio=0;salvaASP();}
+function v6Segui(){if(ASP.temaMio)return;const b=v6Base();if(ASP.tema!==b){ASP.tema=b;salvaASP();aspApplica();}}
+if(!ASP.temaMio)ASP.tema=v6Base();
+setInterval(v6Segui,4000);
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-at]');if(b){ASP.temaMio=1;return;}
+ const x=e.target.closest&&e.target.closest('[data-tb]');if(x){e.stopPropagation();e.preventDefault();const k=x.dataset.tb;
+  if(k==='segui'){ASP.temaMio=0;salvaASP();v6Segui();aspApplica();}else if(isCapo()){fai('Tema di base per tutti: '+(V6TEMI.find(t=>t[0]===k)||[])[1],{'cfg/tema':k},{k:'cfg'});DB.cfg=Object.assign({},DB.cfg||{},{tema:k});v6Segui();toast('Tema di base per tutti: '+(V6TEMI.find(t=>t[0]===k)||[])[1]);}
+  try{aspApri();}catch(er){}}},true);
+{const o=aspApplica;aspApplica=function(){o();const R=document.documentElement,t=ASP.tema;V6SF.forEach(k=>R.classList.toggle('t-'+k,t===k));R.classList.toggle('tsf',V6SF.includes(t));
+ const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=({vetro:'#3b2a8f',oceano:'#0b3a8f',petrolio:'#095a56',cemento:'#d2d5d9',carta:'#f4efe0',sabbia:'#efdfc2'})[t]||m.content;};}
+{const o=aspHTML;aspHTML=function(){let h=o();const T=V6TEMI.find(x=>x[0]===ASP.tema)||V6TEMI[1];
+ h=h.replace(/(data-ap="tema"><summary><b>Tema<\/b> <span class="mut">)[^<]*?( ▾)/,`$1${esc(T[1])}$2`);
+ const B=v6Base(),nB=(V6TEMI.find(x=>x[0]===B)||[])[1];
+ h=h.replace(/<div class="chs">(<button[^>]*data-at=[\s\S]*?)<\/div>/,`<div class="v6tm">${V6TEMI.map(([k,n,bg])=>`<button class="${ASP.tema===k?'on':''}" data-at="${k}"><i style="background:${bg}"></i>${esc(n)}${k===B?' <small>· base</small>':''}</button>`).join('')}</div>
+ <div class="v6tb">${ASP.temaMio?`<span>Stai usando un tema tuo</span><button data-tb="segui">Torna a quello di base (${esc(nB)})</button>`:`<span>Segui il tema di base: ${esc(nB)}</span>`}</div>
+ ${isCapo()?`<div class="lbl">Tema di base per tutti</div><div class="v6tm v6tmb">${V6TEMI.filter(x=>!['ora','tel'].includes(x[0])).map(([k,n,bg])=>`<button class="${B===k?'on':''}" data-tb="${k}"><i style="background:${bg}"></i>${esc(n)}</button>`).join('')}</div>`:''}`);return h;};}
+aspApplica();
+
+/* ---------- ASSEGNAZIONE: una zona sola sullo schermo ---------- */
+function v6Lati(c,z){const la=nvLati(),U2=nvUn(c,c.np,z),sx=[],dx=[];for(const n of U2){const r=U(n);(la?(r&&r[4]===la[1]?dx:sx):(+String(n).replace(/\D+/g,'').slice(-1)%2===0?dx:sx)).push(n);}return {sx,dx,la};}
+function v6LatoParola(i){const d=DNA(),la=nvLati();return la&&d.lati[la[i]]?'a '+String(d.lati[la[i]]).toLowerCase():'sul lato '+(i?'pari':'dispari');}
+function v6LatoNome(i){const d=DNA(),la=nvLati();return la?String(la[i]).toUpperCase():(i?'pari':'dispari');}
+function segConta(c,p,z){return nvUn(c,p,z).filter(n=>ass(n,c.lav)===c.pid&&!((st(n,c.lav)||{}).s==='fatta')).length;}
+function segPos(c){const P=nvPonti();if(c.np==null||!P.includes(String(c.np))){c.nz=null;c.np=P.find(p=>segConta(c,p))||P[0];}const Z=nvZone(c.np);if(c.nz==null||!Z.includes(String(c.nz)))c.nz=Z.find(z=>segConta(c,c.np,z))||Z[0];}
+function nvCella(c,n,id){const l=c.lav,s=st(n,l),a=ass(n,l),r=U(n),g=(c.unita||[]).includes(n);let k='',sm=r&&r[3]||'';
+ if(nvMan(c)){if(statoU(n,l)==='manca'){k='mc';sm=String((s||{}).nota||'manca').slice(0,12);}else k=s&&s.s==='fatta'?(s.conf?'ft':'at'):'al';}
+ else if(s&&s.s==='fatta'){k=s.conf?'ft':'at';sm='✓';}else if(s&&s.s==='manca'){k='mc';sm=String(s.nota||'manca').slice(0,12);}
+ else if(a){k=a===c.pid?'mia':'al';sm='◎ '+(a===c.pid?'sua':nomeP(a).split(' ')[0]);}else if(!pronto(n,l))k='bl';
+ return `<button class="nc ${k} ${g?'g':''}" data-a="nvC" data-v="${esc(n)}" data-id="${id}" style="--tc:${v6Tc(r&&r[3])}"><b>${esc(n)}</b><small>${esc(sm)}</small></button>`;}
+function segCella(c,n,id){const l=c.lav,s=st(n,l),a=ass(n,l),r=U(n),g=(c.seg||{})[n];let k='',sm=r&&r[3]||'';
+ if(g){k=g==='ok'?'sg':'mc sgm';sm=g==='ok'?'✓ '+gU('fatta','fatto'):String(g).slice(0,12);}
+ else if(s&&s.s==='fatta'){k=s.conf?'ft':'at';sm='✓';}else if(s&&s.s==='manca'){k='mc';sm=String(s.nota||'manca').slice(0,12);}
+ else if(a===c.pid)k='mia';else if(a){k='al';sm='◎ '+nomeP(a).split(' ')[0];}else k='lib';
+ return `<button class="nc ${k}" data-a="sgC" data-v="${esc(n)}" data-id="${id}" style="--tc:${v6Tc(r&&r[3])}"><b>${esc(n)}</b><small>${esc(sm)}</small></button>`;}
+function nvSez(m){const c=m.card,z=String(c.nz??''),{sx,dx}=v6Lati(c,z),cel=c.tipo==='seg'?segCella:nvCella,rig=Math.max(sx.length,dx.length,1);
+ return `<div class="v6g" data-z="${esc(z)}" style="--rig:${rig}"><div class="col">${sx.map(n=>cel(c,n,m.id)).join('')}</div><div class="cor"><b>${esc(z===''?'·':z)}</b></div><div class="col">${dx.map(n=>cel(c,n,m.id)).join('')}</div></div>`;}
+function nvTesta(m){const c=m.card,P=nvPonti(),Z=nvZone(c.np),seg=c.tipo==='seg',man=nvMan(c),cnt=(p,z)=>seg?segConta(c,p,z):nvConta(c,p,z);
+ const sel=new Set((c.unita||[]).map(n=>{const r=U(n);return r?String(r[1])+'|'+String(r[2]??''):'';})),k=cnt(c.np,c.nz),lab=seg?'sue da fare':man?'da finire':'da fare';
+ const z=String(c.nz??''),L=v6Lati(c,z),side=A=>seg?A.filter(n=>ass(n,c.lav)===c.pid&&!(c.seg||{})[n]&&!((st(n,c.lav)||{}).s==='fatta')).length:A.filter(n=>nvLib(c,n)&&!c.unita.includes(n)).length;
+ const n0=side(L.sx),n1=side(L.dx),pl=i=>P.length>1?38+i*32/(P.length-1):54,ps=seg?'✓':'＋';
+ const T={};if(!seg)for(const n of [...L.sx,...L.dx]){if(!nvLib(c,n))continue;const t=(U(n)||[])[3]||'';if(t)T[t]=(T[t]||0)+1;}
+ return `<div class="v6r2"><div class="v6gg pp">${P.map((p,i)=>{const n=cnt(p);return `<button class="${p===String(c.np)?'on':''} ${n?'has':''} ${[...sel].some(x=>x.split('|')[0]===p)?'sel':''}" data-a="nvP" data-v="${esc(p)}" data-id="${m.id}" style="--pl:${pl(i)}%">${esc(p)}<small>${n||'·'}</small></button>`;}).join('')}</div>
+ ${Z.length>1?`<span class="sep"></span><div class="v6gg nvz">${Z.map(zz=>{const n=cnt(c.np,zz);return `<button class="${zz===z?'on':''} ${n?'has':''} ${sel.has(String(c.np)+'|'+zz)?'sel':''}" data-a="nvZ" data-v="${esc(zz)}" data-id="${m.id}"><i></i><span>${esc(zz)}<small>${n||'·'}</small></span></button>`;}).join('')}</div>`:''}</div>
+ <div class="v6r3"><button class="lt" data-a="v6lato" data-v="0" data-id="${m.id}" ${n0?'':'disabled'}>${esc(v6LatoNome(0))} <b>${ps}${n0}</b></button><div class="zz"><span class="dk">${esc(v6Liv(0).nome||'')} ${esc(c.np)}</span>${z!==''?' · '+esc(v6Liv(1).nome||'')+' '+esc(z):''}<small>${k?k+' '+lab:(seg?'niente da segnare qui ✓':man?'niente da finire ✓':'niente da fare qui ✓')}</small></div><button class="lt dx" data-a="v6lato" data-v="1" data-id="${m.id}" ${n1?'':'disabled'}><b>${ps}${n1}</b> ${esc(v6LatoNome(1))}</button></div>
+ ${Object.keys(T).length?`<div class="v6tipi">${Object.entries(T).sort((a,b)=>b[1]-a[1]).map(([t,n])=>`<button data-a="v6tipo" data-v="${esc(t)}" data-id="${m.id}" style="--tc:${v6Tc(t)}"><i></i>${esc(t)} <small>${n}</small></button>`).join('')}</div>`:''}`;}
+function nvHTML(m){const c=m.card;c.tipo==='seg'?segPos(c):nvPos(c);
+ return `<div class="nv v6n" data-id="${m.id}"><div class="nvtt">${nvTesta(m)}</div><div class="nvbo"><div class="nvw" data-id="${m.id}"><div class="nvs">${nvSez(m)}</div></div></div></div>`;}
+function nvPiede(m){const c=m.card,u=c.unita||[],R=controllore(c),blocca=ctrlBlocca(R);
+ return `<span class="n"><b>${u.length}</b> ${u.length===1?'scelta':'scelte'}</span><button data-a="nvX" data-id="${m.id}">${u.length?'Togli':'✕'}</button><button class="ok" data-a="assOk" data-id="${m.id}" ${u.length&&!blocca?'':'disabled'}>✓ a ${esc(nomeP(c.pid).split(' ')[0])}</button>`;}
+function v6Testa1(m){const c=m.card,seg=c.tipo==='seg',nome=nomeP(c.pid).split(' ')[0],k=seg?Object.keys(c.seg||{}).length:(c.unita||[]).length;
+ return `<div class="v6r1">${simSvg(c.lav,'p')}<button class="mb" data-a="v6dd" data-v="man" data-id="${m.id}"><span class="man">${esc(lavNome(c.lav).toUpperCase())}</span><i>▾</i></button>
+ <button class="v6pb" data-a="v6dd" data-v="per" data-id="${m.id}">${seg?'<small>per</small> ':''}${esc(nome)} ${seg?'':`<small>${inMano(c.pid)}</small>`}<em>${k?(seg?'✓':'+')+k:''}</em> ▾</button>
+ ${seg?'':`<button class="tb ${c.fap?'on':''}" data-a="assF" data-id="${m.id}" aria-label="filtri">${IC.lente}</button>`}<button class="tb ${PIN.includes(m.id)?'on':''}" data-a="pin" data-id="${m.id}" aria-label="fissa in alto">${V6I.pin}</button><button class="tb" data-a="assFs" data-id="${m.id}" aria-label="tutto schermo">${ASSFS===m.id?V6I.x:V6I.full}</button></div>`;}
+function v6Dd(m){const c=m.card,seg=c.tipo==='seg';
+ if(c._dd==='man'){const L=LAVN().map(l=>({id:l.id,nome:l.nome,n:seg?segContaL(c.pid,l.id):liberi(l.id,nvF(c)).length}));
+  return `<div class="v6dd">${L.map(l=>`<button class="${l.id===c.lav?'on':''}" data-a="v6lav" data-v="${l.id}" data-id="${m.id}">${simSvg(l.id,'p')}<b>${esc(l.nome)}</b><small>${l.n}</small></button>`).join('')}</div>`;}
+ if(c._dd==='per'){let P;if(seg)P=Object.entries(PERS()).filter(([id,p])=>p.ruolo!=='ditta').map(([id,p])=>({id,nome:String(p.nome||'?').split(' ')[0],n:segContaL(id,c.lav)})).sort((a,b)=>b.n-a.n||a.nome.localeCompare(b.nome));
+  else{P=whPers(c.lav);if(c.pplus)P=P.concat(Object.entries(PERS()).filter(([id,p])=>p.ruolo!=='ditta'&&!P.some(x=>x.id===id)).map(([id,p])=>({id,nome:String(p.nome||'?').split(' ')[0],n:inMano(id),no:1})));}
+  return `<div class="v6dd">${P.map(x=>`<button class="${x.id===c.pid?'on':''} ${x.no?'no':''}" data-a="${seg?'sgPer':'assPid'}" data-v="${x.id}" data-id="${m.id}">${x.no?'⚠ ':''}<b>${esc(x.nome)}</b><small>${x.n}${seg?' da segnare':' in mano'}</small></button>`).join('')}${seg?'':`<button data-a="assPiu" data-id="${m.id}">${c.pplus?'− solo la mansione':'＋ altri'}</button>`}</div>`;}
+ return '';}
+function segContaL(pid,l){let k=0;for(const r of DNA().elenco){const n=String(r[0]);if(ass(n,l)===pid&&!((st(n,l)||{}).s==='fatta'))k++;}return k;}
+function assHTML(m){const c=m.card,fatto=c.stato==='fatto',no=c.stato==='no';
+ if(fatto){const Z=agZone(c.unita||[]),ora=Date.now()-(c._tf||0)<4000;return `<div class="box ok asd v6fatto ${ora?'anim':''}"><span class="v6ok">✓ ${c.unita.length} a ${esc(nomeP(c.pid).split(' ')[0])}</span> · ${esc(lavNome(c.lav))} <span class="mut">avvisato</span><div class="z">${Z.map(z=>esc(v6Chiaro(agDove(z)))+' ('+z.u.length+')').join(' · ')}</div></div>`;}
+ if(no)return `<div class="box no asd"><span class="mut">✗ assegnazione annullata · ${esc(lavNome(c.lav))} · ${esc(nomeP(c.pid).split(' ')[0])}</span></div>`;
+ const mia=(((PERS()[c.pid]||{}).mansioni)||[]).includes(c.lav);
+ return `<div class="box nvb v6a" data-id="${m.id}">${v6Testa1(m)}${v6Dd(m)}
+  ${mia||!c.lav?'':`<div class="wwarn">⚠ ${esc(nomeP(c.pid).split(' ')[0])} non ha la mansione ${esc(lavNome(c.lav).toLowerCase())}${isCapo()?` · <button class="chip" data-a="assAddM" data-id="${m.id}">＋ aggiungi</button>`:''}</div>`}
+  ${c.fap?`<div class="box nvf"><div class="nvfh"><b>Filtri</b><span>${esc(riassF(nvF(c),1)||'nessuno')}</span><button class="chip" data-a="assF" data-id="${m.id}">✓ fatto</button></div>${filtriCorpo(c.filtro||{},{soloCampi:1,cosa:1,no:['l1','l2']})}</div>`:''}
+  ${nvHTML(m)}<div class="nvctl">${nvCtrl(c)}</div><div class="nvft" data-id="${m.id}">${nvPiede(m)}</div></div>`;}
+function nvAgg(m){const c=m.card;if(c.tipo==='seg')return segAgg(m);const sel=new Set(c.unita||[]);
+ document.querySelectorAll(`.nv[data-id="${m.id}"]`).forEach(nv=>{nv.querySelectorAll('.nc').forEach(b=>b.classList.toggle('g',sel.has(b.dataset.v)));const t=nv.querySelector('.nvtt');if(t)t.innerHTML=nvTesta(m);});
+ document.querySelectorAll(`.nvft[data-id="${m.id}"]`).forEach(f=>{f.innerHTML=nvPiede(m);const k=f.parentElement.querySelector('.nvctl');if(k)k.innerHTML=nvCtrl(c);});
+ document.querySelectorAll(`.v6pb[data-id="${m.id}"] em`).forEach(e=>{e.textContent=c.unita.length?'+'+c.unita.length:'';});
+ salvaCH();if(PIN.includes(m.id)){const pb=document.querySelector(`#pin [data-pn="${PIN.indexOf(m.id)}"] span`);if(pb)pb.textContent=pinRiass(m);}}
+function nvScorri(w,z){const s=w.querySelector('.nvs'),g=s&&s.querySelector('.v6g');if(g&&g.dataset.z!==String(z)){const m=CH.find(x=>x.id===w.dataset.id);if(m)s.innerHTML=nvSez(m);}w.scrollTop=0;}
+function nvZona(m,z,smooth,dir){const c=m.card,Z=nvZone(c.np),i0=Z.indexOf(String(c.nz));c.nz=String(z);const d=dir||(Z.indexOf(String(z))>=i0?1:-1);
+ document.querySelectorAll(`.nv[data-id="${m.id}"] .nvs`).forEach(s=>{s.innerHTML=nvSez(m);s.classList.remove('aU','aD');void s.offsetWidth;s.classList.add(d>0?'aU':'aD');s.parentElement.scrollTop=0;});nvAgg(m);}
+function nvPonte(m,p,dir){const c=m.card,z=c.nz,seg=c.tipo==='seg';c.np=String(p);const Z=nvZone(p);c.nz=Z.includes(String(z))?String(z):(Z.find(x=>seg?segConta(c,p,x):nvConta(c,p,x))||Z[0]);
+ document.querySelectorAll(`.nv[data-id="${m.id}"] .nvs`).forEach(s=>{s.innerHTML=nvSez(m);s.classList.remove('aL','aR','aU','aD');void s.offsetWidth;s.classList.add(dir>0?'aL':'aR');s.parentElement.scrollTop=0;});
+ nvAgg(m);suona('sezione');toast(`${v6Liv(0).nome||''} ${p}${c.nz!==''?' · '+(v6Liv(1).nome||'')+' '+c.nz:''}`);}
+/* prendi il lato intero (prima le pronte); di nuovo = togli */
+function v6Lato(m,i){const c=m.card,{sx,dx}=v6Lati(c,String(c.nz??'')),A=+i?dx:sx;
+ if(c.tipo==='seg'){const T=A.filter(n=>ass(n,c.lav)===c.pid&&!((st(n,c.lav)||{}).s==='fatta')&&!(c.seg||{})[n]);if(!T.length)return {n:0};c.seg=c.seg||{};T.forEach(n=>c.seg[n]='ok');(c.storia=c.storia||[]).push(T);segAgg(m);suona('conferma');return {n:T.length};}
+ const L=A.filter(n=>nvLib(c,n)),pr=nvMan(c)?L:L.filter(n=>pronto(n,c.lav)),T=pr.length?pr:L;const gia=T.length&&T.every(n=>c.unita.includes(n));
+ if(gia)c.unita=c.unita.filter(n=>!T.includes(n));else c.unita=[...new Set([...c.unita,...T])];nvAgg(m);suona('conferma');return {n:T.length,tolte:!!gia};}
+function v6Tipo(m,t){const c=m.card,{sx,dx}=v6Lati(c,String(c.nz??'')),T=[...sx,...dx].filter(n=>nvLib(c,n)&&((U(n)||[])[3]||'')===t);const gia=T.length&&T.every(n=>c.unita.includes(n));
+ c.unita=gia?c.unita.filter(n=>!T.includes(n)):[...new Set([...c.unita,...T])];nvAgg(m);return {n:T.length,tolte:!!gia};}
+function v6Vola(b,m){try{if(fermo())return;const box=b.closest('.v6a')||document,pb=box.querySelector('.v6pb');if(!pb)return;const r=b.getBoundingClientRect(),q=pb.getBoundingClientRect();
+ const g=document.createElement('div');g.className='v6vola';g.textContent=b.dataset.v;Object.assign(g.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});document.body.appendChild(g);
+ const dx=q.left+q.width/2-(r.left+r.width/2),dy=q.top+q.height/2-(r.top+r.height/2);
+ const an=g.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:`translate(${dx*.45}px,${dy*.45-26}px) scale(.85)`,opacity:.9,offset:.45},{transform:`translate(${dx}px,${dy}px) scale(.3)`,opacity:.1}],{duration:520,easing:'ease-in'});
+ an.onfinish=()=>{g.remove();const p=box.querySelector('.v6pb');if(p){p.classList.remove('prende');void p.offsetWidth;p.classList.add('prende');}};}catch(e){}}
+{const o=applicaAss;applicaAss=function(m){if(m&&m.card)m.card._tf=Date.now();return o.apply(this,arguments);};}
+
+/* ---------- SEGNA: il capo segna le fatte al posto dell'operaio ---------- */
+function segApri(o){o=o||{};if(!DNA())return toast('Nessun progetto');apriSheet(null);const P=PERS(),cont={};
+ for(const r of DNA().elenco){const n=String(r[0]),oa=DB.ass&&DB.ass[ku(n)];if(!oa)continue;for(const l in oa){if((st(n,l)||{}).s==='fatta')continue;const k=oa[l]+'|'+l;cont[k]=(cont[k]||0)+1;}}
+ const K=Object.entries(cont).filter(([k])=>(!o.pid||k.startsWith(o.pid+'|'))&&(!o.lav||k.endsWith('|'+o.lav))).sort((a,b)=>b[1]-a[1]);
+ let pid=o.pid,lav=o.lav;if(K.length){const [p,l]=K[0][0].split('|');pid=pid||p;lav=lav||l;}
+ if(!pid)pid=Object.keys(P).find(id=>P[id].ruolo==='op')||CFG.me;if(!lav)lav=(((P[pid]||{}).mansioni)||[]).find(LAV)||(LAVN()[0]||{}).id;if(!lav)return toast('Non ci sono lavori');
+ let m=[...CH].reverse().find(x=>x.card&&x.card.tipo==='seg'&&x.card.stato==='bozza'&&x.card.pid===pid&&x.card.lav===lav);
+ if(!m)m=cap('',{tipo:'seg',pid,lav,np:o.l1!=null?String(o.l1):null,nz:o.l2!=null?String(o.l2):null,seg:{},storia:[],filtro:{},unita:[],stato:'bozza'});
+ else{if(o.l1!=null)m.card.np=String(o.l1);if(o.l2!=null)m.card.nz=String(o.l2);}
+ segPos(m.card);suona('sezione');assFs(m,true);return m;}
+function segAperta(){const m=ASSFS&&CH.find(x=>x.id===ASSFS);if(m&&m.card.tipo==='seg')return m;return [...CH].reverse().find(x=>x.card&&x.card.tipo==='seg'&&x.card.stato==='bozza')||null;}
+function segPiede(m){const c=m.card,S=Object.values(c.seg||{}),k=S.length,ko=S.filter(x=>x!=='ok').length;
+ return `<span class="n"><b>${k}</b> ${k===1?'segnata':'segnate'}${ko?` <i>· ${ko} da finire</i>`:''}</span><button data-a="sgUndo" data-id="${m.id}" ${(c.storia||[]).length?'':'disabled'}>↩</button><button data-a="sgX" data-id="${m.id}">${k?'Togli':'✕'}</button><button class="ok" data-a="sgSalva" data-id="${m.id}" ${k?'':'disabled'}>✓ Salva per ${esc(nomeP(c.pid).split(' ')[0])}</button>`;}
+function segHTML(m){const c=m.card,nome=esc(nomeP(c.pid).split(' ')[0]);
+ if(c.stato==='fatto')return `<div class="box ok asd v6fatto ${Date.now()-(c._tf||0)<4000?'anim':''}"><span class="v6ok">✓ ${c.nOk||0} ${gU('fatte','fatti')}${c.nMc?' · '+c.nMc+' da finire':''}</span> · ${esc(lavNome(c.lav))} · segnate per <b>${nome}</b></div>`;
+ if(c.stato==='no')return `<div class="box no asd"><span class="mut">✗ segna annullato · ${esc(lavNome(c.lav))} · ${nome}</span></div>`;
+ return `<div class="box nvb v6a v6s" data-id="${m.id}" style="--mcl:${mcl(c.lav)};--vc:${agColP(c.lav)}">${v6Testa1(m)}${v6Dd(m)}${nvHTML(m)}<div class="nvft" data-id="${m.id}">${segPiede(m)}</div></div>`;}
+function segAgg(m){document.querySelectorAll(`.nv[data-id="${m.id}"]`).forEach(nv=>{const t=nv.querySelector('.nvtt');if(t)t.innerHTML=nvTesta(m);const s=nv.querySelector('.nvs');if(s)s.innerHTML=nvSez(m);});
+ document.querySelectorAll(`.nvft[data-id="${m.id}"]`).forEach(f=>f.innerHTML=segPiede(m));const k=Object.keys(m.card.seg||{}).length;document.querySelectorAll(`.v6pb[data-id="${m.id}"] em`).forEach(e=>e.textContent=k?'✓'+k:'');salvaCH();}
+function segTocca(m,n){const c=m.card,s=st(n,c.lav),a=ass(n,c.lav);c.seg=c.seg||{};c.storia=c.storia||[];
+ if(c.seg[n]){delete c.seg[n];segAgg(m);return 'tolta';}
+ if(s&&s.s==='fatta'){toast(`${n}: già ${gU('fatta','fatto')}`);return 'gia';}
+ if(a&&a!==c.pid){toast(`${n}: è di ${nomeP(a).split(' ')[0]} · cambia persona in alto`);try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}return 'altro';}
+ c.seg[n]='ok';c.storia.push([n]);suona('scatto');segAgg(m);return 'ok';}
+function segProblema(m,n){const c=m.card,P=(typeof moPezzi==='function'?moPezzi(c.lav):[])||[];let ov=$('#v6pr');if(!ov){ov=document.createElement('div');ov.id='v6pr';document.body.appendChild(ov);}
+ ov.innerHTML=`<div class="v6sh"><h3>${esc(n)} <small>· cosa manca?</small></h3><div class="v6pz">${P.map(p=>`<button data-pz="${esc(p)}">${esc(p)}</button>`).join('')}</div><input id="v6nota" placeholder="nota (es. manca presa)"><div class="v6fin"><button class="p" data-pzs="1">Salva da finire</button><button data-pzok="1">${gU('È fatta','È fatto')}</button><button data-pzx="1">Chiudi</button></div></div>`;
+ ov.className='on';ov.onclick=e=>{const b=e.target.closest('button');if(!b){if(e.target===ov)ov.className='';return;}if(b.dataset.pz)return b.classList.toggle('on');
+  if(b.dataset.pzok){c.seg[n]='ok';}else if(b.dataset.pzs){const t=[...ov.querySelectorAll('[data-pz].on')].map(x=>x.dataset.pz),v=($('#v6nota').value||'').trim();const nota=[...t,v].filter(Boolean).join(', ')||'da finire';c.seg=c.seg||{};c.seg[n]=nota;}
+  if(!b.dataset.pzx){(c.storia=c.storia||[]).push([n]);segAgg(m);}ov.className='';};}
+function v6MandaPer(m){const c=m.card,per=c.pid,rid=uid('r'),upd={},t=Date.now(),righe=Object.entries(c.seg||{}).map(([u,v])=>v==='ok'?{u,s:'fatta',nota:''}:{u,s:'manca',nota:v});if(!righe.length)return;
+ upd['rap/'+per+'/'+rid]={chi:per,lav:c.lav,righe,stato:'ok',t,okDa:CFG.me,da:CFG.me};
+ for(const x of righe)upd[`st/${ku(x.u)}/${c.lav}`]={s:x.s,nota:x.nota||'',chi:per,t,conf:1,rid,da:CFG.me};
+ c.rid=rid;c.stato='fatto';c._tf=t;c.nOk=righe.filter(x=>x.s==='fatta').length;c.nMc=righe.length-c.nOk;
+ fai(`Segnate da capo per ${nomeP(per)} (${lavNome(c.lav)}): ${righe.map(x=>x.u+(x.s==='fatta'?' ✓':' manca '+x.nota)).join(', ')}`,upd,{k:'rap'});
+ if(ASSFS===m.id){ASSFS=null;fsDisegna();}ridisegna(m);toast(`Salvato: ${c.nOk} ${gU('fatte','fatti')}${c.nMc?' · '+c.nMc+' da finire':''} per ${nomeP(per).split(' ')[0]}`);}
+{const o=mandaRap;mandaRap=function(m){if(m&&m.card&&m.card.per&&isCapo()){const c=m.card;c.pid=c.per;c.seg={};for(const x of c.righe)c.seg[x.u]=x.s==='fatta'?'ok':(x.nota||'da finire');return v6MandaPer(m);}return o.apply(this,arguments);};}
+{const o=rapApri;rapApri=function(x){if(isCapo()&&!DIT())return segApri(x?{l1:x.l1,l2:x.l2,lav:x.lav}:{});return o.apply(this,arguments);};}
+
+/* tutto schermo anche per Segna */
+function fsDisegna(){let el=$('#assfs');if(!el){el=document.createElement('div');el.id='assfs';document.body.appendChild(el);el.addEventListener('click',e=>{if(window.FLOWCLICK)window.FLOWCLICK(e);});}
+ const m=ASSFS&&CH.find(x=>x.id===ASSFS);if(!m||!m.card||!['ass','mie','seg'].includes(m.card.tipo)||m.card.stato==='fatto'||m.card.stato==='no'){ASSFS=null;el.className='';el.innerHTML='';document.body.classList.remove('assfs');return;}
+ el.className='on'+(m.card.tipo==='mie'?' mie':'');document.body.classList.add('assfs');el.innerHTML=`<div data-m="${m.id}">${m.card.tipo==='mie'?mieLavHTML(m):carta(m)}</div>`;anima();}
+{const o=carta0;carta0=function(m){const c=m.card||{};if(c.tipo==='seg')return segHTML(m);let h=o(m);
+ if(c.tipo==='doc')h=h.replace(/(data-a="docApri"[^>]*>[\s\S]*?<\/button>)/,`$1<button class="ic" data-a="pin" data-id="${m.id}" aria-label="fissa in alto">${V6I.pin}</button>`);
+ if(c.tipo==='rap'&&c.stato==='bozza')h=h.replace('<div class="act">',`<div class="act"><button class="ic" data-a="pin" data-id="${m.id}" aria-label="fissa in alto" style="order:9">${V6I.pin}</button>`);return h;};}
+{const o=pinRiass;pinRiass=function(m){const c=m.card||{};if(c.tipo==='seg')return `✓ Segna · ${lavNome(c.lav)} · per ${nomeP(c.pid).split(' ')[0]} · ${Object.keys(c.seg||{}).length} segnate`;if(c.tipo==='doc')return `📄 PDF · ${riassF(c.f||{})||'tutto'}`;return o(m);};}
+
+/* ---------- PDF A TUTTO SCHERMO CON LE RUOTE ---------- */
+let V6D={on:0,pag:0,ruote:0,dest:new Set(),manda:0};
+function v6Ruote(){const d=DNA(),C=campi(),c=k=>C.find(x=>x.k===k),P=Object.entries(PERS()).filter(([id,p])=>p.ruolo!=='capo'||(p.mansioni||[]).length);
+ const fl=k=>{const x=c(k);return x?[[k,x.nome,[['','tutti'],...valori(x).map(v=>[String(v),etV(x,v)])]]]:[];};
+ return [[...[['lav','Lavoro',[['','tutti'],...d.lavori.map(l=>[l.id,l.nome.split(' ')[0]])]]],...fl('l1'),...fl('l2'),['op','Operaio',[['','tutti'],...P.map(([id,p])=>[id,p.nome.split(' ')[0]]),['nessuno','nessuno']]],['st','Stato',[['','tutti'],...Object.entries(STATI).filter(([k])=>k!=='ass').map(([k,s])=>[k,s[0]])]]],
+  [['stile','Stile',[...Object.entries(STILI).map(([k,s])=>[k,s.n]),...Object.entries(DB.stili||{}).map(([k,s])=>[k,'★ '+s.nome])]],['elenco','Elenco',ELPDF.map(e=>[e[0],e[1].split(' ')[0]])],...fl('tipo'),...fl('lato'),['or','Foglio',[['v','verticale'],['o','orizzontale']]]]];}
+const V6FORMA=['stile','elenco','or'];
+function v6Val(k){if(k==='lav')return [FG.lav||''];if(V6FORMA.includes(k))return [String(k==='elenco'?(DOCC.elenco||'tab'):k==='or'?(DOCC.or||'v'):DOCC.stile)];const a=arr(FG[k]).map(String);return a.length?a:[''];}
+function v6Metti(k,v,multi){if(V6FORMA.includes(k)){DOCC[k]=v;salvaDOCC();return;}if(k==='lav'){FG.lav=v||null;salvaFG();return;}
+ if(multi&&v!==''){filtriSet(FG,k+'|'+v);}else if(v==='')delete FG[k];else FG[k]=[v];salvaFG();}
+function v6RuoteHTML(){return v6Ruote().map(riga=>`<div class="v6rr">${riga.map(([k,n,o])=>{const sel=v6Val(k);return `<div class="v6rw"><small>${esc(n)}</small><div class="sc" data-r="${k}">${o.map(([v,t])=>`<button data-rv="${esc(v)}" class="${sel.includes(String(v))?'on':''}">${esc(t)}</button>`).join('')}</div></div>`;}).join('')}</div>`).join('')+'<div class="v6rh">scorri = scegli · tieni premuto = aggiungi un altro valore</div>';}
+function v6Chips(){const C=campi(),L=[];if(FG.lav)L.push(['lav','',lavNome(FG.lav)]);for(const x of C)for(const v of arr(FG[x.k]))L.push([x.k,String(v),etV(x,v)]);
+ for(const v of arr(FG.op))L.push(['op',v,v==='nessuno'?'di nessuno':nomeP(v).split(' ')[0]]);for(const v of arr(FG.st))L.push(['st',v,(STATI[v]||[v])[0]]);
+ return L.map(([k,v,t])=>`<button data-tx="${esc(k)}|${esc(v)}">${esc(v6Chiaro(t))} <i>✕</i></button>`).join('')||'<span class="mut">tutto il cantiere</span>';}
+function v6PdfHTML(){const doc=docCrea(FG,DOCC),N=doc.pag.length;V6D.pag=Math.min(V6D.pag,N-1);
+ return `<div class="v6ph"><button class="tb" data-dx2="chiudi" aria-label="chiudi">${V6I.x}</button><div class="tt"><small>CREA DOCUMENTO</small><b>${esc(doc.titolo)}</b></div><span class="pn">${V6D.pag+1}/${N}</span></div>
+ <button class="v6rt ${V6D.ruote?'on':''}" data-dx2="ruote">${V6I.ruote}<span>RUOTE</span><em>${esc(v6Chiaro(riassF(FG)))}</em><i>${V6D.ruote?'▴':'▾'}</i></button>
+ <div class="v6ru ${V6D.ruote?'on':''}">${V6D.ruote?v6RuoteHTML():''}</div>
+ <div class="v6ch">${v6Chips()}</div>
+ <div class="v6pv"><div class="pg">${docSVG(doc,V6D.pag)}</div></div>
+ ${V6D.manda?`<div class="v6dst">${Object.entries(PERS()).filter(([id])=>id!==CFG.me).map(([id,p])=>`<button class="${V6D.dest.has(id)?'on':''}" data-dd2="${id}">${esc(p.nome.split(' ')[0])}</button>`).join('')}<button class="p" data-dx2="manda" ${V6D.dest.size?'':'disabled'}>Manda a ${V6D.dest.size}</button></div>`:''}
+ <div class="v6pf"><button class="p" data-dx2="pdf">${IC.giu}<span>Scarica</span></button><button data-dx2="cond">${V6I.cond}<span>Condividi</span></button><button class="${V6D.manda?'on':''}" data-dx2="invia">${V6I.invia}<span>Invia</span></button><button data-dx2="altro">${V6I.altro}<span>Altro</span></button></div>`;}
+function v6PdfDisegna(soloPv){const el=$('#v6pdf');if(!el)return;if(!V6D.on){el.className='';el.innerHTML='';return;}
+ if(soloPv){const doc=docCrea(FG,DOCC);V6D.pag=Math.min(V6D.pag,doc.pag.length-1);const p=el.querySelector('.v6pv .pg');if(p)p.innerHTML=docSVG(doc,V6D.pag);const t=el.querySelector('.v6ph b');if(t)t.textContent=doc.titolo;const n=el.querySelector('.v6ph .pn');if(n)n.textContent=(V6D.pag+1)+'/'+doc.pag.length;
+  const c=el.querySelector('.v6ch');if(c)c.innerHTML=v6Chips();const e=el.querySelector('.v6rt em');if(e)e.textContent=v6Chiaro(riassF(FG));return;}
+ el.className='on';el.innerHTML=v6PdfHTML();v6RuoteCentra();}
+function v6PdfApri(f){if(!DNA())return toast('Nessun progetto');apriSheet(null);if(f)FG=clona(f);salvaFG();V6D.on=1;V6D.pag=0;V6D.manda=0;V6D.dest=new Set();
+ let el=$('#v6pdf');if(!el){el=document.createElement('div');el.id='v6pdf';document.body.appendChild(el);v6PdfEventi(el);}try{history.pushState({v6pdf:1},'');}catch(e){}v6PdfDisegna();suona('sezione');return true;}
+function v6PdfChiudi(){V6D.on=0;v6PdfDisegna();}
+window.addEventListener('popstate',()=>{if(V6D.on)v6PdfChiudi();});
+function v6RuoteCentra(){document.querySelectorAll('#v6pdf .sc').forEach(sc=>{const k=sc.dataset.r,b=[...sc.children],i=Math.max(0,b.findIndex(x=>x.classList.contains('on')));sc._g=1;sc.scrollTop=i*32;sc._i=i;b.forEach((x,j)=>x.classList.toggle('c',j===i));setTimeout(()=>sc._g=0,80);
+ let t=null;sc.onscroll=()=>{if(sc._g)return;const n=Math.round(sc.scrollTop/32);if(n!==sc._i){sc._i=n;b.forEach((x,j)=>x.classList.toggle('c',j===n));try{navigator.vibrate&&navigator.vibrate(4)}catch(e){}}clearTimeout(t);t=setTimeout(()=>{const x=b[Math.max(0,Math.min(b.length-1,n))];if(!x||x.classList.contains('on')&&v6Val(k).length===1)return;v6Metti(k,x.dataset.rv,false);b.forEach(y=>y.classList.toggle('on',y===x));V6D.pag=0;v6PdfDisegna(1);},180);};});}
+function v6PdfEventi(el){let lp=null,lpT=0;
+ el.addEventListener('pointerdown',e=>{const b=e.target.closest('.sc [data-rv]');if(!b)return;clearTimeout(lp);lp=setTimeout(()=>{lpT=Date.now();const k=b.parentElement.dataset.r;if(V6FORMA.includes(k)||k==='lav'){toast('Qui si sceglie un valore solo');return;}
+  const v=b.dataset.rv;if(v==='')return;v6Metti(k,v,true);b.classList.toggle('on',v6Val(k).includes(v));b.parentElement.querySelector('[data-rv=""]')?.classList.toggle('on',v6Val(k)[0]==='');try{navigator.vibrate&&navigator.vibrate([12,30,12])}catch(e){}V6D.pag=0;v6PdfDisegna(1);toast(`${v6Val(k).length} valori`);},480);},true);
+ const fine=()=>clearTimeout(lp);el.addEventListener('pointerup',fine,true);el.addEventListener('pointercancel',fine,true);el.addEventListener('contextmenu',e=>{if(e.target.closest('.sc'))e.preventDefault();});
+ let sx=null;el.addEventListener('touchstart',e=>{if(e.target.closest('.v6pv'))sx=e.touches[0].clientX;},{passive:true});el.addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>60){const N=docCrea(FG,DOCC).pag.length,i=V6D.pag+(dx<0?1:-1);if(i>=0&&i<N){V6D.pag=i;v6PdfDisegna(1);}}},{passive:true});
+ el.addEventListener('click',async e=>{const r=e.target.closest('.sc [data-rv]');if(r){if(Date.now()-lpT<500)return;const sc=r.parentElement,i=[...sc.children].indexOf(r);sc.scrollTo({top:i*32,behavior:'smooth'});return;}
+  const t=e.target.closest('[data-tx]');if(t){const [k,v]=t.dataset.tx.split('|');if(k==='lav')FG.lav=null;else if(v)filtriSet(FG,k+'|'+v);else delete FG[k];salvaFG();V6D.pag=0;return v6PdfDisegna();}
+  const d=e.target.closest('[data-dd2]');if(d){const id=d.dataset.dd2;V6D.dest.has(id)?V6D.dest.delete(id):V6D.dest.add(id);return v6PdfDisegna();}
+  const b=e.target.closest('[data-dx2]');if(!b)return;const k=b.dataset.dx2;
+  if(k==='chiudi'){try{history.back();}catch(e){}return v6PdfChiudi();}if(k==='ruote'){V6D.ruote=V6D.ruote?0:1;return v6PdfDisegna();}
+  if(k==='pdf')return docScarica(FG,DOCC);if(k==='cond')return docCondividi(FG,DOCC);if(k==='invia'){V6D.manda=V6D.manda?0:1;return v6PdfDisegna();}
+  if(k==='manda'&&V6D.dest.size){await docManda([...V6D.dest],FG,DOCC);V6D.dest=new Set();V6D.manda=0;return v6PdfDisegna();}
+  if(k==='altro'){V6D.on=0;v6PdfDisegna();PILA=[];return apriSheet('doc');}});}
+
+/* ---------- i tasti nuovi nella chat ---------- */
+window.V6A=(a,m,v,b)=>{
+ if(a==='nvC'&&m){if(Date.now()-NVSW<400||Date.now()-V6SW<400)return true;const c=m.card;
+  if(!nvLib(c,v)&&!c.unita.includes(v)){const s=st(v,c.lav),z=ass(v,c.lav);try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}toast(s&&s.s==='fatta'?`${v}: già ${gU('fatta','fatto')}`:z?`${v}: già di ${nomeP(z).split(' ')[0]}`:s&&s.s==='manca'?`${v}: ha una mancanza (filtro «da finire»)`:`${v}: non si può`);return true;}
+  const add=!c.unita.includes(v);c.unita=add?[...c.unita,v]:c.unita.filter(x=>x!==v);if(add)v6Vola(b,m);nvAgg(m);return true;}
+ if(a==='v6dd'&&m){m.card._dd=m.card._dd===v?null:v;ridisegna(m);return true;}
+ if(a==='v6lav'&&m){m.card._dd=null;if(m.card.tipo==='seg'){m.card.lav=v;m.card.seg={};m.card.storia=[];m.card.np=null;m.card.nz=null;segPos(m.card);ridisegna(m);}else assLavSet(m,v,'Cambiato a mano. ',1);return true;}
+ if(a==='v6lato'&&m){const r=v6Lato(m,v);toast(m.card.tipo==='seg'?(r.n?`${r.n} ${gU('segnate','segnati')}`:'niente da segnare qui'):r.tolte?`${r.n} tolte`:`${r.n} prese`);return true;}
+ if(a==='v6tipo'&&m){const r=v6Tipo(m,v);toast(`${v}: ${r.tolte?'tolte':'prese'} ${r.n}`);return true;}
+ if(a==='sgC'&&m){if(Date.now()-NVSW<400||Date.now()-V6SW<400||Date.now()-V6LP<600)return true;segTocca(m,v);return true;}
+ if(a==='sgPer'&&m){const c=m.card;c._dd=null;if(v!==c.pid){c.pid=v;c.seg={};c.storia=[];c.np=null;c.nz=null;segPos(c);}ridisegna(m);return true;}
+ if(a==='sgUndo'&&m){const c=m.card,u=(c.storia||[]).pop();if(u)u.forEach(n=>delete c.seg[n]);segAgg(m);return true;}
+ if(a==='sgX'&&m){const c=m.card;if(Object.keys(c.seg||{}).length){c.seg={};c.storia=[];segAgg(m);toast('Tolte');}else{c.stato='no';if(ASSFS===m.id){ASSFS=null;fsDisegna();}ridisegna(m);}return true;}
+ if(a==='sgSalva'&&m){v6MandaPer(m);return true;}
+ if(a==='docApri'&&m){v6PdfApri(m.card.f||{});return true;}
+ return false;};
+
+/* ---------- il dito: ↑ ↓ cambia zona (quando la griglia è tutta sullo schermo o sei in fondo/in cima) ---------- */
+{let D=null;const giu=(x,y,t)=>{const w=t.closest&&t.closest('.v6n .nvw');D=w?{w,x,y,top:w.scrollTop<=2,fondo:w.scrollTop+w.clientHeight>=w.scrollHeight-2}:null;};
+ const su=(x,y)=>{if(!D)return;const d=D;D=null;const dx=x-d.x,dy=y-d.y;if(Math.abs(dy)<60||Math.abs(dy)<Math.abs(dx)*1.3)return;const sale=dy<0;if(sale&&!d.fondo||!sale&&!d.top)return;
+  const m=CH.find(q=>q.id===d.w.dataset.id);if(!m)return;const Z=nvZone(m.card.np),i=Z.indexOf(String(m.card.nz))+(sale?1:-1);V6SW=Date.now();if(i<0||i>=Z.length){try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}return;}
+  suona('scatto');nvZona(m,Z[i],true,sale?1:-1);toast(`${v6Liv(1).nome||''} ${Z[i]}`);};
+ document.addEventListener('touchstart',e=>giu(e.touches[0].clientX,e.touches[0].clientY,e.target),{passive:true,capture:true});
+ document.addEventListener('touchend',e=>su(e.changedTouches[0].clientX,e.changedTouches[0].clientY),{passive:true,capture:true});
+ document.addEventListener('mousedown',e=>giu(e.clientX,e.clientY,e.target),true);document.addEventListener('mouseup',e=>su(e.clientX,e.clientY),true);}
+/* tieni premuto su una cabina in Segna = cosa manca */
+{let T=null;document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('.v6s .nc');if(!b)return;clearTimeout(T);T=setTimeout(()=>{V6LP=Date.now();const m=CH.find(x=>x.id===b.dataset.id);if(!m)return;const s=st(b.dataset.v,m.card.lav);if(s&&s.s==='fatta')return toast(b.dataset.v+': già '+gU('fatta','fatto'));try{navigator.vibrate&&navigator.vibrate([12,30,12])}catch(e){}segProblema(m,b.dataset.v);},520);},true);
+ const f=()=>clearTimeout(T);document.addEventListener('pointerup',f,true);document.addEventListener('pointercancel',f,true);document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('.v6s .nc'))e.preventDefault();},true);}
+
+/* ---------- il menu: Crea documento e Rapportino (capo = Segna) ---------- */
+{const o=SH.menu;SH.menu=function(){const r=o.apply(this,arguments);if(!Array.isArray(r))return r;const f=r[2];r[2]=()=>{if(f)f();const sc=$('#shC');if(!sc)return;const prima=sc.onclick;sc.onclick=e=>{const b=e.target.closest('[data-go]');if(b&&b.dataset.go==='doc'){apriSheet(null);return v6PdfApri();}return prima&&prima(e);};};
+ if(isCapo()&&!DIT())r[1]=r[1].replace(/(data-go="rapA"[\s\S]*?<\/?[^>]*>)Rapportino/,'$1Segna fatte');return r;};}
+
+/* ---------- il Capitano sa usare tutto questo ---------- */
+const v6Ultima=()=>{if(ASSFS)return CH.find(x=>x.id===ASSFS)||null;return [...CH].reverse().find(x=>x.card&&['ass','seg','doc','rap','mie','g','lista'].includes(x.card.tipo)&&x.card.stato!=='no')||null;};
+const v6Lato01=s=>{const t=norm(String(s||''));const la=nvLati();if(la){if(t===norm(la[1])||/^(d|dx|destr|dritt)/.test(t)||t==='1')return 1;return 0;}return /^(pari|d|dx|destr|1)/.test(t)?1:0;};
+ANIMA.registra({id:'schermo',ic:'⛶',nome:'Schede: fissa e tutto schermo',chi:'tutti',serve:'fissare in alto la scheda aperta, aprirla a tutto schermo, ridurla',copre:['pin','fissa'],
+ frasi:['fissala in alto','tutto schermo','riduci','togli dall\'alto'],
+ stato(){const m=v6Ultima();return m?`Scheda in vista: ${m.card.tipo}${ASSFS===m.id?' (a tutto schermo)':''}${PIN.includes(m.id)?' (fissata in alto)':''}`:'';},
+ azioni:{
+  fissa:{semplice:1,desc:'fissa in alto l\'ultima scheda',fai:()=>{const m=v6Ultima();if(!m)return 'Non c\'è una scheda da fissare.';if(!PIN.includes(m.id))pinToggle(m.id);return 'Fissata in alto.';},dire:()=>'Fissata in alto.'},
+  togli:{semplice:1,desc:'toglie la scheda dall\'alto',fai:()=>{if(!PIN.length)return 'Non c\'è niente fissato.';pinToggle(PIN[0]);return 'Tolta dall\'alto.';},dire:()=>'Tolta dall\'alto.'},
+  tutto:{semplice:1,desc:'apre a tutto schermo (assegnazione, segna, rapportino, PDF)',fai:()=>{const m=v6Ultima();if(!m)return 'Non c\'è una scheda aperta.';if(m.card.tipo==='doc'){v6PdfApri(m.card.f||{});return 'PDF a tutto schermo.';}if(!['ass','seg','mie'].includes(m.card.tipo))return 'Questa scheda non va a tutto schermo.';assFs(m,true);return 'A tutto schermo.';},dire:f=>f},
+  riduci:{semplice:1,desc:'torna alla chat',fai:()=>{if(V6D.on){v6PdfChiudi();return 'Chiuso il PDF.';}if(!ASSFS)return 'È già nella chat.';const m=CH.find(x=>x.id===ASSFS);assFs(m,false);return 'Ridotta nella chat.';},dire:f=>f}},
+ prove:[[{fai:'schermo.riduci'},'*']]});
+ANIMA.registra({id:'segna',ic:'✓',nome:'Segna fatte (capo)',chi:'capo',serve:'il capo segna le unità fatte al posto dell\'operaio che non ha mandato il rapportino: schermata a tocchi, poi Salva',copre:['segna'],
+ frasi:['segna per Leo','segna le fatte di Noor al ponte 8','segna 6070 e 6072','segna tutto il lato sinistro','6071 manca presa','salva'],
+ stato(){const m=segAperta();if(!m)return '';const c=m.card,S=Object.entries(c.seg||{});return `Segna${ASSFS===m.id?' (a tutto schermo)':''} · ${lavNome(c.lav)} · per ${nomeP(c.pid).split(' ')[0]} · ${v6Nome(0)} ${c.np} · ${v6Nome(1)} ${c.nz} · sue da fare qui: ${segConta(c,c.np,c.nz)} · segnate: ${S.length}${S.length?' ('+S.slice(0,10).map(([u,v])=>u+(v==='ok'?' ✓':' '+v)).join(', ')+')':''}`;},
+ azioni:{
+  apri:{semplice:1,desc:'apre Segna per una persona',dati:{persona:1,lavoro:1,livello1:1,livello2:1},fai:a=>{const pid=a.persona?trovaPers(a.persona):null;if(a.persona&&!pid)return `Non trovo ${a.persona}.`;const l=a.lavoro?trovaLav(a.lavoro):null;const m=segApri({pid,lav:l,l1:anArr(a.livello1)[0],l2:anArr(a.livello2)[0]});if(!m||!m.card)return 'Non riesco ad aprire Segna.';const c=m.card;return `Segna aperto: ${lavNome(c.lav)} per ${nomeP(c.pid).split(' ')[0]}, ${v6Nome(0)} ${c.np}${c.nz!==''?' '+v6Nome(1)+' '+c.nz:''}: ${segConta(c,c.np,c.nz)} sue da fare qui.`;},dire:f=>f},
+  cabine:{desc:'segna unità: stato fatta o manca (con nota)',dati:{unita:1,stato:1,nota:1},fai:a=>{const m=segAperta();if(!m)return 'Prima apri Segna.';const c=m.card,ok=[],no=[];c.seg=c.seg||{};
+   for(const u of anArr(a.unita).map(String)){if(!U(u)){no.push(u+' non esiste');continue;}const s=st(u,c.lav),x=ass(u,c.lav);if(s&&s.s==='fatta'){no.push(u+' già fatta');continue;}if(x&&x!==c.pid){no.push(u+' è di '+nomeP(x).split(' ')[0]);continue;}c.seg[u]=/manca/i.test(a.stato||'')?(a.nota||'da finire'):'ok';ok.push(u);}
+   if(ok.length)(c.storia=c.storia||[]).push(ok);segAgg(m);return `${ok.length?'Segnate '+ok.join(', ')+'.':''}${no.length?' Non segnate: '+no.join(', ')+'.':''}`.trim();},dire:f=>f},
+  lato:{semplice:1,desc:'segna tutto un lato della zona',dati:{lato:1},fai:a=>{const m=segAperta();if(!m)return 'Prima apri Segna.';const r=v6Lato(m,v6Lato01(a.lato));return r.n?`Segnate ${r.n} ${v6LatoParola(v6Lato01(a.lato))}.`:'Su quel lato non c\'è niente da segnare.';},dire:f=>f},
+  ponte:{semplice:1,dati:{livello1:1,livello2:1},fai:a=>{const m=segAperta();if(!m)return 'Prima apri Segna.';const p=anArr(a.livello1)[0],z=anArr(a.livello2)[0];if(p!=null&&nvPonti().includes(String(p)))nvPonte(m,String(p),1);if(z!=null&&nvZone(m.card.np).includes(String(z)))nvZona(m,String(z),true);return `${v6Nome(0)} ${m.card.np} ${v6Nome(1)} ${m.card.nz}: ${segConta(m.card,m.card.np,m.card.nz)} sue da fare.`;},dire:f=>f},
+  annulla:{semplice:1,desc:'toglie l\'ultima segnata',fai:()=>{const m=segAperta();if(!m)return 'Non c\'è Segna aperto.';const c=m.card,u=(c.storia||[]).pop();if(!u)return 'Niente da togliere.';u.forEach(n=>delete c.seg[n]);segAgg(m);return 'Tolte: '+u.join(', ')+'.';},dire:f=>f},
+  salva:{semplice:1,desc:'= il tasto ✓ Salva',fai:()=>{const m=segAperta();if(!m)return 'Non c\'è Segna aperto.';const k=Object.keys(m.card.seg||{}).length;if(!k)return 'Non hai segnato niente.';v6MandaPer(m);return `Salvato il rapportino di ${nomeP(m.card.pid).split(' ')[0]}: ${m.card.nOk} fatte${m.card.nMc?', '+m.card.nMc+' da finire':''}.`;},dire:f=>f}},
+ valori:()=>({nomi:Object.values(PERS()).map(p=>p.nome),parole:LAVN().map(l=>l.nome)}),
+ prove:[[{fai:'segna.apri'},'/Segna aperto/'],[{fai:'segna.lato',dati:{lato:'sinistra'}},'*'],[{fai:'segna.annulla'},'*']]});
+{const b=ANIMA.blocco('documento');if(b){b.serve='PDF a tutto schermo con le ruote (filtri, stile, elenco, foglio); scarica, condividi, manda';
+ b.frasi=[...b.frasi,'apri il pdf a tutto schermo','metti stile verde','solo il ponte 8 e il 9','foglio orizzontale','scarica il pdf'];
+ Object.assign(b.azioni,{
+  apri:{semplice:1,k:'documento.apri',tipo:'fai',desc:'PDF a tutto schermo con le ruote',dati:{lavoro:1,livello1:1,livello2:1,operaio:1,stato:1},fai:a=>{const sc=[],f=filtroAI(anFiltri(a),sc);if(sc.length)return 'Non aperto.'+scartiTxt(sc);v6PdfApri(Object.keys(f).length?f:null);return 'PDF aperto a tutto schermo: '+v6Chiaro(riassF(FG))+'.';},dire:f=>f},
+  scegli:{k:'documento.scegli',tipo:'fai',desc:'cambia le ruote del PDF aperto: filtri, stile, elenco, foglio (verticale/orizzontale)',dati:{lavoro:1,livello1:1,livello2:1,operaio:1,stato:1,tipo:1,lato:1,elenco:1,stile:1,foglio:1},fai:a=>{
+   const sc=[],f=filtroAI(anFiltri(a),sc);if(sc.length)return 'Non cambiato.'+scartiTxt(sc);for(const k of ['lav','l1','l2','op','st','tipo'])if(f[k]!=null&&!(Array.isArray(f[k])&&!f[k].length))FG[k]=f[k];
+   if(a.lato){const la=nvLati();if(la)FG.lato=[la[v6Lato01(a.lato)]];}
+   if(a.elenco)DOCC.elenco=({tabella:'tab',griglia:'gri',statistiche:'no'})[a.elenco]||DOCC.elenco;if(a.foglio)DOCC.or=/oriz/i.test(a.foglio)?'o':'v';
+   if(a.stile){const q=norm(a.stile),k=Object.keys(STILI).find(k=>norm(STILI[k].n).includes(q)||k===q)||Object.keys(DB.stili||{}).find(k=>norm((DB.stili[k]||{}).nome||'').includes(q));if(k)DOCC.stile=k;}
+   salvaFG();salvaDOCC();if(V6D.on)v6PdfDisegna();else v6PdfApri();const doc=docCrea(FG,DOCC);return `PDF: ${v6Chiaro(riassF(FG))} · ${doc.n} ${uPlur().toLowerCase()} · ${doc.pag.length} ${doc.pag.length===1?'pagina':'pagine'}.`;},dire:f=>f},
+  scarica:{semplice:1,k:'documento.scarica',tipo:'fai',dati:{},desc:'scarica il PDF',fai:()=>{docScarica(FG,DOCC);return 'Scarico il PDF.';},dire:f=>f},
+  condividi:{semplice:1,k:'documento.condividi',tipo:'fai',dati:{},desc:'condividi (WhatsApp, mail)',fai:()=>{docCondividi(FG,DOCC);return 'Apro la condivisione.';},dire:f=>f}});
+ b.copre=[...new Set([...b.copre,'doc'])];b.prove=[...b.prove,[{fai:'documento.scegli',dati:{foglio:'orizzontale'}},'/PDF/']];}}
+{const b=ANIMA.blocco('assegnazione');if(b){b.serve='dare cabine a una persona con la scheda (una zona per volta: in alto mansione e persona, sotto ponti e zone, i tasti del lato)';
+ b.azioni.lato={semplice:1,k:'assegnazione.lato',tipo:'fai',desc:'prende tutto un lato della zona (di nuovo = toglie)',dati:{lato:1},fai:a=>{const m=assAperta();if(!m)return 'Prima apri la scheda assegnazione.';const r=v6Lato(m,v6Lato01(a.lato));return r.n?`${r.tolte?'Tolte':'Prese'} ${r.n} ${v6LatoParola(v6Lato01(a.lato))}.`:'Su quel lato non c\'è niente da fare.';},dire:f=>f};
+ b.frasi=[...b.frasi,'prendi tutto il lato sinistro'];
+ b.prove=b.prove.map(([q,r])=>[q,typeof r==='string'?r.replace('/DK 10/','/ponte 10|DK 10/i').replace('/MVZ 3/','/zona 3|MVZ 3/i').replace('/libere/','/da fare|libere/i').replace('/Libere|libere/','/da fare|Libere|libere/i'):r]);}}
+{const b=ANIMA.blocco('rapportino');if(b){b.serve+='. Il capo invece usa «Segna fatte» (blocco segna)';}}
+const v6TemaK=t=>{const q=norm(String(t||''));if(/notte|nero|led/.test(q))return 'led';const x=V6TEMI.find(([k,n])=>norm(n)===q||k===q||norm(n).startsWith(q)||q.includes(norm(n)));return x?x[0]:null;};
+ANIMA.registra({id:'aspetto',ic:'◐',nome:'Tema',chi:'tutti',serve:'cambia il tema dell\'app su questo telefono; il capo sceglie anche il tema di base per tutti',copre:['tema'],
+ frasi:['metti il tema oceano','tema carta tecnica','torna al tema di base','tema di base per tutti petrolio'],
+ stato(){return `Tema: ${(V6TEMI.find(x=>x[0]===ASP.tema)||[])[1]||ASP.tema}${ASP.temaMio?' (scelto qui)':' (quello di base)'} · tema di base per tutti: ${(V6TEMI.find(x=>x[0]===v6Base())||[])[1]}`;},
+ azioni:{
+  metti:{semplice:1,desc:'tema su questo telefono',dati:{nome:1},fai:a=>{const k=v6TemaK(a.nome);if(!k)return 'Temi: '+V6TEMI.map(x=>x[1]).join(', ')+'.';ASP.tema=k;ASP.temaMio=1;salvaASP();aspApplica();return 'Tema '+(V6TEMI.find(x=>x[0]===k)||[])[1]+'.';},dire:f=>f},
+  segui:{semplice:1,desc:'torna al tema di base',fai:()=>{ASP.temaMio=0;salvaASP();v6Segui();aspApplica();return 'Torno al tema di base: '+(V6TEMI.find(x=>x[0]===v6Base())||[])[1]+'.';},dire:f=>f},
+  base:{semplice:1,chi:'capo',desc:'tema di base per tutti',dati:{nome:1},fai:a=>{const k=v6TemaK(a.nome);if(!k||['ora','tel'].includes(k))return 'Non conosco quel tema.';fai('Tema di base per tutti: '+(V6TEMI.find(x=>x[0]===k)||[])[1],{'cfg/tema':k},{k:'cfg'});DB.cfg=Object.assign({},DB.cfg||{},{tema:k});v6Segui();return 'Tema di base per tutti: '+(V6TEMI.find(x=>x[0]===k)||[])[1]+'. Chi ha scelto un tema suo lo tiene.';},dire:f=>f}},
+ prove:[[{fai:'aspetto.metti',dati:{nome:'oceano'}},'/Oceano/'],[{fai:'aspetto.segui'},'/base/']]});
+
 </script>
 <script id="cant-boot">
 /* GUSCIO: sceglie quale versione far partire (quella del file, o una più nuova firmata e già controllata).
    Dopo 2 avvii falliti torna da solo alla versione del file. Questo pezzo NON si aggiorna a distanza: tienilo piccolo. */
-(function(){var W=window,D=document,L=localStorage;W.__CANT_BASE='0.15.0';
+(function(){var W=window,D=document,L=localStorage;W.__CANT_BASE='0.16.0';
  var html='<!DOCTYPE html>\n'+D.documentElement.outerHTML,code=D.getElementById('cant-js').textContent,a=null,h=null;
  try{a=JSON.parse(L.getItem('cant-agg')||'null');h=L.getItem('cant-agg-html');}catch(e){}
  var nv=function(v){return String(v||'').split('.').map(function(x){return parseInt(x,10)||0;});},piu=function(x,y){x=nv(x);y=nv(y);for(var i=0;i<4;i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0);}return false;};
