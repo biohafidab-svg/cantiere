@@ -50,12 +50,20 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 .r3 .zz .dk{color:hsl(212,90%,var(--pl));text-shadow:0 0 6px hsla(212,90%,var(--pl),.7)}
 /* tipi di cabina: un LED sottile a sinistra, colori tenui */
 .c{position:relative;overflow:hidden}
-body.tL .c:not(.al):not(.ft):not(.mia)::before{content:'';position:absolute;left:3px;top:22%;bottom:22%;width:2px;border-radius:2px;background:var(--tc);box-shadow:0 0 5px var(--tc),0 0 10px var(--tc)}
-body.tL .c:not(.al):not(.ft):not(.mia) small{color:var(--tc)!important}
-body.tL .c.sel::before{box-shadow:0 0 4px var(--tc)!important}body.tL .c.sel:not(.al):not(.ft):not(.mia) small{color:#333!important}
+body.tL .c:not(.al):not(.ft):not(.mia):not(.mc):not(.at) small{color:var(--tc)!important;text-shadow:0 0 6px color-mix(in srgb,var(--tc) 60%,transparent)}
+body.tL .c.sel:not(.al):not(.ft):not(.mia):not(.mc):not(.at) small{color:#333!important;text-shadow:none}
 .tipi{display:flex;gap:4px;overflow-x:auto;height:28px;align-items:center;scrollbar-width:none}.tipi::-webkit-scrollbar{display:none}
 .tipi button{height:26px;padding:0 8px;border:1px solid var(--l);border-radius:999px;font-size:11px;white-space:nowrap;display:flex;align-items:center;gap:5px;color:#cfd3d9}.tipi button i{width:6px;height:6px;border-radius:50%;background:var(--tc);box-shadow:0 0 5px var(--tc)}.tipi button small{color:var(--m)}
 .tipi .mod{color:var(--m);border-style:dashed}
+/* bordi che lampeggiano secondo lo stato */
+.c.mia{border:1.5px solid rgba(255,255,255,.55)!important;color:#cfd3d9!important;animation:bmia 2.6s ease-in-out infinite}
+@keyframes bmia{0%,100%{border-color:rgba(255,255,255,.25);box-shadow:none}50%{border-color:rgba(255,255,255,.9);box-shadow:0 0 8px rgba(255,255,255,.35)}}
+.c.al{border-color:#2a2d33!important;animation:bal 3.4s ease-in-out infinite}@keyframes bal{0%,100%{border-color:#1f2126}50%{border-color:#3f434b}}
+.c.at{border-color:#2a2d33;color:#8a9099}.c.at small{color:var(--sp)!important}.c.at::after{content:'';position:absolute;top:4px;right:4px;width:5px;height:5px;border-radius:50%;background:#fff;animation:bat 1.2s steps(2,end) infinite}@keyframes bat{50%{opacity:0}}
+.c.mc{border:1px dashed rgba(255,150,150,.7);color:#e9ecef;animation:bmc 1.6s ease-in-out infinite}.c.mc small{color:#ffb3b3!important}@keyframes bmc{0%,100%{box-shadow:none;border-color:rgba(255,150,150,.35)}50%{box-shadow:0 0 8px rgba(255,120,120,.45);border-color:rgba(255,170,170,.95)}}
+.c.bl{border-style:dotted;border-color:#3a3d44;color:#6c727b}.c.bl small{color:#6c727b!important}
+.c.sel{animation:bsel .35s ease-out}@keyframes bsel{from{box-shadow:0 0 0 3px rgba(255,255,255,.6)}to{box-shadow:none}}
+html.fermo .c{animation:none!important}
 /* scorrimento: ponte con ← →, zona con ↑ ↓ */
 @keyframes inL{from{transform:translateX(30px);opacity:.2}}@keyframes inR{from{transform:translateX(-30px);opacity:.2}}@keyframes inU{from{transform:translateY(30px);opacity:.2}}@keyframes inD{from{transform:translateY(-30px);opacity:.2}}
 .gr.aL{animation:inL .22s ease-out}.gr.aR{animation:inR .22s ease-out}.gr.aU{animation:inU .22s ease-out}.gr.aD{animation:inD .22s ease-out}
@@ -72,7 +80,7 @@ body.tL .c.sel::before{box-shadow:0 0 4px var(--tc)!important}body.tL .c.sel:not
 <div class="toast" id="toast"></div>
 <div class="fs" style="position:relative">
  <div class="r1"><svg class="sim" id="simH"><use href="#s-fru"/></svg><button class="mb" id="mb"><span class="man" id="manT">FRUTTI E FARETTI</span><i>▾</i></button><button class="pb" id="pb"></button><button class="q" data-q="hp">?</button><button class="x">✕</button></div>
- <div class="hp" id="hp">Tutta la zona in una schermata: le cabine si adattano all'altezza del telefono. Tocca il nome della mansione o della persona per cambiarli. Sotto ponti e zone: le libere; il puntino = lì hai cabine scelte. «＋14» prende tutto il lato. Bianche piene = scelte; tratteggio = già sue; spente = di altri o fatte. Ogni tipo di cabina ha un LED sottile del suo colore a sinistra (tocca «colore:» per spegnerlo). Tocca un tipo nella riga dei tipi per prendere tutte le libere di quel tipo. Sotto ogni ponte un LED blu: più alto il ponte, più acceso. Striscia ← → sulle cabine = cambi ponte; ↑ ↓ = cambi zona (↑ verso prua). Esempio con dati finti.</div>
+ <div class="hp" id="hp">Tutta la zona in una schermata: le cabine si adattano all'altezza del telefono. Tocca il nome della mansione o della persona per cambiarli. Sotto ponti e zone: le libere; il puntino = lì hai cabine scelte. «＋14» prende tutto il lato. Bianche piene = scelte; tratteggio = già sue; spente = di altri o fatte. Il tipo di cabina è scritto nel suo colore (tocca «colore:» per spegnerlo). Bordi: bianco che respira = già sua, da fare · grigio che respira piano = di un collega · spia che lampeggia + ✓ verde = fatta, da confermare · tratteggio rosso che pulsa = problema · puntini = il lavoro prima non è fatto · bianca piena = scelta adesso. Tocca un tipo nella riga dei tipi per prendere tutte le libere di quel tipo. Sotto ogni ponte un LED blu: più alto il ponte, più acceso. Striscia ← → sulle cabine = cambi ponte; ↑ ↓ = cambi zona (↑ verso prua). Esempio con dati finti.</div>
  <div class="dd" id="ddM"></div><div class="dd" id="ddP"></div>
  <div class="r2"><div class="g" id="nvP"></div><span class="sep"></span><div class="g" id="nvZ"></div></div>
  <div class="r3" id="r3"></div>
@@ -90,11 +98,11 @@ const TCOL=['#9cc9ff','#ffd29c','#cdb6ff','#9ff0c6','#ffb3c6','#f2e69c','#9fe8ef
 const TIPI=[...Object.entries(E.reduce((o,r)=>(o[r[3]]=(o[r[3]]||0)+1,o),{}))].sort((a,b)=>b[1]-a[1]).map(x=>x[0]);const tc=t=>TCOL[TIPI.indexOf(t)%TCOL.length];
 let TM='tL';const TMN={tL:'led','':'niente'};
 const pl=p=>{const i=PONTI.indexOf(p),n=PONTI.length;return (38+i*(32/(n-1||1))).toFixed(0)+'%';};
-const ST={};E.forEach((r,i)=>{ST[r[0]]={};if(r[1]===7&&r[2]===4&&['7020','7022','7024','7026'].includes(r[0]))ST[r[0]].mia='Giovanni';else if(i%13===0)ST[r[0]].al='Noor';if(i%19===0)ST[r[0]].ft=1;});
+const ST={};E.forEach((r,i)=>{ST[r[0]]={};if(['7011','7029'].includes(r[0]))ST[r[0]].at=1;if(['7013'].includes(r[0]))ST[r[0]].mc='manca presa';if(['7033','7034'].includes(r[0]))ST[r[0]].bl=1;if(r[1]===7&&r[2]===4&&['7020','7022','7024','7026'].includes(r[0]))ST[r[0]].mia='Giovanni';else if(i%13===0)ST[r[0]].al='Noor';if(i%19===0)ST[r[0]].ft=1;});
 const PONTI=[...new Set(E.map(r=>r[1]))],zoneDi=p=>[...new Set(E.filter(r=>r[1]===p).map(r=>r[2]))].sort((a,b)=>a-b);
 let L='fru',P=7,Z=4,PE='Giovanni';const SEL=new Set();
-const libera=n=>!ST[n].al&&!ST[n].ft&&!ST[n].mia,lib=(p,z)=>E.filter(r=>r[1]===p&&(z==null||r[2]===z)&&libera(r[0])).length,scelte=(p,z)=>E.some(r=>r[1]===p&&(z==null||r[2]===z)&&SEL.has(r[0]));
-function cella(r){const n=r[0],s=ST[n];let cl='',sm=r[3];if(SEL.has(n))cl='sel';else if(s.ft){cl='ft';sm='✓';}else if(s.mia){cl='mia';sm='◎ sua';}else if(s.al){cl='al';sm='◎ '+s.al;}return `<button class="c ${cl}" data-n="${n}" style="--tc:${tc(r[3])}"><b>${n}</b><small>${sm}</small></button>`;}
+const libera=n=>!ST[n].al&&!ST[n].ft&&!ST[n].mia&&!ST[n].at&&!ST[n].mc,lib=(p,z)=>E.filter(r=>r[1]===p&&(z==null||r[2]===z)&&libera(r[0])).length,scelte=(p,z)=>E.some(r=>r[1]===p&&(z==null||r[2]===z)&&SEL.has(r[0]));
+function cella(r){const n=r[0],s=ST[n];let cl='',sm=r[3];if(SEL.has(n))cl='sel'+(s.bl?' bl':'');else if(s.at){cl='at';sm='✓';}else if(s.mc){cl='mc';sm=s.mc;}else if(s.ft){cl='ft';sm='✓';}else if(s.bl){cl='bl';sm=r[3]+' ⋯';}else if(s.mia){cl='mia';sm='◎ sua';}else if(s.al){cl='al';sm='◎ '+s.al;}return `<button class="c ${cl}" data-n="${n}" style="--tc:${tc(r[3])}"><b>${n}</b><small>${sm}</small></button>`;}
 function tutto(){const Zs=zoneDi(P),R=E.filter(r=>r[1]===P&&r[2]===Z).sort((a,b)=>a[0].localeCompare(b[0],'it',{numeric:true})),sx=R.filter(r=>r[4]==='SN'),dx=R.filter(r=>r[4]==='DX'),ls=x=>x.filter(r=>libera(r[0])).length;
  $('#nvP').innerHTML=PONTI.map(p=>`<button class="${p===P?'on':''} ${scelte(p)?'has':''}" data-p="${p}" style="--pl:${pl(p)}">${p}<small>${lib(p)}</small></button>`).join('');
  $('#nvZ').innerHTML=Zs.map(z=>`<button class="${z===Z?'on':''} ${scelte(P,z)?'has':''}" data-z="${z}">${z===Zs[Zs.length-1]?z+'↑':z}<small>${lib(P,z)}</small></button>`).join('');
@@ -118,7 +126,7 @@ $('#nvP').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;P=+b.dat
 $('#nvZ').onclick=e=>{const b=e.target.closest('[data-z]');if(!b)return;Z=+b.dataset.z;tutto();};
 $('#r3').onclick=e=>{const lt=e.target.closest('[data-lato]');if(!lt)return;const R=E.filter(r=>r[1]===P&&r[2]===Z&&r[4]===lt.dataset.lato&&libera(r[0]));const tutti=R.length&&R.every(r=>SEL.has(r[0]));R.forEach(r=>tutti?SEL.delete(r[0]):SEL.add(r[0]));toast((tutti?'Tolto':'Preso')+' il lato '+(lt.dataset.lato==='SN'?'sinistro':'destro'));tutto();};
 $('#tipi').onclick=e=>{if(e.target.closest('[data-tm]')){TM=TM==='tL'?'':'tL';return tutto();}const b=e.target.closest('[data-tp]');if(!b)return;const R=E.filter(r=>r[1]===P&&r[2]===Z&&r[3]===b.dataset.tp&&libera(r[0]));const tutti=R.every(r=>SEL.has(r[0]));R.forEach(r=>tutti?SEL.delete(r[0]):SEL.add(r[0]));toast((tutti?'Tolte':'Prese')+' le '+b.dataset.tp+' libere ('+R.length+')');tutto();};
-$('#gr').onclick=e=>{const b=e.target.closest('.c');if(!b)return;const n=b.dataset.n,s=ST[n];if(s.ft)return toast(n+': già fatta');if(s.mia)return toast(n+': già di '+s.mia);if(s.al&&!SEL.has(n))return toast(n+': ce l\'ha '+s.al);SEL.has(n)?SEL.delete(n):SEL.add(n);navigator.vibrate&&navigator.vibrate(10);tutto();};
+$('#gr').onclick=e=>{const b=e.target.closest('.c');if(!b)return;const n=b.dataset.n,s=ST[n];if(s.ft||s.at)return toast(n+(s.at?': fatta, da confermare':': già fatta'));if(s.mc)return toast(n+': '+s.mc);if(s.mia)return toast(n+': già di '+s.mia);if(s.al&&!SEL.has(n))return toast(n+': ce l\'ha '+s.al);SEL.has(n)?SEL.delete(n):SEL.add(n);navigator.vibrate&&navigator.vibrate(10);tutto();};
 /* striscia ← → = ponte dopo / prima · ↑ ↓ = zona dopo / prima (se la zona non scorre o sei in cima/in fondo) */
 let T0=null;const anim=k=>{const g=$('#gr');g.classList.remove('aL','aR','aU','aD');void g.offsetWidth;g.classList.add(k);};
 $('#gr').addEventListener('touchstart',e=>{const g=$('#gr');T0={x:e.touches[0].clientX,y:e.touches[0].clientY,top:g.scrollTop<=0,fondo:g.scrollTop+g.clientHeight>=g.scrollHeight-2};},{passive:true});
