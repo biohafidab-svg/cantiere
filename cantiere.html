@@ -325,6 +325,79 @@ html.siem #sheet .pn{background:#121417}
 #cbSw{height:44px;border-radius:22px;padding:0 3px 0 4px}
 #cbSw button{font-size:12px;padding:6px 10px}#cbX svg{width:14px;height:14px}
 #cbK{width:38px;height:38px}#cbK svg{width:18px;height:18px}
+/* ===== v0.15.0 · STILE: bianco e nero di base, ✓ verde, simboli e colori tenui delle mansioni ===== */
+:root{--sp:#3dff8f;--lbn:#eef0f3}html.giorno{--sp:#119c4f;--lbn:#1b1d22}
+html.st-bn:not(.giorno){--ass:#cfd3d9;--blu:#cfd3d9;--vio:#eef0f3;--acc:#eef0f3;--att:#b9bdc4;--ko:#ffffff;--gr:#eef0f3;--ok:#eef0f3;--x1:#eef0f3;--x2:#eef0f3;--x3:#eef0f3;--x4:#eef0f3;--x5:#eef0f3;--fat:#3dff8f}
+html.st-bn.giorno{--ass:#3a3d44;--blu:#3a3d44;--vio:#1b1d22;--acc:#1b1d22;--att:#6c7078;--ko:#000000;--gr:#1b1d22;--ok:#1b1d22;--x1:#1b1d22;--x2:#1b1d22;--x3:#1b1d22;--x4:#1b1d22;--x5:#1b1d22;--fat:#119c4f}
+html:not(.st-bn):not(.giorno){--att:#e6c47a;--ko:#e88c8c;--gr:#7ed6a5;--ok:#7ed6a5;--ass:#eef0f3;--acc:#e6c47a}
+.sp{color:var(--sp)!important;text-shadow:0 0 6px color-mix(in srgb,var(--sp) 55%,transparent)}
+/* simboli e scritta della mansione: respirano */
+.sim{width:28px;height:28px;flex:none;stroke:rgb(var(--mcl,238,240,243));fill:none;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;animation:stres 3.2s ease-in-out infinite}.sim.p{width:20px;height:20px;animation:none;opacity:.9}
+@keyframes stres{0%,100%{filter:drop-shadow(0 0 1px rgba(var(--mcl,238,240,243),.35));opacity:.78}50%{filter:drop-shadow(0 0 5px rgba(var(--mcl,238,240,243),.95));opacity:1}}
+.man{color:rgb(var(--mcl,238,240,243))!important;animation:stman 3.2s ease-in-out infinite}
+@keyframes stman{0%,100%{text-shadow:0 0 4px rgba(var(--mcl,238,240,243),.55),0 0 10px rgba(var(--mcl,238,240,243),.25)}50%{text-shadow:0 0 6px rgb(var(--mcl,238,240,243)),0 0 16px rgba(var(--mcl,238,240,243),.8),0 0 26px rgba(var(--mcl,238,240,243),.3)}}
+.ahd{animation:stahd 3.2s ease-in-out infinite}@keyframes stahd{50%{text-shadow:0 0 8px currentColor,0 0 16px currentColor}}
+html.lamp-l .sim,html.lamp-l .man,html.lamp-l .ahd,html.lamp-l .moc.nx,html.lamp-l .nc.g,html.lamp-l .moc.f.at:after{animation-duration:6s!important}
+html.lamp-f .sim,html.lamp-f .man,html.lamp-f .ahd,html.lamp-f .moc.nx,html.lamp-f .nc.g,html.lamp-f .moc.f.at:after,html.lamp-f .vv{animation:none!important}
+body.flash:after{content:'';position:fixed;inset:0;background:rgba(255,255,255,.22);pointer-events:none;z-index:999;animation:stfl .9s forwards}@keyframes stfl{to{opacity:0}}
+html.st-bn .mund button{background:var(--tx);color:var(--bg)}html.st-bn .mund i{background:var(--tx)}
+/* operaio: lavoro a tutto schermo */
+.mwh{gap:9px}.mwh b.man{font-size:13.5px;letter-spacing:.16em}
+.mofl{display:flex;gap:4px;margin:0 2px 4px}.mofl button{flex:1;font:inherit;font-size:12px;min-height:38px;padding:0 2px;color:var(--m);background:none;border:1px solid rgba(var(--ln),.16);border-radius:10px}.mofl button.on{color:var(--tx);border-color:var(--tx)}.mofl button i{font-style:normal;font-size:10.5px;opacity:.7;margin-left:3px}
+.mwzd{border-bottom:1px solid rgba(var(--ln),.07);padding-bottom:4px}.mwzd>summary{list-style:none;display:flex;align-items:center;gap:6px;cursor:pointer}.mwzd>summary::-webkit-details-marker{display:none}.mwzd>summary:before{content:'▸';transition:transform .2s}.mwzd[open]>summary:before{transform:rotate(90deg)}.mwzd>summary b{margin-left:auto;letter-spacing:0;font-weight:600}
+.mwz{color:var(--m)!important;font-weight:600!important}
+.mwlr{display:grid!important;grid-template-columns:minmax(0,128px) 1fr minmax(0,128px);justify-content:stretch!important}.mwlr span:last-child{text-align:right}
+.mwg{grid-template-columns:minmax(0,128px) 1fr minmax(0,128px)!important}.mwg>div{gap:5px!important}
+.mwc:before{border-left:1px dashed rgba(var(--ln),.25)!important}
+.moc{height:42px;flex-direction:row;justify-content:space-between;padding:0 9px;border:1px solid rgba(var(--ln),.18);border-radius:9px;background:none}
+.moc b{font-size:15px;font-weight:700}.moc small{font-size:10.5px;max-width:58%}
+.moc.as{border:1.5px solid rgba(var(--mcl),.9);color:var(--tx)}
+.moc.nx{box-shadow:none;animation:stnx 1.9s ease-in-out infinite}
+@keyframes stnx{0%,100%{box-shadow:0 0 0 0 rgba(var(--mcl),0);border-color:rgba(var(--mcl),.55)}50%{box-shadow:0 0 12px 2px rgba(var(--mcl),.6);border-color:rgb(var(--mcl))}}
+.moc.f{background:none;border-color:rgba(var(--ln),.14)}.moc.f b{color:var(--tx)}.moc.f:after{content:none}.moc.f small{color:var(--sp);opacity:1;font-size:15px;text-shadow:0 0 6px color-mix(in srgb,var(--sp) 55%,transparent)}
+.moc.f.at:before{content:'';position:absolute;top:4px;right:4px;width:5px;height:5px;border-radius:50%;background:var(--tx);animation:stlam 1.4s infinite}@keyframes stlam{50%{opacity:.15}}
+.moc.mc{background:none;border:1px dashed rgba(var(--ln),.7)}.moc.mc b{color:var(--tx)}.moc.mc small{color:var(--tx);opacity:1;font-weight:600}
+.moc.al{opacity:.42}.moc.al small{opacity:1}
+.moc.bl{opacity:.45;border-style:solid}.moc.as.bl{opacity:.7}
+.moc.gia{opacity:.75}
+/* stili delle cabine assegnate / scelte */
+html.st-bordi .moc.as:not(.nx),html.st-bordi .nc.g{background:none!important;border-color:#fff!important;animation:stlmp 2s ease-in-out infinite}
+@keyframes stlmp{0%,100%{border-color:#fff;box-shadow:0 0 5px rgba(255,255,255,.3)}50%{border-color:rgb(var(--mcl,238,240,243));box-shadow:0 0 10px rgba(var(--mcl,238,240,243),.7)}}
+
+html.st-pieno .moc.as,html.st-pieno .nc.g{background:#f2f3f5!important;color:#000!important;border-color:#fff!important}html.st-pieno .moc.as small,html.st-pieno .nc.g small{color:#333!important}html.st-pieno .moc.as b{color:#000}
+html.st-doppio .moc.as,html.st-doppio .nc.g{background:none!important;border:1.5px solid #fff!important;animation:stdpp 1.6s ease-in-out infinite}
+@keyframes stdpp{0%,100%{box-shadow:inset 0 0 0 2px rgba(var(--mcl,238,240,243),.95)}50%{box-shadow:inset 0 0 0 2px rgba(var(--mcl,238,240,243),.12)}}
+html.st-velo .moc.as{background:rgba(var(--mcl),.12)}
+html.st-bn .nc.g{background:rgba(var(--ln),.12)!important;border-color:var(--tx)!important;box-shadow:none!important}
+.nc.f{color:var(--sp)!important;border-color:color-mix(in srgb,var(--sp) 30%,transparent)!important}
+/* fondo: una riga, tasti più piccoli */
+.mwf{padding:8px 10px calc(10px + env(safe-area-inset-bottom))!important;gap:6px!important}.mwf .cnt{font-size:12.5px;color:var(--m)}.mwf .cnt b{font-size:19px;color:var(--tx)!important}.mwf .cnt span{color:var(--tx)}
+.mwf .nx{font-size:13px!important;font-weight:600!important;padding:0 12px!important;min-height:40px!important;border-radius:11px!important;border:1px solid rgba(var(--ln),.35)!important}
+.mwf .rp{font-size:13px!important;font-weight:600!important;padding:0 14px!important;min-height:40px!important;border-radius:11px!important;background:none!important;color:var(--tx)!important;border:1px solid var(--tx)!important;box-shadow:0 0 8px rgba(var(--ln),.18)!important}
+/* «cosa c'è?» */
+.mosh h3 small{font-size:13px;font-weight:400;opacity:.6}
+.mopz{display:grid;grid-template-columns:1fr 1fr;gap:6px}.mopz button{font:inherit;font-size:14px;min-height:44px;color:var(--tx);background:none;border:1px solid rgba(var(--ln),.22);border-radius:10px}.mopz button.on{border:1.5px dashed var(--tx);font-weight:700}
+.monota{display:flex;gap:6px;margin-top:8px}.monota textarea{flex:1;font:inherit;font-size:14px;color:var(--tx);background:rgba(var(--ln),.04);border:1px solid rgba(var(--ln),.2);border-radius:10px;padding:8px;resize:none}
+.monota button{width:46px;background:none;border:1px solid rgba(var(--ln),.3);border-radius:10px;display:flex;align-items:center;justify-content:center;min-height:0}.monota button svg{width:18px;height:18px;stroke:var(--tx);fill:none;stroke-width:1.8}.monota button.on{border-color:var(--tx);box-shadow:0 0 8px rgba(var(--ln),.4)}
+.mofin{display:flex;gap:6px;margin-top:9px}.mofin button{flex:1;font:inherit;font-size:12.5px;min-height:42px;padding:0 6px;color:var(--tx);background:none;border:1px solid rgba(var(--ln),.25);border-radius:10px;white-space:nowrap}.mofin button.p{flex:1.6;border-color:var(--tx);font-weight:600}
+.mocq{font-size:15px!important;opacity:1!important;margin:4px 0 10px!important}
+/* scheda in chat, compatta */
+.mo2{padding:8px 10px!important}.mo2r{display:flex;align-items:center;gap:9px}.mo2n{font-size:26px;font-weight:800;min-width:30px;text-align:center;color:rgb(var(--mcl))}
+.mo2t{flex:1;min-width:0;display:flex;flex-direction:column}.mo2t b{font-size:13px;letter-spacing:.06em}.mo2t span{font-size:11.5px;color:var(--m);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mo2b{height:3px;background:rgba(var(--ln),.1);border-radius:2px;margin-top:4px;overflow:hidden}.mo2b i{display:block;height:100%;background:rgb(var(--mcl))}
+.mo2go{font:inherit;font-size:13px;font-weight:600;min-height:40px;padding:0 13px;color:var(--tx);background:none;border:1px solid var(--tx);border-radius:11px}
+.mo2s{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:11.5px;color:var(--m);margin-top:6px}.mo2a{margin-left:auto;display:flex;gap:4px}.mo2a button{font:inherit;font-size:11px;color:var(--m);background:none;border:1px solid rgba(var(--ln),.14);border-radius:999px;padding:3px 9px;min-height:0}
+/* storico */
+.msth{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px}.mstd{display:flex;gap:5px;margin-bottom:6px}.mstd input{flex:1;color-scheme:dark}
+.mstg{border-bottom:1px solid rgba(var(--ln),.07);padding:4px 0}.mstg>summary{list-style:none;display:flex;align-items:center;gap:6px;min-height:32px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--m);cursor:pointer}.mstg>summary::-webkit-details-marker{display:none}.mstg>summary:before{content:'▸'}.mstg[open]>summary:before{transform:rotate(90deg)}.mstg>summary b{margin-left:auto;letter-spacing:0;font-weight:600;color:var(--tx);text-transform:none}
+.mstr{display:grid;grid-template-columns:52px 1fr auto;gap:2px 8px;padding:6px 0 6px 12px;border-bottom:1px solid rgba(var(--ln),.05);font-size:13px}.mstr span{color:var(--m);font-size:12px}.mstr em{font-style:normal;font-size:12px}.mstr em.k{font-weight:600}.mstr i{grid-column:2/4;color:var(--m);font-size:11.5px}
+/* capo: simbolo, colore, cosa manca spesso */
+.lvx{border-top:1px solid rgba(var(--ln),.08);padding:4px 0;margin-top:6px}.lvx>summary{list-style:none;display:flex;align-items:center;gap:6px;min-height:36px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--m);cursor:pointer}.lvx>summary::-webkit-details-marker{display:none}.lvx>summary:before{content:'▸'}.lvx[open]>summary:before{transform:rotate(90deg)}.lvx>summary b{margin-left:auto;color:var(--tx);letter-spacing:0}
+.lvx .q{display:inline-flex;width:15px;height:15px;border:1px solid var(--m);border-radius:50%;font-size:9.5px;align-items:center;justify-content:center;letter-spacing:0}
+.lvh{display:none;font-size:12px;color:var(--m);margin:2px 0 6px}.lvh.on{display:block}
+.lvsim,.lvtin{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.lvsim button{width:44px;height:44px;min-height:0;padding:0;background:none;border:1px solid rgba(var(--ln),.15);border-radius:10px;display:flex;align-items:center;justify-content:center}.lvsim button.on{border-color:var(--tx)}
+.lvtin button{width:36px;height:36px;min-height:0;padding:0;background:none;border:1px solid rgba(var(--ln),.15);border-radius:50%;display:flex;align-items:center;justify-content:center}.lvtin button i{width:16px;height:16px;border-radius:50%;background:rgb(var(--c));box-shadow:0 0 6px rgba(var(--c),.7)}.lvtin button.on{border-color:var(--tx)}
+.lvm{display:flex;gap:5px;align-items:center;margin-top:5px}.lvm input{flex:1;min-width:0}.lvm button{width:38px;min-height:38px;padding:0;background:none;border:1px solid rgba(var(--ln),.18);border-radius:9px;color:var(--tx)}
 /* v0.14.0 · pagina 🧠 Anima */
 .anima details.ans{border-bottom:1px solid rgba(var(--ln),.1);padding:6px 0}.anima details.ans>summary,.anima details.anb>summary{display:flex;align-items:center;gap:6px;font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--m)}
 .anima details.ans>summary::before,.anima details.anb>summary::before{content:'▸';color:var(--gr);transition:transform .2s}.anima details[open]>summary::before{transform:rotate(90deg)}
@@ -359,7 +432,7 @@ html.siem #sheet .pn{background:#121417}
    MAPPA DEL CODICE: cerca «===== [» per saltare da una parte all'altra
    ====================================================================== */
 const OWN=window.__CANT_HTML||('<!DOCTYPE html>\n'+document.documentElement.outerHTML); /* copia pulita per «manda app» (la prepara il guscio) */
-const VER='0.14.0';
+const VER='0.15.0';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){if(LS.fermo)return;try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
@@ -1092,7 +1165,7 @@ async function riservaApri(txt,pw){let f;try{f=JSON.parse(txt);}catch(e){throw n
 const BUS='<svg width="10" height="10" viewBox="0 0 24 24" style="vertical-align:-1px"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 8.5 13.4 13.4 8.5 15.5 10.6 10.6Z" fill="currentColor"/></svg>';
 let ASP=Object.assign({tema:'led',gl:1,bo:1,sfera:'raggi',zH:30,zC:230,mic:1,su:1,vib:1,vol:.5,sst:'morbido',sera:1},LS.get('cant-asp',{}));const salvaASP=()=>{LS.set('cant-asp',ASP);try{memSalva();}catch(e){}};
 const eGiorno=()=>{const t=ASP.tema;if(t==='giorno')return true;if(t==='ora'){const h=new Date().getHours();return h>=7&&h<18;}if(t==='tel')return !!(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches);return false;};
-function aspApplica(){const R=document.documentElement;R.classList.toggle('giorno',eGiorno());R.classList.toggle('siem',ASP.tema==='siem');R.style.setProperty('--gl',ASP.gl);R.style.setProperty('--bo',ASP.bo);R.style.setProperty('--fs',ASP.fs||1);const c=$('#sfH');if(c){c.style.width=c.style.height=ASP.zH+'px';}
+function aspApplica(){try{stileApplica();}catch(e){}const R=document.documentElement;R.classList.toggle('giorno',eGiorno());R.classList.toggle('siem',ASP.tema==='siem');R.style.setProperty('--gl',ASP.gl);R.style.setProperty('--bo',ASP.bo);R.style.setProperty('--fs',ASP.fs||1);const c=$('#sfH');if(c){c.style.width=c.style.height=ASP.zH+'px';}
  const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=eGiorno()?'#f3f1ec':'#000000';}
 setInterval(()=>{if(ASP.tema==='ora')aspApplica();},300000);
 /* ogni lavoro ha il suo colore fisso, uguale in tutta l'app (si può cambiare in «Lavori e ordine») */
@@ -1100,7 +1173,7 @@ const LCOL={ok:'bianco',ass:'blu',vio:'viola',gr:'verde',att:'arancio',ko:'rosso
 const LNOTI=[[/lodic/,'ok'],[/cabl/,'ass'],[/frutt/,'vio'],[/collaud/,'gr'],[/serrat/,'att'],[/consegn/,'ko']];
 function lavColK(id){const d=DNA(),L=d?d.lavori:[],l=L.find(x=>x.id===id);if(!l)return 'x1';if(l.col&&LCOL[l.col])return l.col;const n=norm(l.nome);for(const [re,k] of LNOTI)if(re.test(n))return k;
  const liberi=L.filter(x=>!(x.col&&LCOL[x.col])&&!LNOTI.some(([re])=>re.test(norm(x.nome))));return 'x'+(liberi.indexOf(l)%5+1);}
-const lavCol=id=>{const k=lavColK(id);return k==='ok'?'var(--fat)':`var(--${k})`;};
+const lavCol=id=>{if(typeof stileK==='function'&&DNA()){if(stileBN())return 'var(--lbn)';return 'rgb('+tinta(id)+')';}const k=lavColK(id);return k==='ok'?'var(--fat)':`var(--${k})`;};
 /* il Capitano colora le parole importanti */
 const colora=h=>String(h).replace(/(\d+\s+mancanz[ae]|\bferm[oai]\b[^.,<]{0,14})/gi,'<span style="color:var(--ko)">$1</span>').replace(/(\d+\s+(?:cabine|unità|appartamenti)(?:\s+fatt[ei])?)/gi,'<span style="color:var(--gr)">$1</span>').replace(/(\d+\s?%)/g,'<b>$1</b>');
 
@@ -1160,6 +1233,7 @@ function sferaParti(){if(!sferaParti._ok){sferaParti._ok=1;requestAnimationFrame
 let ASPp={ap:'tema',prova:null};
 function aspHTML(){const ch=(on,attr,t)=>`<button class="chip ${on?'on':''}" ${attr}>${t}</button>`,sez=(k,tit,sub,corpo)=>`<details ${ASPp.ap===k?'open':''} data-ap="${k}"><summary><b>${tit}</b> <span class="mut">${sub} ▾</span></summary>${corpo}</details>`;
  return `<div class="ph"><b style="flex:1;letter-spacing:.14em;font-size:13px">◐ ASPETTO</b><button data-ax="chiudi">✕</button></div>
+ ${sez('stile','Stile',(STILIV.find(x=>x[0]===stileK())||STILIV[0])[1],`<div class="chs">${STILIV.map(([k,t])=>ch(stileK()===k,`data-ast="${k}"`,t)).join('')}</div><div class="lbl">Lampeggio</div><div class="chs">${[['n','Normale'],['l','Lento'],['f','Fermo']].map(([k,t])=>ch((ASP.lamp||'n')===k,`data-alm="${k}"`,t)).join('')}</div>`)}
  ${sez('tema','Tema',({led:'LED',giorno:'Giorno',siem:'SIEM',ora:'automatico a orario',tel:'come il telefono'})[ASP.tema]||'LED',`<div class="chs">${ch(ASP.tema==='led','data-at="led"','● LED')}${ch(ASP.tema==='giorno','data-at="giorno"','☀ Giorno')}${ch(ASP.tema==='siem','data-at="siem"','▣ SIEM')}${ch(ASP.tema==='ora','data-at="ora"','⟳ Chiaro 7–18')}${ch(ASP.tema==='tel','data-at="tel"','⟳ Come il telefono')}</div>
   <div class="sl"><span>Bagliore</span><input type="range" data-ar="gl" min="0" max="2.4" step="0.1" value="${ASP.gl}"></div><div class="sl"><span>Bordi</span><input type="range" data-ar="bo" min="0" max="1" step="0.05" value="${ASP.bo}"></div>
   <div class="sl"><span>Testo chat</span><input type="range" data-ar="fs" min="0.8" max="1.5" step="0.05" value="${ASP.fs||1}"><em>${Math.round((ASP.fs||1)*100)}%</em></div>
@@ -1176,6 +1250,8 @@ document.addEventListener('click',e=>{if(e.target.closest('#asp')){$('#pan').cla
  const su=e.target.closest('details[data-ap]>summary');if(su){const k=su.parentElement.dataset.ap;e.preventDefault();ASPp.ap=ASPp.ap===k?'':k;return aspApri();}
  const g=s=>e.target.closest(s);let b;
  if(b=g('[data-at]')){ASP.tema=b.dataset.at;salvaASP();aspApplica();return aspApri();}
+ if(b=g('[data-ast]')){ASP.stile=b.dataset.ast;salvaASP();aspApplica();try{disegnaTutto();if(ASSFS)fsDisegna();if(PIN.length)pinDisegna();}catch(e){}return aspApri();}
+ if(b=g('[data-alm]')){ASP.lamp=b.dataset.alm;salvaASP();aspApplica();return aspApri();}
  if(b=g('[data-as]')){ASP.sfera=b.dataset.as;salvaASP();return aspApri();}
  if(b=g('[data-ap2]')){const k=b.dataset.ap2;sfera(k,'ASSEGNO…');clearTimeout(sfera._t);if(k==='ascolta'){micApri._prova=1;micApri();}else{micApri._prova=0;micChiudi();}p.querySelectorAll('[data-ap2]').forEach(z=>z.classList.toggle('on',z===b));return;}
  if(b=g('[data-ass]')){ASP.sst=b.dataset.ass;salvaASP();suona('conferma',{forza:1});return aspApri();}
@@ -1597,7 +1673,7 @@ window.addEventListener('popstate',()=>{if(ASSFS){const m=CH.find(x=>x.id===ASSF
 function pinMetti(id){const vecchi=PIN.slice();PIN=[id];PINO=true;LS.set('cant-pin',PIN);pinDisegna();[...vecchi,id].forEach(x=>{const m=CH.find(q=>q.id===x);const e=m&&flow.querySelector(`[data-m="${m.id}"]`);if(e)e.outerHTML=riga(m);});anima();}
 function pinTogli(id){if(!PIN.includes(id))return;PIN=PIN.filter(x=>x!==id);PINO=false;LS.set('cant-pin',PIN);pinDisegna();const m=CH.find(x=>x.id===id);if(m){const e=flow.querySelector(`[data-m="${m.id}"]`);if(e){e.outerHTML=riga(m);anima();}}}
 function carta(m){const h=carta0(m),c=m.card||{};const viva=(c.tipo==='ass'&&!c.stato||c.tipo==='ass'&&c.stato==='bozza')||(c.tipo==='lista'&&c.lav&&isCapo()&&!DIT())||c.tipo==='mon'||(c.tipo==='mie'&&agConta(c.unita||[],c.lav).ft+agConta(c.unita||[],c.lav).at<(c.unita||[]).length)||(c.tipo==='rap'&&c.stato==='bozza');
- return viva?`<div class="vv${c.tipo==='ass'?' va':''}" style="--vc:${c.lav&&LAV(c.lav)?agColP(c.lav):'var(--ass)'}">${h}</div>`:h;}
+ return viva?`<div class="vv${c.tipo==='ass'?' va':''}" style="--vc:${c.lav&&LAV(c.lav)?agColP(c.lav):'var(--ass)'};--mcl:${c.lav&&LAV(c.lav)?mcl(c.lav):'238,240,243'}">${h}</div>`:h;}
 function carta0(m){const c=m.card;try{
  if(c.tipo==='rap'){const r=c.rid&&rapGet(c.rid);const stato=r?r.stato:(c.rid?'tolto':c.stato);const cls=stato==='ok'?'ok':stato==='no'||stato==='tolto'?'no':'';
   const righe=(r?r.righe:c.righe)||[];
@@ -1716,8 +1792,15 @@ flow.addEventListener('click',e=>{
  if(a==='annOk'&&m){const c=m.card,upd={};for(const p of c.dest)upd[`msg/${p}/${uid('k')}`]={da:CFG.me,t:Date.now(),testo:(c.imp?'🔴 IMPORTANTE: ':'🔔 ')+c.testo,ann:c.imp?2:1,lin:'it'};
   c.stato='fatto';fai(`Annuncio a ${c.dest.length}: ${c.testo}`,upd,{k:'msg'});ridisegna(m);return;}
  if(a==='riavvia'){toast('Riavvio…');(async()=>{try{const rs=navigator.serviceWorker?await navigator.serviceWorker.getRegistrations():[];await Promise.all(rs.map(r=>r.update().catch(()=>{})));if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)));}}catch(e){}location.reload();})();return;}
- if(a==='mieGo'&&m){suona('sezione');assFs(m,true);setTimeout(()=>moProssima(m,true),350);return;}
- if(a==='moC'&&m){if(Date.now()-MOLP<700)return;const c=m.card,S=mieSel(c),i=S.findIndex(x=>x.u===v),k=agStato(v,c.lav),prima=JSON.parse(JSON.stringify(S));
+ if(a==='mieGo'&&m){try{stChiediNotifiche();}catch(e){}suona('sezione');assFs(m,true);setTimeout(()=>moProssima(m,true),350);return;}
+ if(a==='moFil'&&m){m.card.fil=v;moRidisegna(m,0);return;}
+ if(a==='moPrendi'&&m){moPrendi(m,v);return;}
+ if(a==='moPzT'&&m){b.classList.toggle('on');return;}
+ if(a==='moMic'&&m){const t=$('#moNota');if(!t)return;b.classList.add('on');ascoltaFrase({su:x=>{t.value=x;}}).then(r=>{b.classList.remove('on');if(r&&r.t)t.value=r.t;}).catch(()=>b.classList.remove('on'));return;}
+ if(a==='moPzS'&&m){const P=[...document.querySelectorAll('#moov [data-a="moPzT"].on')].map(x=>x.dataset.p),no=(($('#moNota')||{}).value||'').trim();if(!P.length&&!no)return toast('Tocca cosa manca o scrivi una nota');
+  const S=mieSel(m.card),prima=JSON.parse(JSON.stringify(S)),j=S.findIndex(x=>x.u===v);if(j>=0)S.splice(j,1);const nota=[P.join(', '),no].filter(Boolean).join(' · ').slice(0,80);S.push({u:v,s:'manca',nota});
+  try{navigator.vibrate&&navigator.vibrate(30);}catch(e){}suona('errore');const ov=$('#moov');if(ov)ov.classList.remove('on');moRidisegna(m);moAnnulla(m,`${v}: manca ${nota}`,prima);return;}
+ if(a==='moC'&&m){if(Date.now()-MOLP<700)return;{const c0=m.card,a0=ass(v,c0.lav),k0=agStato(v,c0.lav);if(a0&&a0!==CFG.me&&!(c0.unita||[]).includes(v)&&k0!=='ft'&&k0!=='at'&&!mieSel(c0).some(x=>x.u===v))return moCollega(m,v);}const c=m.card,S=mieSel(c),i=S.findIndex(x=>x.u===v),k=agStato(v,c.lav),prima=JSON.parse(JSON.stringify(S));
   if(k==='ft'||k==='at'){try{navigator.vibrate&&navigator.vibrate(30);}catch(e){}return toast(`${v}: già ${gU('fatta','fatto')}${k==='at'?' (aspetta il capo)':''}`);}
   if(i>=0){S.splice(i,1);moRidisegna(m);moAnnulla(m,`${v} tolta dal rapportino`,prima);return;}
   if(k==='bl')toast(`⚠ ${v}: prima va finito ${(LAV(c.lav).dopo||[]).map(lavNome).join(' + ')}`);
@@ -1761,13 +1844,13 @@ const ridisegnaCarte=()=>{for(const m of CH)if(m.card&&['rap','lez','mat','riass
 /* v0.11.0 · CABINE ASSEGNATE IN ORDINE: per ponte e zona, a sinistra e a destra come nel corridoio.
    verde ✓ = fatta · colore del lavoro = pronta · grigio = aspetta un altro lavoro · rosso = da finire */
 function agStato(n,l){const s=st(n,l);if(s&&s.s==='fatta')return s.conf?'ft':'at';if(s&&s.s==='manca')return 'mc';return pronto(n,l)?'pr':'bl';}
-function agColP(l){const k=lavColK(l);return ['ok','gr'].includes(k)?'var(--ass)':lavCol(l);}
+function agColP(l){if(typeof stileK==='function'&&DNA())return lavCol(l);const k=lavColK(l);return ['ok','gr'].includes(k)?'var(--ass)':lavCol(l);}
 function agConta(unita,l){const o={ft:0,at:0,mc:0,pr:0,bl:0};for(const n of unita)o[agStato(n,l)]++;return o;}
 function agZone(unita){const d=DNA(),Z=new Map();for(const n of unita){const r=U(n);const k=r?r[1]+'|'+r[2]:'?|?';if(!Z.has(k))Z.set(k,{l1:r?r[1]:'',l2:r?r[2]:'',u:[]});Z.get(k).u.push(String(n));}
  return [...Z.values()].sort((a,b)=>natur(a.l1,b.l1)||natur(a.l2,b.l2));}
 function agDove(z){const d=DNA(),a=d.livelli[0]||{},b=d.livelli[1]||{};return `${a.breve||a.nome||''} ${z.l1}${b.nome&&z.l2!==''&&z.l2!=null?' · '+(b.breve||b.nome)+' '+z.l2:''}`.trim();}
 function agGriglia(unita,l,o){o=o||{};const d=DNA(),cp=agColP(l),la=d.lati&&Object.keys(d.lati).length===2?Object.keys(d.lati).sort((x,y)=>(/^(sn|sx|s|sin|l|port)/i.test(y)||/sinist|left|babordo/i.test(d.lati[y]))-(/^(sn|sx|s|sin|l|port)/i.test(x)||/sinist|left|babordo/i.test(d.lati[x]))):null;
- const cella=n=>{const k=agStato(n,l),r=U(n),col=k==='ft'||k==='at'?'var(--gr)':k==='mc'?'var(--ko)':k==='pr'?cp:'rgba(127,127,127,.5)';
+ const cella=n=>{const k=agStato(n,l),r=U(n),col=k==='ft'||k==='at'?'var(--sp)':k==='mc'?'var(--ko)':k==='pr'?cp:'rgba(127,127,127,.5)';
   const att=o.act?`data-a="${o.act}" data-v="${esc(n)}" data-id="${o.id}"`:`data-cab="${esc(n)}"`,pr=o.pick&&o.pick.includes(n);
   return `<button class="c ${k==='ft'||k==='at'?'ft':k==='bl'?'bl':''} ${pr?'g':''}" style="--c:${col}" ${att}>${k==='ft'?'✓ ':k==='at'?'⏳ ':k==='mc'?'! ':''}${esc(n)} <small>${esc(k==='mc'?String((st(n,l)||{}).nota||'manca').slice(0,14):r&&r[3]||'')}</small></button>`;};
  return agZone(unita).map((z,i)=>{const sx=[],dx=[];for(const n of z.u.sort(natur)){const r=U(n);const dest=la?(r&&r[4]===la[1]?dx:sx):(+String(n).replace(/\D+/g,'').slice(-1)%2===0?dx:sx);dest.push(n);}
@@ -1788,31 +1871,13 @@ function agParti(unita,l){let best=null;for(const z of agZone(unita)){const q=z.
 function mieSel(c){c.sel=(c.sel||[]).map(x=>typeof x==='string'?{u:x,s:'fatta',nota:''}:x);return c.sel;}
 /* v0.13.5 · OPERAIO SEMPLICE. In chat la scheda «Oggi» (quante da fare, dove partire, ▶ Inizia);
    ▶ apre il LAVORO a tutto schermo: tocco = fatta · tieni premuto = problema (icone dei pezzi) · ↩ Annulla 5 s · ➜ prossima · 📤 Manda. */
-function mieHTML(m){const c=m.card,l=c.lav,un=c.unita||[],sel=mieSel(c),o=agConta(un,l),fin=o.ft+o.at===un.length,daf=un.length-o.ft-o.at;
- const ora=new Date(c.t||m.t).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}),b=agParti(un,l),pc=un.length?Math.round((o.ft+o.at)/un.length*100):0;
- return `<div class="box mo" style="--c:${agColP(l)}"><div class="mol"><span class="dt" style="--c:${agColP(l)}"></span>${esc(lavNome(l).toUpperCase())}<small>${ora}${c.da?' · da '+esc(nomeP(c.da).split(' ')[0]):''}</small></div>
- <div class="mon">${fin?'✓':daf}<small>${fin?' '+gU('tutte fatte','tutti fatti'):' da fare'}</small></div>${!fin&&b?`<div class="mod">${esc(agDove(b.z))}</div>`:''}
- <div class="mob"><i style="width:${pc}%"></i></div><div class="mop">${o.ft+o.at?`${o.ft+o.at} ${gU('fatte','fatti')}`:`nessuna ancora ${gU('fatta','fatto')}`}${o.mc?` · <span style="color:var(--ko)">${o.mc} da finire</span>`:''}${sel.length?` · <b>${sel.length} da mandare</b>`:''}</div>
- ${fin?'':`<button class="mogo" data-a="mieGo" data-id="${m.id}">▶ ${sel.length||o.ft+o.at?'Continua':'Inizia'}</button>`}
- <div class="moalt"><button data-a="mieMappa" data-id="${m.id}">🗺 Mappa</button><button data-a="miePdf" data-id="${m.id}">📄 PDF</button><button data-a="mieDis" data-id="${m.id}">📐 Disegno</button>${sel.length?`<button data-a="moMandaV" data-id="${m.id}">📤 Manda (${sel.length})</button>`:''}</div></div>`;}
+/* mieHTML: ora in [ST] */
 /* i pezzi che mancano più spesso per quel lavoro (dalle note già segnate) + quelli tipici */
 const PZIC=[[/pres/,'🔌'],[/farett|luce|led|lamp/,'💡'],[/interrut|deviat|pulsant/,'🎚'],[/placc|copri/,'🔲'],[/sched/,'🧩'],[/batter|pil/,'🔋'],[/gusc/,'🛡'],[/cav|filo/,'〰️'],[/centralin|quadro/,'🗄'],[/serratur|cilindr|chiav/,'🔑'],[/viti|tassell/,'🔩'],[/presa usb|usb/,'🔌'],[/sensor/,'📡'],[/termost/,'🌡']];
 const pzIc=t=>{const q=norm(t);for(const [r,i] of PZIC)if(r.test(q))return i;return '🔧';};
-function moPezzi(l){const n0=norm(lavNome(l)),cnt={};
- for(const v of Object.values(DB.st||{})){const x=v&&v[l];if(!x||x.s!=='manca'||!x.nota)continue;const w=norm(String(x.nota)).replace(/^(manca|mancano|mancante|senza|no)\s+(il |la |lo |i |le |gli |l')?/,'').split(/[,.;]/)[0].trim().split(' ').slice(0,2).join(' ');if(w.length>2)cnt[w]=(cnt[w]||0)+1;}
- const base=/frutt|farett/.test(n0)?['presa','faretto','interruttore','placca']:/serratur/.test(n0)?['scheda','batterie','guscio','cilindro']:/cabl|cav/.test(n0)?['cavo','centralino','morsetto']:/collaud/.test(n0)?['tensione','sensore']:['pezzo'];
- return [...new Set([...Object.entries(cnt).sort((a,b)=>b[1]-a[1]).map(x=>x[0]),...base])].slice(0,6);}
+/* moPezzi: ora in [ST] */
 /* il lavoro a tutto schermo */
-function mieLavHTML(m){const c=m.card,l=c.lav,sel=mieSel(c),S=new Map(sel.map(x=>[x.u,x])),d=DNA(),la=nvLati();
- const cel=n=>{const k=agStato(n,l),x=S.get(n),r=U(n);let cl='',sm=r&&r[3]||'';
-  if(x){cl=x.s==='fatta'?'f':'mc';sm=x.s==='fatta'?'nel rapportino':'manca '+(x.nota||'');}else if(k==='ft'||k==='at'){cl='f gia';sm=k==='at'?'in attesa':gU('fatta','fatto');}else if(k==='mc'){cl='mc gia';sm=String((st(n,l)||{}).nota||'da finire').slice(0,18);}else if(k==='bl')cl='bl';
-  return `<button class="moc ${cl}" data-a="moC" data-v="${esc(n)}" data-id="${m.id}"><span class="ring"></span><b>${esc(n)}</b><small>${esc(sm)}</small></button>`;};
- const Z=agZone(c.unita||[]);
- return `<div class="mow" style="--c:${agColP(l)}"><div class="mwh"><div><b>${esc(lavNome(l).toUpperCase())}</b><small>${c.da?esc('da '+nomeP(c.da).split(' ')[0]):esc(agDove((agZone(c.unita||[])[0])||{l1:'',l2:''}))+(agZone(c.unita||[]).length>1?' …':'')}</small></div><button data-a="assFs" data-id="${m.id}">✕</button></div>
- ${Z.map(z=>{const sx=[],dx=[];for(const n of z.u){const r=U(n);(la?(r&&r[4]===la[1]?dx:sx):(+String(n).replace(/\D+/g,'').slice(-1)%2===0?dx:sx)).push(n);}
-  return `<div class="mwz">${esc(agDove(z))}</div><div class="mwlr"><span>${esc(la?d.lati[la[0]]:'dispari')}</span><span>${esc(la?d.lati[la[1]]:'pari')}</span></div><div class="mwg"><div>${sx.map(cel).join('')}</div><div class="mwc"></div><div>${dx.map(cel).join('')}</div></div>`;}).join('')}
- <div class="mwf"><div class="cnt"><b>${sel.filter(x=>x.s==='fatta').length}</b> ${gU('fatte','fatti')}${sel.some(x=>x.s==='manca')?` · <span style="color:var(--ko)">${sel.filter(x=>x.s==='manca').length} !</span>`:''}</div><button class="nx" data-a="moNx" data-id="${m.id}">➜ prossima</button><button class="rp" data-a="moMandaV" data-id="${m.id}" ${sel.length?'':'disabled'}>📤 Manda</button></div>
- <div class="mund" id="mund"><span></span><button data-a="moUndo" data-id="${m.id}">↩ Annulla</button><i></i></div><div class="moov" id="moov"></div></div>`;}
+/* mieLavHTML: ora in [ST] */
 let MOUND=null,MOLP=0,MOLT=null;
 function moRidisegna(m,sy){const el=$('#assfs');const y=el?el.scrollTop:0;if(ASSFS===m.id)fsDisegna();else ridisegna(m);const e2=$('#assfs');if(e2)e2.scrollTop=sy!=null?sy:y;salvaCH();
  const e=flow.querySelector(`[data-m="${m.id}"]`);if(e&&ASSFS===m.id)e.outerHTML=riga(m);if(PIN.includes(m.id))pinDisegna();}
@@ -1821,8 +1886,7 @@ function moProssima(m,zitto){const c=m.card,S=new Set(mieSel(c).map(x=>x.u));doc
  const ord=agZone(c.unita||[]).flatMap(z=>z.u),k=n=>agStato(n,c.lav),n=ord.find(n=>!S.has(n)&&k(n)==='pr')||ord.find(n=>!S.has(n)&&k(n)==='bl');
  if(!n){if(!zitto){toast(S.size?'🎉 Tutte fatte: manda il rapportino':'Niente da fare qui ✓');suona('conferma');}return;}
  const b=document.querySelector(`#assfs .moc[data-v="${CSS.escape(n)}"]`);if(b){b.classList.add('nx');b.scrollIntoView({behavior:'smooth',block:'center'});}if(!zitto)toast('➜ Ora '+uArt().replace(/^l$/,'la')+' '+n);}
-function moProblema(m,n){const c=m.card,P=moPezzi(c.lav),ov=$('#moov');if(!ov)return;
- ov.innerHTML=`<div class="mosh"><h3>${esc(n)} · cosa c'è?</h3><p>Tocca quello che manca</p><div class="mogr">${P.map(p=>`<button data-a="moPz" data-v="${esc(n)}" data-p="${esc(p)}" data-id="${m.id}"><span>${pzIc(p)}</span>${esc(p)}</button>`).join('')}<button data-a="moPz" data-v="${esc(n)}" data-p="?" data-id="${m.id}"><span>✏️</span>scrivi / detta</button><button class="big" data-a="moPz" data-v="${esc(n)}" data-p="!ok" data-id="${m.id}">✓ È ${gU('fatta','fatto')}, nessun problema</button></div><button class="x" data-a="moChiudi" data-id="${m.id}">Chiudi</button></div>`;ov.classList.add('on');}
+/* moProblema: ora in [ST] */
 function moManda(m){const S=mieSel(m.card).slice();if(!S.length)return toast(`Tocca ${uArt()} ${uPlur().toLowerCase()} ${gU('finite','finiti')}`);
  m.card.sel=[];io('📋 '+S.map(x=>x.u+(x.s==='manca'?' manca '+x.nota:' ✓')).join(', '));const n0=CH.length;
  esegui({f:'rap',righe:S.map(x=>({u:x.u,s:x.s,nota:x.nota||''})),lav:m.card.lav},S.map(x=>x.u).join(' ')+' fatte');
@@ -1848,7 +1912,7 @@ function mieArriva(x){const me=ME(),l=x.lav,un=(x.u||[]).map(String).filter(n=>U
  const b=agParti(un,l),lv=LAV(l);let dove='';
  if(b)dove=` Puoi partire da <b>${esc(agDove(b.z))}</b>: ${b.tutte?'lì sono tutte pronte.':`lì ${b.q>1?'ne sono pronte '+b.q:'ce n\'è una pronta'}.`}`;
  else if((lv.dopo||[]).length)dove=` Per ora aspettano ${esc(lv.dopo.map(lavNome).join(' + '))}.`;
- const mOggi=cap(`Ciao <b>${esc(me?me.nome.split(' ')[0]:'')}</b> 👋 <b>${esc(nomeP(x.da).split(' ')[0])}</b> ${x.man?`ti ha mandato <b>${un.length} ${un.length>1?'mancanze':'mancanza'} da risolvere</b> per ${esc(uArtL(l))}<b>${esc(lavNome(l))}</b>.`:`ti ha assegnato <b>${un.length} ${esc(uPlur().toLowerCase())}</b> per ${esc(uArtL(l))}<b>${esc(lavNome(l))}</b>.${dove}`}`,{tipo:'mie',lav:l,unita:un,da:x.da,t:x.t,sel:[]});if(mOggi&&!isCapo())setTimeout(()=>pinMetti(mOggi.id),50);}
+ const mOggi=cap(`Ciao <b>${esc(me?me.nome.split(' ')[0]:'')}</b> 👋 <b>${esc(nomeP(x.da).split(' ')[0])}</b> ${x.man?`ti ha mandato <b>${un.length} ${un.length>1?'mancanze':'mancanza'} da risolvere</b> per ${esc(uArtL(l))}<b>${esc(lavNome(l))}</b>.`:`ti ha assegnato <b>${un.length} ${esc(uPlur().toLowerCase())}</b> per ${esc(uArtL(l))}<b>${esc(lavNome(l))}</b>.${dove}`}`,{tipo:'mie',lav:l,unita:un,da:x.da,t:x.t,sel:[]});if(mOggi&&!isCapo()){setTimeout(()=>pinMetti(mOggi.id),50);try{stAvviso(`${nomeP(x.da).split(' ')[0]}: ${un.length} ${uPlur().toLowerCase()} · ${lavNome(l)}`);}catch(e){}}}
 const uArtL=l=>{const w=norm(lavNome(l)).split(/\s+/)[0]||'';return /^[aeiou]/.test(w)?'l\'':/^(s[^aeiou]|z|gn|ps|x)/.test(w)?(/i$/.test(w)?'gli ':'lo '):/a$/.test(w)?'la ':/e$/.test(w)?'le ':/i$/.test(w)?'i ':'il ';};
 /* v0.12.6 nota 62: la RUOTA delle mansioni nella scheda Assegnazione.
    Una striscia sola: la mansione che si ferma al centro viene scelta da sola (senza toccare); il bordo prende il suo colore. */
@@ -1892,7 +1956,7 @@ function assHTML(m){const c=m.card,fatto=c.stato==='fatto',no=c.stato==='no',viv
  if(fatto){const Z=agZone(c.unita||[]);return `<div class="box ok asd"><b>✓ ${c.unita.length} ${esc(uPlur().toLowerCase())}</b> · ${esc(lavNome(c.lav))} → <b style="color:inherit">${esc(nomeP(c.pid).split(' ')[0])}</b> <span class="mut">avvisato</span><div class="z">${Z.map(z=>esc(agDove(z))+' ('+z.u.length+')').join(' · ')}</div></div>`;}
  if(no)return `<div class="box no asd"><span class="mut">✗ assegnazione annullata · ${esc(lavNome(c.lav))} · ${esc(nomeP(c.pid).split(' ')[0])}</span></div>`;
  const ff=c.filtro||{};
- return `<div class="box nvb"><div class="ahd" style="--vc:${agColP(c.lav)}"><span class="ad"></span>ASSEGNAZIONE <span class="amn">· ${esc(lavNome(c.lav))}</span></div><button class="fsb" data-a="assFs" data-id="${m.id}" aria-label="tutto schermo">${ASSFS===m.id?'✕':'⛶'}</button>
+ return `<div class="box nvb"><div class="ahd" style="--vc:${agColP(c.lav)};--mcl:${mcl(c.lav)}">${simSvg(c.lav,'p')}ASSEGNAZIONE <span class="amn man">· ${esc(lavNome(c.lav).toUpperCase())}</span></div><button class="fsb" data-a="assFs" data-id="${m.id}" aria-label="tutto schermo">${ASSFS===m.id?'✕':'⛶'}</button>
   ${c.fap?`<div class="box nvf"><div class="nvfh"><b>🔎 Filtri</b><span>${esc(riassF(nvF(c),1)||'nessuno')}</span><button class="chip" data-a="assF" data-id="${m.id}">✓ fatto</button></div>${filtriCorpo(ff,{soloCampi:1,cosa:1,no:['l1','l2']})}</div>`:''}
   ${nvHTML(m)}<div class="nvbs">${whBasso(m)}</div><div class="nvctl">${nvCtrl(c)}</div><div class="nvft" data-id="${m.id}">${nvPiede(m)}</div></div>`;}
 /* aggiorna sul posto (niente ridisegno: il corridoio resta dov'è) */
@@ -2027,7 +2091,7 @@ function mandaRap(m){const c=m.card,rid=uid('r'),upd={},capo=isCapo(),t=Date.now
  c.rid=rid;c.stato=capo?'ok':'attesa';
  fai(`Rapportino ${lavNome(c.lav)}: ${c.righe.map(x=>x.u+(x.s==='fatta'?' ✓':' manca '+(x.nota||''))).join(', ')}`,upd,{k:'rap'});ridisegna(m);}
 function decidiRap(rid,ok){const r=rapGet(rid);if(!r)return;const upd={[`rap/${r.chi}/${rid}/stato`]:ok?'ok':'no',[`rap/${r.chi}/${rid}/okDa`]:CFG.me};
- for(const x of r.righe){if(ok)upd[`st/${ku(x.u)}/${r.lav}/conf`]=1;else{const s=st(x.u,r.lav);if(s&&s.rid===rid)upd[`st/${ku(x.u)}/${r.lav}`]=null;}}
+ for(const x of r.righe){if(ok){const a0=ass(x.u,r.lav);if(a0&&a0!==r.chi)upd[`ass/${ku(x.u)}/${r.lav}`]=r.chi;}if(ok)upd[`st/${ku(x.u)}/${r.lav}/conf`]=1;else{const s=st(x.u,r.lav);if(s&&s.rid===rid)upd[`st/${ku(x.u)}/${r.lav}`]=null;}}
  fai(`${ok?'Confermato':'Rimandato indietro'} rapportino di ${nomeP(r.chi)}`,upd,{k:'rap'});}
 function assegnaUnita(pid,lav,unita){const upd={};for(const n of unita)upd[`ass/${ku(n)}/${lav}`]=pid;
  upd[`msg/${pid}/${uid('k')}`]={da:CFG.me,t:Date.now(),testo:`🎯 Ti ho assegnato ${unita.length} ${uPlur().toLowerCase()} · ${lavNome(lav)}: ${unita.join(', ')}`,ass:1,lav,u:unita.map(String),man:unita.length&&unita.every(n=>statoU(n,lav)==='manca')?1:0,lin:'it'};
@@ -2427,7 +2491,7 @@ SH.unita=(arg)=>{const d=DNA();if(!d)return ['🚪 '+uPlur(),'<span class="mut">
   if(k==='fatte'){const lista=[...USEL];USEL=new Set();apriSheet(null);const t=`${lista.join(' ')} fatte`;io('📋 '+t);esegui({f:'rap',righe:lista.map(u=>({u,s:'fatta'})),lav:L},t);}};}];};
 
 /* ===== [LV] LAVORI E ORDINE: modificabili, senza giri, con «cosa cambia» e versione annullabile ===== */
-const lavNorm=L=>(L||[]).map(l=>Object.assign({id:l.id,nome:l.nome,dopo:(l.dopo||[]).slice(),parole:(l.parole||[]).slice()},l.col?{col:l.col}:{},l.est?{est:1}:{}));
+const lavNorm=L=>(L||[]).map(l=>Object.assign({id:l.id,nome:l.nome,dopo:(l.dopo||[]).slice(),parole:(l.parole||[]).slice()},l.col?{col:l.col}:{},l.est?{est:1}:{},l.sim?{sim:l.sim}:{},l.tinta?{tinta:l.tinta}:{},Array.isArray(l.manca)&&l.manca.length?{manca:l.manca.slice()}:{}));
 const lavNomeIn=(L,id)=>(L.find(l=>l.id===id)||{nome:lavNome(id)}).nome;
 function haGiro(L){const m=new Map(L.map(l=>[l.id,l])),s={};const v=id=>{if(s[id]===1)return true;if(s[id]===2)return false;s[id]=1;for(const d of (m.get(id)||{}).dopo||[])if(m.has(d)&&v(d))return true;s[id]=2;return false;};return L.some(l=>v(l.id));}
 function livelliLav(L){const m=new Map(L.map(l=>[l.id,l])),lv={};const f=id=>{if(lv[id]!=null)return lv[id];lv[id]=0;const d=((m.get(id)||{}).dopo||[]).filter(x=>m.has(x));return lv[id]=d.length?1+Math.max(...d.map(f)):0;};L.forEach(l=>f(l.id));return lv;}
@@ -2459,7 +2523,7 @@ function salvaLavori(nuovi,cosa){nuovi=ordinaLav(lavNorm(nuovi));if(haGiro(nuovi
  fai(cosa||'Lavori e ordine modificati',upd,{k:'dna'});return true;}
 /* applica al disegno la scheda di un lavoro (E) → lista nuova */
 function applicaLVE(L,E){L=lavNorm(L);let id=E.id;if(!id){id=nuovoId(E.nome,L);L.push({id,nome:E.nome,dopo:[],parole:[]});}
- const prima=lavNorm(L),me=L.find(l=>l.id===id);me.nome=E.nome;me.parole=E.parole.slice();me.dopo=E.dopo.slice();if(E.col)me.col=E.col;if(E.est)me.est=1;else delete me.est;
+ const prima=lavNorm(L),me=L.find(l=>l.id===id);me.nome=E.nome;me.parole=E.parole.slice();me.dopo=E.dopo.slice();if(E.col)me.col=E.col;if(E.sim)me.sim=E.sim;else delete me.sim;if(E.tinta)me.tinta=E.tinta;else delete me.tinta;if((E.manca||[]).length)me.manca=E.manca.slice();else delete me.manca;if(E.est)me.est=1;else delete me.est;
  for(const l of L){if(l.id===id)continue;const ha=l.dopo.includes(id),vuole=E.prima.includes(l.id);
   if(vuole&&!ha)l.dopo.push(id);if(!vuole&&ha)l.dopo=l.dopo.filter(x=>x!==id);
   if(vuole)for(const a of E.dopo)if(E.tra&&E.tra[l.id+'|'+a]==='solo')l.dopo=l.dopo.filter(x=>x!==a);}
@@ -2494,14 +2558,19 @@ SH.lavori=()=>{const d=DNA();if(!d)return ['🔧 Lavori e ordine','<span class="
   const q=domandeLVE(LVD,E),k=E.id?contaDati(E.id):null;
   const h=`<div class="lbl">Nome</div><input id="lvN" value="${esc(E.nome)}" placeholder="es. Tracce">
   <div class="lbl">Parole riconosciute <span class="mut">(separate da virgola)</span></div><input id="lvP" value="${esc(E.parole.join(', '))}" placeholder="es. tracce, canaline">
-  <div class="lbl">Colore fisso del lavoro</div><div class="chs">${Object.keys(LCOL).map(k=>`<button class="chip ${(E.col||(E.id?lavColK(E.id):''))===k?'on':''}" data-lc="${k}" title="${LCOL[k]}"><i class="lvp" style="--c:${k==='ok'?'var(--fat)':'var(--'+k+')'};margin:0;width:18px"></i></button>`).join('')}</div>
+  ${lavSimHTML(E)}
   <div class="lbl">Chi lo fa</div><div class="chs"><button class="chip ${E.est?'':'on'}" data-les="0">👷 noi</button><button class="chip ${E.est?'on':''}" data-les="1">🏢 ditta esterna</button></div><div class="mut" style="font-size:12px">In riunione il Capitano dice quando i vostri lavori sono fermi per colpa della ditta esterna.</div>
   <div class="lbl">Viene dopo <span class="mut">(nessuno = parte subito)</span></div><div class="chs">${altri.map(l=>{const on=E.dopo.includes(l.id),no=!on&&prova({dopo:[...E.dopo,l.id]});return `<button class="chip ${on?'on':''} ${no?'dis':''}" data-ld="${esc(l.id)}" ${no?'data-no="1"':''}>${on?'✓ ':''}${esc(l.nome)}</button>`;}).join('')||'<span class="mut">nessun altro lavoro</span>'}</div>
   <div class="lbl">Viene prima di <span class="mut">(chi deve aspettarlo)</span></div><div class="chs">${altri.map(l=>{const on=E.prima.includes(l.id),no=!on&&prova({prima:[...E.prima,l.id]});return `<button class="chip ${on?'on':''} ${no?'dis':''}" data-lp="${esc(l.id)}" ${no?'data-no="1"':''}>${on?'✓ ':''}${esc(l.nome)}</button>`;}).join('')}</div>
   ${q.map(([b,a])=>`<div class="box warn"><b>«${esc(lavNomeIn(LVD,b))}» adesso aspetta «${esc(lavNomeIn(LVD,a))}». Deve aspettare:</b><div class="chs"><button class="chip ${E.tra[b+'|'+a]==='solo'?'on':''}" data-lt="${esc(b+'|'+a)}|solo">solo «${esc(E.nome||'il nuovo')}»</button><button class="chip ${E.tra[b+'|'+a]==='anche'?'on':''}" data-lt="${esc(b+'|'+a)}|anche">anche «${esc(lavNomeIn(LVD,a))}»</button></div></div>`).join('')}
   ${E.del?`<div class="box warn"><b>⚠ Elimino «${esc(E.nome)}»?</b><div class="mut">${k.st||k.ass?`Ha ${k.st} ${esc(uPlur().toLowerCase())} segnate e ${k.ass} assegnate. `:''}${k.pers.length?'Tocca: '+k.pers.map(nomeP).map(esc).join(', ')+'. ':''}I dati non si perdono: tornano con ↩ annulla.</div><div class="act"><button class="p" data-lx="delsi">🗑 Sì, elimina</button><button data-lx="delno">No</button></div></div>`:''}
   <button class="big" data-lx="ok">✓ Fatto</button>${E.id&&!E.del?`<button class="big2" data-lx="del" style="color:var(--ko)">🗑 Elimina questo lavoro</button>`:''}<button class="big2" data-lx="no">Annulla</button>`;
-  return ['🔧 '+(E.id?'Modifica lavoro':'Nuovo lavoro'),h,()=>{$('#shC').onclick=e=>{const leggi=()=>{E.nome=$('#lvN').value.trim();E.parole=$('#lvP').value.split(',').map(x=>x.trim().toLowerCase()).filter(Boolean);};leggi();
+  return ['🔧 '+(E.id?'Modifica lavoro':'Nuovo lavoro'),h,()=>{$('#shC').onclick=e=>{const leggi=()=>{E.nome=$('#lvN').value.trim();E.parole=$('#lvP').value.split(',').map(x=>x.trim().toLowerCase()).filter(Boolean);E.manca=(E.manca||[]).map((p,i)=>{const x=document.querySelector(`[data-lmi="${i}"]`);return x?x.value.replace(/\s+/g,' ').trim().slice(0,30):p;}).filter(Boolean);};leggi();
+   {const q=e.target.closest('[data-lvq]');if(q){e.preventDefault();LVEX['q'+q.dataset.lvq]=!LVEX['q'+q.dataset.lvq];return disegnaSheet();}const su=e.target.closest('details[data-lvx]>summary');if(su){e.preventDefault();const k=su.parentElement.dataset.lvx;LVEX[k]=!LVEX[k];return disegnaSheet();}
+    const sm=e.target.closest('[data-lsim]');if(sm){E.sim=sm.dataset.lsim;return disegnaSheet();}const tn=e.target.closest('[data-ltin]');if(tn){E.tinta=tn.dataset.ltin;return disegnaSheet();}
+    const mu=e.target.closest('[data-lmu]');if(mu){const i=+mu.dataset.lmu;if(i>0)[E.manca[i-1],E.manca[i]]=[E.manca[i],E.manca[i-1]];return disegnaSheet();}
+    const mx=e.target.closest('[data-lmx]');if(mx){E.manca.splice(+mx.dataset.lmx,1);return disegnaSheet();}
+    if(e.target.closest('[data-lma]')){const v=($('#lvMn').value||'').replace(/\s+/g,' ').trim().slice(0,30);if(!v)return toast('Scrivi il nome del tasto');if(!E.manca.some(x=>norm(x)===norm(v)))E.manca.push(v);LVEX.m=1;return disegnaSheet();}}
    const no=e.target.closest('[data-no]');if(no){toast('⚠ Così farebbe un giro: un lavoro aspetterebbe se stesso');return;}
    const tg=(sel,key)=>{const b=e.target.closest(sel);if(!b)return false;const id=b.dataset[key];const a=key==='ld'?E.dopo:E.prima;const i=a.indexOf(id);i>=0?a.splice(i,1):a.push(id);disegnaSheet();return true;};
    if(tg('[data-ld]','ld')||tg('[data-lp]','lp'))return;
@@ -2521,9 +2590,9 @@ SH.lavori=()=>{const d=DNA();if(!d)return ['🔧 Lavori e ordine','<span class="
  ${cambiato?`<div class="box warn"><b>⚠ Cosa cambia per chi</b>${df.R.map(x=>`<div style="font-size:13px;margin-top:3px">${esc(x)}</div>`).join('')}${df.pers.length?`<div class="mut" style="margin-top:4px">Persone toccate: ${df.pers.map(nomeP).map(esc).join(', ')}</div>`:''}<div class="mut" style="margin-top:4px">Diventa una versione nuova: si può annullare dallo storico.</div></div>${ctrlHTML(R)}
   <button class="big" data-lx="salva" ${ctrlBlocca(R)?'disabled':''}>💾 Salva per tutti</button><button class="big2" data-lx="butta">Annulla le modifiche</button>`:'<div class="mut" style="margin-top:10px">Dalla chat: «aggiungi il lavoro Tracce prima del Lodico».</div>'}`;
  return ['🔧 Lavori e ordine',h,()=>{$('#shC').onclick=e=>{const le=e.target.closest('[data-le]');
-  if(le){const l=LVD.find(x=>x.id===le.dataset.le);LVE={id:l.id,nome:l.nome,col:l.col||'',est:!!l.est,parole:l.parole.slice(),dopo:l.dopo.slice(),prima:LVD.filter(x=>x.dopo.includes(l.id)).map(x=>x.id),tra:{}};disegnaSheet();return;}
+  if(le){const l=LVD.find(x=>x.id===le.dataset.le);LVE={id:l.id,nome:l.nome,col:l.col||'',sim:l.sim||'',tinta:l.tinta||'',manca:(l.manca||[]).slice(),est:!!l.est,parole:l.parole.slice(),dopo:l.dopo.slice(),prima:LVD.filter(x=>x.dopo.includes(l.id)).map(x=>x.id),tra:{}};disegnaSheet();return;}
   const x=e.target.closest('[data-lx]');if(!x)return;const a=x.dataset.lx;
-  if(a==='nuovo'){const usati=LVD.map(l=>l.col||lavColK(l.id));LVE={id:null,nome:'',col:Object.keys(LCOL).find(k=>!usati.includes(k))||'x1',parole:[],dopo:[],prima:[],tra:{}};disegnaSheet();}
+  if(a==='nuovo'){const usati=LVD.map(l=>l.col||lavColK(l.id));LVE={id:null,nome:'',col:Object.keys(LCOL).find(k=>!usati.includes(k))||'x1',sim:'',tinta:'',manca:[],parole:[],dopo:[],prima:[],tra:{}};disegnaSheet();}
   if(a==='butta'){LVD=null;disegnaSheet();}
   if(a==='salva'){if(salvaLavori(LVD)){LVD=null;disegnaSheet();toast('💾 Salvato · versione nuova');}}};}];};
 
@@ -2910,7 +2979,7 @@ SH.menu=()=>{const me=ME();const d=DNA();const m=d?mie():null;const nMat=Object.
  const capo=isCapo();let h='';
  if(d){const rm=rapMie(),nR=Object.values(rm).reduce((a,x)=>a+x.length,0),nA=capo?rapTutti().filter(([k,r])=>r.stato==='attesa').length:0;
   h+=`<div class="sec">Lavoro</div>${capo&&!DIT()?voce('assA','📋','Assegnazione','chi fa cosa e dove'):''}${voce('rapA','📝','Rapportino',(nR?nR+' da fare':capo?'segna fatte':'niente da fare')+(nA?' · '+nA+' da confermare':''))}${voce('doc','📄','Crea documento','PDF, stili, a chi mandarlo')}${capo?voce('persone','👥','Persone e mansioni',Object.keys(PERS()).length+' persone'):''}`;}
- h+=`<div class="sec">Io</div>${voce('progetti','🔀','Progetti',(()=>{const L=progLista(),a=L.find(p=>p.att);return (a?a.nome:CFG.prog)+(L.length>1?' · altri '+(L.length-1):'');})())}${voce('mansione','👷','La mia mansione',me?(me.mansioni||[]).filter(LAV).map(lavNome).join(', ')||'nessuna':'')}${d&&capo?voce('mie','🚪',uMie(),m.sub):''}${voce('mat','📦','Materiale da ordinare',nMat+' in lista')}${voce('tasca','🎧','Modalità tasca','telefono in tasca: parli e senti')}`;
+ h+=`<div class="sec">Io</div>${voce('progetti','🔀','Progetti',(()=>{const L=progLista(),a=L.find(p=>p.att);return (a?a.nome:CFG.prog)+(L.length>1?' · altri '+(L.length-1):'');})())}${voce('mansione','👷','La mia mansione',me?(me.mansioni||[]).filter(LAV).map(lavNome).join(', ')||'nessuna':'')}${d&&capo?voce('mie','🚪',uMie(),m.sub):''}${voce('mat','📦','Materiale da ordinare',nMat+' in lista')}${d?voce('mstorico','◷','Storico','le tue '+uPlur().toLowerCase()+' fatte, per giorno'):''}${voce('tasca','🎧','Modalità tasca','telefono in tasca: parli e senti')}`;
  if(d)h+=`<div class="sec">Cantiere</div>${voce('unita','🗂',uPlur()+' con i filtri','scegli, segna fatte'+(isCapo()?', assegna':''))}${voce('grafiche','📊','Grafiche','avanzamento, stati, mappa')}${voce('disegni','📐','Disegni e cavi',Object.keys(LS.get(disK(),{})).length+' disegni')}`;
  if(isCapo()){const nP=Object.keys(PERS()).length;const nZ=Object.values(DB.lez||{}).filter(z=>z.stato==='proposta').length,a=DB.agg||{};
   h+=`<div class="sec">Cervello madre</div>${voce('progetto','📦','Progetto',d?`${esc(d.nome)} · ${d.elenco.length} ${uPlur().toLowerCase()}`:'vuoto · importa')}${d?voce('lavori','🔧','Lavori e ordine',d.lavori.length+' lavori')+voce('pezzi','🧾','Dizionario dei pezzi',PEZZI().length+' pezzi · '+DITTE().length+' ditte'):''}${voce('lezioni','🧠','Cose imparate',nZ?nZ+' da approvare':'')}${voce('storico','↩','Storico e annulla','chi, quando, cosa c\'era prima')}${voce('agg','🔄','Aggiornamenti dell\'app',a.prova?'in prova: '+esc(a.prova.ver):a.cur&&a.cur.ver!=='base'?'per tutti: '+esc(a.cur.ver):'versione '+VER)}`;}
@@ -3793,7 +3862,7 @@ ANIMA.registra({id:'assegnazione',ic:'📋',nome:'Assegnazione',chi:'capo',serve
  valori:()=>({nomi:Object.values(PERS()).map(p=>p.nome),parole:LAVN().map(l=>l.nome)}),
  prove:[['apri scheda assegnazione','scheda:ass'],['ponte 10','/DK 10/'],['zona 4','/non c/'],['zona 2','/libere/'],['prua','/MVZ 3/'],['togli tutto','/tolte/i'],[{fai:'assegnazione.zona',dati:{livello2:'4'}},'/non c/'],[{leggi:'assegnazione.dove'},'/Libere|libere/']]});
 ANIMA.registra({id:'rapportino',ic:'📝',nome:'Rapportino',chi:'tutti',serve:'segnare le '+'unità fatte o con mancanze (schermata a tocchi, o frasi tipo «8047 fatta»)',
- copre:['rapportino','segna_zone','mie_unita','mie','rap','rapA'],
+ copre:['rapportino','segna_zone','mie_unita','mie','rap','rapA','mstorico'],
  frasi:['apri rapportino','rapportino 6 3','6070 fatta','6071 manca presa','segna il ponte 8 fatto per le serrature','cosa mi manca?'],
  stato(){const m=ASSFS&&CH.find(x=>x.id===ASSFS);if(!m||m.card.tipo!=='mie')return '';const c=m.card,s=mieSel(c);return `Rapportino a tutto schermo · ${lavNome(c.lav)} · ${(c.unita||[]).length} ${uPlur().toLowerCase()}: ${(c.unita||[]).slice(0,14).join(', ')}${(c.unita||[]).length>14?' …':''} · toccate adesso: ${s.length}`;},
  azioni:{
@@ -3927,11 +3996,126 @@ ANIMA.banco=async function(){const R=[];for(const b of ANIMA.B){if(!ANIMA.puo(b)
 /* ---- all'avvio: le storie con gli strumenti di prima si tolgono (Gemini vuole solo fai/leggi) ---- */
 try{if(STORIA.some(x=>(x.parts||[]).some(p=>p.functionCall&&!['fai','leggi'].includes(p.functionCall.name)))){STORIA=[];salvaS();}}catch(e){}
 
+/* ===== [ST] v0.15.0 · STILE BIANCO E NERO, SIMBOLI E COLORI DELLE MANSIONI, VISTA OPERAIO, STORICO =====
+   Di base per tutti: bianco e nero, la ✓ verde sulle fatte. In ◐ Aspetto ognuno sceglie lo stile sul suo telefono:
+   Bianco e nero · Bordi colorati · Pieno bianco · Doppio bordo · Velatura, e il lampeggio (normale, lento, fermo).
+   Simbolo e colore tenue della mansione li sceglie il capo in Lavori e ordine: valgono per tutti. */
+const STILIV=[['bn','Bianco e nero'],['bordi','Bordi colorati'],['pieno','Pieno bianco'],['doppio','Doppio bordo'],['velo','Velatura']];
+const stileK=()=>STILIV.some(s=>s[0]===ASP.stile)?ASP.stile:'bn';
+const stileBN=()=>stileK()==='bn';
+const SFK0=Object.assign({},SFK);
+function stileApplica(){const R=document.documentElement;for(const k of Object.keys(SFK0))SFK[k]=stileK()==='bn'?(k==='fatto'?'#3dff8f':'#ffffff'):SFK0[k];for(const [k] of STILIV)R.classList.toggle('st-'+k,stileK()===k);const lp=ASP.lamp||'n';R.classList.toggle('lamp-l',lp==='l');R.classList.toggle('lamp-f',lp==='f');
+ if(!document.getElementById('simdef'))document.body.insertAdjacentHTML('beforeend',SIMDEF);}
+/* simboli a linea sottile (uno per mansione) */
+const SIMDEF=`<svg id="simdef" width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="s-fru" viewBox="0 0 32 32"><rect x="3" y="3" width="26" height="26" rx="2.5"/><path d="M12.6 7.6 A9 9 0 0 0 7.2 13.3 L7.2 18.7 A9 9 0 0 0 12.6 24.4 M19.4 7.6 A9 9 0 0 1 24.8 13.3 L24.8 18.7 A9 9 0 0 1 19.4 24.4"/><path d="M14 6.6h4v2.6h-4zM14 22.8h4v2.6h-4z"/><circle cx="10.6" cy="16" r="1.5"/><circle cx="16" cy="16" r="1.2"/><circle cx="21.4" cy="16" r="1.5"/></symbol>
+<symbol id="s-ser" viewBox="0 0 32 32"><rect x="3" y="10" width="15" height="11" rx="1.8" transform="rotate(-12 10.5 15.5)"/><path d="M5 25.5c2-1.6 4.5-2 6.5-1.4l3.2-2.4c.9-.7 2.1.4 1.4 1.4l-2.6 3.3M5 25.5l-1.5 1.8"/><circle cx="23" cy="16" r="1.6"/><path d="M20.3 12.6a4.4 4.4 0 0 1 0 6.8M22.6 9.4a8.2 8.2 0 0 1 4.6 6.6M24.6 6.8a11.5 11.5 0 0 1 5 6.4"/></symbol>
+<symbol id="s-cab" viewBox="0 0 32 32"><path d="M2 14.5h10.5"/><path d="M2 14l.8.5-.8.5"/><rect x="12.5" y="12" width="7" height="5" rx="2"/><path d="M17 12C18.6 8.6 23.4 7.4 26.6 9.6C29.6 11.8 30 17 27.6 20.4L25.6 23.2"/><path d="M17.4 11.8c1.4-.9 3.3-.6 4.1.9"/><path d="M18.2 17c-.2 1.9 2.6 2.4 3 .4M21.2 18.6c-.2 1.9 2.6 2.4 3 .4M24.2 19.4c.1 1.6 2.2 1.8 2.7.3"/><path d="M25.6 23.2l2 6M20.6 21.8l1.8 7.4"/></symbol>
+<symbol id="s-lod" viewBox="0 0 32 32"><ellipse cx="16" cy="11" rx="12" ry="5"/><ellipse cx="16" cy="11" rx="5.5" ry="2.2"/><path d="M4 11v9c0 2.8 5.4 5 12 5s12-2.2 12-5v-9"/><path d="M4 14.5c0 2.8 5.4 5 12 5s12-2.2 12-5M4 17.8c0 2.8 5.4 5 12 5s12-2.2 12-5"/></symbol>
+<symbol id="s-col" viewBox="0 0 32 32"><rect x="4" y="4" width="14" height="22" rx="2.2"/><rect x="6.5" y="6.5" width="9" height="5" rx=".8"/><circle cx="11" cy="17" r="3.2"/><path d="M9.5 18.5l3-3"/><circle cx="7.5" cy="23" r=".9"/><circle cx="11" cy="23" r=".9"/><circle cx="14.5" cy="23" r=".9"/><path d="M10 26v1.5c0 2.5 2 3 4 3s4-.6 4-3V12M12 26v.8c0 1.6 1.2 2 2.4 2s2.8-.6 2.8-2.4"/><path d="M24 4l.8 2.5v12.5c0 1.6-.6 2.2-1.4 2.2M28 4l.8 2.5v12.5c0 3-1 4.2-2.6 4.2"/><path d="M23 6.5h3.6M27 6.5h3.6"/></symbol>
+<symbol id="s-carp" viewBox="0 0 32 32"><g transform="rotate(45 16 16)"><path d="M13.6 14.2C10.2 12.6 9 9.6 9.6 6.6L11.9 3.4L13.4 4.8V8.6H18.6V4.8L20.1 3.4C22.6 6.4 22.4 11.8 18.4 14.2"/><rect x="13.6" y="13.6" width="4.8" height="16" rx="2.4"/><path d="M16 16.5v7.5"/><circle cx="16" cy="26.8" r="1"/><path d="M14.6 10.4h2.8M14.6 12h2.8"/></g></symbol>
+<symbol id="s-con" viewBox="0 0 32 32"><circle cx="10" cy="16" r="5"/><path d="M15 16h13M24 16v4M28 16v3"/></symbol>
+<symbol id="s-gen" viewBox="0 0 32 32"><circle cx="16" cy="16" r="11"/><path d="M11 16.5l3.5 3.5 6.5-7"/></symbol>
+</defs></svg>`;
+const MSIM=[['fru','presa'],['ser','tessera'],['cab','cacciavite'],['lod','bobina'],['col','tester'],['carp','chiave inglese'],['con','chiave'],['gen','generico']];
+const MTIN={fru:'232,213,138',ser:'143,201,217',cab:'169,166,232',lod:'159,195,230',col:'215,166,208',carp:'201,180,138',con:'184,200,160',gen:'220,224,230'};
+const TINTE=['232,213,138','143,201,217','169,166,232','159,195,230','215,166,208','201,180,138','184,200,160','240,240,240'];
+function simK(l){l=typeof l==='string'?LAV(l):l;if(!l)return 'gen';if(l.sim&&MSIM.some(s=>s[0]===l.sim))return l.sim;const n=norm(l.nome||'');
+ return /frutt|farett|pres/.test(n)?'fru':/serrat|tesser/.test(n)?'ser':/centralin|cablagg/.test(n)?'cab':/lodic|stesur|cav/.test(n)?'lod':/collaud|tester/.test(n)?'col':/carpent/.test(n)?'carp':/consegn/.test(n)?'con':'gen';}
+function tinta(l){l=typeof l==='string'?LAV(l):l;if(l&&l.tinta&&/^\d{1,3},\d{1,3},\d{1,3}$/.test(l.tinta))return l.tinta;return MTIN[simK(l)]||MTIN.gen;}
+/* il colore della mansione come lo vede questo telefono: bianco nello stile bianco e nero */
+const mcl=l=>stileBN()?(eGiorno()?'30,32,36':'240,242,245'):tinta(l);
+const simSvg=(l,cls)=>`<svg class="sim ${cls||''}" style="--mcl:${mcl(l)}"><use href="#s-${simK(l)}"/></svg>`;
+
+/* ---- arrivano cabine nuove dal capo: lampo, vibrazione e notifica del telefono (con l'app aperta o appena chiusa) ---- */
+function stAvviso(testo){try{document.body.classList.remove('flash');void document.body.offsetWidth;document.body.classList.add('flash');setTimeout(()=>document.body.classList.remove('flash'),1200);}catch(e){}
+ try{navigator.vibrate&&navigator.vibrate([60,40,60]);}catch(e){}
+ try{if(window.Notification&&Notification.permission==='granted'&&document.hidden&&navigator.serviceWorker)navigator.serviceWorker.getRegistration().then(r=>r&&r.showNotification('Cantiere',{body:testo,tag:'cant-ass',renotify:true})).catch(()=>{});}catch(e){}}
+function stChiediNotifiche(){try{if(!isCapo()&&window.Notification&&Notification.permission==='default'&&!LS.get('cant-notch',0)){LS.set('cant-notch',1);Notification.requestPermission().catch(()=>{});}}catch(e){}}
+
+/* ---- la cabina di un collega: «Assegnata a Giovanni, vuoi farla tu?» (passa a te quando il capo conferma il rapportino) ---- */
+function moCollega(m,n){const c=m.card,chi=ass(n,c.lav),ov=$('#moov');if(!ov)return;
+ ov.innerHTML=`<div class="mosh"><h3>${esc(n)}</h3><p class="mocq">Assegnata a <b>${esc(nomeP(chi).split(' ')[0])}</b>. Vuoi farla tu?</p><div class="mofin"><button class="p" data-a="moPrendi" data-v="${esc(n)}" data-id="${m.id}">Sì, la faccio io</button><button data-a="moChiudi" data-id="${m.id}">No</button></div></div>`;ov.classList.add('on');}
+function moPrendi(m,n){const c=m.card,chi=ass(n,c.lav),me=ME(),t=Date.now(),upd={},nm=String((me&&me.nome)||'').split(' ')[0],lv=lavNome(c.lav);
+ const S=mieSel(c);if(!S.some(x=>x.u===n))S.push({u:n,s:'fatta',nota:''});c.presi=[...new Set([...(c.presi||[]),n])];
+ if(chi&&chi!==CFG.me)upd[`msg/${chi}/${uid('k')}`]={da:CFG.me,t,testo:`${nm} fa la ${n} · ${lv} al posto tuo. Passa a ${nm} quando il capo conferma il rapportino.`,lin:'it'};
+ for(const [id,p] of Object.entries(PERS()))if(p.ruolo==='capo'&&id!==CFG.me)upd[`msg/${id}/${uid('k')}`]={da:CFG.me,t,testo:`${nm} fa la ${n} · ${lv}, che era di ${nomeP(chi).split(' ')[0]}. Passa a ${nm} quando confermi il rapportino.`,lin:'it'};
+ if(Object.keys(upd).length)scrivi(upd);const ov=$('#moov');if(ov)ov.classList.remove('on');suona('conferma');moRidisegna(m);toast(`${n} ✓ · messaggio a ${nomeP(chi).split(' ')[0]} e al capo`);}
+
+/* ---- «cosa c'è?»: tasti scritti (li decide il capo per ogni mansione), nota scritta o detta ---- */
+function moProblema(m,n){const c=m.card,P=moPezzi(c.lav),ov=$('#moov');if(!ov)return;moProblema.sc=new Set();
+ ov.innerHTML=`<div class="mosh"><h3>${esc(n)} <small>· cosa c'è?</small></h3><div class="mopz">${P.map(p=>`<button data-a="moPzT" data-p="${esc(p)}" data-id="${m.id}">${esc(p)}</button>`).join('')}</div>
+ <div class="monota"><textarea id="moNota" rows="2" placeholder="nota (scrivi o detta)"></textarea><button data-a="moMic" data-id="${m.id}" aria-label="detta"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>
+ <div class="mofin"><button class="p" data-a="moPz" data-v="${esc(n)}" data-p="!ok" data-id="${m.id}">${gU('È fatta','È fatto')}, nessun problema</button><button data-a="moPzS" data-v="${esc(n)}" data-id="${m.id}">Salva problema</button><button data-a="moChiudi" data-id="${m.id}">Chiudi</button></div></div>`;ov.classList.add('on');}
+function moPezzi(l){const lv=LAV(l)||{};if(Array.isArray(lv.manca)&&lv.manca.length)return lv.manca.slice(0,12);
+ const n0=norm(lavNome(l)),cnt={};
+ for(const v of Object.values(DB.st||{})){const x=v&&v[l];if(!x||x.s!=='manca'||!x.nota)continue;const w=norm(String(x.nota)).replace(/^(manca|mancano|mancante|senza|no)\s+(il |la |lo |i |le |gli |l')?/,'').split(/[,.;]/)[0].trim().split(' ').slice(0,2).join(' ');if(w.length>2)cnt[w]=(cnt[w]||0)+1;}
+ const base=/frutt|farett/.test(n0)?['presa','faretto','interruttore','placca']:/serratur/.test(n0)?['scheda','batterie','guscio','cilindro']:/cabl|cav/.test(n0)?['cavo','centralino','morsetto']:/collaud/.test(n0)?['tensione','sensore']:['pezzo'];
+ return [...new Set([...Object.entries(cnt).sort((a,b)=>b[1]-a[1]).map(x=>x[0]),...base])].slice(0,6);}
+
+/* ---- il lavoro a tutto schermo dell'operaio: filtri, una cabina per lato come la nave ---- */
+const MOFIL=[['as','Assegnate'],['pr','Pronte'],['ft','Fatte'],['tu','Tutte']];
+function moCampo(c){const Z=agZone(c.unita||[]),K=new Set(Z.map(z=>String(z.l1)+'|'+String(z.l2)));return DNA().elenco.filter(r=>K.has(String(r[1])+'|'+String(r[2]))).map(r=>String(r[0]));}
+function moVede(c,n,S){const l=c.lav,k=agStato(n,l),mia=(c.unita||[]).includes(n),a=ass(n,l),f=c.fil||'as',fatta=k==='ft'||k==='at'||(S.get(n)||{}).s==='fatta';
+ if(f==='as')return mia;if(f==='ft')return fatta;if(f==='pr')return !fatta&&k!=='mc'&&k!=='bl'&&(!a||a===CFG.me||mia);return true;}
+function mieLavHTML(m){const c=m.card,l=c.lav,sel=mieSel(c),S=new Map(sel.map(x=>[x.u,x])),d=DNA(),la=nvLati(),un=c.unita||[],campo=moCampo(c);c.fil=c.fil||'as';
+ const nx=(()=>{const ord=agZone(un).flatMap(z=>z.u);return ord.find(n=>!S.has(n)&&agStato(n,l)==='pr')||ord.find(n=>!S.has(n)&&agStato(n,l)==='bl');})();
+ const cel=n=>{const k=agStato(n,l),x=S.get(n),r=U(n),a=ass(n,l),mia=un.includes(n);let cl='',sm=r&&r[3]||'';
+  if(x){if(x.s==='fatta'){cl='f';sm='✓';}else{cl='mc';sm=x.nota||'problema';}}
+  else if(k==='ft'||k==='at'){cl='f'+(k==='at'?' at':'')+' gia';sm='✓';}
+  else if(k==='mc'){cl='mc gia';sm=String((st(n,l)||{}).nota||'da finire').slice(0,18);}
+  else if(mia){cl='as'+(n===nx?' nx':'')+(k==='bl'?' bl':'');}
+  else if(a&&a!==CFG.me){cl='al';sm='◎ '+nomeP(a).split(' ')[0];}
+  else if(k==='bl')cl='bl';
+  return `<button class="moc ${cl}" data-a="moC" data-v="${esc(n)}" data-id="${m.id}"><span class="ring"></span><b>${esc(n)}</b><small>${esc(sm)}</small></button>`;};
+ const nF=f=>{const o=Object.assign({},c,{fil:f});return campo.filter(n=>moVede(o,n,S)).length;};
+ const mieF=un.filter(n=>{const k=agStato(n,l);return k==='ft'||k==='at'||(S.get(n)||{}).s==='fatta';}).length;
+ const Z=[...new Map(campo.map(n=>{const r=U(n);return [String(r[1])+'|'+String(r[2]),{l1:r[1],l2:r[2]}];})).values()].sort((a,b)=>natur(a.l1,b.l1)||natur(a.l2,b.l2));
+ const zone=Z.map(z=>{const R=campo.filter(n=>{const r=U(n);return String(r[1])===String(z.l1)&&String(r[2])===String(z.l2)&&moVede(c,n,S);}).sort(natur);if(!R.length)return '';const sx=[],dx=[];
+  for(const n of R){const r=U(n);(la?(r&&r[4]===la[1]?dx:sx):(+String(n).replace(/\D+/g,'').slice(-1)%2===0?dx:sx)).push(n);}
+  const mz=R.filter(n=>un.includes(n));
+  return `<details class="mwzd" open><summary class="mwz">${esc(agDove(z))}<b>${mz.length?mz.filter(n=>{const k=agStato(n,l);return k==='ft'||k==='at'||(S.get(n)||{}).s==='fatta';}).length+'/'+mz.length:R.length}</b></summary><div class="mwlr"><span>${esc(la?d.lati[la[0]]:'dispari')}</span><span></span><span>${esc(la?d.lati[la[1]]:'pari')}</span></div><div class="mwg"><div>${sx.map(cel).join('')}</div><div class="mwc"></div><div>${dx.map(cel).join('')}</div></div></details>`;}).join('');
+ return `<div class="mow" style="--mcl:${mcl(l)}"><div class="mwh">${simSvg(l)}<div><b class="man">${esc(lavNome(l).toUpperCase())}</b><small>${c.da?esc('da '+nomeP(c.da).split(' ')[0]):esc(agDove((agZone(un)[0])||{l1:'',l2:''}))+(agZone(un).length>1?' …':'')}</small></div><button data-a="assFs" data-id="${m.id}">✕</button></div>
+ <div class="mofl">${MOFIL.map(([k,t])=>`<button class="${c.fil===k?'on':''}" data-a="moFil" data-v="${k}" data-id="${m.id}">${t}<i>${nF(k)}</i></button>`).join('')}</div>
+ ${zone||'<div class="mut" style="padding:16px 4px">Niente qui.</div>'}
+ <div class="mwf"><div class="cnt"><b>${mieF}</b>/${un.length} <span>assegnate</span>${sel.length?` · ${sel.length} da mandare`:''}</div><button class="nx" data-a="moNx" data-id="${m.id}">Prossima</button><button class="rp" data-a="moMandaV" data-id="${m.id}" ${sel.length?'':'disabled'}>Manda</button></div>
+ <div class="mund" id="mund"><span></span><button data-a="moUndo" data-id="${m.id}">↩ Annulla</button><i></i></div><div class="moov" id="moov"></div></div>`;}
+
+/* ---- la scheda in chat, compatta ---- */
+function mieHTML(m){const c=m.card,l=c.lav,un=c.unita||[],sel=mieSel(c),o=agConta(un,l),fatte=o.ft+o.at,fin=fatte===un.length,daf=un.length-fatte;
+ const ora=new Date(c.t||m.t).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}),b=agParti(un,l),pc=un.length?Math.round(fatte/un.length*100):0;
+ return `<div class="box mo2" style="--mcl:${mcl(l)}"><div class="mo2r">${simSvg(l)}<div class="mo2n">${fin?'<span class="sp">✓</span>':daf}</div><div class="mo2t"><b class="man">${esc(lavNome(l))}</b><span>${!fin&&b?esc(agDove(b.z))+' · ':''}${ora}${c.da?' · '+esc(nomeP(c.da).split(' ')[0]):''}</span><div class="mo2b"><i style="width:${pc}%"></i></div></div>${fin?'':`<button class="mo2go" data-a="mieGo" data-id="${m.id}">${sel.length||fatte?'Continua':'Apri'}</button>`}</div>
+ <div class="mo2s">${fatte?`<span class="sp">✓</span> ${fatte} ${gU('fatte','fatti')}`:`${un.length} da fare`}${o.mc?` · ${o.mc} da finire`:''}${sel.length?` · <b>${sel.length} da mandare</b>`:''}<span class="mo2a"><button data-a="mieMappa" data-id="${m.id}">Mappa</button><button data-a="miePdf" data-id="${m.id}">PDF</button><button data-a="mieDis" data-id="${m.id}">Disegno</button>${sel.length?`<button data-a="moMandaV" data-id="${m.id}">Manda</button>`:''}</span></div></div>`;}
+
+/* ---- STORICO dell'operaio: le sue cabine fatte, per giorno ---- */
+let MSTP={p:'oggi',da:'',a:''};
+function mstRighe(){const P=MSTP,g0=new Date();g0.setHours(0,0,0,0);let da=+g0,a2=Date.now()+1;
+ if(P.p==='sett')da-=6*864e5;else if(P.p==='date'){da=P.da?+new Date(P.da+'T00:00'):0;a2=P.a?+new Date(P.a+'T23:59:59'):Date.now()+1;}
+ const R=[];for(const [k,v] of Object.entries(DB.st||{}))for(const [l,s] of Object.entries(v||{})){if(l[0]==='~'||!s||s.chi!==CFG.me||!s.t||s.t<da||s.t>a2)continue;const n=unku(k),r=U(n);if(!r)continue;R.push({n,l,s,r});}
+ return R.sort((x,y)=>y.s.t-x.s.t);}
+SH.mstorico=()=>{const R=mstRighe(),G=new Map();for(const x of R){const g=new Date(x.s.t).toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'});if(!G.has(g))G.set(g,[]);G.get(g).push(x);}
+ const ch=(k,t)=>`<button class="chip ${MSTP.p===k?'on':''}" data-msp="${k}">${t}</button>`;
+ const h=`<div class="msth">${ch('oggi','Oggi')}${ch('sett','Settimana')}${ch('date','Date')}<button class="chip" data-mspdf="1">Stampa / PDF</button></div>
+ ${MSTP.p==='date'?`<div class="mstd"><input type="date" id="mstDa" value="${esc(MSTP.da)}"><input type="date" id="mstA" value="${esc(MSTP.a)}"></div>`:''}
+ ${G.size?[...G.entries()].map(([g,L])=>{const pb=L.filter(x=>x.s.s==='manca').length;return `<details class="mstg" open><summary>${esc(g)}<b>${L.length-pb} ${gU('fatte','fatti')}${pb?' · '+pb+(pb===1?' problema':' problemi'):''}</b></summary>${L.map(x=>`<div class="mstr"><b>${esc(x.n)}</b><span>${esc(agDove({l1:x.r[1],l2:x.r[2]}))} · ${esc(lavNome(x.l))}</span><em class="${x.s.s==='manca'?'k':''}">${x.s.s==='manca'?esc('manca '+String(x.s.nota||'').replace(/^manca\s*/i,'')):'<span class="sp">✓</span>'}</em>${x.s.s!=='manca'&&x.s.nota?`<i>${esc(x.s.nota)}</i>`:''}</div>`).join('')}</details>`;}).join(''):'<div class="mut" style="padding:12px 2px">Niente in questo periodo.</div>'}`;
+ return ['Storico',h,()=>{$('#shC').onclick=e=>{const p=e.target.closest('[data-msp]');if(p){MSTP.p=p.dataset.msp;return disegnaSheet();}
+   if(e.target.closest('[data-mspdf]')){const R2=mstRighe();if(!R2.length)return toast('Niente da stampare in questo periodo');const L=[...new Set(R2.map(x=>x.l))];apriSheet(null);cap('',{tipo:'doc',f:{u:[...new Set(R2.map(x=>x.n))],op:[CFG.me],lav:L.length===1?L[0]:null}});return;}};
+  $('#shC').onchange=e=>{if(e.target.id==='mstDa')MSTP.da=e.target.value;if(e.target.id==='mstA')MSTP.a=e.target.value;if(e.target.id==='mstDa'||e.target.id==='mstA')disegnaSheet();};}];};
+
+/* ---- capo: simbolo, colore e «cosa manca spesso» di ogni mansione (dentro la scheda del lavoro) ---- */
+function lavSimHTML(E){const fake={nome:E.nome,sim:E.sim,tinta:E.tinta};return `<details class="lvx" ${LVEX.s?'open':''} data-lvx="s"><summary>Simbolo e colore<span class="q" data-lvq="s">?</span></summary><div class="lvh${LVEX.qs?' on':''}">Lo vede l'operaio in alto, sulle sue ${esc(uPlur().toLowerCase())}, nella chat e nello storico. Il colore si vede solo negli stili colorati (◐ Aspetto).</div>
+ <div class="lvsim">${MSIM.map(([k,t])=>`<button class="${simK(fake)===k?'on':''}" data-lsim="${k}" title="${t}"><svg class="sim p" style="--mcl:${tinta(fake)}"><use href="#s-${k}"/></svg></button>`).join('')}</div>
+ <div class="lvtin">${TINTE.map(t=>`<button class="${tinta(fake)===t?'on':''}" data-ltin="${t}" style="--c:${t}"><i></i></button>`).join('')}</div></details>
+ <details class="lvx" ${LVEX.m?'open':''} data-lvx="m"><summary>Cosa manca spesso<b>${(E.manca||[]).length||''}</b><span class="q" data-lvq="m">?</span></summary><div class="lvh${LVEX.qm?' on':''}">Sono i tasti che l'operaio vede quando tiene premuta una ${esc(uNome().toLowerCase())} di questo lavoro. Tocca un nome per cambiarlo. Vuoto = li sceglie l'app dalle note.</div>
+ ${(E.manca||[]).map((p,i)=>`<div class="lvm"><input value="${esc(p)}" data-lmi="${i}"><button data-lmu="${i}">↑</button><button data-lmx="${i}">✕</button></div>`).join('')}
+ <div class="lvm"><input id="lvMn" placeholder="nuovo tasto"><button data-lma="1">＋</button></div></details>`;}
+let LVEX={};
+
 </script>
 <script id="cant-boot">
 /* GUSCIO: sceglie quale versione far partire (quella del file, o una più nuova firmata e già controllata).
    Dopo 2 avvii falliti torna da solo alla versione del file. Questo pezzo NON si aggiorna a distanza: tienilo piccolo. */
-(function(){var W=window,D=document,L=localStorage;W.__CANT_BASE='0.14.0';
+(function(){var W=window,D=document,L=localStorage;W.__CANT_BASE='0.15.0';
  var html='<!DOCTYPE html>\n'+D.documentElement.outerHTML,code=D.getElementById('cant-js').textContent,a=null,h=null;
  try{a=JSON.parse(L.getItem('cant-agg')||'null');h=L.getItem('cant-agg-html');}catch(e){}
  var nv=function(v){return String(v||'').split('.').map(function(x){return parseInt(x,10)||0;});},piu=function(x,y){x=nv(x);y=nv(y);for(var i=0;i<4;i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0);}return false;};
