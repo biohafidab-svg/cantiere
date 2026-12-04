@@ -75,9 +75,9 @@ html.notte .zz span{color:#ddd;background:rgba(0,0,0,.5)}
 <div class="toast" id="toast"></div>
 <div class="aiuto" id="aiuto"><div><b>Come funziona</b><br>
 · In alto: tipo di cabina ▾ e livello (pavimento / soffitto). Sotto, i circuiti con il numero dei morsetti.<br>
-· Tocca un circuito (o dillo al Capitano): il disegno si spegne, la vista vola alla <b>partenza A</b>, il cavo si accende man mano e la vista lo segue fino a ogni <b>arrivo</b>. Alla fine mostra tutto il percorso.<br>
-· Con un dito sposti, con due dita zoomi; doppio tocco = zoom lì. ‹ › = arrivo prima / dopo. ◎ = tutto il cavo. ▶ = rifai il giro.<br>
-· ✎ (capo): corregge il cavo. Tocchi per aggiungere punti, tieni premuto per segnare un arrivo, ↩ toglie l'ultimo.<br>
+· Tocca un circuito (o dillo al Capitano): il disegno si spegne, la vista vola alla <b>partenza A</b>, il cavo si accende man mano e la vista lo segue passando dai <b>punti</b> fino alla <b>FINE</b>. Poi mostra tutto il percorso.<br>
+· Con un dito sposti, con due dita zoomi; doppio tocco = zoom lì. ‹ › = punto prima / dopo. ◎ = tutto il cavo. ▶ = rifai il giro.<br>
+· Il cavo: <b>A</b> (partenza dal quadro) → curve → <b>punto 1, 2, 3…</b> (con il loro nome) → <b>FINE</b>.<br>· ✎ (capo) corregge il percorso: su ogni curva c'è un pallino. <b>Trascina</b> un pallino per spostarlo; <b>tocca la linea</b> per aggiungere una curva in quel tratto; tocca fuori per aggiungerla dopo il pallino scelto; <b>● punto</b> fa diventare la curva scelta un punto numerato (scrivi il nome); <b>✕ curva</b> la cancella; ↩ annulla l'ultima modifica. «＋ cavo nuovo»: il primo tocco è la partenza A, l'ultimo è la FINE.<br>
 · Nell'app vera questa vista è una scheda della chat: si fissa in alto e si apre a tutto schermo come le altre.<br><br>
 <button id="chiudiA" style="border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:6px 14px">Chiudi</button></div></div>
 <script>
@@ -115,6 +115,12 @@ const TIPI={S01:{pav:{carta:PIANTA,cir:{
   57:{nome:'Strip LED perimetro',mors:'57-58',h:32,pt:[[941,374],[805,374],[805,80],[540,80],[60,80]],arr:[[540,80,'inizio strip'],[60,80,'fine strip']]}}}},
  S02:{pav:{carta:PIANTA.replace('TIPO S01','TIPO S02'),cir:{1:{nome:'Prese cabina',mors:'1-2',h:200,pt:[[860,330],[820,330],[820,500],[60,500],[60,330]],arr:[[60,330,'presa scrivania']]}}},sof:{carta:PIANTA_SOF.replace('TIPO S01','TIPO S02'),cir:{}}}};
 let T='S01',L='pav',C=null,AI=0,VEL=300,TR=null;const $=s=>document.querySelector(s);
+/* il cavo: pt = curve del percorso; fer = curve che sono «punti» (con nome); l'ultima curva è sempre la FINE */
+for(const t of Object.values(TIPI))for(const lv of Object.values(t))for(const c of Object.values(lv.cir)){c.fer={};const ult=c.pt.length-1;c.fine='fine';
+ for(const a of c.arr||[]){const k=c.pt.findIndex(q=>q[0]===a[0]&&q[1]===a[1]);if(k===ult)c.fine=a[2];else if(k>0)c.fer[k]=a[2];}delete c.arr;}
+const ferI=c=>Object.keys(c.fer||{}).map(Number).filter(i=>i>0&&i<c.pt.length-1).sort((a,b)=>a-b);
+const arrOf=c=>[...ferI(c).map(i=>[c.pt[i][0],c.pt[i][1],c.fer[i]||'punto',i]),[c.pt[c.pt.length-1][0],c.pt[c.pt.length-1][1],c.fine||'fine',c.pt.length-1]];
+const etich=(c,i)=>{const n=arrOf(c).length;return i===n-1?'FINE':String(i+1);};
 /* ---------- la vista: viewBox che si muove ---------- */
 const W0=1000,H0=600;let VB=[0,0,W0,H0],ANIM=null;
 function setVB(v){VB=v;$('#d').setAttribute('viewBox',v.map(x=>x.toFixed(1)).join(' '));$('#zv').textContent=Math.round(W0/v[2]*100)+'%';}
@@ -123,20 +129,30 @@ function vbIntorno(x,y,zoom){const w=W0/zoom,h=w/asp();return [x-w/2,y-h/2,w,h];
 function vbTutto(pts,pad=60){let x0=Math.min(...pts.map(p=>p[0]))-pad,x1=Math.max(...pts.map(p=>p[0]))+pad,y0=Math.min(...pts.map(p=>p[1]))-pad,y1=Math.max(...pts.map(p=>p[1]))+pad;let w=x1-x0,h=y1-y0;const a=asp();if(w/h>a)h=w/a;else w=h*a;const cx=(x0+x1)/2,cy=(y0+y1)/2;return [cx-w/2,cy-h/2,w,h];}
 function vola(to,dur=700){return new Promise(ok=>{cancelAnimationFrame(ANIM);const da=VB.slice(),t0=performance.now();const e=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
  (function f(n){const t=Math.min(1,(n-t0)/dur),k=e(t);setVB(da.map((v,i)=>v+(to[i]-v)*k));if(t<1)ANIM=requestAnimationFrame(f);else ok();})(t0);});}
-/* ---------- dito: sposta, due dita zoom, doppio tocco ---------- */
-{const P=new Map();let ult=0,d0=null;const vw=$('#vw');
+/* ---------- dito: sposta, due dita zoom, doppio tocco; in correzione: trascina i pallini, tocca per aggiungere ---------- */
+{const P=new Map();let ult=0,d0=null,giu=null;const vw=$('#vw');
  const aSvg=(cx,cy)=>{const r=vw.getBoundingClientRect(),s=Math.max(VB[2]/r.width,VB[3]/r.height),ox=(r.width*s-VB[2])/2,oy=(r.height*s-VB[3])/2;return [VB[0]+(cx-r.left)*s-ox,VB[1]+(cy-r.top)*s-oy,s];};
+ const vicino=(x,y,s)=>{let bi=-1,bd=18*s;TR.pt.forEach((q,i)=>{const d=Math.hypot(q[0]-x,q[1]-y);if(d<bd){bd=d;bi=i;}});return bi;};
+ const tratto=(x,y,s)=>{let bi=-1,bd=12*s;for(let i=0;i<TR.pt.length-1;i++){const [a,b]=[TR.pt[i],TR.pt[i+1]],dx=b[0]-a[0],dy=b[1]-a[1],L2=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/L2)),px=a[0]+t*dx,py=a[1]+t*dy,d=Math.hypot(px-x,py-y);if(d<bd){bd=d;bi=i;}}return bi;};
  vw.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;vw.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);GIRO++;cancelAnimationFrame(ANIM);
-  if(TR&&P.size===1){TR.down=[e.clientX,e.clientY,Date.now()];TR.lp=setTimeout(()=>{const [x,y]=aSvg(e.clientX,e.clientY);TR.arr.push([Math.round(x),Math.round(y),'arrivo '+(TR.arr.length+1)]);TR.pt.push([Math.round(x),Math.round(y)]);TR.down=null;disTr();vib([12,30,12]);toast('Arrivo segnato');},500);}
-  if(P.size===2){const [a,b]=[...P.values()];d0={d:Math.hypot(a[0]-b[0],a[1]-b[1]),vb:VB.slice(),c:aSvg((a[0]+b[0])/2,(a[1]+b[1])/2)};}});
+  giu={x:e.clientX,y:e.clientY,mosso:false,trascina:-1};
+  if(TR&&P.size===1){const [x,y,s]=aSvg(e.clientX,e.clientY),k=vicino(x,y,s);if(k>=0){trMemo();giu.trascina=k;TR.sel=k;disTr();}}
+  if(P.size===2){giu=null;const [a,b]=[...P.values()];d0={d:Math.hypot(a[0]-b[0],a[1]-b[1]),vb:VB.slice(),c:aSvg((a[0]+b[0])/2,(a[1]+b[1])/2)};}});
  vw.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;const p=P.get(e.pointerId),dx=e.clientX-p[0],dy=e.clientY-p[1];P.set(e.pointerId,[e.clientX,e.clientY]);
-  if(TR&&TR.down&&Math.hypot(e.clientX-TR.down[0],e.clientY-TR.down[1])>8){clearTimeout(TR.lp);TR.down=null;}
+  if(giu&&Math.hypot(e.clientX-giu.x,e.clientY-giu.y)>8)giu.mosso=true;
+  if(giu&&giu.trascina>=0){const [x,y]=aSvg(e.clientX,e.clientY);TR.pt[giu.trascina]=[Math.round(x),Math.round(y)];disTr();return;}
   if(P.size===1){const s=aSvg(0,0)[2];setVB([VB[0]-dx*s,VB[1]-dy*s,VB[2],VB[3]]);}
   else if(P.size===2&&d0){const [a,b]=[...P.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),k=Math.max(.25,Math.min(8,d0.d/d));let w=Math.max(W0/8,Math.min(W0*1.6,d0.vb[2]*k)),h=w*d0.vb[3]/d0.vb[2];
    const [cx,cy]=d0.c;setVB([cx-(cx-d0.vb[0])*w/d0.vb[2],cy-(cy-d0.vb[1])*h/d0.vb[3],w,h]);}});
- const su=e=>{if(!P.has(e.pointerId))return;P.delete(e.pointerId);if(P.size<2)d0=null;
-  if(TR&&TR.down){clearTimeout(TR.lp);const [x,y]=aSvg(e.clientX,e.clientY);TR.pt.push([Math.round(x),Math.round(y)]);TR.down=null;disTr();return;}
-  const n=Date.now();if(n-ult<300&&!TR){const [x,y]=aSvg(e.clientX,e.clientY);const z=W0/VB[2];vola(vbIntorno(x,y,Math.min(8,z*2)),350);}ult=n;};
+ const su=e=>{if(!P.has(e.pointerId))return;P.delete(e.pointerId);if(P.size<2)d0=null;const g=giu;giu=null;if(!g)return;
+  if(TR){if(g.trascina>=0){if(!g.mosso&&TR.storia.length)TR.storia.pop();return disTr();}if(g.mosso)return;
+   const [x,y,s]=aSvg(e.clientX,e.clientY),q=[Math.round(x),Math.round(y)];trMemo();
+   const k=TR.pt.length>1?tratto(x,y,s):-1;
+   if(k>=0){trInserisci(k+1,q);toast('Curva aggiunta nel tratto');}
+   else if(TR.sel!=null&&TR.sel<TR.pt.length-1){trInserisci(TR.sel+1,q);}
+   else{TR.pt.push(q);TR.sel=TR.pt.length-1;}
+   nota(1200,0,.05,.04);return disTr();}
+  if(g.mosso)return;const n=Date.now();if(n-ult<300){const [x,y]=aSvg(e.clientX,e.clientY);const z=W0/VB[2];vola(vbIntorno(x,y,Math.min(8,z*2)),350);}ult=n;};
  vw.addEventListener('pointerup',su);vw.addEventListener('pointercancel',su);
  vw.addEventListener('wheel',e=>{e.preventDefault();const [x,y]=aSvg(e.clientX,e.clientY),k=e.deltaY>0?1.15:1/1.15,w=Math.max(W0/8,Math.min(W0*1.6,VB[2]*k)),h=w*VB[3]/VB[2];setVB([x-(x-VB[0])*w/VB[2],y-(y-VB[1])*h/VB[3],w,h]);},{passive:false});}
 function zoomBtn(k){const cx=VB[0]+VB[2]/2,cy=VB[1]+VB[3]/2,w=Math.max(W0/8,Math.min(W0*1.6,VB[2]/k)),h=w*VB[3]/VB[2];vola([cx-w/2,cy-h/2,w,h],250);}
@@ -149,65 +165,89 @@ function disegna(){$('#carta').innerHTML=liv().carta;$('#tipoN').textContent=T;d
  const K=Object.keys(liv().cir);$('#cir').innerHTML=K.length?K.map(n=>`<button data-c="${n}" style="--h:${liv().cir[n].h}" class="${C===n?'on':''} ${C&&C!==n?'via':''}">${n}</button>`).join(''):'<span style="color:var(--m);font-size:12px">nessun circuito tracciato su questo livello</span>';
  $('#cavi').innerHTML=K.map(n=>{const c=liv().cir[n];return `<polyline points="${c.pt.map(p=>p.join(',')).join(' ')}" fill="none" stroke="hsl(${c.h},70%,55%)" stroke-width="2" stroke-opacity="${C?.08:.35}" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`;}).join('');
  scheda();}
-function scheda(){const sc=$('#sc');if(!C){sc.style.setProperty('--h',0);sc.innerHTML=`<div class="t" style="color:var(--m)">Tocca un circuito o chiedilo al Capitano</div>`;return;}const c=liv().cir[C];sc.style.setProperty('--h',c.h);
- const a=c.arr[AI]||c.arr[0];sc.innerHTML=`<div class="t"><b>${C}</b> · ${c.nome} · morsetti ${c.mors}</div><div class="r"><span class="pt"></span><span class="ar">arrivo <b>${AI+1} di ${c.arr.length}</b> · ${a[2]}</span>
- <button data-k="prima">‹</button><button data-k="dopo">›</button><button data-k="tutto" title="tutto il cavo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg></button><button data-k="giro" title="rifai il giro">▶</button><button data-k="trc" class="${TR?'on':''}" title="correggi">✎</button></div>
- <div class="trc ${TR?'on':''}"><span>Tocca = punto · tieni premuto = arrivo · punti <b>${TR?TR.pt.length:0}</b></span><button data-k="trU">↩</button><button class="p" data-k="trS">Salva</button><button data-k="trX">✕</button></div>`;}
-/* ---------- il giro sul cavo: partenza A → cavo che si accende → arrivi ---------- */
+function scheda(){const sc=$('#sc');if(!C&&!TR){sc.style.setProperty('--h',0);sc.innerHTML=`<div class="t" style="color:var(--m)">Tocca un circuito o chiedilo al Capitano · <button data-k="nuovo" style="color:var(--tx);border:1px solid rgba(var(--ln),.3);border-radius:8px;padding:2px 8px">＋ cavo nuovo</button></div>`;return;}
+ if(TR)return schedaTr();
+ const c=liv().cir[C];sc.style.setProperty('--h',c.h);const A=arrOf(c),a=A[AI]||A[0],n=A.length,lab=AI===n-1?'<b>fine</b>':`punto <b>${AI+1} di ${n-1}</b>`;
+ sc.innerHTML=`<div class="t"><b>${C}</b> · ${c.nome} · morsetti ${c.mors}</div><div class="r"><span class="pt"></span><span class="ar">${lab} · ${a[2]}</span>
+ <button data-k="prima">‹</button><button data-k="dopo">›</button><button data-k="tutto" title="tutto il cavo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg></button><button data-k="giro" title="rifai il giro">▶</button><button data-k="trc" title="correggi il percorso">✎</button></div>`;}
+function schedaTr(){const sc=$('#sc'),c=C?liv().cir[C]:{h:300},sel=TR.sel,ult=TR.pt.length-1,fer=sel!=null&&TR.fer[sel]!=null;
+ const cosa=sel==null?'tocca il disegno per mettere la partenza A':sel===0?'partenza A (quadro)':sel===ult&&ult>0?'FINE':fer?`punto ${ferTr().indexOf(sel)+1}`:'curva del percorso';
+ const nome=sel==null?'':sel===ult&&ult>0?TR.fine:fer?TR.fer[sel]:'';
+ sc.style.setProperty('--h',c.h);sc.innerHTML=`<div class="t"><b>✎ ${C||'nuovo'}</b> · correggi il percorso <span style="color:var(--m);font-size:12px">· ${TR.pt.length} curve · ${ferTr().length} punti</span></div>
+ <div class="trc on"><span>scelto: <b>${cosa}</b></span>${(fer||(sel===ult&&ult>0))?`<input id="trNome" value="${String(nome).replace(/"/g,'&quot;')}" placeholder="nome (es. pulsante letto)" style="flex:1;min-width:110px;height:28px;border-radius:8px;border:1px solid rgba(var(--ln),.3);background:rgba(255,255,255,.08);color:var(--tx);padding:0 8px;font:inherit;font-size:12px">`:''}</div>
+ <div class="trc on"><button data-k="trF" ${sel==null||sel===0||sel===ult?'disabled style="opacity:.35"':''}>${fer?'○ togli punto':'● punto'}</button><button data-k="trD" ${sel==null||TR.pt.length<=2?'disabled style="opacity:.35"':''}>✕ curva</button><button data-k="trU" ${TR.storia.length?'':'disabled style="opacity:.35"'}>↩</button><span style="flex:1"></span><button data-k="trX">Annulla</button><button class="p" data-k="trS">Salva</button></div>`;
+ const ni=$('#trNome');if(ni)ni.oninput=()=>{if(TR.sel===TR.pt.length-1)TR.fine=ni.value;else TR.fer[TR.sel]=ni.value;disTr(true);};}
+const ferTr=()=>Object.keys(TR.fer).map(Number).filter(i=>i>0&&i<TR.pt.length-1).sort((a,b)=>a-b);
+function trMemo(){TR.storia.push(JSON.stringify({pt:TR.pt,fer:TR.fer,fine:TR.fine,sel:TR.sel}));if(TR.storia.length>60)TR.storia.shift();}
+function trInserisci(k,q){TR.pt.splice(k,0,q);const f={};for(const [i,v] of Object.entries(TR.fer))f[+i>=k?+i+1:i]=v;TR.fer=f;TR.sel=k;}
+function trTogli(k){TR.pt.splice(k,1);const f={};for(const [i,v] of Object.entries(TR.fer)){if(+i===k)continue;f[+i>k?+i-1:i]=v;}TR.fer=f;TR.sel=Math.min(k,TR.pt.length-1);}
+/* disegno della correzione: linea tratteggiata, pallini su ogni curva, A / numeri / FINE */
+function disTr(soloSegni){if(!soloSegni)scheda();const g=$('#trc');if(!TR){g.innerHTML='';return;}const r=$('#vw').getBoundingClientRect(),s=Math.max(VB[2]/r.width,VB[3]/r.height),F=ferTr(),ult=TR.pt.length-1;
+ const lab=i=>i===0?'A':i===ult&&ult>0?'FINE':F.includes(i)?String(F.indexOf(i)+1):'';
+ g.innerHTML=`<polyline points="${TR.pt.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#ff3fa4" stroke-width="3" stroke-dasharray="9 6" vector-effect="non-scaling-stroke"/>`+TR.pt.map((q,i)=>{const L=lab(i),big=!!L,sel=TR.sel===i,rr=(big?11:7)*s;
+  return `<g>${sel?`<circle cx="${q[0]}" cy="${q[1]}" r="${rr+7*s}" fill="none" stroke="#ff3fa4" stroke-width="2" stroke-opacity=".6" vector-effect="non-scaling-stroke"><animate attributeName="r" values="${rr+4*s};${rr+10*s};${rr+4*s}" dur="1.2s" repeatCount="indefinite"/></circle>`:''}
+  <circle cx="${q[0]}" cy="${q[1]}" r="${rr}" fill="${big?'#ff3fa4':'#fff'}" stroke="#ff3fa4" stroke-width="2.5" vector-effect="non-scaling-stroke"/>${L?`<text x="${q[0]}" y="${q[1]+4.5*s}" font-size="${(L.length>2?8:12)*s}" font-weight="800" fill="#fff" text-anchor="middle" font-family="system-ui,sans-serif">${L}</text>`:''}</g>`;}).join('');}
+{const o=setVB;setVB=function(v){o(v);if(TR)disTr(true);};}
+function trApri(nuovo){const c=!nuovo&&C?liv().cir[C]:null;TR={pt:c?c.pt.map(q=>q.slice()):[],fer:c?Object.assign({},c.fer):{},fine:c?c.fine:'fine',sel:null,storia:[]};if(nuovo){C=null;$('#ev').innerHTML='';disegna();}
+ GIRO++;$('#ev').style.opacity=.15;toast(c?'Trascina i pallini · tocca la linea per aggiungere una curva':'Tocca il quadro: è la partenza A');disTr();if(c)vola(vbTutto(c.pt,70),400);}
+function trChiudi(){TR=null;$('#ev').style.opacity=1;disTr();}
+/* ---------- il giro sul cavo: partenza A → curve → punti 1, 2, 3 → FINE ---------- */
 let GIRO=0;
-async function evidenzia(n,daCapitano){const c=liv().cir[n];if(!c)return false;C=String(n);AI=0;TR=null;disegna();$('#vw').classList.add('spento');$('#dim').classList.add('on');const g=++GIRO;
- const pts=c.pt,col=`hsl(${c.h},95%,58%)`,glow=`hsl(${c.h},95%,65%)`;
+async function evidenzia(n,daCapitano){const c=liv().cir[n];if(!c)return false;if(TR)trChiudi();C=String(n);AI=0;disegna();$('#vw').classList.add('spento');$('#dim').classList.add('on');const g=++GIRO;
+ const pts=c.pt,A=arrOf(c),col=`hsl(${c.h},95%,58%)`,glow=`hsl(${c.h},95%,65%)`;
  $('#ev').innerHTML=`<polyline id="evL" points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${glow}" stroke-width="10" stroke-opacity=".28" stroke-linecap="round" stroke-linejoin="round"/>
   <polyline id="evC" points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${col}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
-  <g id="evA">${c.arr.map((a,i)=>`<g class="arr" data-i="${i}" opacity="0"><circle cx="${a[0]}" cy="${a[1]}" r="18" fill="none" stroke="${col}" stroke-width="2.5" vector-effect="non-scaling-stroke"><animate attributeName="r" values="12;24;12" dur="1.6s" repeatCount="indefinite"/><animate attributeName="stroke-opacity" values="1;.2;1" dur="1.6s" repeatCount="indefinite"/></circle><circle cx="${a[0]}" cy="${a[1]}" r="5" fill="${col}"/><text x="${a[0]+14}" y="${a[1]-12}" font-size="17" font-weight="700" fill="${col}" stroke="#fff" stroke-width="3" paint-order="stroke">${i+1}</text></g>`).join('')}
+  <g id="evA">${A.map((a,i)=>{const L=etich(c,i),w=L.length>2?44:24;return `<g class="arr" data-i="${i}" opacity="0"><circle cx="${a[0]}" cy="${a[1]}" r="18" fill="none" stroke="${col}" stroke-width="2.5" vector-effect="non-scaling-stroke"><animate attributeName="r" values="12;24;12" dur="1.6s" repeatCount="indefinite"/><animate attributeName="stroke-opacity" values="1;.2;1" dur="1.6s" repeatCount="indefinite"/></circle><circle cx="${a[0]}" cy="${a[1]}" r="5" fill="${col}"/><rect x="${a[0]+10}" y="${a[1]-32}" width="${w}" height="20" rx="5" fill="${col}"/><text x="${a[0]+10+w/2}" y="${a[1]-17}" font-size="13" font-weight="800" fill="#fff" text-anchor="middle" font-family="system-ui,sans-serif">${L}</text></g>`;}).join('')}
   <g id="evP"><rect x="${pts[0][0]-16}" y="${pts[0][1]-14}" width="32" height="28" rx="6" fill="${col}"/><text x="${pts[0][0]}" y="${pts[0][1]+6}" font-size="17" font-weight="800" fill="#fff" text-anchor="middle" font-family="system-ui,sans-serif">A</text></g></g>
   <circle id="evD" r="7" fill="#fff" stroke="${col}" stroke-width="3" vector-effect="non-scaling-stroke" opacity="0"/>`;
  const L1=$('#evL'),L2=$('#evC'),tot=L2.getTotalLength();[L1,L2].forEach(x=>{x.style.strokeDasharray=tot;x.style.strokeDashoffset=tot;});
- di(`${daCapitano?'Ecco il ':''}${n} · ${c.nome}, morsetti ${c.mors}: parte dal quadro${c.arr.length>1?' e arriva in '+c.arr.length+' punti':''}.`);
+ const np=A.length-1;di(`${daCapitano?'Ecco il ':''}${n} · ${c.nome}, morsetti ${c.mors}: parte dal quadro${np?', passa da '+np+(np===1?' punto':' punti'):''} e finisce a ${A[np][2]}.`);
  await vola(vbTutto(pts,90),650);if(g!==GIRO)return fine(pts,c);await new Promise(r=>setTimeout(r,250));
  await vola(vbIntorno(pts[0][0],pts[0][1],2.6),700);if(g!==GIRO)return fine(pts,c);nota(520,0,.12);nota(780,.06,.18);toast('A · partenza: quadro, morsetti '+c.mors);await new Promise(r=>setTimeout(r,500));
- /* il cavo si accende e la vista lo segue */
  const D=$('#evD');D.setAttribute('opacity',1);const fatti=new Set();
- const LA=c.arr.map(a=>{let best=0,bd=1e9;for(let l=0;l<=tot;l+=2){const q=L2.getPointAtLength(l),d=Math.hypot(q.x-a[0],q.y-a[1]);if(d<bd){bd=d;best=l;}}return best;});const dur=tot/VEL*1000,t0=performance.now();
+ const LA=A.map(a=>{let len=0;for(let k=1;k<=a[3];k++)len+=Math.hypot(pts[k][0]-pts[k-1][0],pts[k][1]-pts[k-1][1]);return len;});
+ const dur=tot/VEL*1000,t0=performance.now();
  await new Promise(ok=>{(function f(now){if(g!==GIRO)return ok();const t=Math.min(1,(now-t0)/dur),l=tot*t,p=L2.getPointAtLength(l);[L1,L2].forEach(x=>x.style.strokeDashoffset=tot-l);D.setAttribute('cx',p.x);D.setAttribute('cy',p.y);
   const w=VB[2],h=VB[3];setVB([VB[0]+((p.x-w/2)-VB[0])*.12,VB[1]+((p.y-h/2)-VB[1])*.12,w,h]);
-  c.arr.forEach((a,i)=>{if(!fatti.has(i)&&l>=LA[i]-1){fatti.add(i);AI=i;scheda();document.querySelector(`#evA .arr[data-i="${i}"]`).setAttribute('opacity',1);nota(880+i*120,0,.14);vib(15);}});
+  A.forEach((a,i)=>{if(!fatti.has(i)&&l>=LA[i]-1){fatti.add(i);AI=i;scheda();document.querySelector(`#evA .arr[data-i="${i}"]`).setAttribute('opacity',1);nota(880+i*120,0,.14);vib(15);}});
   if(t<1)ANIM=requestAnimationFrame(f);else ok();})(t0);});
  return fine(pts,c);}
 async function fine(pts,c){[$('#evL'),$('#evC')].forEach(x=>{if(x)x.style.strokeDashoffset=0;});document.querySelectorAll('#evA .arr').forEach(x=>x.setAttribute('opacity',1));const D=$('#evD');if(D)D.setAttribute('opacity',0);
  await vola(vbTutto(pts,70),700);return true;}
-async function vaiArrivo(i){if(!C)return;const c=liv().cir[C];AI=(i+c.arr.length)%c.arr.length;GIRO++;scheda();const a=c.arr[AI];await vola(vbIntorno(a[0],a[1],3.5),600);nota(880,0,.12);}
-/* ---------- correzione del cavo (capo) ---------- */
-function disTr(){scheda();if(!TR){$('#trc').innerHTML='';return;}$('#trc').innerHTML=`<polyline points="${TR.pt.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#ff3fa4" stroke-width="3" stroke-dasharray="8 5" vector-effect="non-scaling-stroke"/>${TR.pt.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="#ff3fa4"/>`).join('')}${TR.arr.map((a,i)=>`<circle cx="${a[0]}" cy="${a[1]}" r="12" fill="none" stroke="#ff3fa4" stroke-width="2" vector-effect="non-scaling-stroke"/>`).join('')}`;}
+async function vaiArrivo(i){if(!C)return;const c=liv().cir[C],A=arrOf(c);AI=(i+A.length)%A.length;GIRO++;scheda();const a=A[AI];await vola(vbIntorno(a[0],a[1],3.5),600);nota(880,0,.12);}
 /* ---------- Capitano (nell'esempio un lettore semplice; nell'app lo fa Gemini) ---------- */
 function capitano(fr){const s=fr.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');$('#frase').value='';
  const tp=s.match(/\bs0?(\d)\b/);if(tp&&TIPI['S0'+tp[1]]&&T!=='S0'+tp[1]){T='S0'+tp[1];C=null;disegna();}
  if(/soffitt/.test(s)&&L!=='sof'){L='sof';C=null;disegna();}else if(/pavimen/.test(s)&&L!=='pav'){L='pav';C=null;disegna();}
- const ar=s.match(/arriv\w*\s+(\d)/);if(ar&&C){vaiArrivo(+ar[1]-1);return di(`Arrivo ${ar[1]}: ${liv().cir[C].arr[AI][2]}.`);}
+ if(C&&/\bfine\b|\barrivo finale\b/.test(s)){const A=arrOf(liv().cir[C]);vaiArrivo(A.length-1);return di('Fine: '+A[A.length-1][2]+'.');}
+ const ar=s.match(/\b(?:punto|arrivo)\s+(\d)/);if(ar&&C){vaiArrivo(+ar[1]-1);return di(`Punto ${ar[1]}: ${arrOf(liv().cir[C])[AI][2]}.`);}
+ if(/\b(correggi|modifica|sistema)\b/.test(s)&&C){trApri();return di('Correggi pure: trascina i pallini, tocca la linea per aggiungere una curva.');}
  if(/\b(tutto|intero|percorso)\b/.test(s)&&C){GIRO++;vola(vbTutto(liv().cir[C].pt,70));return di('Ecco tutto il percorso.');}
  if(/\bquadro\b|\bpartenza\b/.test(s)&&C){GIRO++;const p=liv().cir[C].pt[0];vola(vbIntorno(p[0],p[1],3.5));return di('Partenza: quadro, morsetti '+liv().cir[C].mors+'.');}
- const n=(s.match(/\b(\d{1,2})\b/g)||[]).find(x=>liv().cir[x]);
- if(n)return evidenzia(n,true);
+ const n=(s.match(/\b(\d{1,2})\b/g)||[]).find(x=>liv().cir[x]);if(n)return evidenzia(n,true);
  const per=Object.entries(liv().cir).find(([k,c])=>c.nome.toLowerCase().split(/\W+/).some(w=>w.length>4&&s.includes(w.slice(0,5))));if(per)return evidenzia(per[0],true);
  const ov=Object.entries(TIPI[T]).find(([l,x])=>(s.match(/\b(\d{1,2})\b/g)||[]).some(k=>x.cir[k]));if(ov){L=ov[0];disegna();const k=(s.match(/\b(\d{1,2})\b/g)||[]).find(x=>liv().cir[x]);di('È sul '+(L==='sof'?'soffitto':'pavimento')+': ci vado.');return evidenzia(k,true);}
  di('Su questo disegno non trovo quel circuito. Ci sono: '+Object.keys(liv().cir).join(', ')+'.');}
 function di(t){$('#msg').textContent=t;$('#cp').classList.add('parla');setTimeout(()=>$('#cp').classList.remove('parla'),1500);}
-function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1600);}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1800);}
 /* ---------- eventi ---------- */
 $('#cir').onclick=e=>{const b=e.target.closest('[data-c]');if(b)evidenzia(b.dataset.c);};
-document.querySelectorAll('[data-liv]').forEach(b=>b.onclick=()=>{L=b.dataset.liv;C=null;$('#ev').innerHTML='';$('#vw').classList.remove('spento');disegna();GIRO++;vola(vbTutto([[20,20],[980,560]],10));});
+document.querySelectorAll('[data-liv]').forEach(b=>b.onclick=()=>{L=b.dataset.liv;C=null;if(TR)trChiudi();$('#ev').innerHTML='';$('#vw').classList.remove('spento');disegna();GIRO++;vola(vbTutto([[20,20],[980,560]],10));});
 $('#tipoB').onclick=()=>{const d=$('#dd');d.innerHTML=Object.keys(TIPI).map(k=>`<button class="${k===T?'on':''}" data-t="${k}">${k}</button>`).join('');d.classList.toggle('on');};
-$('#dd').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;T=b.dataset.t;C=null;$('#ev').innerHTML='';$('#dd').classList.remove('on');disegna();};
+$('#dd').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;T=b.dataset.t;C=null;if(TR)trChiudi();$('#ev').innerHTML='';$('#dd').classList.remove('on');disegna();};
 $('#vel').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;VEL=+b.dataset.v;document.querySelectorAll('#vel button').forEach(x=>x.classList.toggle('on',x===b));};
 $('#dim').onclick=()=>{const on=$('#vw').classList.toggle('spento');$('#dim').classList.toggle('on',on);$('#dim').textContent=on?'disegno spento':'disegno acceso';};
 $('#zm').onclick=()=>zoomBtn(1/1.5);$('#zp').onclick=()=>zoomBtn(1.5);
-$('#sc').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;
+$('#sc').onclick=e=>{const b=e.target.closest('[data-k]');if(!b||b.disabled)return;const k=b.dataset.k;
  if(k==='prima')return vaiArrivo(AI-1);if(k==='dopo')return vaiArrivo(AI+1);if(k==='tutto'&&C){GIRO++;return vola(vbTutto(liv().cir[C].pt,70));}if(k==='giro'&&C)return evidenzia(C);
- if(k==='trc'){TR=TR?null:{pt:[],arr:[]};if(TR)toast('Correggi: tocca il disegno punto per punto');disTr();return;}
- if(k==='trU'&&TR){TR.pt.pop();TR.arr=TR.arr.filter(a=>TR.pt.some(p=>p[0]===a[0]&&p[1]===a[1]));return disTr();}
- if(k==='trX'){TR=null;return disTr();}
- if(k==='trS'&&TR){if(TR.pt.length<2)return toast('Almeno due punti');const n=C||String(90+Object.keys(liv().cir).length);const vec=liv().cir[n]||{nome:'Cavo nuovo',mors:'—',h:300};liv().cir[n]=Object.assign({},vec,{pt:TR.pt,arr:TR.arr.length?TR.arr:[[...TR.pt[TR.pt.length-1],'arrivo']]});TR=null;$('#trc').innerHTML='';toast('Cavo '+n+' salvato');nota(660,0,.16);nota(990,.07,.22);return evidenzia(n);}};
-const ES=['evidenzia il 57','vai all\'arrivo 2','mostra tutto il percorso','il quadro','evidenzia il 23','luci soffitto','apri S02 e il cavo 1'];
+ if(k==='trc')return trApri();if(k==='nuovo')return trApri(true);if(!TR)return;
+ if(k==='trF'&&TR.sel!=null){trMemo();if(TR.fer[TR.sel]!=null)delete TR.fer[TR.sel];else TR.fer[TR.sel]='punto '+(ferTr().filter(i=>i<TR.sel).length+1);return disTr();}
+ if(k==='trD'&&TR.sel!=null&&TR.pt.length>2){trMemo();trTogli(TR.sel);return disTr();}
+ if(k==='trU'&&TR.storia.length){const o=JSON.parse(TR.storia.pop());Object.assign(TR,o);return disTr();}
+ if(k==='trX'){trChiudi();if(C)evidenzia(C);else scheda();return;}
+ if(k==='trS'){if(TR.pt.length<2)return toast('Servono almeno la partenza e la fine');const n=C||String(90+Object.keys(liv().cir).length);const vec=liv().cir[n]||{nome:'Cavo nuovo',mors:'—',h:300};
+  liv().cir[n]=Object.assign({},vec,{pt:TR.pt,fer:Object.fromEntries(ferTr().map(i=>[i,TR.fer[i]])),fine:TR.fine||'fine'});trChiudi();toast('Cavo '+n+' salvato');nota(660,0,.16);nota(990,.07,.22);return evidenzia(n);}};
+const ES=['evidenzia il 57','vai al punto 2','la fine','mostra tutto il percorso','il quadro','correggi il percorso','evidenzia il 23','luci soffitto','apri S02 e il cavo 1'];
 $('#es').innerHTML=ES.map(e=>`<button>${e}</button>`).join('');$('#es').onclick=e=>{const b=e.target.closest('button');if(b)capitano(b.textContent);};
 $('#vai').onclick=()=>capitano($('#frase').value);$('#frase').onkeydown=e=>{if(e.key==='Enter')capitano($('#frase').value);};
 $('#tema').onclick=()=>document.documentElement.classList.toggle('notte');$('#q').onclick=()=>$('#aiuto').classList.add('on');$('#chiudiA').onclick=()=>$('#aiuto').classList.remove('on');
