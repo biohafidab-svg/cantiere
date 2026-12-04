@@ -44,19 +44,21 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 .hp{display:none;position:absolute;left:6px;right:6px;top:42px;z-index:6;background:#0d0f13;border:1px solid #3a3d44;border-radius:12px;padding:9px;font-size:12px;color:#cfd3d9}.hp.on{display:block}
 .toast{position:fixed;bottom:60px;left:50%;transform:translateX(-50%);background:#16181d;border:1px solid #34373e;border-radius:9px;padding:7px 12px;font-size:12.5px;opacity:0;transition:opacity .25s;z-index:40;pointer-events:none;white-space:nowrap}.toast.on{opacity:1}
 
-/* ponti: blu che cresce col ponte (più alto = più acceso) */
-#nvP button{background:hsl(212,75%,var(--pl));border-color:hsl(212,80%,calc(var(--pl) + 12%));color:#e8f1ff}#nvP button small{color:rgba(232,241,255,.7)}
-#nvP button.on{background:hsl(212,85%,var(--pl));border:2px solid #fff;color:#fff;box-shadow:0 0 10px hsla(212,90%,60%,.6)}#nvP button.on small{color:#fff}#nvP button.has::after{background:#fff}
-.r3 .zz .dk{color:hsl(212,90%,calc(var(--pl) + 30%))}
-/* tipi di cabina */
+/* ponti: LED blu sottile sotto il numero, più acceso più è alto il ponte */
+#nvP button::before{content:'';position:absolute;left:22%;right:22%;bottom:3px;height:2px;border-radius:2px;background:hsl(212,90%,var(--pl));box-shadow:0 0 6px hsl(212,90%,var(--pl)),0 0 12px hsla(212,90%,var(--pl),.5)}
+#nvP button.on{background:none;border-color:#fff;color:#fff;box-shadow:0 0 8px hsla(212,90%,var(--pl),.35)}#nvP button.on::before{left:12%;right:12%}
+.r3 .zz .dk{color:hsl(212,90%,var(--pl));text-shadow:0 0 6px hsla(212,90%,var(--pl),.7)}
+/* tipi di cabina: un LED sottile a sinistra, colori tenui */
 .c{position:relative;overflow:hidden}
-body.tS .c:not(.al):not(.ft):not(.mia)::before{content:'';position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--tc)}
-body.tS .c:not(.al):not(.ft):not(.mia) small{color:var(--tc)!important;font-weight:600}
-body.tF .c:not(.sel):not(.al):not(.ft):not(.mia){background:color-mix(in srgb,var(--tc) 22%,transparent);border-color:color-mix(in srgb,var(--tc) 55%,transparent);color:#e9ecef}body.tF .c:not(.sel):not(.al):not(.ft):not(.mia) small{color:var(--tc)!important;font-weight:600}
-body.tF .c.sel,body.tS .c.sel{box-shadow:inset 0 0 0 2px var(--tc)}body.tF .c.sel small,body.tS .c.sel small{color:#000!important}
+body.tL .c:not(.al):not(.ft):not(.mia)::before{content:'';position:absolute;left:3px;top:22%;bottom:22%;width:2px;border-radius:2px;background:var(--tc);box-shadow:0 0 5px var(--tc),0 0 10px var(--tc)}
+body.tL .c:not(.al):not(.ft):not(.mia) small{color:var(--tc)!important}
+body.tL .c.sel::before{box-shadow:0 0 4px var(--tc)!important}body.tL .c.sel:not(.al):not(.ft):not(.mia) small{color:#333!important}
 .tipi{display:flex;gap:4px;overflow-x:auto;height:28px;align-items:center;scrollbar-width:none}.tipi::-webkit-scrollbar{display:none}
-.tipi button{height:26px;padding:0 8px;border:1px solid var(--l);border-radius:999px;font-size:11px;white-space:nowrap;display:flex;align-items:center;gap:5px;color:#cfd3d9}.tipi button i{width:8px;height:8px;border-radius:50%;background:var(--tc)}.tipi button small{color:var(--m)}
+.tipi button{height:26px;padding:0 8px;border:1px solid var(--l);border-radius:999px;font-size:11px;white-space:nowrap;display:flex;align-items:center;gap:5px;color:#cfd3d9}.tipi button i{width:6px;height:6px;border-radius:50%;background:var(--tc);box-shadow:0 0 5px var(--tc)}.tipi button small{color:var(--m)}
 .tipi .mod{color:var(--m);border-style:dashed}
+/* scorrimento: ponte con ← →, zona con ↑ ↓ */
+@keyframes inL{from{transform:translateX(30px);opacity:.2}}@keyframes inR{from{transform:translateX(-30px);opacity:.2}}@keyframes inU{from{transform:translateY(30px);opacity:.2}}@keyframes inD{from{transform:translateY(-30px);opacity:.2}}
+.gr.aL{animation:inL .22s ease-out}.gr.aR{animation:inR .22s ease-out}.gr.aU{animation:inU .22s ease-out}.gr.aD{animation:inD .22s ease-out}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute"><defs>
 <symbol id="s-fru" viewBox="0 0 32 32"><rect x="3" y="3" width="26" height="26" rx="2.5"/><path d="M12.6 7.6 A9 9 0 0 0 7.2 13.3 L7.2 18.7 A9 9 0 0 0 12.6 24.4 M19.4 7.6 A9 9 0 0 1 24.8 13.3 L24.8 18.7 A9 9 0 0 1 19.4 24.4"/><path d="M14 6.6h4v2.6h-4zM14 22.8h4v2.6h-4z"/><circle cx="10.6" cy="16" r="1.5"/><circle cx="16" cy="16" r="1.2"/><circle cx="21.4" cy="16" r="1.5"/></symbol>
@@ -70,7 +72,7 @@ body.tF .c.sel,body.tS .c.sel{box-shadow:inset 0 0 0 2px var(--tc)}body.tF .c.se
 <div class="toast" id="toast"></div>
 <div class="fs" style="position:relative">
  <div class="r1"><svg class="sim" id="simH"><use href="#s-fru"/></svg><button class="mb" id="mb"><span class="man" id="manT">FRUTTI E FARETTI</span><i>▾</i></button><button class="pb" id="pb"></button><button class="q" data-q="hp">?</button><button class="x">✕</button></div>
- <div class="hp" id="hp">Tutta la zona in una schermata: le cabine si adattano all'altezza del telefono. Tocca il nome della mansione o della persona per cambiarli. Sotto ponti e zone: le libere; il puntino = lì hai cabine scelte. «＋14» prende tutto il lato. Bianche piene = scelte; tratteggio = già sue; spente = di altri o fatte. Colori: ogni tipo di cabina ha il suo colore (striscia a sinistra o fondo: tocca «colore:» per cambiare). Tocca un tipo nella riga dei tipi per prendere tutte le libere di quel tipo. I ponti sono blu: più alto il ponte, più acceso il blu. Esempio con dati finti.</div>
+ <div class="hp" id="hp">Tutta la zona in una schermata: le cabine si adattano all'altezza del telefono. Tocca il nome della mansione o della persona per cambiarli. Sotto ponti e zone: le libere; il puntino = lì hai cabine scelte. «＋14» prende tutto il lato. Bianche piene = scelte; tratteggio = già sue; spente = di altri o fatte. Ogni tipo di cabina ha un LED sottile del suo colore a sinistra (tocca «colore:» per spegnerlo). Tocca un tipo nella riga dei tipi per prendere tutte le libere di quel tipo. Sotto ogni ponte un LED blu: più alto il ponte, più acceso. Striscia ← → sulle cabine = cambi ponte; ↑ ↓ = cambi zona (↑ verso prua). Esempio con dati finti.</div>
  <div class="dd" id="ddM"></div><div class="dd" id="ddP"></div>
  <div class="r2"><div class="g" id="nvP"></div><span class="sep"></span><div class="g" id="nvZ"></div></div>
  <div class="r3" id="r3"></div>
@@ -84,10 +86,10 @@ const MCOL={fru:'232,213,138',ser:'143,201,217',cab:'169,166,232',lod:'159,195,2
 const LAV=[['fru','Frutti e faretti'],['ser','Serratura'],['col','Collaudo'],['cab','Cablaggio'],['lod','Stesura cavi'],['carp','Carpenteria']];
 const PER=[['Giovanni',92],['Noor',12],['Leo',4]];
 const $=s=>document.querySelector(s),toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2000);};
-const TCOL=['#5fb3ff','#ffb35f','#b38cff','#5fe0a0','#ff7f9e','#e6d55f','#5fd6e0','#ff9a5f','#9ab0ff','#c8e65f','#e08cd6','#7fe6c8','#ffd0a0'];
+const TCOL=['#9cc9ff','#ffd29c','#cdb6ff','#9ff0c6','#ffb3c6','#f2e69c','#9fe8ef','#ffc09c','#bcc9ff','#dbf29c','#efb6e6','#b6f2df','#ffe2c4'];
 const TIPI=[...Object.entries(E.reduce((o,r)=>(o[r[3]]=(o[r[3]]||0)+1,o),{}))].sort((a,b)=>b[1]-a[1]).map(x=>x[0]);const tc=t=>TCOL[TIPI.indexOf(t)%TCOL.length];
-let TM='tS';const TMN={tS:'striscia',tF:'fondo','':'niente'};
-const pl=p=>{const i=PONTI.indexOf(p),n=PONTI.length;return (14+i*(30/(n-1||1))).toFixed(0)+'%';};
+let TM='tL';const TMN={tL:'led','':'niente'};
+const pl=p=>{const i=PONTI.indexOf(p),n=PONTI.length;return (38+i*(32/(n-1||1))).toFixed(0)+'%';};
 const ST={};E.forEach((r,i)=>{ST[r[0]]={};if(r[1]===7&&r[2]===4&&['7020','7022','7024','7026'].includes(r[0]))ST[r[0]].mia='Giovanni';else if(i%13===0)ST[r[0]].al='Noor';if(i%19===0)ST[r[0]].ft=1;});
 const PONTI=[...new Set(E.map(r=>r[1]))],zoneDi=p=>[...new Set(E.filter(r=>r[1]===p).map(r=>r[2]))].sort((a,b)=>a-b);
 let L='fru',P=7,Z=4,PE='Giovanni';const SEL=new Set();
@@ -115,10 +117,14 @@ $('#ddP').onclick=e=>{const b=e.target.closest('[data-pe]');if(!b)return;PE=b.da
 $('#nvP').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;P=+b.dataset.p;Z=zoneDi(P)[0];tutto();};
 $('#nvZ').onclick=e=>{const b=e.target.closest('[data-z]');if(!b)return;Z=+b.dataset.z;tutto();};
 $('#r3').onclick=e=>{const lt=e.target.closest('[data-lato]');if(!lt)return;const R=E.filter(r=>r[1]===P&&r[2]===Z&&r[4]===lt.dataset.lato&&libera(r[0]));const tutti=R.length&&R.every(r=>SEL.has(r[0]));R.forEach(r=>tutti?SEL.delete(r[0]):SEL.add(r[0]));toast((tutti?'Tolto':'Preso')+' il lato '+(lt.dataset.lato==='SN'?'sinistro':'destro'));tutto();};
-$('#tipi').onclick=e=>{if(e.target.closest('[data-tm]')){TM=TM==='tS'?'tF':TM==='tF'?'':'tS';return tutto();}const b=e.target.closest('[data-tp]');if(!b)return;const R=E.filter(r=>r[1]===P&&r[2]===Z&&r[3]===b.dataset.tp&&libera(r[0]));const tutti=R.every(r=>SEL.has(r[0]));R.forEach(r=>tutti?SEL.delete(r[0]):SEL.add(r[0]));toast((tutti?'Tolte':'Prese')+' le '+b.dataset.tp+' libere ('+R.length+')');tutto();};
+$('#tipi').onclick=e=>{if(e.target.closest('[data-tm]')){TM=TM==='tL'?'':'tL';return tutto();}const b=e.target.closest('[data-tp]');if(!b)return;const R=E.filter(r=>r[1]===P&&r[2]===Z&&r[3]===b.dataset.tp&&libera(r[0]));const tutti=R.every(r=>SEL.has(r[0]));R.forEach(r=>tutti?SEL.delete(r[0]):SEL.add(r[0]));toast((tutti?'Tolte':'Prese')+' le '+b.dataset.tp+' libere ('+R.length+')');tutto();};
 $('#gr').onclick=e=>{const b=e.target.closest('.c');if(!b)return;const n=b.dataset.n,s=ST[n];if(s.ft)return toast(n+': già fatta');if(s.mia)return toast(n+': già di '+s.mia);if(s.al&&!SEL.has(n))return toast(n+': ce l\'ha '+s.al);SEL.has(n)?SEL.delete(n):SEL.add(n);navigator.vibrate&&navigator.vibrate(10);tutto();};
-/* striscia a destra o a sinistra sulla griglia = zona dopo / prima */
-let x0=null;$('#gr').addEventListener('touchstart',e=>{x0=e.touches[0].clientX;},{passive:true});$('#gr').addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)<70)return;const Zs=zoneDi(P),i=Zs.indexOf(Z)+(dx<0?1:-1);if(i>=0&&i<Zs.length){Z=Zs[i];tutto();toast('MVZ '+Z);}});
+/* striscia ← → = ponte dopo / prima · ↑ ↓ = zona dopo / prima (se la zona non scorre o sei in cima/in fondo) */
+let T0=null;const anim=k=>{const g=$('#gr');g.classList.remove('aL','aR','aU','aD');void g.offsetWidth;g.classList.add(k);};
+$('#gr').addEventListener('touchstart',e=>{const g=$('#gr');T0={x:e.touches[0].clientX,y:e.touches[0].clientY,top:g.scrollTop<=0,fondo:g.scrollTop+g.clientHeight>=g.scrollHeight-2};},{passive:true});
+$('#gr').addEventListener('touchend',e=>{if(!T0)return;const dx=e.changedTouches[0].clientX-T0.x,dy=e.changedTouches[0].clientY-T0.y,t=T0;T0=null;
+ if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.3){const i=PONTI.indexOf(P)+(dx<0?1:-1);if(i<0||i>=PONTI.length)return toast(dx<0?'È l\'ultimo ponte':'È il primo ponte');P=PONTI[i];const Zs=zoneDi(P);if(!Zs.includes(Z))Z=Zs[Zs.length-1];tutto();anim(dx<0?'aL':'aR');toast('DK '+P);return;}
+ if(Math.abs(dy)>60&&Math.abs(dy)>Math.abs(dx)*1.3){const su=dy<0;if(su&&!t.fondo||!su&&!t.top)return;const Zs=zoneDi(P),i=Zs.indexOf(Z)+(su?1:-1);if(i<0||i>=Zs.length)return toast(su?'Sei a prua':'Sei a poppa');Z=Zs[i];tutto();anim(su?'aU':'aD');toast('MVZ '+Z+(i===Zs.length-1?' · prua':i===0?' · poppa':''));}});
 $('#tt').onclick=()=>{SEL.clear();tutto();};$('#ok').onclick=()=>{toast(`Mandate ${SEL.size} cabine a ${PE}`);SEL.forEach(n=>ST[n].mia=PE);SEL.clear();tutto();};
 document.addEventListener('click',e=>{const q=e.target.closest('[data-q]');if(q){e.stopPropagation();const on=$('#hp').classList.contains('on');chiudiDD();if(!on)$('#hp').classList.add('on');return;}if(!e.target.closest('.dd'))chiudiDD();});
 addEventListener('resize',tutto);
