@@ -531,7 +531,7 @@ html.fermo .v6g .nc,html.lamp-f .v6g .nc{animation:none!important}
    MAPPA DEL CODICE: cerca «===== [» per saltare da una parte all'altra
    ====================================================================== */
 const OWN=window.__CANT_HTML||('<!DOCTYPE html>\n'+document.documentElement.outerHTML); /* copia pulita per «manda app» (la prepara il guscio) */
-const VER='0.16.0';
+const VER='0.16.1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){if(LS.fermo)return;try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
@@ -2289,9 +2289,9 @@ function suggerimenti(){const d=DNA();if(!d)return isCapo()?['importa progetto']
  s.push('@tutti ');return s;}
 
 /* ---- strumenti generici per l'AI: preparano schede, non cambiano mai i dati da soli ---- */
-const P_FILTRO={lavoro:{type:'STRING',description:'id del lavoro (vuoto = tutti)'},livello1:{type:'STRING'},livello2:{type:'STRING'},tipo:{type:'STRING',description:'codice del tipo di cabina (es. S01). MAI il nome del lavoro'},operaio:{type:'STRING',description:'nome della persona'},stato:{type:'STRING',enum:['libera','ass','manca','attesa','fatta'],description:'libera=da fare, ass=assegnata, manca=da finire, attesa=fatta da confermare'}};
+const P_FILTRO={lavoro:{type:'STRING',description:'id o nome del lavoro (vuoto = tutti)'},livello1:{type:'STRING'},livello2:{type:'STRING'},tipo:{type:'STRING',description:'codice del tipo di cabina (es. S01). MAI il nome del lavoro'},operaio:{type:'STRING',description:'nome della persona'},stato:{type:'STRING',enum:['libera','ass','manca','attesa','fatta'],description:'libera=da fare, ass=assegnata, manca=da finire, attesa=fatta da confermare'}};
 const TOOLS=[{functionDeclarations:[
- {name:'rapportino',description:'Prepara un rapportino (unità fatte o con mancanze). Non lo manda: la persona conferma. SENZA righe («apri rapportino», «rapportino 6 3») apre la schermata dove la persona tocca le sue unità = fatta: non chiedere i numeri.',parameters:{type:'OBJECT',properties:{lavoro:{type:'STRING',description:'id del lavoro, vuoto se non chiaro'},livello1:{type:'STRING',description:'solo per aprire: ponte/piano'},livello2:{type:'STRING',description:'solo per aprire: zona'},righe:{type:'ARRAY',items:{type:'OBJECT',properties:{unita:{type:'STRING'},stato:{type:'STRING',enum:['fatta','manca']},nota:{type:'STRING'}},required:['unita','stato']}}}}},
+ {name:'rapportino',description:'Prepara un rapportino (unità fatte o con mancanze). Non lo manda: la persona conferma. SENZA righe («apri rapportino», «rapportino 6 3») apre la schermata dove la persona tocca le sue unità = fatta: non chiedere i numeri.',parameters:{type:'OBJECT',properties:{lavoro:{type:'STRING',description:'id o nome del lavoro, vuoto se non chiaro'},livello1:{type:'STRING',description:'solo per aprire: ponte/piano'},livello2:{type:'STRING',description:'solo per aprire: zona'},righe:{type:'ARRAY',items:{type:'OBJECT',properties:{unita:{type:'STRING'},stato:{type:'STRING',enum:['fatta','manca']},nota:{type:'STRING'}},required:['unita','stato']}}}}},
  {name:'assegna',description:'Solo capo: prepara un\'assegnazione di lavoro a una persona. Se lavoro o unità mancano, li deduce l\'app.',parameters:{type:'OBJECT',properties:{persona:{type:'STRING'},lavoro:{type:'STRING'},unita:{type:'ARRAY',items:{type:'STRING'}},livello1:{type:'STRING'},livello2:{type:'STRING'},tipo:{type:'STRING',description:'codice del tipo di cabina (es. S01, HS02). MAI il nome del lavoro: il lavoro va in «lavoro»'},stato:{type:'STRING',enum:['libera','manca'],description:'libera = da fare (di base), manca = mancanze da risolvere'},quante:{type:'NUMBER',description:'SOLO se dice un numero («dai 10 cabine»). «tutta la zona / tutte / intera» = NON metterlo: prende tutte quelle del posto'}},required:['persona']}},
  {name:'grafico',description:'Mostra un grafico. I numeri li calcola l\'app: tu scegli solo quale grafico e con quali filtri.',parameters:{type:'OBJECT',properties:{grafico:{type:'STRING',enum:['ponti','lavori','stati','andamento','operai','mappa','tipi'],description:'ponti=avanzamento per livello1 e livello2, stati=ciambella, mappa=tutte le unità colorate'},...P_FILTRO},required:['grafico']}},
  {name:'segna_zone',description:'Segna un lavoro su livelli INTERI o zone intere in un colpo solo (es. «segna il ponte 8 fatto per le serrature», «ponte 9 zona 2 e 3 frutti fatti»). Non elencare le unità una per una: l\'app le trova e mostra una scheda con il numero da confermare. livello2 vuoto = tutto il livello1.',parameters:{type:'OBJECT',properties:{lavoro:{type:'STRING',description:'id del lavoro'},livello1:{type:'ARRAY',items:{type:'STRING'}},livello2:{type:'ARRAY',items:{type:'STRING'},description:'vuoto = tutto'},tipo:{type:'STRING'},stato:{type:'STRING',enum:['fatta','manca'],description:'di base fatta'},nota:{type:'STRING'}},required:['livello1']}},
@@ -4513,6 +4513,23 @@ ANIMA.registra({id:'segna',ic:'✓',nome:'Segna fatte (capo)',chi:'capo',serve:'
  b.frasi=[...b.frasi,'prendi tutto il lato sinistro'];
  b.prove=b.prove.map(([q,r])=>[q,typeof r==='string'?r.replace('/DK 10/','/ponte 10|DK 10/i').replace('/MVZ 3/','/zona 3|MVZ 3/i').replace('/libere/','/da fare|libere/i').replace('/Libere|libere/','/da fare|Libere|libere/i'):r]);}}
 {const b=ANIMA.blocco('rapportino');if(b){b.serve+='. Il capo invece usa «Segna fatte» (blocco segna)';}}
+/* ---------- [V6.1] il Capitano trova sempre lavori e persone: id (carp, ser), nome, plurale, errori della voce ---------- */
+function v6Lev(a,b){if(Math.abs(a.length-b.length)>2)return 9;const d=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t;}}return d[b.length];}
+const v6Rad=w=>w.replace(/[aeiou]+$/,'');
+function trovaLav(t){const d=DNA();if(!d||t==null)return null;const l=norm(String(t)).trim();if(!l)return null;
+ const x0=d.lavori.find(x=>norm(String(x.id))===l||norm(x.nome)===l);if(x0)return x0.id;
+ let best=null;for(const x of d.lavori){const parole=[x.nome,...(x.parole||[])].map(norm);if(parole.some(p=>p&&l.includes(p)))best=x.id;}if(best)return best;
+ const W=l.replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(w=>w.length>=4);if(!W.length||W.length>4)return null;
+ let mi=null,md=9;for(const x of d.lavori){const Q=[x.nome,...(x.parole||[])].map(norm).join(' ').split(/\s+/).filter(q=>q.length>=4);
+  for(const w of W)for(const q of Q){if(v6Rad(w)===v6Rad(q)||q.startsWith(w)||(q.length>=5&&w.startsWith(q))){if(md>0){md=0;mi=x.id;}continue;}
+   const k=v6Lev(w,q),lim=q.length>=8?2:q.length>=5?1:0;if(k<=lim&&k<md){md=k;mi=x.id;}}}
+ return mi;}
+function trovaPers(t){if(t==null)return null;const l=norm(String(t)).trim(),P=Object.entries(PERS());if(!l)return null;
+ const e=P.find(([id,p])=>norm(id)===l||norm(p.nome||'')===l);if(e)return e[0];
+ const r=P.find(([id,p])=>{const f=norm(p.nome||'').split(' ')[0];return f&&new RegExp('\\b'+f.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b').test(l);});if(r)return r[0];
+ const W=l.split(/[^a-z0-9]+/).filter(w=>w.length>=4);if(!W.length||W.length>3)return null;
+ const c=P.filter(([id,p])=>{const f=norm(p.nome||'').split(' ')[0];return f.length>=4&&W.some(w=>v6Lev(w,f)<=1);});return c.length===1?c[0][0]:null;}
+
 const v6TemaK=t=>{const q=norm(String(t||''));if(/notte|nero|led/.test(q))return 'led';const x=V6TEMI.find(([k,n])=>norm(n)===q||k===q||norm(n).startsWith(q)||q.includes(norm(n)));return x?x[0]:null;};
 ANIMA.registra({id:'aspetto',ic:'◐',nome:'Tema',chi:'tutti',serve:'cambia il tema dell\'app su questo telefono; il capo sceglie anche il tema di base per tutti',copre:['tema'],
  frasi:['metti il tema oceano','tema carta tecnica','torna al tema di base','tema di base per tutti petrolio'],
@@ -4527,7 +4544,7 @@ ANIMA.registra({id:'aspetto',ic:'◐',nome:'Tema',chi:'tutti',serve:'cambia il t
 <script id="cant-boot">
 /* GUSCIO: sceglie quale versione far partire (quella del file, o una più nuova firmata e già controllata).
    Dopo 2 avvii falliti torna da solo alla versione del file. Questo pezzo NON si aggiorna a distanza: tienilo piccolo. */
-(function(){var W=window,D=document,L=localStorage;W.__CANT_BASE='0.16.0';
+(function(){var W=window,D=document,L=localStorage;W.__CANT_BASE='0.16.1';
  var html='<!DOCTYPE html>\n'+D.documentElement.outerHTML,code=D.getElementById('cant-js').textContent,a=null,h=null;
  try{a=JSON.parse(L.getItem('cant-agg')||'null');h=L.getItem('cant-agg-html');}catch(e){}
  var nv=function(v){return String(v||'').split('.').map(function(x){return parseInt(x,10)||0;});},piu=function(x,y){x=nv(x);y=nv(y);for(var i=0;i<4;i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0);}return false;};
