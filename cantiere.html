@@ -589,6 +589,21 @@ html.giorno #v8cv .cir button{color:hsl(var(--h),70%,32%);border-color:hsla(var(
 .v8ps{display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid rgba(var(--ln),.1)}.v8ps .n{width:28px;height:28px;border-radius:50%;border:1.5px solid rgba(var(--ln),.4);display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}
 .v8ps.ok .n{border-color:var(--sp);color:var(--sp);box-shadow:0 0 8px color-mix(in srgb,var(--sp) 40%,transparent)}.v8ps .t{flex:1;display:flex;flex-direction:column;min-width:0}.v8ps .t small{color:var(--m);font-size:11.5px}
 .v8mi{width:22px;display:flex;justify-content:center}.v8mi svg{width:18px;height:18px}.v8lib{margin-bottom:8px}.v8lib .v8st{margin-top:6px;font-size:12px}
+/* v0.19 */
+#v8imp{position:fixed;left:0;right:0;top:0;z-index:99;height:0;overflow:hidden;background:rgba(5,7,10,.92);color:#d8e6ee;font-size:11.5px;transition:height .25s}
+#v8imp.on,#v8imp.fine{height:24px}#v8imp i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#0f2a1d,#1d5a3c);box-shadow:0 0 10px #39ff9c55;transition:width .3s}
+#v8imp span{position:relative;display:block;padding:4px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#v8imp.fine i{width:100%!important}
+.v9pg input,.v9pg select,.v9pg textarea,.v9cons~textarea{width:100%;min-width:0;padding:9px 10px;border-radius:10px;border:1px solid rgba(var(--ln),.3);background:var(--inp,rgba(255,255,255,.06));color:var(--tx);font:inherit;font-size:13px;margin:4px 0}
+.v9r{display:flex;gap:6px}.v9r>*{flex:1}
+.v9ch{display:flex;gap:5px;flex-wrap:wrap;margin:6px 0}.v9ch button{height:30px;min-height:0;padding:0 10px;border-radius:9px;border:1px solid rgba(var(--ln),.25);background:none;color:var(--tx);font-size:12px}.v9ch button.on{border-color:var(--ok,#39ff9c);color:var(--ok,#39ff9c);box-shadow:0 0 8px rgba(57,255,156,.25)}
+.v9card .v9h{display:flex;align-items:center;gap:8px}.v9card .v9h .ic{margin-left:auto}
+.v9av{padding:6px 9px;border-radius:9px;background:rgba(255,154,31,.1);border:1px solid rgba(255,154,31,.35);color:#ffb35c;font-size:11px;margin:8px 0 4px}
+.v9ip{display:flex;gap:8px;padding:7px 0;border-bottom:1px dashed rgba(var(--ln),.18)}.v9ip:last-child{border:0}
+.v9p{flex:none;min-width:42px;text-align:center;font-size:10px;padding:3px 5px;border-radius:6px;height:fit-content}.v9p.a{background:rgba(255,77,94,.15);color:#ff8c98;border:1px solid rgba(255,77,94,.4)}.v9p.m{background:rgba(255,154,31,.12);color:#ffb35c;border:1px solid rgba(255,154,31,.35)}.v9p.b{color:var(--m);border:1px solid rgba(var(--ln),.25)}
+.v9tx{min-width:0;flex:1}.v9tx b{display:block;font-size:13px}.v9tx small{display:block;color:var(--m);font-size:11.5px}.v9f{font-size:9.5px;letter-spacing:.12em;color:var(--ok,#39ff9c)}
+.v9b{display:flex;gap:5px;margin-top:5px}.v9b button{height:28px;min-height:0;padding:0 9px;border-radius:8px;border:1px solid rgba(var(--ln),.25);background:none;color:var(--tx);font-size:11.5px}.v9b button.on{border-color:var(--ok,#39ff9c);color:var(--ok,#39ff9c)}
+.v9pt{display:flex;align-items:center;gap:6px;padding:5px 0;border-bottom:1px dashed rgba(var(--ln),.14);font-size:12.5px;flex-wrap:wrap}.v9pt button{height:26px;min-height:0;width:30px;padding:0;border-radius:8px;border:1px solid rgba(var(--ln),.25);background:none;color:var(--tx)}
+.v9q{margin:4px 0 6px}
 </style></head><body>
 <div id="cant-ui">
 <div id="app">
@@ -613,7 +628,7 @@ html.giorno #v8cv .cir button{color:hsl(var(--h),70%,32%);border-color:hsla(var(
    MAPPA DEL CODICE: cerca «===== [» per saltare da una parte all'altra
    ====================================================================== */
 const OWN=window.__CANT_HTML||('<!DOCTYPE html>\n'+document.documentElement.outerHTML); /* copia pulita per «manda app» (la prepara il guscio) */
-const VER='0.18.0';
+const VER='0.19.0';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){if(LS.fermo)return;try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
@@ -4870,7 +4885,7 @@ async function metti(path,v){if(!isCapo())throw new Error('lo fa solo il capo');
 /* la cabina → il tipo del libretto (S01F-01 → S01F, SS01I-L-01 → SS01I, S01I-01 → S01) */
 function tipoDi(u){const r=U(String(u));if(!r||!IDX)return null;const T=IDX.tipi||{},v=String(r[5]||'').split('-');for(let i=v.length;i>0;i--){const k=v.slice(0,i).join('-');if(T[k])return k;}return T[r[3]]?r[3]:null;}
 /* ---------- importa il libretto (capo) ---------- */
-async function importa(file,avanz){const j=JSON.parse(await file.text());let L=null;
+async function importa(file,avanz){let j;try{j=JSON.parse(await file.text());}catch(e){throw new Error('il file non è un libretto (non è JSON)');}let L=null;
  if(j.tipo==='cantiere-libretto')L=j;else if(j.learn&&j.learn.pack)L={tipi:j.learn.pack.tipi,aspetto:j.learn.pack.aspetto,img:j.learn.img,correzioni:j.learn.stato,fonte:'esportazione SIEM'};
  if(!L||!L.tipi)throw new Error('non è un libretto');
  const d=DNA(),usati=new Set((d?d.elenco:[]).map(r=>String(r[3])));for(const r of (d?d.elenco:[]))String(r[5]||'').split('-').forEach((x,i,a)=>usati.add(a.slice(0,i+1).join('-')));
@@ -4878,11 +4893,16 @@ async function importa(file,avanz){const j=JSON.parse(await file.text());let L=n
  const pag=new Set();Object.values(tipi).forEach(v=>v.piante.forEach(p=>pag.add(p.pagina)));const im=Object.entries(L.img||{}).filter(([k])=>pag.has(+k.split(':')[1]));
  const i={fonte:L.fonte||'',aspetto:L.aspetto||{},t:Date.now(),tipi:Object.fromEntries(Object.entries(tipi).map(([k,v])=>[k,{piante:v.piante.map((p,n)=>({n,pagina:p.pagina,parte:p.parte||'',titolo:p.titolo||'',cavi:[...new Set((p.livelli||[]).filter(x=>x.tipo==='linea').map(x=>String(x.cavo)))].length})),nota:v.nota||''}]))};
  const conf={};Object.entries(((L.correzioni||{}).conf)||{}).forEach(([k,v])=>{const [T]=k.split('|');if(tipi[T]||(T==='HS01L'&&tipi.HS01I))conf[K(k.replace(/^HS01L\|/,'HS01I|'))]=v;});
- const tot=Object.keys(tipi).length+im.length+2;let n=0;const passo=t=>avanz&&avanz(++n,tot,t);
- for(const [k,v] of Object.entries(tipi)){await metti('dis/lib/t/'+K(k),v);TIPO[k]=v;passo(k);}
- for(const [k,v] of im){await metti('dis/lib/img/'+k.split(':')[1],v);passo('disegno '+k.split(':')[1]);}
- await metti('dis/lib/conf',conf);passo('controllati');await metti('dis/lib/_i',i);IDX=i;LS.set(lsK(),i);passo('indice');
- return {tipi:Object.keys(tipi).length,disegni:im.length,tolti:Object.keys(L.tipi).length-Object.keys(tipi).length};}
+ /* v0.19: riprende da dove si era fermato (stesso file), 3 invii alla volta, binari = le linee vere del disegno */
+ const bn=Object.entries(L.binari||{}).filter(([k])=>pag.has(+k));
+ const sig=[file.name,file.size,file.lastModified||0].join('|'),RK='cant-libimp:'+(CFG?CFG.prog:''),R0=LS.get(RK,null),fatti=new Set(R0&&R0.sig===sig?R0.f:[]);
+ const lav=[...Object.entries(tipi).map(([k,v])=>['dis/lib/t/'+K(k),v,k]),...im.map(([k,v])=>['dis/lib/img/'+k.split(':')[1],v,'disegno '+k.split(':')[1]]),...bn.map(([k,v])=>['dis/lib/bin/'+k,v,'linee '+k])];
+ const tot=lav.length+2;let n=0;const passo=t=>avanz&&avanz(++n,tot,t),salta=lav.filter(x=>fatti.has(x[0])).length;
+ const coda=lav.slice();async function op(){for(;;){const x=coda.shift();if(!x)return;if(!fatti.has(x[0])){await metti(x[0],x[1]);fatti.add(x[0]);LS.set(RK,{sig,f:[...fatti]});}if(x[0].startsWith('dis/lib/t/'))TIPO[x[2]]=x[1];passo(x[2]);}}
+ await Promise.all([op(),op(),op()]);
+ await metti('dis/lib/conf',conf);passo('controllati');await metti('dis/lib/_i',i);IDX=i;LS.set(lsK(),i);LS.set(RK,null);passo('indice');
+ Object.keys(BIN).forEach(k=>delete BIN[k]);Object.keys(GRF).forEach(k=>delete GRF[k]);
+ return {tipi:Object.keys(tipi).length,disegni:im.length,linee:bn.length,ripresi:salta,tolti:Object.keys(L.tipi).length-Object.keys(tipi).length};}
 let CONF=null;async function conf(forza){if(CONF&&!forza)return CONF;try{const r=await fb(fileU('dis/lib/conf'));CONF=r.ok?((await r.json())||{}):{};}catch(e){CONF=CONF||{};}return CONF;}
 
 /* ---------- geometria del cavo: pezzi, partenza, arrivi; ordine del giro con i rami ---------- */
@@ -4899,16 +4919,55 @@ function distSeg(q,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],L2=dx*dx+dy*dy||1,t=Math
 function proietta(p,q){let best=[1e18,0],acc=0;for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1,t=Math.max(0,Math.min(1,((q[0]-a[0])*dx+(q[1]-a[1])*dy)/(L*L))),d=Math.hypot(a[0]+t*dx-q[0],a[1]+t*dy-q[1]);if(d<best[0])best=[d,acc+t*L];acc+=L;}return best;}
 function semplifica(p,eps){if(p.length<3)return p;let dm=0,k=0;const a=p[0],b=p[p.length-1];for(let i=1;i<p.length-1;i++){const d=distSeg(p[i],a,b);if(d>dm){dm=d;k=i;}}if(dm>eps){const l=semplifica(p.slice(0,k+1),eps),r=semplifica(p.slice(k),eps);return l.slice(0,-1).concat(r);}return [a,b];}
 
+/* ---------- v0.19: le linee vere del disegno (binari) per il tracciamento che segue ---------- */
+const BIN={},GRF={};
+async function bin(pg){if(BIN[pg]!==undefined)return BIN[pg];try{const r=await fb(fileU('dis/lib/bin/'+pg));BIN[pg]=r.ok?((await r.json())||null):null;}catch(e){BIN[pg]=null;}return BIN[pg];}
+function grafo(pg){if(GRF[pg])return GRF[pg];const B=BIN[pg];if(!B||!B.s||!B.s.length)return null;
+ const BR=window.V9BR||10,S=B.k?B.s.map(z=>[z[0]/B.k,z[1]/B.k,z[2]/B.k,z[3]/B.k,z[4]]):B.s,nodi=[],idx=new Map(),adj=[],key=(x,y)=>Math.round(x/.6)+'|'+Math.round(y/.6),C=6,cel=new Map(),ck=(x,y)=>Math.floor(x/C)+'|'+Math.floor(y/C);
+ const nodo=(x,y)=>{const k=key(x,y);let i=idx.get(k);if(i==null){i=nodi.length;nodi.push([x,y]);idx.set(k,i);adj.push([]);}return i;};
+ const arco=(a,b,w,c)=>{if(a===b)return;adj[a].push([b,w,c]);adj[b].push([a,w,c]);};
+ for(const z of S)for(const q of [[z[0],z[1]],[z[2],z[3]]]){const k=ck(q[0],q[1]);if(!cel.has(k))cel.set(k,[]);cel.get(k).push(q);}
+ for(const z of S){const a=[z[0],z[1]],b=[z[2],z[3]],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<.05)continue;const T=[0,1];
+  const x0=Math.floor(Math.min(a[0],b[0])/C)-1,x1=Math.floor(Math.max(a[0],b[0])/C)+1,y0=Math.floor(Math.min(a[1],b[1])/C)-1,y1=Math.floor(Math.max(a[1],b[1])/C)+1;
+  if((x1-x0)*(y1-y0)<4000)for(let i=x0;i<=x1;i++)for(let j=y0;j<=y1;j++)for(const q of cel.get(i+'|'+j)||[]){const t=((q[0]-a[0])*(b[0]-a[0])+(q[1]-a[1])*(b[1]-a[1]))/(L*L);if(t<=.01||t>=.99)continue;const d=Math.hypot(a[0]+t*(b[0]-a[0])-q[0],a[1]+t*(b[1]-a[1])-q[1]);if(d<.7)T.push(t);}
+  T.sort((u,v)=>u-v);let pr=nodo(a[0],a[1]),pt=0;for(const t of T.slice(1)){if(t-pt<1e-4)continue;const q=[a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])],n=nodo(q[0],q[1]);arco(pr,n,L*(t-pt),z[4]);pr=n;pt=t;}}
+ /* ponti sui buchi piccoli tra pezzi spezzati */
+ const ng=new Map();nodi.forEach((q,i)=>{const k=ck(q[0],q[1]);if(!ng.has(k))ng.set(k,[]);ng.get(k).push(i);});
+ nodi.forEach((q,i)=>{if(adj[i].length>1)return;let bj=-1,bd=BR;const gx=Math.floor(q[0]/C),gy=Math.floor(q[1]/C);for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++)for(const j of ng.get((gx+a)+'|'+(gy+b))||[]){if(j===i||adj[i].some(e=>e[0]===j))continue;const d=Math.hypot(nodi[j][0]-q[0],nodi[j][1]-q[1]);if(d<bd&&d>.05){bd=d;bj=j;}}if(bj>=0)arco(i,bj,bd*(bd>4?5:2.5),-1);});
+ return GRF[pg]={nodi,adj};}
+/* il punto delle linee più vicino al tocco: {i:nodo} oppure {a,b,q} su un tratto */
+function aggancia(G,q,maxd){let best=null,bd=maxd;G.adj.forEach((L,a)=>L.forEach(([b])=>{if(b<a)return;const A=G.nodi[a],B=G.nodi[b],dx=B[0]-A[0],dy=B[1]-A[1],l2=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((q[0]-A[0])*dx+(q[1]-A[1])*dy)/l2)),x=A[0]+t*dx,y=A[1]+t*dy,d=Math.hypot(x-q[0],y-q[1]);if(d<bd){bd=d;best={a,b,t,q:[+x.toFixed(1),+y.toFixed(1)]};}}));return best;}
+function segui(pg,da,a,maxd){const G=grafo(pg);if(!G)return null;const s0=aggancia(G,da,maxd),s1=aggancia(G,a,maxd);if(!s0||!s1)return null;
+ const N=G.nodi.length,S=N,E=N+1,pos=i=>i===S?s0.q:i===E?s1.q:G.nodi[i],ex=i=>{const o=[];for(const [s,id] of [[s0,S],[s1,E]]){if(i===s.a||i===s.b)o.push([id,Math.hypot(pos(i)[0]-s.q[0],pos(i)[1]-s.q[1]),-2]);}return o;};
+ const vic=i=>i===S?[[s0.a,Math.hypot(pos(s0.a)[0]-s0.q[0],pos(s0.a)[1]-s0.q[1]),-2],[s0.b,Math.hypot(pos(s0.b)[0]-s0.q[0],pos(s0.b)[1]-s0.q[1]),-2]].concat(s0.a===s1.a&&s0.b===s1.b?[[E,Math.hypot(s1.q[0]-s0.q[0],s1.q[1]-s0.q[1]),-2]]:[]):i===E?[]:G.adj[i].concat(ex(i));
+ const c0=(G.adj[s0.a].find(e=>e[0]===s0.b)||[0,0,-1])[2];
+ const dist=new Float64Array(N+2).fill(Infinity),prev=new Int32Array(N+2).fill(-1),H=[[0,S]];dist[S]=0;
+ const push=x=>{H.push(x);let i=H.length-1;while(i>0){const p=(i-1)>>1;if(H[p][0]<=H[i][0])break;[H[p],H[i]]=[H[i],H[p]];i=p;}};
+ const pop=()=>{const t=H[0],l=H.pop();if(H.length){H[0]=l;let i=0;for(;;){const a=2*i+1,b=a+1;let m=i;if(a<H.length&&H[a][0]<H[m][0])m=a;if(b<H.length&&H[b][0]<H[m][0])m=b;if(m===i)break;[H[m],H[i]]=[H[i],H[m]];i=m;}}return t;};
+ while(H.length){const [d,u]=pop();if(d>dist[u])continue;if(u===E)break;for(const [v,w,c] of vic(u)){const k=w*(c===-1?2.5:c===-2||c===c0?1:3)+.02,nd=d+k;if(nd<dist[v]){dist[v]=nd;prev[v]=u;push([nd,v]);}}}
+ if(!isFinite(dist[E]))return null;const out=[];for(let u=E;u!==-1;u=prev[u])out.push(pos(u).map(v=>+(+v).toFixed(1)));out.reverse();return semplifica(out,.25);}
+const angolo=(a,b)=>Math.abs(b[0]-a[0])<sw()*1.5||Math.abs(b[1]-a[1])<sw()*1.5?[b]:[[b[0],a[1]],b];
+
 /* ---------- il visore a tutto schermo ---------- */
 const V={on:0,T:null,pi:0,C:null,AI:0,VEL:.3,TR:null,GIRO:0,ANIM:null,ARR:[],VB:[0,0,1000,600],BOX:{x:0,y:0,w:1000,h:600},mid:null};
 const $v=s=>document.querySelector('#v8cv '+s);
 const HL=()=>((IDX&&IDX.aspetto||{}).linea||{}).colore||'#ff9f1c',PA=()=>((IDX&&IDX.aspetto||{}).partenza||{}).colore||'#5cc4f5';
 const hue=n=>((parseInt(String(n).replace(/\D/g,''),10)||7)*137.5)%360;
 const sw=()=>V.BOX.w/420;
+/* v0.19: 7 stili del cavo; con «si adatta» linea e pallini si assottigliano quando ingrandisci */
+const STILI8={sott:{n:'Sottile',i:'+alone',L:[[0,3.4,.16],[0,.55,1]]},ora:{n:'Come prima',i:'spesso',L:[[0,3.2,.28],[0,1.15,1]]},marc:{n:'Evidenziatore',i:'trasparente',L:[['#ffd400',4.4,.42,'multiply'],['#b85d00',.38,.95]]},cont:{n:'Contorno',i:'doppia linea',L:[['#1b232b',1.6,.85],['#ffb02e',.65,1]]},form:{n:'Formiche',i:'tratteggio',L:[[0,3,.14],['#ff6a00',.7,1,0,1]]},neon:{n:'Neon',i:'pulsa',L:[['#00e5ff',3.6,.25,0,0,1],['#00a8ff',.55,1]]},led:{n:'LED',i:'verde',L:[['#39ff9c',2.8,.22],['#0b8f52',.7,1],['#ffffff',.22,.95]]}};
+let STL=LS.get('cant-cvst','sott'),ADAT=LS.get('cant-cvad',true);if(!STILI8[STL])STL='sott';
+const zf=()=>Math.max(1,V.BOX.w/(V.VB[2]||V.BOX.w)),kz=e=>ADAT?Math.pow(zf(),-e):1;
+function ridim(){const el=$('#v8cv');if(!el)return;const a=kz(.65),m=kz(.72);
+ el.querySelectorAll('[data-w]').forEach(x=>{x.style.strokeWidth=(+x.dataset.w)*a;if(x.dataset.da&&!x.dataset.fermo){const W=sw()*a;x.style.strokeDasharray=W*3.2+' '+W*2.2;}});
+ el.querySelectorAll('g[data-mx]').forEach(g=>g.setAttribute('transform',`translate(${g.dataset.mx} ${g.dataset.my}) scale(${m})`));
+ el.querySelectorAll('circle[data-r]').forEach(c=>c.setAttribute('r',(+c.dataset.r)*m));}
+let VIVO=0;function vivo(){cancelAnimationFrame(VIVO);const t0=performance.now();(function f(n){const el=$('#v8cv');if(!el||!V.on)return;const t=(n-t0)/1000;let c=0;
+ el.querySelectorAll('.ev [data-da]').forEach(x=>{if(x.dataset.fermo)return;c++;x.style.strokeDashoffset=-t*sw()*kz(.65)*14;});el.querySelectorAll('.ev [data-pu]').forEach(x=>{c++;x.style.opacity=.12+.22*(1+Math.sin(t*3))/2;});if(c)VIVO=requestAnimationFrame(f);})(t0);}
 const pianta=()=>TIPO[V.T]&&(TIPO[V.T].piante||[])[V.pi];
 function info(n){const t=TIPO[V.T]||{};const c=(t.cavi||[]).find(x=>String(x.cavo)===String(n));if(c)return c;const s=(t.segnali||{})[n];return s?{cavo:n,descrizione:s,morsetti:[]}:{};}
 const okCavo=n=>{const p=pianta();return !!(CONF&&CONF[K(V.T+'|'+n+'|'+(p?p.pagina:''))]);};
-function setVB(v){V.VB=v;const s=$v('#v8d');if(s)s.setAttribute('viewBox',v.map(x=>x.toFixed(1)).join(' '));const z=$v('#v8zv');if(z)z.textContent=Math.round(V.BOX.w/v[2]*100)+'%';if(V.TR)disTr(true);}
+function setVB(v){V.VB=v;const s=$v('#v8d');if(s)s.setAttribute('viewBox',v.map(x=>x.toFixed(1)).join(' '));const z=$v('#v8zv');if(z)z.textContent=Math.round(V.BOX.w/v[2]*100)+'%';if(V.TR)disTr(true);ridim();}
 const asp=()=>{const e=$v('.vw');if(!e)return 1.6;const r=e.getBoundingClientRect();return r.width/(r.height||1);};
 const vbIntorno=(x,y,z)=>{const w=V.BOX.w/z,h=w/asp();return [x-w/2,y-h/2,w,h];};
 function vbTutto(pts,padF=.035){if(!pts.length)return vbPagina();let x0=Math.min(...pts.map(p=>p[0])),x1=Math.max(...pts.map(p=>p[0])),y0=Math.min(...pts.map(p=>p[1])),y1=Math.max(...pts.map(p=>p[1]));const pad=Math.max(V.BOX.w*padF,(x1-x0)*.08);x0-=pad;x1+=pad;y0-=pad;y1+=pad;let w=x1-x0,h=y1-y0;const a=asp();if(w/h>a)h=w/a;else w=h*a;const cx=(x0+x1)/2,cy=(y0+y1)/2;return [cx-w/2,cy-h/2,w,h];}
@@ -4920,7 +4979,7 @@ function nota(f,da,dur,v){try{if(typeof v7Nota==='function')v7Nota(f,da,dur,v||.
 const vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 const ICT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg>';
 function guscio(){let el=$('#v8cv');if(el)return el;el=document.createElement('div');el.id='v8cv';document.body.appendChild(el);
- el.innerHTML=`<div class="r1"><button class="ch on" data-8="tipo"><span class="tn">—</span> <i>▾</i></button><span class="livs"></span><button class="tb" data-8="riduci" aria-label="riduci">${V6I.x}</button></div><div class="dd8"></div><div class="cir"></div>
+ el.innerHTML=`<div class="r1"><button class="ch on" data-8="tipo"><span class="tn">—</span> <i>▾</i></button><span class="livs"></span><button class="tb" data-8="stile" aria-label="stile del cavo">◐</button><button class="tb" data-8="riduci" aria-label="riduci">${V6I.x}</button></div><div class="dd8"></div><div class="cir"></div>
  <div class="vw"><svg id="v8d" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid meet"><g class="carta"></g><g class="tutti"></g><g class="ev"></g><g class="trc"></g></svg>
   <div class="hud"><div class="tit"></div><div class="vel"><button data-v=".14">lento</button><button data-v=".3" class="on">medio</button><button data-v=".6">veloce</button></div></div>
   <div class="ramo">RAMO 2</div><div class="zz"><button data-z="-">−</button><button data-z="+">＋</button><span id="v8zv">100%</span></div><div class="pr"><i></i></div><div class="vuoto"></div></div><div class="sc"></div>`;
@@ -4940,7 +4999,7 @@ async function disegna(){const p=pianta(),el=$('#v8cv');if(!el||!p)return;$v('.t
  V.BOX=Object.assign({x:0,y:0,w:1000,h:600},p.img||{});
  const K2=[...new Set((p.livelli||[]).filter(x=>x.tipo==='linea').map(x=>String(x.cavo)))].sort((a,b)=>(parseInt(a.replace(/\D/g,''))||0)-(parseInt(b.replace(/\D/g,''))||0));
  $v('.cir').innerHTML=K2.map(n=>`<button data-c="${esc(n)}" style="--h:${hue(n)}" class="${V.C===n?'on':''} ${V.C&&V.C!==n?'via':''} ${okCavo(n)?'ok':''}">${esc(n)}</button>`).join('')||'<span class="mut" style="font-size:12px">nessun cavo tracciato su questa tavola'+(isCapo()?' · ✎ per tracciarne uno':'')+'</span>';
- $v('.tutti').innerHTML=K2.map(n=>cavoDi(p,n).pz.map(pts=>`<polyline points="${pts.map(q=>q.join(',')).join(' ')}" fill="none" stroke="hsl(${hue(n)},70%,50%)" stroke-width="${sw()*.7}" stroke-opacity="${V.C?.06:.3}" stroke-linejoin="round"/>`).join('')).join('');
+ $v('.tutti').innerHTML=K2.map(n=>cavoDi(p,n).pz.map(pts=>`<polyline points="${pts.map(q=>q.join(',')).join(' ')}" fill="none" stroke="hsl(${hue(n)},70%,50%)" data-w="${sw()*.7}" stroke-width="${sw()*.7}" stroke-opacity="${V.C?.06:.3}" stroke-linejoin="round"/>`).join('')).join('');
  scheda();
  try{const im=await img(p.pagina);if(pianta()!==p)return;$v('.carta').innerHTML=im&&im.b?`<image href="data:${im.m||'image/jpeg'};base64,${im.b}" x="${V.BOX.x}" y="${V.BOX.y}" width="${V.BOX.w}" height="${V.BOX.h}" preserveAspectRatio="none"/>`:'';$v('.vuoto').style.display=im&&im.b?'none':'flex';if(!(im&&im.b))$v('.vuoto').textContent='Disegno della pagina '+p.pagina+' non caricato';}
  catch(e){$v('.vuoto').textContent='⚠ Disegno non scaricato: '+e.message;$v('.vuoto').style.display='flex';}}
@@ -4949,12 +5008,12 @@ function titolo(n){const c=info(n),p=pianta();$v('.tit').innerHTML=`<b>${esc(n)}
 async function evidenzia(n,daCap){const p=pianta(),cv=cavoDi(p,n);if(!cv.pz.length){toast(`Il ${n} non è tracciato su questa tavola`);return false;}if(V.TR)trChiudi(true);V.C=String(n);V.AI=0;await disegna();$v('.vw').classList.add('spento');const g=++V.GIRO;
  const W=sw(),O=ordina(cv,W),hl=HL(),pa=PA(),tutto=O.flatMap(x=>x.pts);
  const A=cv.arr.map(a=>{let b=[1e18,0,0];O.forEach((o,i)=>{const [d,l]=proietta(o.pts,a);if(d<b[0])b=[d,i,l];});return {xy:a,pz:b[1],l:b[2],nome:a[2]};}).sort((x,y)=>x.pz-y.pz||x.l-y.l);A.forEach((a,i)=>a.n=i+1);V.ARR=A;
- const lin=(pts,i)=>`<polyline class="gl" data-i="${i}" points="${pts.map(q=>q.join(',')).join(' ')}" fill="none" stroke="${hl}" stroke-width="${W*3.2}" stroke-opacity=".28" stroke-linecap="round" stroke-linejoin="round"/><polyline class="co" data-i="${i}" points="${pts.map(q=>q.join(',')).join(' ')}" fill="none" stroke="${hl}" stroke-width="${W*1.15}" stroke-linecap="round" stroke-linejoin="round"/>`;
+ const lin=(pts,i)=>STILI8[STL].L.map(([c,w,o,bl,da,pu])=>`<polyline class="ly" data-i="${i}" data-w="${W*w}"${da?' data-da="1" data-fermo="1"':''}${pu?' data-pu="1"':''} points="${pts.map(q=>q.join(',')).join(' ')}" fill="none" stroke="${c||hl}" stroke-width="${W*w}" stroke-opacity="${o}"${bl?` style="mix-blend-mode:${bl}"`:''} stroke-linecap="round" stroke-linejoin="round"/>`).join('');
  const st=O[0].pts[0];
- $v('.ev').innerHTML=O.map((o,i)=>lin(o.pts,i)).join('')+A.map(a=>`<g class="arr" data-n="${a.n}" opacity="0"><circle cx="${a.xy[0]}" cy="${a.xy[1]}" r="${W*4}" fill="none" stroke="${hl}" stroke-width="${W*.8}"><animate attributeName="r" values="${W*3};${W*7};${W*3}" dur="1.6s" repeatCount="indefinite"/><animate attributeName="stroke-opacity" values="1;.15;1" dur="1.6s" repeatCount="indefinite"/></circle><circle cx="${a.xy[0]}" cy="${a.xy[1]}" r="${W*1.4}" fill="${hl}"/><rect x="${a.xy[0]+W*2.2}" y="${a.xy[1]-W*8.5}" width="${W*7}" height="${W*5.4}" rx="${W*1.2}" fill="${hl}"/><text x="${a.xy[0]+W*5.7}" y="${a.xy[1]-W*4.6}" font-size="${W*4}" font-weight="800" fill="#fff" text-anchor="middle" font-family="system-ui,sans-serif">${a.n}</text></g>`).join('')+
-  `<g class="evP" opacity="0"><circle cx="${st[0]}" cy="${st[1]}" r="${W*5}" fill="none" stroke="${pa}" stroke-width="${W*.8}"><animate attributeName="r" values="${W*4};${W*8};${W*4}" dur="1.8s" repeatCount="indefinite"/></circle><rect x="${st[0]-W*3.4}" y="${st[1]-W*3}" width="${W*6.8}" height="${W*6}" rx="${W*1.4}" fill="${pa}"/><text x="${st[0]}" y="${st[1]+W*1.6}" font-size="${W*4.2}" font-weight="800" fill="#fff" text-anchor="middle" font-family="system-ui,sans-serif">A</text></g>
-  <circle class="evD" r="${W*1.9}" fill="#fff" stroke="${hl}" stroke-width="${W*.8}" opacity="0"/><circle class="evD2" r="${W*4}" fill="${hl}" opacity="0"/>`;
- const LL=O.map(o=>lung(o.pts)),tot=LL.reduce((a,b)=>a+b,0)||1;document.querySelectorAll('#v8cv .ev .gl,#v8cv .ev .co').forEach(x=>{const L=LL[+x.dataset.i];x.style.strokeDasharray=L;x.style.strokeDashoffset=L;});
+ $v('.ev').innerHTML=O.map((o,i)=>lin(o.pts,i)).join('')+A.map(a=>`<g class="arr" data-n="${a.n}" opacity="0"><g data-mx="${a.xy[0]}" data-my="${a.xy[1]}" transform="translate(${a.xy[0]} ${a.xy[1]})"><circle r="${W*4}" fill="none" stroke="${hl}" stroke-width="${W*.8}"><animate attributeName="r" values="${W*3};${W*7};${W*3}" dur="1.6s" repeatCount="indefinite"/><animate attributeName="stroke-opacity" values="1;.15;1" dur="1.6s" repeatCount="indefinite"/></circle><circle r="${W*1.4}" fill="${hl}"/><rect x="${W*2.2}" y="${-W*8.5}" width="${W*7}" height="${W*5.4}" rx="${W*1.2}" fill="${hl}"/><text x="${W*5.7}" y="${-W*4.6}" font-size="${W*4}" font-weight="800" fill="#fff" text-anchor="middle" font-family="system-ui,sans-serif">${a.n}</text></g></g>`).join('')+
+  `<g class="evP" opacity="0"><g data-mx="${st[0]}" data-my="${st[1]}" transform="translate(${st[0]} ${st[1]})"><circle r="${W*5}" fill="none" stroke="${pa}" stroke-width="${W*.8}"><animate attributeName="r" values="${W*4};${W*8};${W*4}" dur="1.8s" repeatCount="indefinite"/></circle><rect x="${-W*3.4}" y="${-W*3}" width="${W*6.8}" height="${W*6}" rx="${W*1.4}" fill="${pa}"/><text y="${W*1.6}" font-size="${W*4.2}" font-weight="800" fill="#fff" text-anchor="middle" font-family="system-ui,sans-serif">A</text></g></g>
+  <circle class="evD" data-r="${W*1.9}" r="${W*1.9}" fill="#fff" stroke="${hl}" stroke-width="${W*.8}" opacity="0"/><circle class="evD2" data-r="${W*4}" r="${W*4}" fill="${hl}" opacity="0"/>`;ridim();
+ const LL=O.map(o=>lung(o.pts)),tot=LL.reduce((a,b)=>a+b,0)||1;document.querySelectorAll('#v8cv .ev .ly').forEach(x=>{const L=LL[+x.dataset.i];x.style.strokeDasharray=L;x.style.strokeDashoffset=L;});
  titolo(n);scheda();const pr=$v('.pr i');pr.style.width='0';
  await vola(vbTutto(tutto),650);if(g!==V.GIRO)return fine(O);await pausa(200);
  await vola(vbIntorno(st[0],st[1],2.4),750);if(g!==V.GIRO||!$v('.evP'))return fine(O);$v('.evP').setAttribute('opacity',1);nota(520,0,.12);nota(780,.06,.18);const c=info(n);toast('A · partenza dal quadro'+(c.morsetti&&c.morsetti.length?' · morsetti '+c.morsetti.join('-'):''));await pausa(450);
@@ -4967,7 +5026,7 @@ async function evidenzia(n,daCap){const p=pianta(),cv=cavoDi(p,n);if(!cv.pz.leng
    A.forEach(a=>{if(!a.on&&a.pz===i&&l>=a.l-1){a.on=1;V.AI=a.n-1;scheda();const e=document.querySelector(`#v8cv .ev .arr[data-n="${a.n}"]`);if(!e)return;e.setAttribute('opacity',1);nota(880+a.n*90,0,.14);vib(15);}});
    if(t<1)V.ANIM=requestAnimationFrame(f);else ok();})(t0);});fatto+=L;}
  return fine(O);}
-async function fine(O){document.querySelectorAll('#v8cv .ev .gl,#v8cv .ev .co').forEach(x=>x.style.strokeDashoffset=0);document.querySelectorAll('#v8cv .ev .arr').forEach(x=>x.setAttribute('opacity',1));const P=$v('.evP');if(P)P.setAttribute('opacity',1);['.evD','.evD2'].forEach(s=>{const e=$v(s);if(e)e.setAttribute('opacity',0);});const pr=$v('.pr i');if(pr)pr.style.width='100%';
+async function fine(O){document.querySelectorAll('#v8cv .ev .ly').forEach(x=>{x.style.strokeDashoffset=0;if(x.dataset.da){delete x.dataset.fermo;}else x.style.strokeDasharray='';});ridim();vivo();document.querySelectorAll('#v8cv .ev .arr').forEach(x=>x.setAttribute('opacity',1));const P=$v('.evP');if(P)P.setAttribute('opacity',1);['.evD','.evD2'].forEach(s=>{const e=$v(s);if(e)e.setAttribute('opacity',0);});const pr=$v('.pr i');if(pr)pr.style.width='100%';
  if(O&&O.length&&V.on)await vola(vbTutto(O.flatMap(x=>x.pts)),750);return true;}
 async function vaiArrivo(i){if(!V.C||!V.ARR.length)return null;V.AI=(i+V.ARR.length)%V.ARR.length;V.GIRO++;scheda();const a=V.ARR[V.AI];await vola(vbIntorno(a.xy[0],a.xy[1],3.2),600);nota(880,0,.12);return a;}
 /* scheda in fondo */
@@ -4977,7 +5036,7 @@ function scheda(){const sc=$v('.sc');if(!sc)return;if(V.TR)return schedaTr();if(
 /* ---------- correzione con i rami (capo) ---------- */
 function trApri(nuovo){const p=pianta();if(!p)return;if(!V.C&&!nuovo)return toast('Scegli prima un cavo');let n=V.C;
  if(nuovo){n=String(nuovo);V.C=n;}const cv=cavoDi(p,n);V.GIRO++;V.TR={n,pz:cv.pz.map(q=>semplifica(q,sw()*.6).map(z=>[+z[0].toFixed(1),+z[1].toFixed(1)])),arr:cv.arr.map(a=>a.slice()),part:cv.part?cv.part.slice():null,sel:null,nuovo:cv.pz.length?-1:0,storia:[]};if(!cv.pz.length)V.TR.pz=[[]];
- $v('.ev').style.opacity=.18;disTr();if(cv.pz.length)vola(vbTutto(V.TR.pz.flat()),400);toast(cv.pz.length?'Trascina i pallini · tocca la linea per una curva':'Cavo nuovo: tocca il quadro, poi il percorso punto per punto');}
+ $v('.ev').style.opacity=.18;bin(p.pagina).then(B=>{if(!V.TR)return;V.TR.bin=!!(B&&grafo(p.pagina));if(V.TR.auto==null)V.TR.auto=true;disTr();});disTr();if(cv.pz.length)vola(vbTutto(V.TR.pz.flat()),400);toast(cv.pz.length?'Trascina i pallini · tocca la linea per una curva':'Cavo nuovo: tocca il quadro, poi il percorso punto per punto');}
 function trChiudi(zitto){V.TR=null;const e=$v('.ev');if(e)e.style.opacity=1;const t=$v('.trc');if(t)t.innerHTML='';if(!zitto)scheda();}
 function trMemo(){const T=V.TR;T.storia.push(JSON.stringify({pz:T.pz,arr:T.arr,part:T.part,sel:T.sel,nuovo:T.nuovo}));if(T.storia.length>80)T.storia.shift();}
 const selXY=()=>V.TR&&V.TR.sel?V.TR.pz[V.TR.sel.p][V.TR.sel.i]:null;
@@ -4985,11 +5044,13 @@ const isArr=q=>q&&V.TR.arr.some(a=>d2(a,q)<sw()*1.5),isPart=q=>q&&V.TR.part&&d2(
 function schedaTr(){const T=V.TR,sc=$v('.sc'),q=selXY(),ar=isArr(q),pa=isPart(q),a=ar?T.arr.find(x=>d2(x,q)<sw()*1.5):null;
  sc.innerHTML=`<div class="t"><b>✎ ${esc(T.n)}</b> · correggi <span class="mut" style="font-size:12px">· ${T.pz.filter(x=>x.length).length} tratti · ${T.arr.length} arrivi${T.nuovo>=0?' · <b style="color:#ff8ccc">ramo nuovo: tocca dove va</b>':''}</span></div>
  <div class="trc8"><span>scelto: <b>${!q?'niente':pa?'partenza A':ar?'arrivo':'curva'}</b></span>${ar?`<input class="trNome" value="${esc(a[2]||'')}" placeholder="nome dell'arrivo (es. pulsante letto)">`:''}</div>
- <div class="trc8"><button data-k="trR" class="${T.nuovo>=0?'on':''}" ${q?'':'disabled'}>＋ ramo</button><button data-k="trA" ${q?'':'disabled'}>${ar?'○ arrivo':'● arrivo'}</button><button data-k="trP" ${q&&!pa?'':'disabled'}>A partenza</button><button data-k="trD" ${q?'':'disabled'}>✕</button><button data-k="trU" ${T.storia.length?'':'disabled'}>↩</button><span style="flex:1"></span><button data-k="trX">Annulla</button><button class="p" data-k="trS">Salva</button></div>`;
+ <div class="trc8"><button data-k="trR" class="${T.nuovo>=0?'on':''}" ${q?'':'disabled'}>＋ ramo</button><button data-k="trA" ${q?'':'disabled'}>${ar?'○ arrivo':'● arrivo'}</button><button data-k="trP" ${q&&!pa?'':'disabled'}>A partenza</button><button data-k="trD" ${q?'':'disabled'}>✕</button><button data-k="trU" ${T.storia.length?'':'disabled'}>↩</button><button data-k="trG" class="${T.auto!==false?'on':''}" title="${T.bin?'segue le linee del disegno':'ad angolo retto (questo disegno non ha le linee)'}">⌁ ${T.bin?'segui':'90°'}</button><span style="flex:1"></span><button data-k="trX">Annulla</button><button class="p" data-k="trS">Salva</button></div>`;
  const ni=$v('.trNome');if(ni)ni.oninput=()=>{a[2]=ni.value;};}
 function disTr(solo){if(!solo)scheda();const T=V.TR,g=$v('.trc');if(!T||!g)return;const r=$v('.vw').getBoundingClientRect(),s=Math.max(V.VB[2]/r.width,V.VB[3]/r.height);
  g.innerHTML=T.pz.map((p,pi)=>`<polyline points="${p.map(q=>q.join(',')).join(' ')}" fill="none" stroke="${T.nuovo===pi?'#ff8ccc':'#ff3fa4'}" stroke-width="${3*s}" stroke-dasharray="${9*s} ${6*s}"/>`).join('')+
-  T.pz.map((p,pi)=>p.map((q,i)=>{const sel=T.sel&&T.sel.p===pi&&T.sel.i===i,ar=isArr(q),pa=isPart(q),rr=(ar||pa?10:6.5)*s;
+  T.pz.map((p,pi)=>p.map((q,i)=>{const sel=T.sel&&T.sel.p===pi&&T.sel.i===i,ar=isArr(q),pa=isPart(q),cap=i===0||i===p.length-1,rr=(ar||pa?10:cap?5.5:4)*s;
+   /* v0.19: una curva non è un punto del cavo: quadratino piccolo e trasparente, niente numero */
+   if(!ar&&!pa&&!cap)return `${sel?`<rect x="${q[0]-rr*2}" y="${q[1]-rr*2}" width="${rr*4}" height="${rr*4}" fill="none" stroke="#ff3fa4" stroke-width="${1.5*s}" stroke-opacity=".7"/>`:''}<rect x="${q[0]-rr}" y="${q[1]-rr}" width="${rr*2}" height="${rr*2}" rx="${rr*.3}" fill="#fff" fill-opacity=".35" stroke="#ff3fa4" stroke-opacity=".55" stroke-width="${1.2*s}"/>`;
    return `${sel?`<circle cx="${q[0]}" cy="${q[1]}" r="${rr+8*s}" fill="none" stroke="#ff3fa4" stroke-width="${2*s}" stroke-opacity=".7"><animate attributeName="r" values="${rr+4*s};${rr+11*s};${rr+4*s}" dur="1.2s" repeatCount="indefinite"/></circle>`:''}<circle cx="${q[0]}" cy="${q[1]}" r="${rr}" fill="${pa?PA():ar?'#ff3fa4':'#fff'}" stroke="${pa?PA():'#ff3fa4'}" stroke-width="${2.2*s}"/>${pa?`<text x="${q[0]}" y="${q[1]+4*s}" font-size="${11*s}" font-weight="800" fill="#fff" text-anchor="middle" font-family="system-ui">A</text>`:''}`;}).join('')).join('');}
 async function trSalva(){const T=V.TR,p=pianta(),n=T.n,pz=T.pz.filter(x=>x.length>1);if(!pz.length)return toast('Serve almeno un tratto');
  const liv=(p.livelli||[]).filter(x=>String(x.cavo)!==String(n)).concat(pz.map(pts=>({tipo:'linea',cavo:n,colore:'g',pts})),T.part?[{tipo:'punto',cavo:n,ruolo:'partenza',xy:T.part}]:[],T.arr.map(a=>({tipo:'punto',cavo:n,ruolo:'arrivo',xy:[a[0],a[1]],nome:a[2]||''})));
@@ -5010,15 +5071,20 @@ function eventi(el){const vw=el.querySelector('.vw'),P=new Map();let ult=0,d0=nu
   else if(P.size===2&&d0){const [a,b]=[...P.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),k=Math.max(.15,Math.min(8,d0.d/d));let w=Math.max(V.BOX.w/12,Math.min(V.BOX.w*1.6,d0.vb[2]*k)),h=w*d0.vb[3]/d0.vb[2];const [cx,cy]=d0.c;setVB([cx-(cx-d0.vb[0])*w/d0.vb[2],cy-(cy-d0.vb[1])*h/d0.vb[3],w,h]);}});
  const su=e=>{if(!P.has(e.pointerId))return;P.delete(e.pointerId);if(P.size<2)d0=null;const g=giu;giu=null;if(!g)return;const T=V.TR;
   if(T){if(g.tr){if(!g.mosso&&T.storia.length)T.storia.pop();return disTr();}if(g.mosso)return;const [x,y,s]=aSvg(e.clientX,e.clientY),q=[+x.toFixed(1),+y.toFixed(1)];
+   const pg=pianta().pagina,via=(da,q)=>{if(T.auto===false)return [q];const r=T.bin?segui(pg,da,q,16*s):null;return r&&r.length>1?r.slice(1):angolo(da,q);};
+   if(T.nuovo>=0&&T.auto!==false&&T.bin&&!T.pz[T.nuovo].length){const g=aggancia(grafo(pg),q,16*s);if(g){q[0]=g.q[0];q[1]=g.q[1];}}
+   if(T.nuovo>=0&&T.pz[T.nuovo].length){trMemo();const pp=T.pz[T.nuovo];via(pp[pp.length-1],q).forEach(z=>pp.push(z));T.sel={p:T.nuovo,i:pp.length-1};nota(1200,0,.05,.04);return disTr();}
    if(T.nuovo>=0){trMemo();T.pz[T.nuovo].push(q);if(!T.part&&T.pz[T.nuovo].length===1)T.part=q.slice();T.sel={p:T.nuovo,i:T.pz[T.nuovo].length-1};nota(1200,0,.05,.04);return disTr();}
    const t=tratto(x,y,s);if(t){trMemo();T.pz[t.p].splice(t.i+1,0,q);T.sel={p:t.p,i:t.i+1};toast('Curva aggiunta');return disTr();}
-   if(T.sel){const p=T.pz[T.sel.p];if(T.sel.i===p.length-1){trMemo();p.push(q);T.sel.i++;return disTr();}if(T.sel.i===0){trMemo();p.unshift(q);return disTr();}}
+   if(T.sel){const p=T.pz[T.sel.p];if(T.sel.i===p.length-1){trMemo();via(p[p.length-1],q).forEach(z=>p.push(z));T.sel.i=p.length-1;return disTr();}if(T.sel.i===0){trMemo();via(p[0],q).forEach(z=>p.unshift(z));return disTr();}}
    return toast('Per un ramo nuovo: scegli un pallino e tocca «＋ ramo»');}
   if(g.mosso)return;const n=Date.now();if(n-ult<300){const [x,y]=aSvg(e.clientX,e.clientY);vola(vbIntorno(x,y,Math.min(10,V.BOX.w/V.VB[2]*2)),350);}ult=n;};
  vw.addEventListener('pointerup',su);vw.addEventListener('pointercancel',su);
  vw.addEventListener('wheel',e=>{e.preventDefault();const [x,y]=aSvg(e.clientX,e.clientY),k=e.deltaY>0?1.15:1/1.15,w=Math.max(V.BOX.w/12,Math.min(V.BOX.w*1.6,V.VB[2]*k)),h=w*V.VB[3]/V.VB[2];setVB([x-(x-V.VB[0])*w/V.VB[2],y-(y-V.VB[1])*h/V.VB[3],w,h]);},{passive:false});
  el.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset['8']==='riduci'){try{history.back();}catch(er){}return chiudi();}
+  if(b.dataset['8']==='stile'){const d=el.querySelector('.dd8');d.innerHTML=Object.entries(STILI8).map(([k,x])=>`<button class="${k===STL?'on':''}" data-st8="${k}">${x.n} <small>${x.i}</small></button>`).join('')+`<button class="${ADAT?'on':''}" data-st8="_ad">si adatta allo zoom</button>`;d.classList.toggle('on');return;}
+  if(b.dataset.st8){const d=el.querySelector('.dd8');if(b.dataset.st8==='_ad'){ADAT=!ADAT;LS.set('cant-cvad',ADAT);b.classList.toggle('on',ADAT);ridim();return;}STL=b.dataset.st8;LS.set('cant-cvst',STL);d.classList.remove('on');if(V.C&&!V.TR)evidenzia(V.C);return;}
   if(b.dataset['8']==='tipo'){const d=el.querySelector('.dd8');d.innerHTML=Object.keys(IDX.tipi).map(k=>`<button class="${k===V.T?'on':''}" data-t="${esc(k)}">${esc(k)} <small>${IDX.tipi[k].piante.length}</small></button>`).join('');d.classList.toggle('on');return;}
   if(b.dataset.t){el.querySelector('.dd8').classList.remove('on');V.T=b.dataset.t;V.pi=0;V.C=null;if(V.TR)trChiudi(true);$v('.ev').innerHTML='';$v('.vw').classList.remove('spento');await tipo(V.T);await disegna();V.GIRO++;return vola(vbPagina());}
   if(b.dataset.pi!=null){V.pi=+b.dataset.pi;V.C=null;if(V.TR)trChiudi(true);$v('.ev').innerHTML='';$v('.vw').classList.remove('spento');await disegna();V.GIRO++;return vola(vbPagina());}
@@ -5033,10 +5099,11 @@ function eventi(el){const vw=el.querySelector('.vw'),P=new Map();let ult=0,d0=nu
   if(k==='trA'&&q){trMemo();const i=T.arr.findIndex(a=>d2(a,q)<sw()*1.5);if(i>=0)T.arr.splice(i,1);else T.arr.push([q[0],q[1],'']);return disTr();}
   if(k==='trP'&&q){trMemo();T.part=q.slice();return disTr();}
   if(k==='trD'&&q){trMemo();const p=T.pz[T.sel.p];p.splice(T.sel.i,1);T.arr=T.arr.filter(a=>d2(a,q)>=sw()*1.5);if(p.length<1){T.pz.splice(T.sel.p,1);T.nuovo=-1;}T.sel=null;return disTr();}
+  if(k==='trG'){T.auto=T.auto===false;toast(T.auto?(T.bin?'Segue le linee del disegno: tocca la partenza, poi ogni arrivo':'Ad angolo retto: tocca i punti'):'Punti liberi, a mano');return disTr();}
   if(k==='trU'&&T.storia.length){Object.assign(T,JSON.parse(T.storia.pop()));return disTr();}
   if(k==='trX'){trChiudi();return V.C&&cavoDi(pianta(),V.C).pz.length?evidenzia(V.C):scheda();}
   if(k==='trS')return trSalva();});}
-return {indice,tipo,tipoDi,importa,apri,chiudi,evidenzia,vaiArrivo,trApri,V,info,pianta,cavoDi,conf,IDX:()=>IDX,K,TIPO};
+return {indice,tipo,tipoDi,importa,apri,chiudi,evidenzia,vaiArrivo,trApri,V,info,pianta,cavoDi,conf,IDX:()=>IDX,K,TIPO,bin,grafo,segui,aggancia,BIN,STILI8,disegna,vola,vbIntorno,setVB,img,metti};
 })();
 /* ---------- nella chat: scheda «cavo» con ⛶ e fissa ---------- */
 {const o=carta0;carta0=function(m){const c=m.card||{};if(c.tipo!=='cv')return o(m);
@@ -5047,20 +5114,24 @@ return {indice,tipo,tipoDi,importa,apri,chiudi,evidenzia,vaiArrivo,trApri,V,info
 async function v8Mostra(o){await CAVI.indice();const I=CAVI.IDX();if(!I||!I.tipi)return 'Il libretto dei disegni non è ancora caricato: il capo lo carica da Disegni e cavi → Importa libretto.';
  let T=o.tipo&&I.tipi[String(o.tipo).toUpperCase()]?String(o.tipo).toUpperCase():null;if(!T&&o.u){if(!U(String(o.u)))return `La cabina ${o.u} non esiste.`;T=CAVI.tipoDi(o.u);if(!T)return `Per la cabina ${o.u} (tipo ${U(String(o.u))[3]}) non c'è il disegno nel libretto.`;}
  if(!T)return 'Dimmi il tipo di cabina o il numero della cabina. Tipi nel libretto: '+Object.keys(I.tipi).join(', ')+'.';
- const t=await CAVI.tipo(T);let pi=0,dove='';if(o.cavo!=null){pi=t.piante.findIndex(p=>(p.livelli||[]).some(x=>x.tipo==='linea'&&String(x.cavo)===String(o.cavo)));if(pi<0){const c=(t.cavi||[]).find(x=>String(x.cavo)===String(o.cavo));return c?`Il ${o.cavo} (${c.descrizione}) c'è nello schema ma non è tracciato sui disegni del ${T}.`:`Nel ${T} non c'è il cavo ${o.cavo}. Ci sono: ${[...new Set(t.piante.flatMap(p=>(p.livelli||[]).filter(x=>x.tipo==='linea').map(x=>String(x.cavo))))].slice(0,40).join(', ')}.`;}}
+ const t=await CAVI.tipo(T);let pi=0,dove='';
+ /* v0.19: il cavo anche per nome («specchio», «vanity», «luce comodino») */
+ if(o.cavo!=null&&!/^\d+[a-z]?$/i.test(String(o.cavo).trim())){const L=v9Cerca(t,String(o.cavo));if(!L.length)return `Nel ${T} non trovo un cavo per «${o.cavo}». Dimmi il numero o cosa fa (es. specchio, comodino, fan coil).`;
+  if(L.length>1)return `Per «${o.cavo}» nel ${T} ci sono ${L.length} cavi: ${L.slice(0,6).map(c=>c.cavo+' ('+v9It(c.descrizione)+')').join(', ')}. Quale?`;o.cavo=String(L[0].cavo);}
+ if(o.cavo!=null){pi=t.piante.findIndex(p=>(p.livelli||[]).some(x=>x.tipo==='linea'&&String(x.cavo)===String(o.cavo)));if(pi<0){const c=(t.cavi||[]).find(x=>String(x.cavo)===String(o.cavo));return c?`Il ${o.cavo} (${c.descrizione}) c'è nello schema ma non è tracciato sui disegni del ${T}.`:`Nel ${T} non c'è il cavo ${o.cavo}. Ci sono: ${[...new Set(t.piante.flatMap(p=>(p.livelli||[]).filter(x=>x.tipo==='linea').map(x=>String(x.cavo))))].slice(0,40).join(', ')}.`;}}
  else if(o.parte){pi=Math.max(0,t.piante.findIndex(p=>new RegExp(o.parte,'i').test(p.parte||p.titolo||'')));}
  const p=t.piante[pi],c=o.cavo!=null?CAVI.info.call(null,o.cavo):null;CAVI.V.T=T;const inf=o.cavo!=null?((t.cavi||[]).find(x=>String(x.cavo)===String(o.cavo))||{descrizione:(t.segnali||{})[o.cavo]||'cavo'}):null;
  const narr=o.cavo!=null?(p.livelli||[]).filter(x=>x.tipo==='punto'&&x.ruolo==='arrivo'&&String(x.cavo)===String(o.cavo)).length:0;
  cap('',{tipo:'cv',T,u:o.u||null,cavo:o.cavo!=null?String(o.cavo):null,pi,parte:p.parte||'',desc:inf?inf.descrizione:'disegno '+(p.parte||''),narr});
  CAVI.apri({tipo:T,u:o.u,cavo:o.cavo,pi});
- return o.cavo!=null?`Cavo ${o.cavo} del ${T} (${p.parte||''}): ${inf.descrizione||''}${inf.morsetti&&inf.morsetti.length?', morsetti '+inf.morsetti.join('-'):''}, ${narr} arrivi. È sullo schermo e il giro parte dal quadro.`:`Disegno ${T} (${p.parte||''}) sullo schermo.`;}
+ return o.cavo!=null?`Cavo ${o.cavo} del ${T} (${p.parte||''}): ${inf.descrizione?v9It(inf.descrizione)+' ('+inf.descrizione+')':'il libretto non ha la descrizione di questo cavo'}${inf.morsetti&&inf.morsetti.length?', morsetti '+inf.morsetti.join('-'):''}${inf.termico?', termico '+inf.termico:''}${inf.fuoriKeyCard===false?', sotto KeyCard':''}, ${narr} arrivi${(inf.dubbi||[]).length?' (⚠ '+inf.dubbi[0]+')':''}. È sullo schermo e il giro parte dal quadro.`:`Disegno ${T} (${p.parte||''}) sullo schermo.`;}
 /* ---------- il Capitano ---------- */
 ANIMA.registra({id:'cavi',ic:'⌁',nome:'Disegni e cavi (libretto)',chi:'tutti',serve:'mostrare il disegno di un tipo di cabina o di una cabina e seguire un cavo dal quadro fino agli arrivi (anche nei rami); andare a un arrivo; mostrare tutto il cavo; il capo corregge',copre:[],
- frasi:['fammi vedere il cavo 57 della S01','evidenzia il 37 nella 7031','mostra il soffitto della SS04','vai all\'arrivo 2','tutto il cavo','correggi il cavo'],
- stato(){const V=CAVI.V;if(!V.on)return '';return `Disegno aperto: ${V.T} · ${(CAVI.pianta()||{}).parte||''}${V.C?' · cavo '+V.C+' · arrivo '+(V.AI+1)+' di '+V.ARR.length:''}${V.TR?' · in correzione':''}`;},
+ frasi:['fammi vedere il cavo 57 della S01','traccia il cavo dello specchio nella 8095','dov\'è il cavo vanity','cosa fa questo cavo?','evidenzia il 37 nella 7031','mostra il soffitto della SS04','vai all\'arrivo 2','tutto il cavo','correggi il cavo'],
+ stato(){const V=CAVI.V;if(!V.on)return '';const c=V.C?CAVI.info(V.C):{};return `Disegno aperto: ${V.T} · ${(CAVI.pianta()||{}).parte||''}${V.C?' · cavo '+V.C+(c.descrizione?' = '+v9It(c.descrizione)+' ('+c.descrizione+')':' (il libretto non ha la descrizione)')+(c.morsetti&&c.morsetti.length?' · morsetti '+c.morsetti.join('-'):'')+(c.termico?' · termico '+c.termico:'')+(c.fuoriKeyCard===false?' · sotto KeyCard':'')+' · arrivo '+(V.AI+1)+' di '+V.ARR.length:''}${V.TR?' · in correzione':''}. Se chiede cosa fa il cavo, rispondi con questi dati.`;},
  azioni:{
-  mostra:{semplice:1,desc:'apre il disegno e segue il cavo (tipo = tipo di cabina, unita = numero della cabina, cavo = numero del cavo/morsetto, piano = pavimento/soffitto)',dati:{tipo:1,unita:1,cavo:1,piano:1},fai:(a,t)=>{const u=anArr(a.unita).map(String)[0]||null;const cavo=a.cavo!=null&&a.cavo!==''?String(a.cavo).replace(/^cavo\s*/i,''):null;
-    v8Mostra({tipo:a.tipo,u,cavo,parte:a.piano?(/soff|ceil/i.test(a.piano)?'soff|ceil':/pav|floor/i.test(a.piano)?'pav|floor':String(a.piano).replace(/[^\w ]/g,'')):null}).then(r=>{if(/^(Per |La |Nel |Il libretto|Dimmi)/.test(r))cap(r);});
+  mostra:{semplice:1,desc:'apre il disegno e segue il cavo (tipo = tipo di cabina, unita = numero della cabina, cavo = numero del cavo OPPURE cosa fa: specchio, vanity, comodino, fan coil…, piano = pavimento/soffitto)',dati:{tipo:1,unita:1,cavo:1,piano:1},fai:(a,t)=>{const u=anArr(a.unita).map(String)[0]||null;const cavo=a.cavo!=null&&a.cavo!==''?String(a.cavo).replace(/^cavo\s*/i,''):null;
+    v8Mostra({tipo:a.tipo||(!u&&CAVI.V.on?CAVI.V.T:null),u,cavo,parte:a.piano?(/soff|ceil/i.test(a.piano)?'soff|ceil':/pav|floor/i.test(a.piano)?'pav|floor':String(a.piano).replace(/[^\w ]/g,'')):null}).then(r=>{if(/^(Per |La |Nel |Il libretto|Dimmi)/.test(r))cap(r);});
     return cavo?`Apro il disegno e seguo il cavo ${cavo}${u?' della cabina '+u:a.tipo?' del '+a.tipo:''}.`:`Apro il disegno${u?' della cabina '+u:a.tipo?' del '+a.tipo:''}.`;},dire:f=>f},
   arrivo:{semplice:1,desc:'va all\'arrivo numero n del cavo aperto',dati:{numero:1},fai:a=>{const V=CAVI.V;if(!V.on||!V.C)return 'Prima apri un cavo.';const n=parseInt(a.numero,10)||1;if(n>V.ARR.length)return `Il cavo ${V.C} ha ${V.ARR.length} arrivi.`;CAVI.vaiArrivo(n-1);return `Arrivo ${n} di ${V.ARR.length}.`;},dire:f=>f},
   tutto:{semplice:1,desc:'mostra tutto il cavo aperto',fai:()=>{const V=CAVI.V;if(!V.on||!V.C)return 'Prima apri un cavo.';CAVI.evidenzia(V.C);return 'Rifaccio il giro del cavo '+V.C+'.';},dire:f=>f},
@@ -5069,15 +5140,24 @@ ANIMA.registra({id:'cavi',ic:'⌁',nome:'Disegni e cavi (libretto)',chi:'tutti',
  valori:()=>({parole:Object.keys((CAVI.IDX()||{}).tipi||{})}),
  prove:[[{fai:'cavi.arrivo',dati:{numero:'2'}},'/Prima apri|Arrivo|arrivi/']]});
 /* nella pagina Disegni: importa il libretto (capo) e apri il libretto */
+/* v0.19: il caricamento va avanti anche se cambi pagina: barra fissa in alto, schermo acceso */
+let V8IMP=null;
+function v8Barra(t,pct,fine){let b=$('#v8imp');if(!b){b=document.createElement('div');b.id='v8imp';document.body.appendChild(b);}b.className=fine?'fine':'on';b.innerHTML=`<i style="width:${Math.round(pct)}%"></i><span>${esc(t)}</span>`;if(fine)setTimeout(()=>{if(b.className==='fine')b.className='';},5000);}
+async function v8Importa(fl){if(V8IMP)return toast('Sto già caricando il libretto');let wl=null;try{wl=navigator.wakeLock&&await navigator.wakeLock.request('screen');}catch(e){}
+ V8IMP={t:'Leggo il file…'};v8Barra('Libretto · leggo il file…',2);
+ try{const x=await CAVI.importa(fl,(n,t,c)=>{V8IMP.t=`Carico ${n} di ${t} · ${c}`;v8Barra('Libretto · '+V8IMP.t,n/t*100);const st=$('#shC .v8st');if(st)st.textContent=V8IMP.t;});
+  const m=`✓ Libretto caricato: ${x.tipi} tipi, ${x.disegni} disegni${x.linee?', linee di '+x.linee+' tavole':''}${x.ripresi?' · ripreso da dove si era fermato':''}`;v8Barra(m,100,1);toast(m);const st=$('#shC .v8st');if(st)st.textContent=m;if(PILA[PILA.length-1]==='disegni'&&$('#sheet').style.display!=='none')disegnaSheet();}
+ catch(er){const m='⚠ Libretto non finito: '+(er.message||er)+' · tocca di nuovo Importa: riparte da dove si è fermato';v8Barra(m,0,1);toast(m);}
+ finally{V8IMP=null;try{wl&&wl.release();}catch(e){}}}
 {const o=SH.disegni;SH.disegni=function(){const r=o.apply(this,arguments);if(!Array.isArray(r))return r;const I=CAVI.IDX()||LS.get('cant-lib:'+(CFG?CFG.prog:''),null);
  const blocco=`<div class="box v8lib"><b>Libretto dei disegni</b> <span class="mut">${I&&I.tipi?Object.keys(I.tipi).length+' tipi · '+Object.values(I.tipi).reduce((a,t)=>a+t.piante.length,0)+' tavole':'non ancora caricato'}</span>
-  <div class="act sm">${I&&I.tipi?'<button class="p" data-v8="apri">Apri il libretto</button>':''}${isCapo()?'<button data-v8="importa">Importa libretto</button>':''}</div><div class="mut v8st"></div></div>`;
- r[1]=blocco+r[1];const f=r[2];r[2]=()=>{if(f)f();const sc=$('#shC');if(!sc)return;sc.addEventListener('click',async e=>{const b=e.target.closest('[data-v8]');if(!b)return;e.stopPropagation();
+  <div class="act sm">${I&&I.tipi?'<button class="p" data-v8="apri">Apri il libretto</button>':''}${isCapo()?`<button data-v8="importa">${V8IMP?'Sto caricando…':'Importa libretto'}</button>`:''}</div><div class="mut v8st">${V8IMP?esc(V8IMP.t):''}</div></div>`;
+ r[1]=blocco+r[1];const f=r[2];r[2]=()=>{if(f)f();const sc=$('#shC');if(!sc||sc._v8)return;sc._v8=1;/* un solo ascolto, anche se la pagina si ridisegna */
+  sc.addEventListener('click',e=>{const b=e.target.closest('[data-v8]');if(!b)return;e.stopPropagation();
   if(b.dataset.v8==='apri'){apriSheet(null);return CAVI.apri({});}
-  const fi=$('#fIn');fi.value='';fi.accept='.json,application/json';fi.onchange=async()=>{const fl=fi.files[0];if(!fl)return;const st=sc.querySelector('.v8st');
-   if(!confirm(`Caricare il libretto «${fl.name}» (${(fl.size/1e6).toFixed(1)} MB)? Prende il posto di quello di prima.`))return;
-   try{st.textContent='Leggo il file…';const x=await CAVI.importa(fl,(n,t,c)=>{st.textContent=`Carico ${n} di ${t} · ${c}`;});st.textContent=`✓ Caricato: ${x.tipi} tipi, ${x.disegni} disegni${x.tolti?' · '+x.tolti+' tipi non usati nel progetto lasciati fuori':''}`;toast('✓ Libretto caricato');disegnaSheet();}
-   catch(er){st.textContent='⚠ '+(er.message||er);toast('⚠ '+(er.message||er));}};fi.click();},true);};return r;};}
+  if(V8IMP)return toast('Sto già caricando: '+V8IMP.t);
+  const fi=$('#fIn');fi.value='';fi.accept='';fi.onchange=()=>{const fl=fi.files[0];if(!fl)return;
+   if(!confirm(`Caricare il libretto «${fl.name}» (${(fl.size/1e6).toFixed(1)} MB)? Prende il posto di quello di prima. Puoi cambiare pagina: la barra in alto dice a che punto è.`))return;v8Importa(fl);};fi.click();},true);};return r;};}
 CAVI.indice();
 
 /* ===== [V8b] CABINE NELL'EDITOR (lato SN/DX/centro, estrema poppa/prua), NAVE NUOVA, RESET ===== */
@@ -5187,11 +5267,304 @@ ANIMA.registra({id:'cabine',ic:'▦',nome:'Cabine, nave nuova, reset (capo)',chi
   reset:{semplice:1,desc:'apre il Reset (non lo esegue: conferma il capo scrivendo il nome del progetto)',fai:()=>{apriSheet('reset');return 'Ho aperto il Reset: scegli A o B e conferma scrivendo il nome del progetto.';},dire:f=>f}},
  prove:[[{fai:'cabine.apri'},'*']]});
 
+
+/* ===== [V9] v0.19.0 · CAVI PER NOME, CERCA GUASTI (punti frutti, scambi, 127/230, controsoffitto, sigle, termici, consigli del capo, impara dai risultati), MANDA CERCA GUASTI ===== */
+/* il motore è puro (non usa l'app): lo stesso codice va nel file «cerca guasti» da mandare */
+function GSM(){
+ const IT={'fan coil power supply':'alimentazione fan coil','corridor cleaning socket':'presa pulizie corridoio','fan coil contact':'contatto fan coil','buzzer':'campanello','mail box':'cassetta posta','key card power supply':'alimentazione KeyCard','220v sockets':'prese 230 V','call room service device power supply':'alimentazione chiamata room service','cabin signage':'segnaletica cabina','key card contact':'contatto KeyCard','220v cabin sockets':'prese cabina 230 V','toilet j.b.':'derivazione bagno','toilet heated floor':'pavimento riscaldato bagno','bed lights local switch button':'pulsanti luci letto','vanity lights local switch button':'pulsanti luci specchio','wardrobe ceiling light local switch button':'pulsante luce armadio','balcony light local switch button':'pulsante luce balcone','220v switch power supply':'alimentazione interruttori 230 V','entrance ceiling emergency light':'luce emergenza ingresso','emergency light 0-10v control':'comando 0-10 V emergenza','cabin downlights 0-10v control':'comando 0-10 V faretti','cabin downlights push buttons':'pulsanti faretti','cabin downlights power supply':'alimentazione faretti','cabin stripled lights 0-10v control':'comando 0-10 V strisce LED','cabin strip lights push buttons':'pulsanti strisce LED','cabin strip lights power supply':'alimentazione strisce LED','127v cabin sockets':'prese cabina 127 V'};
+ const PAR=[[/stripled|strip ?led|strip lights?/,'strisce LED'],[/downlights?/,'faretti'],[/push buttons?|switch buttons?/,'pulsanti'],[/0-10v control/,'comando 0-10 V'],[/power supply/,'alimentazione'],[/sockets?/,'prese'],[/shaver/,'rasoio'],[/vanity|mirror/,'specchio'],[/bed(side)?/,'letto'],[/wardrobe/,'armadio'],[/balcony/,'balcone'],[/entrance/,'ingresso'],[/toilet|bathroom/,'bagno'],[/emergency/,'emergenza'],[/ceiling/,'soffitto'],[/lights?/,'luci'],[/heated floor/,'pavimento riscaldato'],[/fan coil/,'fan coil'],[/key ?card/,'KeyCard'],[/cabin/,'cabina'],[/desk/,'scrivania'],[/corridor/,'corridoio'],[/cleaning/,'pulizie'],[/contact/,'contatto'],[/local/,'']];
+ const TIPOW=['strisce LED','faretti','pulsanti','comando 0-10 V','alimentazione','prese','contatto','luci'];
+ const it=d=>{const s=String(d||'').trim();if(!s)return '';const k=s.toLowerCase();if(IT[k])return IT[k];const v=(k.match(/\b(127|115|220|230)\s*v\b/)||[])[1];let t=' '+k.replace(/\b(127|115|220|230)\s*v\b/,' ')+' ';const ti=[],lu=[];for(const [r,w] of PAR){if(r.test(t)){t=t.replace(r,' ');if(!w)continue;(TIPOW.includes(w)?ti:lu).push(w);}}
+  const o=[...ti,...lu].join(' ')+(v?' '+(v==='220'?'230':v)+' V':'');return o.trim()||s;};
+ const SIN=[['specchio','mirror','vanity'],['rasoio','shaver'],['comodino','bedside','bed','letto'],['armadio','wardrobe'],['balcone','balcony','terrazzo'],['ingresso','entrance','porta'],['bagno','toilet','bathroom','wc'],['fan coil','fan','coil','clima','condizionatore','aria'],['presa','prese','socket','sockets','schuko','spina'],['faretti','faretto','downlight','downlights','spot'],['strisce','striscia','strip','stripled','led'],['pulsante','pulsanti','button','buttons','interruttore'],['luce','luci','light','lights'],['emergenza','emergency'],['tessera','keycard','key card','key'],['campanello','buzzer'],['posta','mail'],['pavimento riscaldato','heated floor','riscaldamento'],['pulizie','cleaning','corridoio','corridor'],['127','127v'],['230','220','220v','230v']];
+ const GEN=new Set(['luce','luci','light','lights','presa','prese','socket','sockets','pulsante','pulsanti','button','buttons']);
+ function cerca(cavi,q){q=' '+String(q||'').toLowerCase().replace(/[^\w\s-]/g,' ')+' ';const n=(q.match(/\b(\d{1,3})\b/)||[])[1];if(n&&cavi.some(c=>String(c.cavo)===n))return cavi.filter(c=>String(c.cavo)===n);
+  const GG=SIN.filter(g=>g.some(w=>q.includes(' '+w+' ')||q.includes(' '+w)));if(!GG.length)return [];
+  const sc=cavi.map(c=>{const t=' '+(String(c.descrizione||'')+' '+it(c.descrizione)).toLowerCase()+' ';let p=0;for(const g of GG)if(g.some(w=>t.includes(w)))p+=g.some(w=>GEN.has(w))?1:3;return [c,p];}).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
+  if(!sc.length)return [];return sc.filter(x=>x[1]>=sc[0][1]).map(x=>x[0]);}
+ const classe=c=>{const d=String((c&&c.descrizione)||'').toLowerCase();if(c&&c.tensione)return c.tensione;if(/127\s*v|115\s*v/.test(d))return '127';if(/0-10\s*v/.test(d))return '0-10V';if(/push button|switch button|button/.test(d))return 'pulsanti';if(/contact/.test(d))return 'contatto';if(/(220|230)\s*v.*socket|socket/.test(d))return '230';return 'alim';};
+ const CLN={'230':'230 V','127':'127 V','0-10V':'comando 0-10 V','pulsanti':'pulsanti','contatto':'contatto','alim':'alimentazione'};
+ const NOMI=[[/bed/,'letto'],[/vanity|mirror|shaver/,'specchio'],[/wardrobe/,'armadio'],[/balcony/,'balcone'],[/key card|room service|signage|entrance|buzzer|mail/,'ingresso'],[/fan coil/,'fan coil'],[/toilet|heated floor/,'bagno'],[/desk/,'scrivania'],[/strip/,'striscia LED'],[/downlight/,'faretto']];
+ const d2=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+ function campiona(pl,passo){const o=[];for(const pts of pl)for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],n=Math.max(1,Math.ceil(d2(a,b)/passo));for(let j=0;j<=n;j++)o.push([a[0]+(b[0]-a[0])*j/n,a[1]+(b[1]-a[1])*j/n]);}return o;}
+ /* una tavola: punti frutti (arrivi di più cavi nello stesso posto), linee che corrono vicine */
+ function tavola(p,cavi,nomi,pi){const L=p.livelli||[],W=(p.img&&p.img.w)||1000,R=W/85,cv=k=>cavi.find(c=>String(c.cavo)===String(k))||{cavo:k,descrizione:''};
+  const arr=L.filter(x=>x.tipo==='punto'&&x.ruolo==='arrivo').map(x=>({c:String(x.cavo),xy:[+x.xy[0],+x.xy[1]],nome:x.nome||''}));
+  const G=[];for(const a of arr){const g=G.filter(g=>g.some(b=>d2(a.xy,b.xy)<R));if(!g.length)G.push([a]);else{g[0].push(a);for(const h of g.slice(1)){g[0].push(...h);G.splice(G.indexOf(h),1);}}}
+  let P=G.map(g=>({pi,xy:[g.reduce((s,a)=>s+a.xy[0],0)/g.length,g.reduce((s,a)=>s+a.xy[1],0)/g.length],cavi:[...new Set(g.map(a=>a.c))].sort((a,b)=>(+a||0)-(+b||0)),nomiArr:g.map(a=>a.nome).filter(Boolean)})).filter(x=>x.cavi.length>1);
+  for(const x of P){const D=x.cavi.map(k=>String(cv(k).descrizione||'').toLowerCase()).join(' | ');const n=NOMI.find(([r])=>r.test(D));x.base=n?n[1]:(x.nomiArr[0]||'punto');}
+  /* destra e sinistra: entrando dalla porta (ingresso) e guardando verso il balcone */
+  const cAll=k=>arr.filter(a=>a.c===k).map(a=>a.xy),dk=k=>String(cv(k).descrizione||'').toLowerCase();
+  const ing=arr.filter(a=>/key card|room service|entrance/.test(dk(a.c))).map(a=>a.xy),bal=arr.filter(a=>/balcony/.test(dk(a.c))).map(a=>a.xy);
+  const media=v=>v.length?[v.reduce((s,a)=>s+a[0],0)/v.length,v.reduce((s,a)=>s+a[1],0)/v.length]:null,I=media(ing),B=media(bal);
+  const usati={};for(const x of P)(usati[x.base]=usati[x.base]||[]).push(x);
+  for(const [b,xs] of Object.entries(usati)){if(xs.length===1){xs[0].nome=b;continue;}
+   if(I&&B){const dx=B[0]-I[0],dy=B[1]-I[1],L=Math.hypot(dx,dy)||1,cr=x=>(dx*(x.xy[1]-I[1])-dy*(x.xy[0]-I[0]))/L,av=x=>(dx*(x.xy[0]-I[0])+dy*(x.xy[1]-I[1]))/L;const lati={SN:[],DX:[]};
+    for(const x of xs)lati[cr(x)<0?'SN':'DX'].push(x);const uno=!lati.SN.length||!lati.DX.length;
+    const pos=(v,i)=>v.length===1?'':v.length===2?(i?' lato balcone':' lato porta'):v.length===3?[' lato porta',' centro',' lato balcone'][i]:' '+(i+1);
+    for(const [l,v] of Object.entries(lati)){v.sort((a,c)=>av(a)-av(c)).forEach((x,i)=>x.nome=(b+(uno?'':' '+l)+pos(v,i)).trim());}continue;}
+   xs.sort((a,c)=>a.xy[0]-c.xy[0]||a.xy[1]-c.xy[1]).forEach((x,i)=>x.nome=b+' '+String.fromCharCode(66+i));}
+  /* i nomi scritti dal capo vincono */
+  for(const x of P){const m=(nomi||[]).filter(n=>n.pi===pi&&d2(n.xy,x.xy)<R*3&&(n.cavi||[]).some(k=>x.cavi.includes(String(k)))).sort((a,b)=>d2(a.xy,x.xy)-d2(b.xy,x.xy))[0];if(m){x.nome=m.nome;x.mio=1;}}
+  P.forEach((x,i)=>x.id=pi+':'+i);
+  const S={};L.filter(x=>x.tipo==='linea').forEach(x=>{(S[String(x.cavo)]=S[String(x.cavo)]||[]).push(x.pts);});const pas=W/320,K=Object.keys(S),C={};K.forEach(k=>C[k]=campiona(S[k],pas));
+  const V=[];for(let i=0;i<K.length;i++)for(let j=i+1;j<K.length;j++){const a=C[K[i]],b=C[K[j]],near=[];for(let u=0;u<a.length;u+=2){const q=a[u];let ok=false;for(let w=0;w<b.length;w+=2)if(Math.abs(b[w][0]-q[0])<pas*1.2&&Math.abs(b[w][1]-q[1])<pas*1.2){ok=true;break;}if(ok)near.push(q);}
+   if(near.length>=2)V.push({a:K[i],b:K[j],n:near.length,xy:near[Math.floor(near.length/2)]});}
+  return {pi,parte:p.parte||'',punti:P,vic:V.sort((x,y)=>y.n-x.n)};}
+ function analizza(t,nomi){const cavi=t.cavi||[],ms=[];cavi.forEach(c=>(c.morsetti||[]).forEach(m=>{const n=parseInt(m,10);if(!isNaN(n))ms.push([n,String(c.cavo)]);}));ms.sort((a,b)=>a[0]-b[0]);
+  const adj=[];for(let i=1;i<ms.length;i++)if(ms[i][1]!==ms[i-1][1]&&ms[i][0]-ms[i-1][0]===1)adj.push([ms[i-1][1],ms[i][1]]);
+  const ks=cavi.map(c=>String(c.cavo)),sim=[],simile=(a,b)=>{if(a===b)return false;if(a.split('').reverse().join('')===b&&a.length>1)return true;if(a.length!==b.length)return false;const d=[...a].map((x,i)=>[x,b[i]]).filter(([x,y])=>x!==y);if(d.length!==1)return false;const s=d[0].sort().join('');return ['17','69','38','56','08'].includes(s);};
+  for(let i=0;i<ks.length;i++)for(let j=i+1;j<ks.length;j++)if(simile(ks[i],ks[j]))sim.push([ks[i],ks[j]]);
+  return {tav:(t.piante||[]).map((p,i)=>tavola(p,cavi,nomi,i)),adj,sim};}
+ /* le ipotesi: 5 fasi (stesura, centralino, frutti, disegno, pezzo) + quadretto (tessera, termico, dimmer) + consigli del capo + quello che ha funzionato prima */
+ function ipotesi(t,A,k,sint,altro,X){X=X||{};k=String(k);const cavi=t.cavi||[],cv=q=>cavi.find(c=>String(c.cavo)===String(q))||{cavo:q,descrizione:'',morsetti:[]},c=cv(k),H=[],cl=q=>classe(cv(q)),nm=q=>q+' ('+(it(cv(q).descrizione)||'cavo')+')',mo=q=>(cv(q).morsetti||[]).join('-')||'?';
+  const add=(sc,f,ti,tx,mark,key)=>{const e=(X.esiti||{})[key];H.push({sc:sc+(e?Math.min(2.5,Math.log2(1+e.n)*1.2):0),f,t:ti,s:tx+(e?` · già risolto così ${e.n} ${e.n===1?'volta':'volte'}`:''),mark,key,fatti:e?e.n:0});};
+  const P=A.tav.flatMap(tv=>tv.punti.filter(x=>x.cavi.includes(k))),VV=A.tav.flatMap(tv=>tv.vic.filter(v=>v.a===k||v.b===k).map(v=>({pi:tv.pi,v,o:v.a===k?v.b:v.a,sof:/soff|ceil/i.test(tv.parte)})));
+  for(const x of (X.cons||[]))if((!x.T||x.T===X.T)&&(!x.cavo||String(x.cavo)===k)&&(!x.sint||x.sint===sint))add(3.6,'CONSIGLIO DEL CAPO',x.testo,'scritto dal capo',null,'cons|'+x.id);
+  if(c.fuoriKeyCard===false&&sint!=='term')add(sint==='non'?2.6:1.2,'QUADRETTO','Tessera nella KeyCard','il cavo '+k+' è sotto KeyCard: senza tessera non c\'è tensione',null,'kc|'+k);
+  if(c.termico){const st=cavi.filter(q=>q.termico===c.termico&&String(q.cavo)!==k).map(q=>String(q.cavo));add(sint==='term'?3:sint==='non'?2.4:1,'QUADRETTO','Termico '+c.termico,(sint==='term'?'scatta il '+c.termico+': ':'guarda il termico '+c.termico+': è giù? Rialzalo una volta, se scatta ancora non insistere. ')+(st.length?'Sullo stesso termico ci sono anche '+st.slice(0,8).join(', ')+': se non vanno neanche loro, il guasto è prima.':'')+(c.termicoDubbio?' (⚠ termico da confermare)':''),null,'term|'+k);}
+  if(c.dimmer)add(sint==='non'?1.8:1.2,'QUADRETTO','Dimmer '+c.dimmer,'il cavo '+k+' passa dal dimmer '+c.dimmer+' nel quadretto: controlla che sia acceso e collegato (⚠ da confermare)',null,'dim|'+k);
+  if(sint==='term')add(3,'STESURA / FRUTTI','Corto sul cavo '+k,'a quadro senza tensione scollega gli arrivi uno alla volta: '+(P.map(x=>x.nome).join(', ')||'gli arrivi sul disegno'),P[0]?{pi:P[0].pi,xy:P[0].xy,cavi:[k]}:{cavi:[k]},'corto|'+k);
+  for(const x of P){const al=x.cavi.filter(q=>q!==k);const te=al.filter(q=>['230','127'].includes(cl(q))&&['230','127'].includes(cl(k))&&cl(q)!==cl(k)),ug=al.filter(q=>cl(q)===cl(k));
+   const sc=(altro&&al.includes(String(altro)))?3.2:sint==='tens'&&te.length?3.1:sint==='sbag'&&ug.length?2.9:2;
+   add(sc,'FRUTTI','Scambio nel punto '+x.nome,'qui arrivano insieme '+x.cavi.map(q=>q+' ('+CLN[cl(q)]+')').join(', ')+'.'+(te.length?' ⚠ ci sono 127 V e 230 V nello stesso punto: controlla che '+(it(c.descrizione)||'il frutto')+' sia sul cavo '+k+'.':' Controlla che ogni frutto sia sul suo cavo.'),{pi:x.pi,xy:x.xy,cavi:x.cavi,punto:x.nome},'fru|'+x.cavi.join('-'));}
+  for(const x of VV.slice(0,4)){const sc=(altro&&x.o===String(altro))?3.1:x.v.n>15?(sint==='sbag'?2.4:1.9):1.2;
+   add(sc,x.sof?'STESURA · CONTROSOFFITTO':'STESURA','Linea presa sbagliata con il '+x.o,'il '+k+' e il '+nm(x.o)+' corrono insieme per un tratto'+(x.sof?': nel collegamento in controsoffitto può essere stata presa la linea sbagliata':': sigla scambiata o cavo portato nel punto sbagliato'),{pi:x.pi,xy:x.v.xy,cavi:[k,x.o]},'ste|'+[k,x.o].sort().join('-'));}
+  for(const [a,b] of A.adj)if(a===k||b===k){const o=a===k?b:a;add((altro&&o===String(altro))?3.2:sint==='sbag'||sint==='tens'?2.2:1.8,'CENTRALINO','Morsetto accanto: '+o,'nel quadretto il '+k+' ('+mo(k)+') è accanto al '+nm(o)+', morsetti '+mo(o)+': controlla che non siano invertiti',{cavi:[k,o]},'cen|'+[k,o].sort().join('-'));}
+  for(const [a,b] of A.sim)if(a===k||b===k){const o=a===k?b:a;add((altro&&o===String(altro))?3:1.3,'SIGLA','Numero che si confonde: '+o,'se la sigla è scritta male il '+k+' si legge '+o+' ('+(it(cv(o).descrizione)||'cavo')+'): leggi la sigla su tutti e due',{cavi:[k,o]},'sig|'+[k,o].sort().join('-'));}
+  if((c.dubbi||[]).length)add(1.6,'DISEGNO','Il libretto ha un dubbio','sul cavo '+k+': '+c.dubbi.join('; '),null,'dis|'+k);
+  else add(.8,'DISEGNO','Errore nel disegno','se tutto sembra giusto, il disegno può avere un errore: confronta con lo schema unifilare',null,'dis|'+k);
+  add(.9,'PEZZO','Frutto o apparecchio guasto','se i collegamenti sono giusti, prova a cambiare il frutto o l\'apparecchio',null,'pez|'+k);
+  const vis=new Set();return H.filter(h=>{if(vis.has(h.key))return false;vis.add(h.key);return true;}).sort((a,b)=>b.sc-a.sc).map(h=>Object.assign(h,{liv:h.sc>=2.8?'alta':h.sc>=1.9?'media':'bassa'}));}
+ const sintomo=q=>{q=String(q||'').toLowerCase();if(/scatt|salta|termico/.test(q))return 'term';if(/\b(127|115|110|220|230)\b|tension|volt/.test(q))return 'tens';if(/con l.altro|sbagliat|invece|scambiat|al posto|si accende (con|col)|accende (i|il|la|le|lo) /.test(q))return 'sbag';return 'non';};
+ const SINT={non:'non va',tens:'tensione sbagliata',sbag:'comanda la cosa sbagliata',term:'scatta il termico'};
+ return {it,cerca,classe,CLN,analizza,ipotesi,sintomo,SINT};}
+const GS=GSM();
+const v9It=d=>GS.it(d),v9Cerca=(t,q)=>GS.cerca(t.cavi||[],q);
+
+/* ---------- dati del cerca guasti sul server (capo scrive, squadra legge) ---------- */
+const V9={cons:null,esiti:{},nomi:{},A:{}};
+async function v9Leggi(p,def){try{const r=await fb(fileU(p));if(!r.ok)return def;const v=await r.json();return v==null?def:v;}catch(e){return def;}}
+async function v9Cons(f){if(V9.cons&&!f)return V9.cons;const o=await v9Leggi('dis/lib/gs/cons',{});V9.cons=Object.entries(o||{}).map(([id,v])=>Object.assign({id},v)).sort((a,b)=>(a.t||0)-(b.t||0));return V9.cons;}
+async function v9Esiti(T){if(V9.esiti[T])return V9.esiti[T];V9.esiti[T]=await v9Leggi('dis/lib/gs/esiti/'+CAVI.K(T),{})||{};return V9.esiti[T];}
+async function v9Nomi(T){if(V9.nomi[T])return V9.nomi[T];const o=await v9Leggi('dis/lib/gs/nomi/'+CAVI.K(T),{});V9.nomi[T]=Object.values(o||{});return V9.nomi[T];}
+/* ricalcola sempre dal tracciato di adesso (cambia quando il capo salva una correzione) */
+const V9F=new WeakMap();
+async function v9Analisi(T){const t=await CAVI.tipo(T),nomi=await v9Nomi(T),k=JSON.stringify(nomi).length+'|'+(t.piante||[]).map(p=>(p.livelli||[]).length).join(',');let c=V9F.get(t);
+ const fresca=c&&c.k===k&&(t.piante||[]).every((p,i)=>c.liv[i]===p.livelli);if(fresca)return c.A;const A=GS.analizza(t,nomi);V9F.set(t,{k,A,liv:(t.piante||[]).map(p=>p.livelli)});
+ /* il Capitano avvisa se un punto frutti è cambiato */
+ const vec=V9.A[T];if(vec){const s=x=>x.tav.flatMap(v=>v.punti.map(p=>p.nome+':'+p.cavi.join('-'))).sort().join('|');if(s(vec)!==s(A)){const prima=new Set(vec.tav.flatMap(v=>v.punti.map(p=>p.nome+':'+p.cavi.join('-')))),dopo=A.tav.flatMap(v=>v.punti.map(p=>p.nome+':'+p.cavi.join('-'))).filter(x=>!prima.has(x));if(dopo.length)toast('Punti frutti del '+T+' cambiati: '+dopo.slice(0,3).join(' · '));}}
+ V9.A[T]=A;return A;}
+/* chi ha fatto la fase in quella cabina */
+function v9Chi(u,f){if(!u||!DNA())return '';const L=DNA().lavori||[],re=/STESURA/.test(f)?/stes|passag|tiro|cavi/i:/CENTRALINO/.test(f)?/centr|quadr|cablag/i:/FRUTTI/.test(f)?/frutt/i:null;if(!re)return '';const l=L.find(x=>re.test(x.nome)||re.test(x.id));if(!l)return '';const s=st(u,l.id)||{},p=s.chi||ass(u,l.id);return p?nomeP(p).split(' ')[0]:'';}
+async function v9Ipotesi(o){const I=await CAVI.indice();if(!I||!I.tipi)return {err:'Il libretto dei disegni non è ancora caricato: il capo lo carica da Disegni e cavi → Importa libretto.'};
+ let T=o.tipo&&I.tipi[String(o.tipo).toUpperCase()]?String(o.tipo).toUpperCase():null;if(!T&&o.u){if(!U(String(o.u)))return {err:`La cabina ${o.u} non esiste.`};T=CAVI.tipoDi(o.u);if(!T)return {err:`Per la cabina ${o.u} non c'è il disegno nel libretto.`};}
+ if(!T&&CAVI.V.on)T=CAVI.V.T;if(!T)return {err:'Dimmi la cabina (es. 8095) o il tipo (es. S01).'};
+ const t=await CAVI.tipo(T);let k=o.cavo!=null&&o.cavo!==''?String(o.cavo).replace(/^cavo\s*/i,''):null;
+ if(k&&!(t.cavi||[]).some(c=>String(c.cavo)===k)){const L=v9Filtra(GS.cerca(t.cavi||[],k),k+' '+(o.testo||''),await v9Analisi(T));if(L.length===1)k=String(L[0].cavo);else if(L.length>1)return {chiedi:L.slice(0,6).map(c=>String(c.cavo)),T,u:o.u,testo:`Per «${o.cavo}» nel ${T} ci sono ${L.length} cavi: ${L.slice(0,6).map(c=>c.cavo+' ('+GS.it(c.descrizione)+')').join(', ')}. Quale?`};else return {err:`Nel ${T} non trovo «${o.cavo}». Dimmi il numero o cosa fa.`};}
+ if(!k&&o.testo){const L=v9Filtra(GS.cerca(t.cavi||[],o.testo),o.testo,await v9Analisi(T));if(L.length===1)k=String(L[0].cavo);else if(L.length>1)return {chiedi:L.slice(0,6).map(c=>String(c.cavo)),T,u:o.u,testo:`Ci sono ${L.length} cavi possibili${o.u?' nella '+o.u:''}: ${L.slice(0,6).map(c=>c.cavo+' ('+GS.it(c.descrizione)+')').join(', ')}. Quale?`};}
+ if(!k)return {err:`Quale cavo o cosa non va? (es. specchio, comodino, fan coil, presa 127, o il numero del cavo)`};
+ const sint=o.sint||GS.sintomo(o.testo||''),A=await v9Analisi(T),cons=await v9Cons(),es=await v9Esiti(T);
+ const H=GS.ipotesi(t,A,k,sint,o.altro,{T,cons,esiti:es});H.forEach(h=>{const c=v9Chi(o.u,h.f);if(c)h.s+=' · nella '+o.u+' questa fase l\'ha fatta '+c;});
+ const c=(t.cavi||[]).find(x=>String(x.cavo)===k)||{};return {T,u:o.u||null,k,sint,H,c};}
+/* «arriva 127 sulla schuko 230 del letto»: la presa è la 230, il posto è il letto */
+function v9Filtra(L,testo,A){if(L.length<2)return L;const q=String(testo||'').toLowerCase();let tg=null;if(/schuko/.test(q))tg='230';else{const m=q.match(/(?:sulla|nella|alla|della|presa|prese)\s+(?:presa\s+|prese\s+|schuko\s+)?(127|115|110|220|230)/);if(m)tg=/^1/.test(m[1])?'127':'230';}
+ if(tg){const L2=L.filter(c=>GS.classe(c)===tg);if(L2.length)L=L2;}
+ const lu=['letto','specchio','ingresso','armadio','balcone','bagno','scrivania','fan coil'].find(w=>q.includes(w));if(lu&&A){const P=A.tav.flatMap(t=>t.punti).filter(x=>x.nome.startsWith(lu)),L3=L.filter(c=>P.some(x=>x.cavi.includes(String(c.cavo))));if(L3.length)L=L3;}
+ return L;}
+function v9Testo(R){if(R.err)return R.err;if(R.chiedi)return R.testo;const h=R.H.slice(0,3);return `${R.u?'Cabina '+R.u+' · ':''}${R.T} · cavo ${R.k} (${GS.it(R.c.descrizione)||'senza descrizione'}${R.c.morsetti&&R.c.morsetti.length?', morsetti '+R.c.morsetti.join('-'):''}${R.c.termico?', termico '+R.c.termico:''}) · ${GS.SINT[R.sint]}. Controlli in ordine: ${h.map((x,i)=>(i+1)+') '+x.t+' ['+x.liv+'] '+x.s).join(' ')} ⚠ da verificare sullo schema, mai lavori sotto tensione.`;}
+
+/* ---------- scheda in chat ---------- */
+const V9I={liv:{alta:'a',media:'m',bassa:'b'}};
+function v9Lista(R,id){return `<div class="v9av">⚠ da verificare sullo schema · mai lavori sotto tensione · ipotesi, non certezze</div>`+R.H.map((h,i)=>`<div class="v9ip"><span class="v9p ${V9I.liv[h.liv]}">${h.liv}</span><div class="v9tx"><span class="v9f">${esc(h.f)}</span><b>${esc(h.t)}</b><small>${esc(h.s)}</small><div class="v9b">${h.mark&&(h.mark.xy||h.mark.cavi)?`<button data-a="gsD" data-id="${id}" data-i="${i}">◎ disegno</button>`:''}<button data-a="gsOk" data-id="${id}" data-i="${i}" class="${h.ok?'on':''}">✓ risolto qui</button></div></div></div>`).join('');}
+{const o=carta0;carta0=function(m){const c=m.card||{};if(c.tipo!=='gs')return o(m);const R=c.R;
+ return `<div class="box v9card"><div class="v9h"><span class="v8cn">${esc(R.k)}</span><span class="v8cd"><b>${esc(GS.it(R.c.descrizione)||'cavo')}</b><small>${esc(R.T)}${R.u?' · cabina '+esc(R.u):''} · ${esc(GS.SINT[R.sint])}${R.c.morsetti&&R.c.morsetti.length?' · morsetti '+esc(R.c.morsetti.join('-')):''}${R.c.termico?' · '+esc(R.c.termico):''}</small></span><button class="ic ${PIN.includes(m.id)?'on':''}" data-a="pin" data-id="${m.id}" aria-label="fissa in alto">${V6I.pin}</button></div>${v9Lista(R,m.id)}</div>`;};}
+{const o=pinRiass;pinRiass=function(m){const c=m.card||{};if(c.tipo==='gs')return `Guasto ${c.R.T} cavo ${c.R.k}${c.R.u?' · '+c.R.u:''}`;return o(m);};}
+{const o=window.V6A;window.V6A=(a,m,v,b,e)=>{if((a==='gsD'||a==='gsOk')&&m&&m.card&&m.card.R){const R=m.card.R,h=R.H[+b.dataset.i];if(!h)return true;
+  if(a==='gsD'){v9Punto(R.T,h.mark||{cavi:[R.k]},h.t);return true;}
+  v9Risolto(R,h).then(()=>{h.ok=1;salvaCH();disegnaTutto();});return true;}
+ if(a==='gsP'&&b){v9Punto(b.dataset.t,JSON.parse(b.dataset.m),b.dataset.n);return true;}return o?o(a,m,v,b,e):false;};}
+async function v9Risolto(R,h){const T=R.T,es=await v9Esiti(T),e=es[h.key]||{n:0,chi:{}};e.n++;const c=v9Chi(R.u,h.f);if(c)e.chi[c]=(e.chi[c]||0)+1;es[h.key]=e;
+ if(isCapo()){try{await CAVI.metti('dis/lib/gs/esiti/'+CAVI.K(T)+'/'+CAVI.K(h.key),e);}catch(er){}}
+ const rip=c&&e.chi[c]>=3?` · ⚠ è già la ${e.chi[c]}ª volta con ${c}: forse è da spiegare`:e.n>=3?` · è già la ${e.n}ª volta: errore che si ripete`:'';toast('✓ Segnato: risolto con «'+h.t+'»'+rip);
+}
+/* il disegno con il punto: i cavi colorati per tipo e il cerchio sul posto */
+const V9COL={'230':'#e02020','127':'#1e88e5','0-10V':'#8e44ad','pulsanti':'#ff8a00','contatto':'#00897b','alim':'#6d4c41'};
+async function v9Punto(T,mk,tit){mk=mk||{};const t=await CAVI.tipo(T);let pi=mk.pi;if(pi==null){pi=Math.max(0,(t.piante||[]).findIndex(p=>(p.livelli||[]).some(x=>x.tipo==='linea'&&(mk.cavi||[]).includes(String(x.cavo)))));}
+ await CAVI.apri({tipo:T,pi});const V=CAVI.V;V.C=null;V.GIRO++;const p=CAVI.pianta(),ev=document.querySelector('#v8cv .ev');if(!ev||!p)return;
+ const W=V.BOX.w/420,cv=k=>(t.cavi||[]).find(c=>String(c.cavo)===String(k))||{};let h='',pts=[];
+ for(const k of mk.cavi||[]){const c=CAVI.cavoDi(p,k);c.pz.forEach(q=>{pts.push(...q);h+=`<polyline class="ly" data-w="${W*.9}" points="${q.map(z=>z.join(',')).join(' ')}" fill="none" stroke="${V9COL[GS.classe(cv(k))]}" stroke-width="${W*.9}" stroke-linecap="round" stroke-linejoin="round"/>`;});
+  c.arr.forEach(a=>{h+=`<circle data-r="${W*1.6}" cx="${a[0]}" cy="${a[1]}" r="${W*1.6}" fill="#fff" stroke="${V9COL[GS.classe(cv(k))]}" stroke-width="${W*.6}"/>`;});}
+ if(mk.xy)h+=`<g data-mx="${mk.xy[0]}" data-my="${mk.xy[1]}" transform="translate(${mk.xy[0]} ${mk.xy[1]})"><circle r="${W*7}" fill="none" stroke="#ff4d5e" stroke-width="${W*.9}"><animate attributeName="r" values="${W*5};${W*10};${W*5}" dur="1.4s" repeatCount="indefinite"/></circle>${mk.punto?`<text y="${-W*11}" text-anchor="middle" font-size="${W*4.2}" font-weight="800" fill="#ff4d5e" font-family="system-ui">${esc(mk.punto)}</text>`:''}</g>`;
+ ev.innerHTML=h;ev.style.opacity=1;document.querySelector('#v8cv .vw').classList.add('spento');
+ const ti=document.querySelector('#v8cv .tit');if(ti){ti.innerHTML=`<b>${esc((mk.cavi||[]).join(' · '))}</b> <span>· ${esc(tit||mk.punto||'')}</span><small>${(mk.cavi||[]).map(k=>esc(k)+' '+esc(GS.it(cv(k).descrizione)||'')).join(' · ')}</small>`;ti.classList.add('on');}
+ const sc=document.querySelector('#v8cv .sc');if(sc)sc.innerHTML=`<div class="t"><b>${esc(mk.punto||'guasto')}</b> · ${(mk.cavi||[]).map(k=>`<span style="color:${V9COL[GS.classe(cv(k))]}">■</span> ${esc(k)}`).join(' ')}</div><div class="r"><span class="ar">rosso 230 V · blu 127 V · arancio pulsanti · viola 0-10 V</span></div>`;
+ await CAVI.vola(mk.xy?CAVI.vbIntorno(mk.xy[0],mk.xy[1],2.8):(pts.length?CAVI.vbIntorno(pts[0][0],pts[0][1],1.4):V.VB),650);}
+
+/* ---------- pagina Cerca guasti ---------- */
+const V9S={T:null,u:'',k:'',sint:'non',R:null,txt:''};
+SH.guasti=function(){const I=CAVI.IDX()||LS.get('cant-lib:'+(CFG?CFG.prog:''),null);if(!I||!I.tipi)return ['Cerca guasti','<div class="box"><b>Il libretto non è caricato</b><div class="mut">Il capo lo carica da Disegni e cavi → Importa libretto.</div></div>',null];
+ const tipi=Object.keys(I.tipi);if(!V9S.T||!I.tipi[V9S.T])V9S.T=tipi[0];const t=CAVI.TIPO[V9S.T];const cavi=t?(t.cavi||[]):[];
+ const R=V9S.R;let h=`<div class="box v9pg"><div class="v9r"><input id="v9u" inputmode="numeric" placeholder="cabina (es. 8095)" value="${esc(V9S.u)}"><select id="v9T">${tipi.map(k=>`<option ${k===V9S.T?'selected':''}>${esc(k)}</option>`).join('')}</select></div>
+ <div class="v9r"><select id="v9k"><option value="">cavo: scegli o scrivi sotto</option>${cavi.map(c=>`<option value="${esc(c.cavo)}" ${String(c.cavo)===V9S.k?'selected':''}>${esc(c.cavo)} · ${esc(GS.it(c.descrizione)||'—')}</option>`).join('')}</select></div>
+ <input id="v9q" placeholder="cosa non va? es. lo specchio non va" value="${esc(V9S.txt)}">
+ <div class="v9ch">${Object.entries(GS.SINT).map(([k,n])=>`<button data-9s="${k}" class="${V9S.sint===k?'on':''}">${n}</button>`).join('')}</div>
+ <div class="act sm"><button class="p" data-9="cerca">Cerca il guasto</button><button data-9="dis">◎ Disegno</button></div></div>`;
+ if(R)h+=R.err||R.chiedi?`<div class="box">${esc(R.err||R.testo)}${R.chiedi?`<div class="v9ch">${R.chiedi.map(k=>`<button data-9k="${esc(k)}">${esc(k)} · ${esc(GS.it((cavi.find(c=>String(c.cavo)===k)||{}).descrizione))}</button>`).join('')}</div>`:''}</div>`
+  :`<div class="box v9card"><div class="v9h"><span class="v8cn">${esc(R.k)}</span><span class="v8cd"><b>${esc(GS.it(R.c.descrizione)||'cavo')}</b><small>${esc(R.T)}${R.u?' · '+esc(R.u):''} · ${esc(GS.SINT[R.sint])}${R.c.morsetti&&R.c.morsetti.length?' · morsetti '+esc(R.c.morsetti.join('-')):''}${R.c.termico?' · '+esc(R.c.termico):''}</small></span></div>${v9Lista(R,'pg')}</div>`;
+ const A=V9.A[V9S.T];if(A)h+=`<div class="box"><b>Punti frutti del ${esc(V9S.T)}</b> <span class="mut">(?)</span><div class="mut v9q" hidden>Dove arrivano più cavi nello stesso punto (dove si montano i frutti). SN e DX: entrando dalla porta e guardando verso il balcone. ${isCapo()?'Tocca ✎ per dare il nome che usate voi.':''}</div>
+  ${A.tav.map(tv=>tv.punti.map(x=>`<div class="v9pt"><button data-a="gsP" data-t="${esc(V9S.T)}" data-n="${esc(x.nome)}" data-m='${esc(JSON.stringify({pi:x.pi,xy:x.xy,cavi:x.cavi,punto:x.nome}))}'>◎</button><b>${esc(x.nome)}</b>${x.mio?' <span class="mut">(nome del capo)</span>':''}<span class="mut"> · ${esc(tv.parte)} · ${x.cavi.map(k=>esc(k)+' '+esc(GS.CLN[GS.classe(cavi.find(c=>String(c.cavo)===k)||{})])).join(', ')}</span>${isCapo()?`<button data-9n="${esc(x.id)}">✎</button>`:''}</div>`).join('')).join('')||'<div class="mut">Nessun punto con più cavi (servono i tracciati).</div>'}</div>`;
+ h+=`<div class="box"><b>Consigli del capo</b><div class="v9cons">${(V9.cons||[]).filter(c=>!c.T||c.T===V9S.T).map(c=>`<div class="v9pt"><span>${esc(c.testo)}</span><span class="mut"> · ${esc(c.T||'tutti i tipi')}${c.cavo?' · cavo '+esc(c.cavo):''}${c.sint?' · '+esc(GS.SINT[c.sint]):''}</span>${isCapo()?`<button data-9x="${esc(c.id)}">✕</button>`:''}</div>`).join('')||'<div class="mut">Nessuno. Il capo li aggiunge qui o a voce: «Capitano, ricorda che nella S01 il 37 e il 35 li scambiano spesso».</div>'}</div>
+  ${isCapo()?`<textarea id="v9c" rows="2" placeholder="nuovo consiglio (vale per il ${esc(V9S.T)}${V9S.k?', cavo '+esc(V9S.k):''})"></textarea><div class="act sm"><button data-9="cons">＋ Aggiungi consiglio</button></div>`:''}</div>`;
+ if(isCapo())h+=`<div class="box"><b>Manda cerca guasti</b> <span class="mut">(?)</span><div class="mut v9q" hidden>Crea un file con solo il cerca guasti e i disegni dei tipi scelti, da mandare su WhatsApp. Funziona anche senza rete. Dentro non ci sono chiavi, PIN, Gmail o numeri di telefono.</div><div class="act sm"><button data-9="manda">Prepara il file</button></div></div>`;
+ return ['Cerca guasti',h,()=>{const sc=$('#shC');if(!sc)return;v9Cons().then(()=>{});v9Analisi(V9S.T).then(A=>{if(!$('.v9pg')||A===null)return;if(!sc._a9){sc._a9=1;disegnaSheet();}}).catch(()=>{});
+  const L=()=>{V9S.u=($('#v9u')||{}).value||'';V9S.T=($('#v9T')||{}).value||V9S.T;V9S.k=($('#v9k')||{}).value||'';V9S.txt=($('#v9q')||{}).value||'';};
+  sc.onchange=e=>{if(e.target.id==='v9T'){L();V9S.k='';V9S.R=null;sc._a9=0;CAVI.tipo(V9S.T).then(()=>disegnaSheet());}if(e.target.id==='v9u'){L();const T=U(V9S.u)&&CAVI.tipoDi(V9S.u);if(T&&T!==V9S.T){V9S.T=T;V9S.k='';sc._a9=0;CAVI.tipo(T).then(()=>disegnaSheet());}}};
+  sc.onclick=async e=>{const q=e.target.closest('.mut');const b=e.target.closest('button');
+   if(b&&b.dataset.a){const a=b.dataset.a;if(a==='gsP'){apriSheet(null);return v9Punto(b.dataset.t,JSON.parse(b.dataset.m),b.dataset.n);}
+    const R=V9S.R,h=R&&R.H&&R.H[+b.dataset.i];if(!h)return;if(a==='gsD'){apriSheet(null);return v9Punto(R.T,h.mark||{cavi:[R.k]},h.t);}if(a==='gsOk'){await v9Risolto(R,h);h.ok=1;return disegnaSheet();}return;}if(q&&q.textContent==='(?)'){const z=q.parentElement.querySelector('.v9q');if(z)z.hidden=!z.hidden;return;}
+   if(q&&q.textContent==='(?)'){const z=q.parentElement.querySelector('.v9q');if(z)z.hidden=!z.hidden;return;}
+   if(!b)return;if(b.dataset['9s']){V9S.sint=b.dataset['9s'];L();return disegnaSheet();}
+   if(b.dataset['9k']){L();V9S.k=b.dataset['9k'];V9S.R=await v9Ipotesi({tipo:V9S.T,u:V9S.u||null,cavo:V9S.k,sint:V9S.sint});return disegnaSheet();}
+   if(b.dataset['9']==='cerca'){L();if(V9S.txt&&!V9S.k)V9S.sint=GS.sintomo(V9S.txt);V9S.R=await v9Ipotesi({tipo:V9S.T,u:V9S.u||null,cavo:V9S.k||null,testo:V9S.txt,sint:V9S.sint});if(V9S.R&&V9S.R.k)V9S.k=V9S.R.k;return disegnaSheet();}
+   if(b.dataset['9']==='dis'){L();apriSheet(null);return v9Punto(V9S.T,{cavi:V9S.k?[V9S.k]:[]},'');}
+   if(b.dataset['9']==='cons'){const v=($('#v9c')||{}).value||'';if(!v.trim())return toast('Scrivi il consiglio');await v9ConsAgg({testo:v.trim(),T:V9S.T,cavo:V9S.k||null});return disegnaSheet();}
+   if(b.dataset['9x']){if(!confirm('Togliere questo consiglio?'))return;try{await CAVI.metti('dis/lib/gs/cons/'+b.dataset['9x'],null);}catch(er){return toast('⚠ '+er.message);}await v9Cons(true);return disegnaSheet();}
+   if(b.dataset['9n']){const A=V9.A[V9S.T],x=A&&A.tav.flatMap(v=>v.punti).find(y=>y.id===b.dataset['9n']);if(!x)return;const n=prompt('Nome del punto (es. letto DX, ingresso, specchio):',x.nome);if(!n||!n.trim())return;
+    const id=uid('pt');try{await CAVI.metti('dis/lib/gs/nomi/'+CAVI.K(V9S.T)+'/'+id,{pi:x.pi,xy:x.xy.map(v=>+v.toFixed(1)),cavi:x.cavi,nome:n.trim()});}catch(er){return toast('⚠ '+er.message);}V9.nomi[V9S.T]=null;await v9Analisi(V9S.T);return disegnaSheet();}
+   if(b.dataset['9']==='manda'){apriSheet('mandags');return;}};}];};
+async function v9ConsAgg(c){if(!isCapo())throw new Error('i consigli li scrive il capo');const id=uid('cs');const v=Object.assign({t:Date.now(),da:CFG.me},c);Object.keys(v).forEach(k=>v[k]==null&&delete v[k]);await CAVI.metti('dis/lib/gs/cons/'+id,v);await v9Cons(true);return id;}
+
+/* ---------- Manda cerca guasti: il file da mandare ---------- */
+const V9M={tipi:null,nome:'',chiave:'chiedi',st:''};
+SH.mandags=function(){const I=CAVI.IDX()||{};const tipi=Object.keys(I.tipi||{});if(!V9M.tipi)V9M.tipi=[];
+ const h=`<div class="box v9pg"><b>Quali tipi di cabina</b><div class="v9ch"><button data-m9="*" class="${V9M.tipi.length===tipi.length?'on':''}">tutti</button>${tipi.map(k=>`<button data-m9="${esc(k)}" class="${V9M.tipi.includes(k)?'on':''}">${esc(k)}</button>`).join('')}</div>
+ <b>Il Capitano lo chiama</b><input id="m9n" placeholder="nome di chi lo riceve (es. Marco)" value="${esc(V9M.nome)}">
+ <b>Chiave dell'intelligenza artificiale</b> <span class="mut">(?)</span><div class="mut v9q" hidden>La chiave non è mai dentro il file. «Chiedi la chiave»: al primo avvio chi lo riceve può mettere la sua chiave Gemini, che resta solo sul suo telefono, e parlare con il Capitano. «Solo senza chiave»: funziona con le regole, senza intelligenza artificiale.</div>
+ <div class="v9ch"><button data-k9="chiedi" class="${V9M.chiave==='chiedi'?'on':''}">chiedi la chiave</button><button data-k9="no" class="${V9M.chiave==='no'?'on':''}">solo senza chiave</button></div>
+ <div class="act sm"><button class="p" data-9m="crea">Crea e manda</button></div><div class="mut" id="m9st">${esc(V9M.st)}</div></div>`;
+ return ['Manda cerca guasti',h,()=>{const sc=$('#shC');sc.onclick=async e=>{const q=e.target.closest('.mut');if(q&&q.textContent==='(?)'){const z=q.parentElement.querySelector('.v9q');if(z)z.hidden=!z.hidden;return;}const b=e.target.closest('button');if(!b)return;V9M.nome=($('#m9n')||{}).value||V9M.nome;
+  if(b.dataset.m9){if(b.dataset.m9==='*')V9M.tipi=V9M.tipi.length===tipi.length?[]:tipi.slice();else V9M.tipi=V9M.tipi.includes(b.dataset.m9)?V9M.tipi.filter(x=>x!==b.dataset.m9):[...V9M.tipi,b.dataset.m9];return disegnaSheet();}
+  if(b.dataset.k9){V9M.chiave=b.dataset.k9;return disegnaSheet();}
+  if(b.dataset['9m']==='crea'){if(!V9M.tipi.length)return toast('Scegli almeno un tipo');try{const f=await v9File(V9M.tipi,V9M.nome.trim(),V9M.chiave,t=>{const s=$('#m9st');if(s)s.textContent=V9M.st=t;});await v9Condividi(f);}catch(er){toast('⚠ '+er.message);}}};}];};
+async function v9File(tipi,nome,chiave,av){av=av||(()=>{});const D={v:VER,nave:(DNA()||{}).nome||'',creato:Date.now(),nome,chiave,tipi:{},img:{},cab:{},cons:[],esiti:{},nomi:{}};
+ const cons=await v9Cons();D.cons=cons.filter(c=>!c.T||tipi.includes(c.T)).map(c=>({id:c.id,T:c.T||null,cavo:c.cavo||null,sint:c.sint||null,testo:c.testo}));
+ let n=0;for(const T of tipi){av('Preparo '+T+'…');const t=await CAVI.tipo(T);D.tipi[T]=JSON.parse(JSON.stringify(t));D.esiti[T]=await v9Esiti(T);D.nomi[T]=await v9Nomi(T);
+  for(const p of t.piante||[]){if(D.img[p.pagina])continue;av(`Disegni ${T}: pagina ${p.pagina} (${++n})`);try{D.img[p.pagina]=await CAVI.img(p.pagina);}catch(e){}}}
+ for(const r of (DNA()||{elenco:[]}).elenco){const T=CAVI.tipoDi(r[0]);if(T&&tipi.includes(T))D.cab[r[0]]=T;}
+ let js=JSON.stringify(D).replace(/</g,'\\u003c');
+ const html=V9TPL.replace('/*TITOLO*/',()=>esc('Cerca guasti'+(nome?' · '+nome:''))).replace('/*MOTORE*/',()=>GSM.toString()).replace('/*DATI*/null',()=>js);
+ /* controllo: dentro non ci devono essere chiavi, PIN, Gmail, telefoni */
+ const brutto=[[/AIza[0-9A-Za-z_\-]{30,}/,'una chiave AI'],[/gsk_[0-9A-Za-z]{20,}/,'una chiave AI'],[/[a-z0-9._%+-]+@gmail\.com/i,'una Gmail'],[/"pin"\s*:/i,'un PIN']];for(const [r,c] of brutto)if(r.test(html))throw new Error('Dentro c\'è '+c+': non lo creo');
+ for(const p of Object.values(PERS()))if(p&&p.tel&&html.includes(String(p.tel)))throw new Error('Dentro c\'è un numero di telefono: non lo creo');
+ av(`Pronto: ${(html.length/1e6).toFixed(1)} MB`);const nf=('cerca-guasti-'+(nome||'squadra')+'-'+tipi.join('-')).replace(/[^\w\-]+/g,'-').slice(0,80)+'.html';return new File([html],nf,{type:'text/html'});}
+async function v9Condividi(f){try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:f.name});return;}}catch(e){if(e&&e.name==='AbortError')return;}
+ const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);toast('Scaricato: '+f.name);}
+
+/* ---------- menu ---------- */
+{const o=SH.menu;SH.menu=function(){const r=o.apply(this,arguments);if(!Array.isArray(r)||DIT())return r;const f=r[2];
+ r[1]=r[1].replace(/(<button[^>]*data-go="disegni"[\s\S]*?<\/button>)/,`$1<button class="it mv" data-go="guasti"><span class="v8mi">${svgI('<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>')}</span><span class="t"><b>Cerca guasti</b><span>il Capitano trova il cavo e cosa controllare</span></span><span class="mut">›</span></button>`);return r;};}
+
+/* ---------- il Capitano ---------- */
+ANIMA.registra({id:'guasti',ic:'⚡',nome:'Cerca guasti',chi:'tutti',serve:'tecnico cerca guasti: dal sintomo («lo specchio non va nella 8095», «arriva 127 sulla schuko 230», «il pulsante accende i faretti sbagliati», «scatta il termico») trova il cavo e dà le ipotesi in ordine: tessera, termico, morsetti nel centralino, cavi scambiati nel punto frutti, linea presa sbagliata in controsoffitto, sigla scritta male, disegno, pezzo guasto. Il capo può insegnare consigli',copre:['guasti','mandags'],
+ frasi:['lo specchio non va nella 8095','nella 7031 arriva 127 sulla presa 230 del letto','schiaccio il pulsante e un faretto non si accende','scatta il termico delle prese','ricorda che nella S01 il 37 e il 35 li scambiano spesso','apri cerca guasti'],
+ stato(){const m=[...CH].reverse().find(x=>x.card&&x.card.tipo==='gs');return m?`Ultimo guasto: ${m.card.R.T} cavo ${m.card.R.k}${m.card.R.u?' cabina '+m.card.R.u:''} (${GS.SINT[m.card.R.sint]}); prime ipotesi: ${m.card.R.H.slice(0,3).map(h=>h.t+' ['+h.liv+']').join('; ')}`:'';},
+ azioni:{
+  cerca:{semplice:1,desc:'cerca il guasto: unita = cabina, tipo = tipo di cabina, cavo = numero o cosa fa (specchio, comodino, fan coil, presa 127…), sintomo = non va / tensione sbagliata / comanda la cosa sbagliata / scatta il termico, altro = l\'altro cavo se lo dice',dati:{unita:1,tipo:1,cavo:1,sintomo:1,altro:1},fai:(a,t)=>{const u=anArr(a.unita).map(String)[0]||null;const sm={'non va':'non','tensione sbagliata':'tens','comanda la cosa sbagliata':'sbag','scatta il termico':'term'};
+   const sint=sm[a.sintomo]||(a.sintomo?GS.sintomo(a.sintomo):GS.sintomo(t||''));
+   v9Ipotesi({u,tipo:a.tipo,cavo:a.cavo,testo:t||'',sint,altro:a.altro}).then(R=>{if(R.err||R.chiedi)return cap(R.err||R.testo);cap('',{tipo:'gs',R});const h=R.H.find(x=>x.mark&&x.mark.xy);if(h&&CAVI.V.on)v9Punto(R.T,h.mark,h.t);});
+   return `Cerco il guasto${u?' nella '+u:''}: ti metto le ipotesi in ordine nella scheda.`;},dire:f=>f},
+  consiglio:{semplice:1,chi:'capo',desc:'il capo insegna un consiglio per il cerca guasti (testo; tipo e cavo se li dice)',dati:{testo:1,tipo:1,cavo:1},fai:a=>{if(!a.testo)return 'Dimmi il consiglio.';const T=a.tipo?String(a.tipo).toUpperCase():(CAVI.V.on?CAVI.V.T:null);v9ConsAgg({testo:String(a.testo),T,cavo:a.cavo?String(a.cavo):null}).then(()=>toast('✓ Consiglio salvato')).catch(e=>toast('⚠ '+e.message));return `Ricordato: «${a.testo}»${T?' per il '+T:''}. Lo metto tra le prime ipotesi.`;},dire:f=>f},
+  apri:{semplice:1,desc:'apre la pagina Cerca guasti',fai:()=>{apriSheet('guasti');return 'Pagina Cerca guasti aperta.';}},
+  manda:{semplice:1,chi:'capo',desc:'apre «Manda cerca guasti» (il file per un altro, con i tipi scelti)',fai:()=>{apriSheet('mandags');return 'Scegli i tipi, il nome e la chiave, poi «Crea e manda».';}}},
+ valori:()=>({parole:['specchio','vanity','comodino','fan coil','schuko','127','230','faretti','strisce']}),
+ prove:[[{fai:'guasti.apri'},'*']]});
+{const b=ANIMA.blocco('cavi');if(b){b.copre=[...new Set([...(b.copre||[]),'disegni'])];}}
+
+/* ---------- il file «cerca guasti» da mandare: pagina a sé (motore GSM + questa interfaccia + i dati) ---------- */
+function GSAPP(D,GS){
+ const $=s=>document.querySelector(s),esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+ const LS={get:(k,d)=>{try{const v=localStorage.getItem('gs-'+k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set:(k,v)=>{try{localStorage.setItem('gs-'+k,JSON.stringify(v));}catch(e){}}};
+ const TIPI=Object.keys(D.tipi),COL={'230':'#e02020','127':'#1e88e5','0-10V':'#8e44ad','pulsanti':'#ff8a00','contatto':'#00897b','alim':'#6d4c41'};
+ const S={T:TIPI[0],u:'',k:'',sint:'non',R:null,txt:'',pi:0,mk:null};const AN={};
+ const esiti=T=>{const loc=LS.get('esiti-'+T,{}),o=JSON.parse(JSON.stringify(D.esiti[T]||{}));for(const [k,v] of Object.entries(loc)){o[k]=o[k]||{n:0};o[k].n+=v.n;}return o;};
+ const an=T=>AN[T]||(AN[T]=GS.analizza(D.tipi[T],(D.nomi[T]||[])));
+ const cv=(T,k)=>(D.tipi[T].cavi||[]).find(c=>String(c.cavo)===String(k))||{cavo:k,descrizione:'',morsetti:[]};
+ function calcola(){const t=D.tipi[S.T];let k=S.k;if(!k&&S.txt){const L=GS.cerca(t.cavi||[],S.txt);if(L.length===1)k=String(L[0].cavo);else if(L.length>1)return S.R={chiedi:L.slice(0,6).map(c=>String(c.cavo))};else return S.R={err:'Non trovo il cavo: scegli dall\'elenco o scrivi cosa non va (specchio, comodino, fan coil…)'};}
+  if(!k)return S.R={err:'Scegli il cavo o scrivi cosa non va.'};S.k=k;const H=GS.ipotesi(t,an(S.T),k,S.sint,null,{T:S.T,cons:D.cons,esiti:esiti(S.T)});return S.R={T:S.T,k,u:S.u,sint:S.sint,H,c:cv(S.T,k)};}
+ document.head.insertAdjacentHTML('beforeend',`<style>
+ :root{--bg:#05070a;--p:#0b1016;--ln:#1c2833;--tx:#d8e6ee;--m:#6f8796;--led:#39ff9c;--or:#ff9a1f}*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+ html,body{margin:0;background:var(--bg);color:var(--tx);font:13px/1.35 system-ui,sans-serif}button,input,select,textarea{font:inherit;color:inherit}
+ .top{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--ln)}.top b{letter-spacing:.16em;font-size:12px;color:var(--led);text-shadow:0 0 8px #39ff9c66}.top span{color:var(--m);font-size:11px}
+ .top button{margin-left:auto;width:30px;height:30px;border-radius:50%;border:1px solid var(--ln);background:none}
+ .sec{padding:8px 12px}.bx{border:1px solid var(--ln);border-radius:12px;background:var(--p);padding:10px 11px;margin:6px 0}
+ .r{display:flex;gap:6px;margin:5px 0}input,select,textarea{flex:1;min-width:0;padding:9px 10px;border-radius:10px;border:1px solid var(--ln);background:#0e151c}
+ .ch{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.ch button,.b{padding:7px 10px;border-radius:9px;border:1px solid var(--ln);background:#121a22;font-size:12px}.ch .on,.b.on{border-color:var(--led);color:var(--led)}.b.p{border-color:#39ff9c88;color:var(--led);background:#0f2a1d}
+ .av{padding:6px 9px;border-radius:9px;background:#2a1305;border:1px solid #ff9a1f55;color:#ffc27a;font-size:11px;margin:6px 0}
+ .ip{display:flex;gap:8px;padding:8px 0;border-bottom:1px dashed #1c283399}.ip:last-child{border:0}.pp{flex:none;min-width:44px;text-align:center;font-size:10px;padding:3px 5px;border-radius:6px;height:fit-content}
+ .pp.alta{background:#3a0f15;color:#ff9aa4;border:1px solid #ff4d5e66}.pp.media{background:#2a1d05;color:#ffc27a;border:1px solid #ff9a1f55}.pp.bassa{background:#0e151c;color:#8fa3b0;border:1px solid var(--ln)}
+ .ip small{display:block;color:var(--m)}.f{font-size:10px;letter-spacing:.1em;color:var(--led)}.ip .ch{margin:5px 0 0}
+ .vw{position:fixed;inset:0;z-index:9;background:#000d;display:none;flex-direction:column;padding:8px}.vw.on{display:flex}.vw .in{position:relative;flex:1;border-radius:12px;overflow:hidden;background:#fff;touch-action:none}.vw svg{width:100%;height:100%;display:block}
+ .vw .hd{display:flex;gap:6px;align-items:center;color:#fff;padding:4px 2px 8px}.vw .hd b{flex:1;font-size:13px}.zb{position:absolute;left:8px;bottom:8px;display:flex;gap:6px}.zb button{width:36px;height:36px;border-radius:10px;border:0;background:#1b232bdd;color:#fff;font-size:18px}
+ .mut{color:var(--m);font-size:11px}.k{display:inline-block;font-size:9.5px;padding:1px 5px;border-radius:5px;border:1px solid var(--ln);color:var(--m);margin-left:3px}
+ .cap{white-space:pre-wrap;padding:8px 10px;border-radius:10px;background:#0e151c;border:1px solid var(--ln);margin:6px 0}</style>`);
+ const app=document.createElement('div');document.body.appendChild(app);
+ const chiave=()=>D.chiave==='chiedi'?LS.get('key',''):'';
+ function lista(R){return `<div class="av">⚠ da verificare sullo schema · mai lavori sotto tensione · ipotesi, non certezze</div>`+R.H.map((h,i)=>`<div class="ip"><span class="pp ${h.liv}">${h.liv}</span><div><span class="f">${esc(h.f)}</span><br><b>${esc(h.t)}</b><small>${esc(h.s)}</small><div class="ch">${h.mark?`<button data-d="${i}">◎ disegno</button>`:''}<button data-ok="${i}" class="${h.ok?'on':''}">✓ risolto qui</button></div></div></div>`).join('');}
+ function disegna(){const t=D.tipi[S.T],R=S.R,A=an(S.T);
+  app.innerHTML=`<div class="top"><b>CERCA GUASTI</b><span>${esc(D.nome||'')}${D.nave?' · '+esc(D.nave):''}</span>${D.chiave==='chiedi'?'<button data-g="set">⚙</button>':''}</div>
+  ${S.set?`<div class="sec"><div class="bx"><b>Chiave Gemini</b><div class="mut">Resta solo su questo telefono. Senza chiave funziona lo stesso, con le regole.</div><div class="r"><input id="key" type="password" placeholder="la tua chiave Gemini" value="${esc(chiave())}"><button class="b p" data-g="ksave">Salva</button></div>${chiave()?'<button class="b" data-g="kdel">Togli la chiave</button>':''}</div></div>`:''}
+  <div class="sec"><div class="bx"><div class="r"><input id="u" inputmode="numeric" placeholder="cabina (es. 8095)" value="${esc(S.u)}"><select id="T">${TIPI.map(k=>`<option ${k===S.T?'selected':''}>${esc(k)}</option>`).join('')}</select></div>
+  <div class="r"><select id="k"><option value="">cavo: scegli o scrivi sotto</option>${(t.cavi||[]).map(c=>`<option value="${esc(c.cavo)}" ${String(c.cavo)===S.k?'selected':''}>${esc(c.cavo)} · ${esc(GS.it(c.descrizione)||'—')}</option>`).join('')}</select></div>
+  <div class="r"><input id="q" placeholder="cosa non va? es. lo specchio non va" value="${esc(S.txt)}">${'webkitSpeechRecognition' in window||'SpeechRecognition' in window?'<button class="b" data-g="mic">🎙</button>':''}</div>
+  <div class="ch">${Object.entries(GS.SINT).map(([k,n])=>`<button data-s="${k}" class="${S.sint===k?'on':''}">${n}</button>`).join('')}</div>
+  <div class="ch"><button class="b p" data-g="cerca">Cerca il guasto</button>${chiave()?'<button class="b" data-g="ai">Chiedi al Capitano</button>':''}</div></div>
+  ${S.ai?`<div class="cap">${esc(S.ai)}</div>`:''}
+  ${R?(R.err?`<div class="bx">${esc(R.err)}</div>`:R.chiedi?`<div class="bx">Quale cavo?<div class="ch">${R.chiedi.map(k=>`<button data-c="${esc(k)}">${esc(k)} · ${esc(GS.it(cv(S.T,k).descrizione))}</button>`).join('')}</div></div>`:`<div class="bx"><b style="color:var(--or);font-size:16px">${esc(R.k)}</b> ${esc(GS.it(R.c.descrizione)||'cavo')} <span class="mut">· ${esc(R.T)}${R.u?' · '+esc(R.u):''}${R.c.morsetti&&R.c.morsetti.length?' · morsetti '+esc(R.c.morsetti.join('-')):''}${R.c.termico?' · '+esc(R.c.termico):''}</span>${lista(R)}</div>`):''}
+  <div class="bx"><b>Punti frutti del ${esc(S.T)}</b> <span class="mut">· SN e DX entrando dalla porta verso il balcone</span>${A.tav.map(tv=>tv.punti.map(x=>`<div class="ip"><button class="b" data-p="${esc(x.id)}">◎</button><div><b>${esc(x.nome)}</b> <span class="mut">${esc(tv.parte)}</span><small>${x.cavi.map(k=>esc(k)+' '+esc(GS.it(cv(S.T,k).descrizione))).join(' · ')}</small></div></div>`).join('')).join('')||'<div class="mut">nessuno</div>'}</div>
+  ${(D.cons||[]).filter(c=>!c.T||c.T===S.T).length?`<div class="bx"><b>Consigli del capo</b>${D.cons.filter(c=>!c.T||c.T===S.T).map(c=>`<div class="mut" style="padding:3px 0">• ${esc(c.testo)}</div>`).join('')}</div>`:''}</div>
+  <div class="vw" id="vw"><div class="hd"><b id="vt"></b><button class="b" data-g="vx">✕</button></div><div class="in" id="vin"><svg id="sv"></svg><div class="zb"><button data-z="-">−</button><button data-z="+">＋</button></div></div><div class="mut" style="color:#ccc;padding-top:6px">rosso 230 V · blu 127 V · arancio pulsanti · viola 0-10 V</div></div>`;}
+ let Z=1,X=0,Y=0;
+ function vista(mk,tit){const t=D.tipi[S.T];let pi=mk.pi;if(pi==null)pi=Math.max(0,(t.piante||[]).findIndex(p=>(p.livelli||[]).some(x=>x.tipo==='linea'&&(mk.cavi||[]).includes(String(x.cavo)))));
+  const p=t.piante[pi],im=p.img||{x:0,y:0,w:1000,h:600},I=D.img[p.pagina]||{},W=im.w/420;S.pi=pi;S.mk=mk;let h=I.b?`<image href="data:${I.m||'image/jpeg'};base64,${I.b}" x="${im.x}" y="${im.y}" width="${im.w}" height="${im.h}" opacity=".5"/>`:'';
+  for(const k of mk.cavi||[]){const c=cv(S.T,k),col=COL[GS.classe(c)];(p.livelli||[]).forEach(l=>{if(String(l.cavo)!==String(k))return;if(l.tipo==='linea')h+=`<polyline points="${l.pts.map(q=>q.join(',')).join(' ')}" fill="none" stroke="${col}" stroke-width="${W*.9}" stroke-linejoin="round" stroke-linecap="round"/>`;else h+=`<circle cx="${l.xy[0]}" cy="${l.xy[1]}" r="${W*1.6}" fill="#fff" stroke="${l.ruolo==='partenza'?'#1f6fe5':col}" stroke-width="${W*.6}"/>`;});}
+  if(mk.xy)h+=`<circle cx="${mk.xy[0]}" cy="${mk.xy[1]}" r="${W*7}" fill="none" stroke="#ff4d5e" stroke-width="${W*.9}"><animate attributeName="r" values="${W*5};${W*10};${W*5}" dur="1.4s" repeatCount="indefinite"/></circle>`;
+  $('#sv').innerHTML=h;$('#vt').textContent=(tit||mk.punto||'')+' · '+(mk.cavi||[]).join(', ');$('#vw').classList.add('on');Z=mk.xy?2.6:1;if(mk.xy){X=mk.xy[0]-im.w/Z/2;Y=mk.xy[1]-im.h/Z/2;}else{X=im.x;Y=im.y;}cam();}
+ function cam(){const p=D.tipi[S.T].piante[S.pi],im=p.img||{x:0,y:0,w:1000,h:600},w=im.w/Z,h=im.h/Z;X=Math.max(im.x-w*.2,Math.min(im.x+im.w-w*.8,X));Y=Math.max(im.y-h*.2,Math.min(im.y+im.h-h*.8,Y));$('#sv').setAttribute('viewBox',`${X} ${Y} ${w} ${h}`);}
+ function zoom(f){const p=D.tipi[S.T].piante[S.pi],im=p.img,cx=X+im.w/Z/2,cy=Y+im.h/Z/2;Z=Math.max(1,Math.min(10,Z*f));X=cx-im.w/Z/2;Y=cy-im.h/Z/2;cam();}
+ async function chiedi(){const k=chiave();if(!k)return;const R=calcola(),t=D.tipi[S.T];S.ai='Il Capitano pensa…';disegna();
+  const cavi=(t.cavi||[]).map(c=>`${c.cavo}: ${GS.it(c.descrizione)} (${c.descrizione}) morsetti ${(c.morsetti||[]).join('-')||'?'}${c.termico?' termico '+c.termico:''}${c.fuoriKeyCard===false?' sotto KeyCard':''}`).join('\n');
+  const punti=an(S.T).tav.flatMap(tv=>tv.punti.map(x=>`${x.nome} (${tv.parte}): ${x.cavi.join(', ')}`)).join('\n');
+  const sys=`Sei il Capitano, tecnico cerca guasti di cabine di una nave. Parli italiano semplice, frasi brevi, a ${D.nome||'un tecnico'}. Mai consigliare lavori sotto tensione: ogni controllo su morsetti o fili si fa a quadro senza tensione. Chiudi sempre con «⚠ da verificare sullo schema». Le fonti di errore sono: chi passa i cavi (stesura, controsoffitto, sigla), chi cabla il centralino (morsetto sbagliato), chi monta i frutti (scambi nello stesso punto, 127/230), il disegno, il pezzo guasto. Usa SOLO questi dati.\nTIPO ${S.T}\nCAVI:\n${cavi}\nPUNTI FRUTTI:\n${punti}\nCONSIGLI DEL CAPO: ${(D.cons||[]).filter(c=>!c.T||c.T===S.T).map(c=>c.testo).join(' | ')||'nessuno'}\nIPOTESI CALCOLATE: ${R&&R.H?R.H.slice(0,6).map(h=>h.f+': '+h.t+' — '+h.s).join(' | '):'nessuna'}`;
+  try{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key='+encodeURIComponent(k),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:[{role:'user',parts:[{text:(S.u?'Cabina '+S.u+'. ':'')+(S.txt||('cavo '+S.k+' '+GS.SINT[S.sint]))}]}]})});const j=await r.json();
+   S.ai=((((j.candidates||[])[0]||{}).content||{}).parts||[]).map(p=>p.text).join('')||('⚠ '+((j.error||{}).message||'nessuna risposta'));}catch(e){S.ai='⚠ Senza rete il Capitano non risponde: usa «Cerca il guasto».';}
+  disegna();try{const u=new SpeechSynthesisUtterance(S.ai.replace(/[⚠·]/g,' '));u.lang='it-IT';speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
+ const leggi=()=>{const g=id=>($('#'+id)||{}).value;S.u=g('u')||'';S.T=g('T')||S.T;S.k=g('k')||'';S.txt=g('q')||'';};
+ app.addEventListener('change',e=>{if(e.target.id==='T'){leggi();S.k='';S.R=null;disegna();}if(e.target.id==='u'){leggi();const T=D.cab[S.u];if(T&&T!==S.T){S.T=T;S.k='';S.R=null;}disegna();}if(e.target.id==='k'){leggi();}});
+ app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.s){leggi();S.sint=b.dataset.s;return disegna();}
+  if(b.dataset.c){leggi();S.k=b.dataset.c;S.txt='';calcola();return disegna();}
+  if(b.dataset.d!=null){const h=S.R.H[+b.dataset.d];return vista(h.mark||{cavi:[S.R.k]},h.t);}
+  if(b.dataset.ok!=null){const h=S.R.H[+b.dataset.ok],o=LS.get('esiti-'+S.T,{});o[h.key]=o[h.key]||{n:0};o[h.key].n++;LS.set('esiti-'+S.T,o);h.ok=1;return disegna();}
+  if(b.dataset.p){const x=an(S.T).tav.flatMap(v=>v.punti).find(y=>y.id===b.dataset.p);if(x)vista({pi:x.pi,xy:x.xy,cavi:x.cavi,punto:x.nome},x.nome);return;}
+  if(b.dataset.z)return zoom(b.dataset.z==='+'?1.5:1/1.5);
+  const g=b.dataset.g;if(g==='vx')return $('#vw').classList.remove('on');if(g==='set'){S.set=!S.set;return disegna();}
+  if(g==='ksave'){LS.set('key',($('#key').value||'').trim());S.set=false;return disegna();}if(g==='kdel'){LS.set('key','');return disegna();}
+  if(g==='cerca'){leggi();if(S.txt&&!S.k)S.sint=GS.sintomo(S.txt);S.ai='';calcola();return disegna();}
+  if(g==='ai'){leggi();if(S.txt)S.sint=GS.sintomo(S.txt);return chiedi();}
+  if(g==='mic'){try{const SR=window.SpeechRecognition||window.webkitSpeechRecognition,r=new SR();r.lang='it-IT';r.onresult=ev=>{S.txt=ev.results[0][0].transcript;const u=(S.txt.match(/\b(\d{4,5})\b/)||[])[1];if(u&&D.cab[u]){S.u=u;S.T=D.cab[u];}S.k='';S.sint=GS.sintomo(S.txt);if(chiave())chiedi();else{calcola();disegna();}};r.start();}catch(er){alert('Microfono non disponibile');}}});
+ {const pt=new Map();let p0=null;document.addEventListener('pointerdown',e=>{if(!e.target.closest('#vin')||e.target.closest('button'))return;pt.set(e.pointerId,[e.clientX,e.clientY]);p0=null;});
+  document.addEventListener('pointermove',e=>{if(!pt.has(e.pointerId))return;const pr=pt.get(e.pointerId);pt.set(e.pointerId,[e.clientX,e.clientY]);const r=$('#vin').getBoundingClientRect(),im=D.tipi[S.T].piante[S.pi].img;
+   if(pt.size===1){X-=(e.clientX-pr[0])/r.width*im.w/Z;Y-=(e.clientY-pr[1])/r.height*im.h/Z;cam();}else if(pt.size===2){const [a,b]=[...pt.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(p0)zoom(d/p0);p0=d;}});
+  const su=e=>{pt.delete(e.pointerId);p0=null;};document.addEventListener('pointerup',su);document.addEventListener('pointercancel',su);}
+ disegna();}
+const V9TPL='<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>/*TITOLO*/</title></head><body><scr'+'ipt>var D=/*DATI*/null;/*MOTORE*/;('+GSAPP.toString()+')(D,GSM());<'+'/script></body></html>';
+
 </script>
 <script id="cant-boot">
 /* GUSCIO: sceglie quale versione far partire (quella del file, o una più nuova firmata e già controllata).
    Dopo 2 avvii falliti torna da solo alla versione del file. Questo pezzo NON si aggiorna a distanza: tienilo piccolo. */
-(function(){var W=window,D=document,L=localStorage;W.__CANT_BASE='0.18.0';
+(function(){var W=window,D=document,L=localStorage;W.__CANT_BASE='0.19.0';
  var html='<!DOCTYPE html>\n'+D.documentElement.outerHTML,code=D.getElementById('cant-js').textContent,a=null,h=null;
  try{a=JSON.parse(L.getItem('cant-agg')||'null');h=L.getItem('cant-agg-html');}catch(e){}
  var nv=function(v){return String(v||'').split('.').map(function(x){return parseInt(x,10)||0;});},piu=function(x,y){x=nv(x);y=nv(y);for(var i=0;i<4;i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0);}return false;};
