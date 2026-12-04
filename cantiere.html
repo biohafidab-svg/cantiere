@@ -546,6 +546,49 @@ html.giorno .v7rul{background:linear-gradient(180deg,rgba(0,0,0,.18),rgba(255,25
 /* sposta */
 .v7sp .v7fr{color:var(--m);font-size:14px;flex:none}.v7sp .v6pb{padding:0 8px}.v7sp .v7a.vuoto{border-style:dashed;color:var(--m)}
 .v7sp .nvft button{padding:0 9px}
+/* ===== [V8] v0.18.0 · visore dei cavi, cabine al centro, reset, nave nuova ===== */
+#v8cv{display:none}#v8cv.on{display:flex;flex-direction:column;gap:6px;position:fixed;inset:0;z-index:72;max-width:760px;margin:0 auto;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:var(--bgi,var(--bg));color:var(--tx)}
+body.v8on{overflow:hidden}
+#v8cv .r1{display:flex;align-items:center;gap:6px;height:34px}
+#v8cv .ch{height:32px;min-height:0;border:1px solid rgba(var(--ln),.25);border-radius:10px;padding:0 10px;font-size:12.5px;display:flex;align-items:center;gap:5px;white-space:nowrap;background:none;color:var(--tx);flex:none}
+#v8cv .ch.on{border-color:var(--tx);box-shadow:0 0 8px rgba(var(--ln),.35)}#v8cv .ch i{font-style:normal;color:var(--m);font-size:10px}
+#v8cv .livs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;min-width:0;flex:1}#v8cv .livs::-webkit-scrollbar{display:none}
+#v8cv .tb{width:32px;height:32px;min-height:0;padding:0;border:1px solid rgba(var(--ln),.25);border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;background:none;color:var(--tx)}#v8cv .tb svg{width:15px;height:15px}
+#v8cv .dd8{display:none;position:absolute;z-index:6;top:50px;left:8px;right:8px;background:var(--p);border:1px solid rgba(var(--ln),.25);border-radius:12px;padding:6px;gap:4px;flex-wrap:wrap;max-height:50vh;overflow:auto;box-shadow:0 14px 30px rgba(0,0,0,.45)}#v8cv .dd8.on{display:flex}
+#v8cv .dd8 button{height:32px;border:1px solid rgba(var(--ln),.2);border-radius:9px;padding:0 11px;font-size:12.5px;background:none;color:var(--tx);min-height:0}#v8cv .dd8 button.on{border-color:var(--tx)}#v8cv .dd8 small{color:var(--m)}
+#v8cv .cir{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;height:34px;align-items:center;flex:none}#v8cv .cir::-webkit-scrollbar{display:none}
+#v8cv .cir button{flex:none;min-width:40px;height:30px;min-height:0;border:1.5px solid hsla(var(--h),85%,70%,.65);border-radius:999px;padding:0 10px;font-size:13.5px;color:hsl(var(--h),85%,82%);background:none;transition:opacity .3s}
+html.giorno #v8cv .cir button{color:hsl(var(--h),70%,32%);border-color:hsla(var(--h),70%,40%,.6)}
+#v8cv .cir button.on{background:hsla(var(--h),85%,65%,.2);box-shadow:0 0 12px hsla(var(--h),85%,65%,.65);color:var(--tx);border-color:hsl(var(--h),90%,64%)}#v8cv .cir button.via{opacity:.3}#v8cv .cir button.ok::after{content:'✓';font-size:9px;color:var(--sp);margin-left:3px}
+#v8cv .vw{position:relative;flex:1;min-height:0;border-radius:14px;overflow:hidden;background:#f7f7f3;border:1px solid rgba(var(--ln),.25);touch-action:none}
+#v8cv svg{width:100%;height:100%;display:block}#v8cv .carta{transition:opacity .6s,filter .6s}#v8cv .vw.spento .carta{opacity:.42;filter:grayscale(.6)}
+#v8cv .hud{position:absolute;left:8px;right:8px;top:8px;display:flex;gap:6px;align-items:flex-start;z-index:3;pointer-events:none}#v8cv .hud>*{pointer-events:auto}
+#v8cv .tit{flex:1;min-width:0;background:rgba(18,18,30,.8);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;border-radius:12px;padding:6px 10px;border:1px solid rgba(255,255,255,.16);opacity:0;transform:translateY(-8px);transition:.4s}
+#v8cv .tit.on{opacity:1;transform:none}#v8cv .tit b{color:#ff9f1c;font-size:15px}#v8cv .tit span{font-size:12.5px}#v8cv .tit small{display:block;color:#b8bccb;font-size:11px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#v8cv .vel{display:flex;flex-direction:column;gap:4px}#v8cv .vel button{height:26px;min-height:0;border-radius:99px;padding:0 9px;font-size:11.5px;background:rgba(18,18,30,.8);color:#fff;border:1px solid rgba(255,255,255,.2)}#v8cv .vel button.on{border-color:#ff9f1c;color:#ff9f1c}
+#v8cv .pr{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(0,0,0,.08);z-index:3}#v8cv .pr i{display:block;height:100%;width:0;background:#ff9f1c;box-shadow:0 0 10px #ff9f1c}
+#v8cv .zz{position:absolute;left:8px;bottom:10px;display:flex;align-items:center;gap:5px;z-index:3}#v8cv .zz button{width:36px;height:36px;min-height:0;border-radius:10px;background:rgba(18,18,30,.85);color:#fff;font-size:18px;border:0}#v8cv .zz span{font-size:12px;color:#333;background:rgba(255,255,255,.8);border-radius:6px;padding:2px 6px}
+#v8cv .ramo{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%) scale(.6);background:rgba(18,18,30,.85);color:#fff;border:1.5px solid #ff9f1c;border-radius:12px;padding:6px 14px;font-size:13px;letter-spacing:.12em;opacity:0;pointer-events:none;z-index:4;box-shadow:0 0 18px rgba(255,159,28,.5)}
+#v8cv .ramo.on{animation:v8ramo 1.1s ease-out}@keyframes v8ramo{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}20%{opacity:1;transform:translate(-50%,-50%) scale(1.05)}70%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0}}
+#v8cv .vuoto{position:absolute;inset:0;display:none;align-items:center;justify-content:center;color:#666;font-size:13px;text-align:center;padding:20px;z-index:1}
+#v8cv .sc{border:1.5px solid rgba(255,159,28,.55);border-radius:14px;background:var(--card);padding:8px 10px;box-shadow:0 0 14px rgba(255,159,28,.18);flex:none}
+#v8cv .sc .t{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#v8cv .sc .t b{color:#ff9f1c;font-size:16px}
+#v8cv .sc .r{display:flex;align-items:center;gap:6px;margin-top:6px}#v8cv .sc .pt{width:12px;height:12px;border-radius:50%;background:#ff9f1c;box-shadow:0 0 8px #ff9f1c;flex:none}
+#v8cv .sc .ar{flex:1;font-size:13px;color:var(--m);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#v8cv .sc .ar b{color:var(--tx)}
+#v8cv .sc .r button{width:34px;height:32px;min-height:0;padding:0;border:1px solid rgba(var(--ln),.28);border-radius:9px;font-size:14px;display:flex;align-items:center;justify-content:center;flex:none;background:none;color:var(--tx)}#v8cv .sc .r button svg{width:16px;height:16px}#v8cv .sc .r button.on{border-color:var(--sp);color:var(--sp)}
+#v8cv .trc8{display:flex;margin-top:6px;font-size:12px;color:var(--m);gap:5px;align-items:center;flex-wrap:wrap}#v8cv .trc8 button{height:28px;min-height:0;border:1px solid rgba(var(--ln),.28);border-radius:8px;padding:0 8px;font-size:12px;background:none;color:var(--tx)}
+#v8cv .trc8 button:disabled{opacity:.3}#v8cv .trc8 .p{background:var(--tx);color:var(--bg);font-weight:700}#v8cv .trc8 button.on{border-color:#ff3fa4;color:#ff8ccc}
+#v8cv .trc8 input{flex:1;min-width:110px;height:28px;border-radius:8px;border:1px solid rgba(var(--ln),.3);background:var(--inp,rgba(255,255,255,.08));color:var(--tx);padding:0 8px;font:inherit;font-size:12px}
+/* scheda «cavo» nella chat */
+.v8card{padding:9px 10px!important}.v8ct{display:flex;align-items:center;gap:10px}.v8cn{min-width:42px;height:42px;border:1.5px solid #ff9f1c;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:800;color:#ff9f1c;box-shadow:0 0 10px rgba(255,159,28,.35);padding:0 6px}
+.v8cd{display:flex;flex-direction:column;min-width:0}.v8cd b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.v8cd small{color:var(--m);font-size:11.5px}
+.v8card .act button svg{width:14px;height:14px;vertical-align:-2px}
+/* cabine al centro: una cella larga in fondo (poppa) o in cima (prua) */
+.v8cen{display:flex;gap:3px;margin:4px 0}.v8cen .nc.v8w{flex:1;height:34px;justify-content:center;gap:10px;border-width:1.5px}.v8cen .nc.v8w em{font-style:normal;font-size:9.5px;color:var(--m);letter-spacing:.08em;text-transform:uppercase}
+.v8ed .v8f{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}.v8ed label{display:flex;flex-direction:column;font-size:11.5px;color:var(--m);gap:3px}.v8ed input{height:34px}
+.v8ps{display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid rgba(var(--ln),.1)}.v8ps .n{width:28px;height:28px;border-radius:50%;border:1.5px solid rgba(var(--ln),.4);display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}
+.v8ps.ok .n{border-color:var(--sp);color:var(--sp);box-shadow:0 0 8px color-mix(in srgb,var(--sp) 40%,transparent)}.v8ps .t{flex:1;display:flex;flex-direction:column;min-width:0}.v8ps .t small{color:var(--m);font-size:11.5px}
+.v8mi{width:22px;display:flex;justify-content:center}.v8mi svg{width:18px;height:18px}.v8lib{margin-bottom:8px}.v8lib .v8st{margin-top:6px;font-size:12px}
 </style></head><body>
 <div id="cant-ui">
 <div id="app">
@@ -570,7 +613,7 @@ html.giorno .v7rul{background:linear-gradient(180deg,rgba(0,0,0,.18),rgba(255,25
    MAPPA DEL CODICE: cerca «===== [» per saltare da una parte all'altra
    ====================================================================== */
 const OWN=window.__CANT_HTML||('<!DOCTYPE html>\n'+document.documentElement.outerHTML); /* copia pulita per «manda app» (la prepara il guscio) */
-const VER='0.17.0';
+const VER='0.18.0';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){if(LS.fermo)return;try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
@@ -2377,7 +2420,11 @@ function filtroAI(a,scarti){scarti=scarti||[];filtroAI.avvisi=[];const f={},d=DN
    const lw=x.length>=3&&(trovaLav(x)||lavDaPezzo(x));if(lw){if(!f.lav)f.lav=lw;continue;}if(k==='tipo'){const sim=tipiSimili(x);if(sim.length>1){no.push(x);continue;}filtroAI.avvisi.push(`tipo «${x}» ignorato (non esiste)`);continue;}no.push(x);}
   if(ok.length)f[k]=ok;if(no.length)scarti.push(i===3&&tipiSimili(no[0]).length>1?`tipo ${no.join(', ')} non esiste così: forse ${tipiSimili(no[0]).join(' o ')}?`:`${nome} ${no.join(', ')} non esiste (ci sono: ${[...new Set(d.elenco.map(r=>String(r[i])))].sort(natur).slice(0,30).join(', ')})`);};
  lv(1,'l1',a.livello1,(d.livelli[0]||{}).nome||'livello1');lv(2,'l2',a.livello2,(d.livelli[1]||{}).nome||'livello2');lv(3,'tipo',a.tipo,'tipo');
- if(a.operaio){const p=trovaPers(a.operaio);if(p)f.op=[p];else scarti.push(`persona «${a.operaio}» non trovata`);}if(a.stato){const SP={'da fare':'libera','dafare':'libera','libere':'libera','fatte':'fatta','fatto':'fatta','da finire':'manca','mancanze':'manca','mancanza':'manca','in attesa':'attesa','assegnate':'ass','assegnata':'ass'};a.stato=STATI[a.stato]?a.stato:(SP[norm(String(a.stato))]||a.stato);if(STATI[a.stato])f.st=[a.stato];else scarti.push(`stato «${a.stato}» non valido`);}return f;}
+ /* v0.18: più persone e «nessuno»; più stati («fatte, da fare e con nota») */
+ const spz=v=>arr(v).flatMap(x=>String(x).split(/\s*(?:,|\+|;|\be\b|\bed\b|\bo\b)\s*/)).map(x=>x.trim()).filter(Boolean);
+ if(a.operaio){const ok=[];for(const x of spz(a.operaio)){if(/^(nessuno|di nessuno|non assegnat[ei]|senza operaio)$/i.test(norm(x))){ok.push('nessuno');continue;}const p=trovaPers(x);if(p)ok.push(p);else scarti.push(`persona «${x}» non trovata`);}if(ok.length)f.op=[...new Set(ok)];}
+ if(a.stato){const SP={'da fare':'libera','dafare':'libera','libere':'libera','libera':'libera','fatte':'fatta','fatto':'fatta','fatti':'fatta','finite':'fatta','da finire':'manca','mancanze':'manca','mancanza':'manca','manca':'manca','con nota':'manca','con note':'manca','nota':'manca','note':'manca','in attesa':'attesa','attesa':'attesa','assegnate':'ass','assegnata':'ass','assegnati':'ass'};const ok=[];
+  for(const x0 of spz(a.stato)){const x=STATI[x0]?x0:(SP[norm(x0)]||SP[norm(x0).replace(/^(le |solo |quelle |cabine )+/,'')]||x0);if(STATI[x])ok.push(x);else scarti.push(`stato «${x0}» non valido`);}if(ok.length)f.st=[...new Set(ok)];}return f;}
 const scartiTxt=s=>(s.length?' Filtri sbagliati: '+s.join('; ')+'.':'')+((filtroAI.avvisi||[]).length?' Nota: '+filtroAI.avvisi.join('; ')+'.':'');
 let ULTSC='';/* stessa domanda due volte di fila: non ripeterla, mostra la scheda con quello che è giusto */
 /* ===== v0.12.0 · LE ABILITÀ DEL CAPITANO DI SIEM: conta, elenco, situazione, vicine, persone, togli, annuncio ===== */
@@ -3853,15 +3900,16 @@ const ANF=()=>{const d=DNA(),L1=d&&d.livelli[0]?d.livelli[0].nome.toLowerCase():
  unita:{type:'ARRAY',items:{type:'STRING'},description:'numeri delle '+uPlur().toLowerCase()},
  livello1:{type:'STRING',description:L1+' (più valori con la virgola)'},livello2:{type:'STRING',description:L2+' (numero, «prua» o «poppa»; più valori con la virgola)'},
  tipo:{type:'STRING',description:'codice del tipo di '+uNome().toLowerCase()+' (es. S01). MAI il nome del lavoro'},
- stato:{type:'STRING',description:'libera, ass, manca, attesa, fatta'},quante:{type:'NUMBER',description:'SOLO se dice un numero'},
+ stato:{type:'STRING',description:'libera, ass, manca, attesa, fatta (più valori con la virgola; «con nota» = manca)'},quante:{type:'NUMBER',description:'SOLO se dice un numero'},
  righe:{type:'ARRAY',items:{type:'OBJECT',properties:{unita:{type:'STRING'},stato:{type:'STRING',enum:['fatta','manca']},nota:{type:'STRING'}},required:['unita','stato']}},
- grafico:{type:'STRING',enum:['ponti','lavori','stati','andamento','operai','mappa','tipi']},operaio:{type:'STRING'},elenco:{type:'STRING',enum:['tabella','griglia','statistiche']},
+ grafico:{type:'STRING',enum:['ponti','lavori','stati','andamento','operai','mappa','tipi']},operaio:{type:'STRING',description:'nome della persona (più nomi con la virgola; «nessuno» = non assegnate)'},elenco:{type:'STRING',enum:['tabella','griglia','statistiche']},togli:{type:'STRING',description:'ruote del PDF da rimettere su «tutti»: lavoro, ponte, zona, operaio, stato, tipo, lato; «tutti» = toglie ogni filtro (più valori con la virgola)'},
  condizione:{type:'STRING',enum:['tutte','pronte','bloccate','con_nota','da_finire','da_fare','fatte','assegnate','in_attesa']},per:{type:'STRING',enum:['lavoro','livello1','livello2','tipo','operaio']},
  periodo:{type:'STRING',enum:['oggi','ieri','settimana','sempre']},mansione:{type:'STRING'},ditta:{type:'STRING'},
  cosa:{type:'STRING'},quantita:{type:'NUMBER'},testo:{type:'STRING'},a_chi:{type:'STRING'},importante:{type:'BOOLEAN'},regola:{type:'BOOLEAN',description:'vera = regola di lavoro (la approva il capo)'},
  nome:{type:'STRING'},dopo:{type:'ARRAY',items:{type:'STRING'}},prima_di:{type:'ARRAY',items:{type:'STRING'}},
  schermata:{type:'STRING',enum:['quadro','ponte','zona','lavoro','problemi','ditte','ritmo','obiettivi']},
  verso:{type:'STRING',description:'a chi dare le unità (nome) o «nessuno» = tornano da fare'},
+ cavo:{type:'STRING',description:'numero del cavo / morsetto sul disegno (es. 57, 15/1, P2)'},piano:{type:'STRING',description:'pavimento, soffitto, luci o il nome della tavola'},numero:{type:'STRING',description:'un numero (es. l\'arrivo 2)'},posizione:{type:'STRING',enum:['normale','poppa','prua'],description:'estrema poppa / estrema prua'},
  lato:{type:'STRING',description:'lato del corridoio: sinistra/destra (o la sigla del progetto)'},stile:{type:'STRING',description:'nome dello stile del PDF'},foglio:{type:'STRING',enum:['verticale','orizzontale']},
  cantiere:Object.assign({description:'il cantiere nuovo descritto a parole'},TOOLCREA.parameters)};};
 function anDecl(){const F=ANF(),dich=(nome,campo,desc)=>{const L=ANIMA.azioni(nome);const P={},usati=new Set(L.flatMap(x=>Object.keys(x.a.dati)));for(const k of usati)if(F[k])P[k]=F[k];
@@ -4535,14 +4583,20 @@ ANIMA.registra({id:'segna',ic:'✓',nome:'Segna fatte (capo)',chi:'capo',serve:'
   salva:{semplice:1,desc:'= il tasto ✓ Salva',fai:()=>{const m=segAperta();if(!m)return 'Non c\'è Segna aperto.';const k=Object.keys(m.card.seg||{}).length;if(!k)return 'Non hai segnato niente.';v6MandaPer(m);return `Salvato il rapportino di ${nomeP(m.card.pid).split(' ')[0]}: ${m.card.nOk} fatte${m.card.nMc?', '+m.card.nMc+' da finire':''}.`;},dire:f=>f}},
  valori:()=>({nomi:Object.values(PERS()).map(p=>p.nome),parole:LAVN().map(l=>l.nome)}),
  prove:[[{fai:'segna.apri'},'/Segna aperto/'],[{fai:'segna.lato',dati:{lato:'sinistra'}},'*'],[{fai:'segna.annulla'},'*']]});
+/* v0.18: togli un filtro a voce («togli il ponte», «operaio tutti», «togli tutti i filtri») */
+function v8TogliK(a){const K=new Set(),d=DNA()||{livelli:[]},n0=norm(((d.livelli[0]||{}).nome)||'ponte'),n1=norm(((d.livelli[1]||{}).nome)||'zona');
+ const M=x=>{x=norm(String(x)).replace(/^(il|la|lo|i|le|l'|gli)\s+/,'').trim();if(!x)return null;if(/^(tutt|ogni|filtri)/.test(x))return '*';if(/^lavor/.test(x))return 'lav';if(/^(ponte|ponti|livello1|deck|dk)/.test(x)||x.startsWith(n0))return 'l1';if(/^(zona|zone|livello2|mvz)/.test(x)||x.startsWith(n1))return 'l2';if(/^(operai|persona|person|chi)/.test(x))return 'op';if(/^stat/.test(x))return 'st';if(/^tip/.test(x))return 'tipo';if(/^lat/.test(x))return 'lato';return null;};
+ for(const x of String(a.togli||'').split(/\s*(?:,|;|\be\b)\s*/)){const k=M(x);if(k==='*')['lav','l1','l2','op','st','tipo','lato'].forEach(y=>K.add(y));else if(k)K.add(k);}delete a.togli;
+ const TT=/^(tutt[aeio]|tutt[ie] quant[ie]|qualsiasi|nessun filtro|ogni)$/;for(const [c,k] of [['lavoro','lav'],['livello1','l1'],['livello2','l2'],['operaio','op'],['stato','st'],['tipo','tipo'],['lato','lato']])if(a[c]!=null&&TT.test(norm(String(a[c])).trim())){K.add(k);delete a[c];}
+ return [...K];}
 {const b=ANIMA.blocco('documento');if(b){b.serve='PDF a tutto schermo con le ruote (filtri, stile, elenco, foglio); scarica, condividi, manda';
- b.frasi=[...b.frasi,'apri il pdf a tutto schermo','metti stile verde','solo il ponte 8 e il 9','foglio orizzontale','scarica il pdf'];
+ b.frasi=[...b.frasi,'apri il pdf a tutto schermo','metti stile verde','solo il ponte 8 e il 9','foglio orizzontale','scarica il pdf','fatte, da fare e con nota','togli il filtro del ponte','togli tutti i filtri','solo quelle di nessuno'];
  Object.assign(b.azioni,{
   apri:{semplice:1,k:'documento.apri',tipo:'fai',desc:'PDF a tutto schermo con le ruote',dati:{lavoro:1,livello1:1,livello2:1,operaio:1,stato:1},fai:a=>{const sc=[],f=filtroAI(anFiltri(a),sc);if(sc.length)return 'Non aperto.'+scartiTxt(sc);v6PdfApri(Object.keys(f).length?f:null);return 'PDF aperto a tutto schermo: '+v6Chiaro(riassF(FG))+'.';},dire:f=>f},
-  scegli:{k:'documento.scegli',tipo:'fai',desc:'cambia le ruote del PDF aperto: filtri, stile, elenco, foglio (verticale/orizzontale)',dati:{lavoro:1,livello1:1,livello2:1,operaio:1,stato:1,tipo:1,lato:1,elenco:1,stile:1,foglio:1},fai:a=>{
-   const sc=[],f=filtroAI(anFiltri(a),sc);if(sc.length)return 'Non cambiato.'+scartiTxt(sc);for(const k of ['lav','l1','l2','op','st','tipo'])if(f[k]!=null&&!(Array.isArray(f[k])&&!f[k].length))FG[k]=f[k];
-   if(a.lato){const la=nvLati();if(la)FG.lato=[la[v6Lato01(a.lato)]];}
-   if(a.elenco)DOCC.elenco=({tabella:'tab',griglia:'gri',statistiche:'no'})[a.elenco]||DOCC.elenco;if(a.foglio)DOCC.or=/oriz/i.test(a.foglio)?'o':'v';
+  scegli:{k:'documento.scegli',tipo:'fai',desc:'cambia le ruote del PDF: filtri (più valori con la virgola), stile, elenco, foglio; togli = rimette una ruota su tutti («tutti» = toglie ogni filtro). «con nota» = stato manca; operaio «nessuno» = non assegnate',dati:{lavoro:1,livello1:1,livello2:1,operaio:1,stato:1,tipo:1,lato:1,elenco:1,stile:1,foglio:1,togli:1},fai:a=>{
+   a=Object.assign({},a);const tg=v8TogliK(a);const sc=[],f=filtroAI(anFiltri(a),sc);if(sc.length)return 'Non cambiato.'+scartiTxt(sc);for(const k of tg){if(k==='lav')FG.lav=null;else delete FG[k];}for(const k of ['lav','l1','l2','op','st','tipo'])if(f[k]!=null&&!(Array.isArray(f[k])&&!f[k].length))FG[k]=f[k];
+   if(a.lato){const la=nvLati();if(la){const L=String(a.lato).split(/\s*(?:,|\be\b)\s*/).filter(Boolean).map(x=>la[v6Lato01(x)]).filter(x=>x!=null);if(L.length)FG.lato=[...new Set(L)];}}
+   if(a.elenco){const q=norm(String(a.elenco));DOCC.elenco=/stat/.test(q)?'no':/grig|compatt/.test(q)?'gri':/tab/.test(q)?'tab':DOCC.elenco;}if(a.foglio)DOCC.or=/oriz/i.test(a.foglio)?'o':'v';
    if(a.stile){const q=norm(a.stile),k=Object.keys(STILI).find(k=>norm(STILI[k].n).includes(q)||k===q)||Object.keys(DB.stili||{}).find(k=>norm((DB.stili[k]||{}).nome||'').includes(q));if(k)DOCC.stile=k;}
    salvaFG();salvaDOCC();if(V6D.on)v6PdfDisegna();else v6PdfApri();const doc=docCrea(FG,DOCC);return `PDF: ${v6Chiaro(riassF(FG))} · ${doc.n} ${uPlur().toLowerCase()} · ${doc.pag.length} ${doc.pag.length===1?'pagina':'pagine'}.`;},dire:f=>f},
   scarica:{semplice:1,k:'documento.scarica',tipo:'fai',dati:{},desc:'scarica il PDF',fai:()=>{docScarica(FG,DOCC);return 'Scarico il PDF.';},dire:f=>f},
@@ -4627,8 +4681,9 @@ function v7Anim(r,to,dur,fine){const da=r.y,a=-(to*V7H)+V7H,t0=performance.now()
   if(t<1)requestAnimationFrame(f);else{r.i=to;v7Pos(r,to);r.anim=0;r.el.classList.remove('gira');fine&&fine();}})(t0);}
 /* il rullo gira da solo fino ai valori (Capitano e combinazioni), poi il valore vola nel PDF */
 function v7Fissa(k,vs){if(V6FORMA.includes(k)||k==='lav')v6Metti(k,vs[0],false);else if(vs.every(x=>x===''))delete FG[k];else FG[k]=vs.filter(x=>x!=='');salvaFG();}
-function v7Gira(k,valori){return new Promise(ok=>{const r=V7R[k];const vs=(valori&&valori.length?valori:['']).map(String);
- const fissa=()=>v7Fissa(k,vs);
+const V7G={};/* v0.18: un comando nuovo vince sul giro vecchio ancora in corso */
+function v7Gira(k,valori,gen){return new Promise(ok=>{const r=V7R[k];const vs=(valori&&valori.length?valori:['']).map(String);
+ const fissa=()=>{if(gen!=null&&V7G[k]!==gen)return;v7Fissa(k,vs);};
  if(!r){fissa();return ok();}
  try{const rl=r.el.closest('.v7rl'),rg=rl.parentElement,x=rl.offsetLeft-rg.offsetLeft;if(x<rg.scrollLeft||x+rl.offsetWidth>rg.scrollLeft+rg.clientWidth-24)rg.scrollTo({left:Math.max(0,x-8),behavior:'smooth'});}catch(e){}
  const to=Math.max(0,r.o.findIndex(o=>String(o[0])===vs[0]));v7Anim(r,to,500+Math.min(9,Math.abs(to-r.i))*90,()=>{fissa();v7Segni(r);v7Scatto(r);v7Suono(vs.some(x=>x!=='')?'metti':'togli');v7Vib(18);
@@ -4641,7 +4696,7 @@ const v7Ora=()=>{const o={};for(const k of V7K()){const v=v6Val(k).map(String).f
 /* gira più rulli insieme (uno dietro l'altro): lo usano il Capitano e le combinazioni */
 async function v7Applica(voluti,chiudi,forza){if(!V6D.on)v6PdfApri();if(!V6D.ruote){V6D.ruote=1;V6D.chiuso=0;v6PdfDisegna();}V7OCC=1;const P=[];let j=0;
  for(const k of V7K()){if(!(k in voluti))continue;const vuole=(voluti[k]||[]).map(String).filter(x=>x!=='');const ha=v6Val(k).map(String).filter(x=>x!=='');if(!forza&&vuole.slice().sort().join()===ha.slice().sort().join())continue;
-  const d=j++*170;P.push(new Promise(r=>setTimeout(r,d)).then(()=>v7Gira(k,vuole.length?vuole:(V6FORMA.includes(k)?[String(V7R[k]?V7R[k].o[0][0]:'')]:['']))));}
+  const d=j++*170,g=V7G[k]=(V7G[k]||0)+1;P.push(new Promise(r=>setTimeout(r,d)).then(()=>V7G[k]!==g?0:v7Gira(k,vuole.length?vuole:(V6FORMA.includes(k)?[String(V7R[k]?V7R[k].o[0][0]:'')]:['']),g)));}
  await Promise.all(P);V7OCC=0;if(chiudi!==false)v7Chiudi();return j;}
 
 /* ---------- combinazioni: le mie (sul telefono) e quelle della squadra (le mette il capo) ---------- */
@@ -4769,7 +4824,7 @@ function fsDisegna(){let el=$('#assfs');if(!el){el=document.createElement('div')
  g.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:`translate(${q.left+q.width/2-(r.left+r.width/2)}px,${q.top+q.height/2-(r.top+r.height/2)}px) scale(.3)`,opacity:.1}],{duration:520,easing:'ease-in'}).onfinish=()=>{g.remove();pb.classList.remove('prende');void pb.offsetWidth;pb.classList.add('prende');};}catch(e){}return;}return o(b,m);};}
 /* nel menu del capo: Sposta assegnazioni */
 {const o=SH.menu;SH.menu=function(){const r=o.apply(this,arguments);if(!Array.isArray(r)||!isCapo()||DIT())return r;const f=r[2];r[2]=()=>{if(f)f();const sc=$('#shC');if(!sc)return;const prima=sc.onclick;sc.onclick=e=>{const b=e.target.closest('[data-go]');if(b&&b.dataset.go==='spo'){apriSheet(null);return spoApri();}return prima&&prima(e);};};
- r[1]=r[1].replace(/(<button[^>]*data-go="rapA"[\s\S]*?<\/button>)/,`$1<button class="mi" data-go="spo">${svgI('<path d="M4 8h13l-3-3M20 16H7l3 3"/>')}<span>Sposta assegnazioni</span></button>`);return r;};}
+ r[1]=r[1].replace(/(<button[^>]*data-go="rapA"[\s\S]*?<\/button>)/,`$1<button class="it mv" data-go="spo"><span class="v8mi">${svgI('<path d="M4 8h13l-3-3M20 16H7l3 3"/>')}</span><span class="t"><b>Sposta assegnazioni</b><span>togli a chi manca, dai a un altro</span></span><span class="mut">›</span></button>`);return r;};}
 
 /* ---------- il Capitano sa usare tutto questo ---------- */
 {const b=ANIMA.blocco('documento');if(b){
@@ -4801,11 +4856,342 @@ ANIMA.registra({id:'sposta',ic:'⇄',nome:'Sposta assegnazioni (capo)',chi:'capo
  valori:()=>({nomi:Object.values(PERS()).map(p=>p.nome),parole:LAVN().map(l=>l.nome)}),
  prove:[[{fai:'sposta.apri'},'/Sposta aperto|Nessuno ha/']]});
 
+/* ===== [V8] v0.18.0 · LIBRETTO DEI DISEGNI E CAVI CON I RAMI (scheda in chat + tutto schermo), CABINE NELL'EDITOR, NAVE NUOVA, RESET ===== */
+const CAVI=(()=>{
+/* ---------- il libretto sul server privato: dis/lib/_i (indice), dis/lib/t/<tipo>, dis/lib/img/<pagina>, dis/lib/conf ---------- */
+const K=s=>String(s).replace(/[.#$\[\]\/]/g,'_');
+let IDX=null;const TIPO={},IMG={};
+const lsK=()=>'cant-lib:'+(CFG?CFG.prog:'');
+async function indice(forza){if(IDX&&!forza)return IDX;IDX=LS.get(lsK(),null);if(!fileU('x')||navigator.onLine===false)return IDX;
+ try{const r=await fb(fileU('dis/lib/_i'));if(r.ok){IDX=(await r.json())||null;LS.set(lsK(),IDX);}}catch(e){}return IDX;}
+async function tipo(T){if(TIPO[T])return TIPO[T];const r=await fb(fileU('dis/lib/t/'+K(T)));if(!r.ok)throw new Error('server '+r.status);const v=await r.json();if(!v)throw new Error('tipo '+T+' non trovato');TIPO[T]=v;return v;}
+async function img(p){if(IMG[p])return IMG[p];const r=await fb(fileU('dis/lib/img/'+p));if(!r.ok)throw new Error('server '+r.status);const v=await r.json();IMG[p]=v;return v;}
+async function metti(path,v){if(!isCapo())throw new Error('lo fa solo il capo');const r=await fb(fileU(path),{...JH,method:'PUT',body:JSON.stringify(v)});if(!r.ok)throw new Error('il server ha detto '+r.status);}
+/* la cabina → il tipo del libretto (S01F-01 → S01F, SS01I-L-01 → SS01I, S01I-01 → S01) */
+function tipoDi(u){const r=U(String(u));if(!r||!IDX)return null;const T=IDX.tipi||{},v=String(r[5]||'').split('-');for(let i=v.length;i>0;i--){const k=v.slice(0,i).join('-');if(T[k])return k;}return T[r[3]]?r[3]:null;}
+/* ---------- importa il libretto (capo) ---------- */
+async function importa(file,avanz){const j=JSON.parse(await file.text());let L=null;
+ if(j.tipo==='cantiere-libretto')L=j;else if(j.learn&&j.learn.pack)L={tipi:j.learn.pack.tipi,aspetto:j.learn.pack.aspetto,img:j.learn.img,correzioni:j.learn.stato,fonte:'esportazione SIEM'};
+ if(!L||!L.tipi)throw new Error('non è un libretto');
+ const d=DNA(),usati=new Set((d?d.elenco:[]).map(r=>String(r[3])));for(const r of (d?d.elenco:[]))String(r[5]||'').split('-').forEach((x,i,a)=>usati.add(a.slice(0,i+1).join('-')));
+ const tipi=Object.fromEntries(Object.entries(L.tipi).filter(([k,v])=>(v.piante||[]).length&&(usati.has(k)||k==='PENTHOUSE'||!d)));
+ const pag=new Set();Object.values(tipi).forEach(v=>v.piante.forEach(p=>pag.add(p.pagina)));const im=Object.entries(L.img||{}).filter(([k])=>pag.has(+k.split(':')[1]));
+ const i={fonte:L.fonte||'',aspetto:L.aspetto||{},t:Date.now(),tipi:Object.fromEntries(Object.entries(tipi).map(([k,v])=>[k,{piante:v.piante.map((p,n)=>({n,pagina:p.pagina,parte:p.parte||'',titolo:p.titolo||'',cavi:[...new Set((p.livelli||[]).filter(x=>x.tipo==='linea').map(x=>String(x.cavo)))].length})),nota:v.nota||''}]))};
+ const conf={};Object.entries(((L.correzioni||{}).conf)||{}).forEach(([k,v])=>{const [T]=k.split('|');if(tipi[T]||(T==='HS01L'&&tipi.HS01I))conf[K(k.replace(/^HS01L\|/,'HS01I|'))]=v;});
+ const tot=Object.keys(tipi).length+im.length+2;let n=0;const passo=t=>avanz&&avanz(++n,tot,t);
+ for(const [k,v] of Object.entries(tipi)){await metti('dis/lib/t/'+K(k),v);TIPO[k]=v;passo(k);}
+ for(const [k,v] of im){await metti('dis/lib/img/'+k.split(':')[1],v);passo('disegno '+k.split(':')[1]);}
+ await metti('dis/lib/conf',conf);passo('controllati');await metti('dis/lib/_i',i);IDX=i;LS.set(lsK(),i);passo('indice');
+ return {tipi:Object.keys(tipi).length,disegni:im.length,tolti:Object.keys(L.tipi).length-Object.keys(tipi).length};}
+let CONF=null;async function conf(forza){if(CONF&&!forza)return CONF;try{const r=await fb(fileU('dis/lib/conf'));CONF=r.ok?((await r.json())||{}):{};}catch(e){CONF=CONF||{};}return CONF;}
+
+/* ---------- geometria del cavo: pezzi, partenza, arrivi; ordine del giro con i rami ---------- */
+const d2=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+function cavoDi(p,n){const L=p.livelli||[];return {pz:L.filter(x=>x.tipo==='linea'&&String(x.cavo)===String(n)).map(x=>x.pts.map(q=>[+q[0],+q[1]])),
+ part:(L.find(x=>x.tipo==='punto'&&String(x.cavo)===String(n)&&x.ruolo==='partenza')||{}).xy||null,arr:L.filter(x=>x.tipo==='punto'&&String(x.cavo)===String(n)&&x.ruolo==='arrivo').map(x=>[+x.xy[0],+x.xy[1],x.nome||''])};}
+function ordina(cv,sw){const pz=cv.pz.map(p=>p.slice()),fatti=[],visti=[];const start=cv.part||(pz[0]&&pz[0][0]);if(!start)return [];visti.push(start);
+ while(pz.length){let bi=0,bd=1e18,rev=false;pz.forEach((p,i)=>{for(const [k,e] of [[0,p[0]],[1,p[p.length-1]]])for(const v of visti){const d=d2(e,v);if(d<bd){bd=d;bi=i;rev=k===1;}}});
+  let p=pz.splice(bi,1)[0];if(rev)p=p.slice().reverse();const ramo=fatti.length>0&&d2(fatti[fatti.length-1].pts.slice(-1)[0],p[0])>sw*3;fatti.push({pts:p,ramo});visti.push(...p);}
+ return fatti;}
+const lung=p=>{let l=0;for(let i=1;i<p.length;i++)l+=d2(p[i],p[i-1]);return l;};
+function pAt(p,l){for(let i=1;i<p.length;i++){const s=d2(p[i],p[i-1]);if(l<=s){const t=s?l/s:0;return [p[i-1][0]+(p[i][0]-p[i-1][0])*t,p[i-1][1]+(p[i][1]-p[i-1][1])*t];}l-=s;}return p[p.length-1];}
+function distSeg(q,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],L2=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((q[0]-a[0])*dx+(q[1]-a[1])*dy)/L2));return Math.hypot(a[0]+t*dx-q[0],a[1]+t*dy-q[1]);}
+function proietta(p,q){let best=[1e18,0],acc=0;for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1,t=Math.max(0,Math.min(1,((q[0]-a[0])*dx+(q[1]-a[1])*dy)/(L*L))),d=Math.hypot(a[0]+t*dx-q[0],a[1]+t*dy-q[1]);if(d<best[0])best=[d,acc+t*L];acc+=L;}return best;}
+function semplifica(p,eps){if(p.length<3)return p;let dm=0,k=0;const a=p[0],b=p[p.length-1];for(let i=1;i<p.length-1;i++){const d=distSeg(p[i],a,b);if(d>dm){dm=d;k=i;}}if(dm>eps){const l=semplifica(p.slice(0,k+1),eps),r=semplifica(p.slice(k),eps);return l.slice(0,-1).concat(r);}return [a,b];}
+
+/* ---------- il visore a tutto schermo ---------- */
+const V={on:0,T:null,pi:0,C:null,AI:0,VEL:.3,TR:null,GIRO:0,ANIM:null,ARR:[],VB:[0,0,1000,600],BOX:{x:0,y:0,w:1000,h:600},mid:null};
+const $v=s=>document.querySelector('#v8cv '+s);
+const HL=()=>((IDX&&IDX.aspetto||{}).linea||{}).colore||'#ff9f1c',PA=()=>((IDX&&IDX.aspetto||{}).partenza||{}).colore||'#5cc4f5';
+const hue=n=>((parseInt(String(n).replace(/\D/g,''),10)||7)*137.5)%360;
+const sw=()=>V.BOX.w/420;
+const pianta=()=>TIPO[V.T]&&(TIPO[V.T].piante||[])[V.pi];
+function info(n){const t=TIPO[V.T]||{};const c=(t.cavi||[]).find(x=>String(x.cavo)===String(n));if(c)return c;const s=(t.segnali||{})[n];return s?{cavo:n,descrizione:s,morsetti:[]}:{};}
+const okCavo=n=>{const p=pianta();return !!(CONF&&CONF[K(V.T+'|'+n+'|'+(p?p.pagina:''))]);};
+function setVB(v){V.VB=v;const s=$v('#v8d');if(s)s.setAttribute('viewBox',v.map(x=>x.toFixed(1)).join(' '));const z=$v('#v8zv');if(z)z.textContent=Math.round(V.BOX.w/v[2]*100)+'%';if(V.TR)disTr(true);}
+const asp=()=>{const e=$v('.vw');if(!e)return 1.6;const r=e.getBoundingClientRect();return r.width/(r.height||1);};
+const vbIntorno=(x,y,z)=>{const w=V.BOX.w/z,h=w/asp();return [x-w/2,y-h/2,w,h];};
+function vbTutto(pts,padF=.035){if(!pts.length)return vbPagina();let x0=Math.min(...pts.map(p=>p[0])),x1=Math.max(...pts.map(p=>p[0])),y0=Math.min(...pts.map(p=>p[1])),y1=Math.max(...pts.map(p=>p[1]));const pad=Math.max(V.BOX.w*padF,(x1-x0)*.08);x0-=pad;x1+=pad;y0-=pad;y1+=pad;let w=x1-x0,h=y1-y0;const a=asp();if(w/h>a)h=w/a;else w=h*a;const cx=(x0+x1)/2,cy=(y0+y1)/2;return [cx-w/2,cy-h/2,w,h];}
+const vbPagina=()=>vbTutto([[V.BOX.x,V.BOX.y],[V.BOX.x+V.BOX.w,V.BOX.y+V.BOX.h]],.01);
+function vola(to,dur=700){return new Promise(ok=>{cancelAnimationFrame(V.ANIM);if(fermo()){setVB(to);return ok();}const da=V.VB.slice(),t0=performance.now(),e=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+ (function f(n){const t=Math.min(1,(n-t0)/dur),k=e(t);setVB(da.map((v,i)=>v+(to[i]-v)*k));if(t<1)V.ANIM=requestAnimationFrame(f);else ok();})(t0);});}
+const pausa=ms=>new Promise(r=>setTimeout(r,ms));
+function nota(f,da,dur,v){try{if(typeof v7Nota==='function')v7Nota(f,da,dur,v||.06);}catch(e){}}
+const vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+const ICT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg>';
+function guscio(){let el=$('#v8cv');if(el)return el;el=document.createElement('div');el.id='v8cv';document.body.appendChild(el);
+ el.innerHTML=`<div class="r1"><button class="ch on" data-8="tipo"><span class="tn">—</span> <i>▾</i></button><span class="livs"></span><button class="tb" data-8="riduci" aria-label="riduci">${V6I.x}</button></div><div class="dd8"></div><div class="cir"></div>
+ <div class="vw"><svg id="v8d" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid meet"><g class="carta"></g><g class="tutti"></g><g class="ev"></g><g class="trc"></g></svg>
+  <div class="hud"><div class="tit"></div><div class="vel"><button data-v=".14">lento</button><button data-v=".3" class="on">medio</button><button data-v=".6">veloce</button></div></div>
+  <div class="ramo">RAMO 2</div><div class="zz"><button data-z="-">−</button><button data-z="+">＋</button><span id="v8zv">100%</span></div><div class="pr"><i></i></div><div class="vuoto"></div></div><div class="sc"></div>`;
+ eventi(el);return el;}
+async function apri(o){o=o||{};await indice();if(!IDX||!IDX.tipi)return toast('Il libretto non è ancora caricato (Disegni e cavi → Importa libretto)');
+ let T=o.tipo;if(!T&&o.u)T=tipoDi(o.u);if(!T||!IDX.tipi[T])T=(o.u&&tipoDi(o.u))||Object.keys(IDX.tipi)[0];
+ const el=guscio();el.className='on';document.body.classList.add('v8on');V.on=1;try{history.pushState({v8:1},'');}catch(e){}
+ if(V.T!==T){V.T=T;V.pi=0;V.C=null;}if(o.pi!=null)V.pi=o.pi;if(o.cavo==null&&o.parte){const i=(IDX.tipi[T].piante||[]).findIndex(p=>new RegExp(o.parte,'i').test(p.parte||p.titolo||''));if(i>=0)V.pi=i;}
+ $v('.vuoto').textContent='Carico il disegno…';$v('.vuoto').style.display='flex';
+ try{await tipo(T);await conf();}catch(e){$v('.vuoto').textContent='⚠ '+e.message;return;}
+ if(o.cavo!=null){const i=TIPO[T].piante.findIndex(p=>(p.livelli||[]).some(x=>x.tipo==='linea'&&String(x.cavo)===String(o.cavo)));if(i>=0&&!(TIPO[T].piante[V.pi].livelli||[]).some(x=>x.tipo==='linea'&&String(x.cavo)===String(o.cavo)))V.pi=i;}
+ await disegna();setVB(vbPagina());if(o.cavo!=null)return evidenzia(String(o.cavo));return true;}
+function chiudi(){V.on=0;V.GIRO++;cancelAnimationFrame(V.ANIM);const el=$('#v8cv');if(el)el.className='';document.body.classList.remove('v8on');}
+window.addEventListener('popstate',()=>{if(V.on)chiudi();});
+async function disegna(){const p=pianta(),el=$('#v8cv');if(!el||!p)return;$v('.tn').textContent=V.T;
+ $v('.livs').innerHTML=TIPO[V.T].piante.map((q,i)=>`<button class="ch ${i===V.pi?'on':''}" data-pi="${i}">${esc(String(q.parte||('tavola '+(i+1))).toUpperCase())}</button>`).join('');
+ V.BOX=Object.assign({x:0,y:0,w:1000,h:600},p.img||{});
+ const K2=[...new Set((p.livelli||[]).filter(x=>x.tipo==='linea').map(x=>String(x.cavo)))].sort((a,b)=>(parseInt(a.replace(/\D/g,''))||0)-(parseInt(b.replace(/\D/g,''))||0));
+ $v('.cir').innerHTML=K2.map(n=>`<button data-c="${esc(n)}" style="--h:${hue(n)}" class="${V.C===n?'on':''} ${V.C&&V.C!==n?'via':''} ${okCavo(n)?'ok':''}">${esc(n)}</button>`).join('')||'<span class="mut" style="font-size:12px">nessun cavo tracciato su questa tavola'+(isCapo()?' · ✎ per tracciarne uno':'')+'</span>';
+ $v('.tutti').innerHTML=K2.map(n=>cavoDi(p,n).pz.map(pts=>`<polyline points="${pts.map(q=>q.join(',')).join(' ')}" fill="none" stroke="hsl(${hue(n)},70%,50%)" stroke-width="${sw()*.7}" stroke-opacity="${V.C?.06:.3}" stroke-linejoin="round"/>`).join('')).join('');
+ scheda();
+ try{const im=await img(p.pagina);if(pianta()!==p)return;$v('.carta').innerHTML=im&&im.b?`<image href="data:${im.m||'image/jpeg'};base64,${im.b}" x="${V.BOX.x}" y="${V.BOX.y}" width="${V.BOX.w}" height="${V.BOX.h}" preserveAspectRatio="none"/>`:'';$v('.vuoto').style.display=im&&im.b?'none':'flex';if(!(im&&im.b))$v('.vuoto').textContent='Disegno della pagina '+p.pagina+' non caricato';}
+ catch(e){$v('.vuoto').textContent='⚠ Disegno non scaricato: '+e.message;$v('.vuoto').style.display='flex';}}
+function titolo(n){const c=info(n),p=pianta();$v('.tit').innerHTML=`<b>${esc(n)}</b> <span>· ${esc(c.descrizione||'cavo')}</span><small>${c.morsetti&&c.morsetti.length?'morsetti '+esc(c.morsetti.join('-')):'morsetti —'} · ${esc(V.T)} · ${esc(String(p.parte||'').toLowerCase())}${okCavo(n)?' · ✓ controllato':''}${(c.dubbi||[]).length?' · ⚠ '+esc(c.dubbi[0]):''}</small>`;$v('.tit').classList.add('on');}
+/* il giro: partenza → filo → rami → arrivi */
+async function evidenzia(n,daCap){const p=pianta(),cv=cavoDi(p,n);if(!cv.pz.length){toast(`Il ${n} non è tracciato su questa tavola`);return false;}if(V.TR)trChiudi(true);V.C=String(n);V.AI=0;await disegna();$v('.vw').classList.add('spento');const g=++V.GIRO;
+ const W=sw(),O=ordina(cv,W),hl=HL(),pa=PA(),tutto=O.flatMap(x=>x.pts);
+ const A=cv.arr.map(a=>{let b=[1e18,0,0];O.forEach((o,i)=>{const [d,l]=proietta(o.pts,a);if(d<b[0])b=[d,i,l];});return {xy:a,pz:b[1],l:b[2],nome:a[2]};}).sort((x,y)=>x.pz-y.pz||x.l-y.l);A.forEach((a,i)=>a.n=i+1);V.ARR=A;
+ const lin=(pts,i)=>`<polyline class="gl" data-i="${i}" points="${pts.map(q=>q.join(',')).join(' ')}" fill="none" stroke="${hl}" stroke-width="${W*3.2}" stroke-opacity=".28" stroke-linecap="round" stroke-linejoin="round"/><polyline class="co" data-i="${i}" points="${pts.map(q=>q.join(',')).join(' ')}" fill="none" stroke="${hl}" stroke-width="${W*1.15}" stroke-linecap="round" stroke-linejoin="round"/>`;
+ const st=O[0].pts[0];
+ $v('.ev').innerHTML=O.map((o,i)=>lin(o.pts,i)).join('')+A.map(a=>`<g class="arr" data-n="${a.n}" opacity="0"><circle cx="${a.xy[0]}" cy="${a.xy[1]}" r="${W*4}" fill="none" stroke="${hl}" stroke-width="${W*.8}"><animate attributeName="r" values="${W*3};${W*7};${W*3}" dur="1.6s" repeatCount="indefinite"/><animate attributeName="stroke-opacity" values="1;.15;1" dur="1.6s" repeatCount="indefinite"/></circle><circle cx="${a.xy[0]}" cy="${a.xy[1]}" r="${W*1.4}" fill="${hl}"/><rect x="${a.xy[0]+W*2.2}" y="${a.xy[1]-W*8.5}" width="${W*7}" height="${W*5.4}" rx="${W*1.2}" fill="${hl}"/><text x="${a.xy[0]+W*5.7}" y="${a.xy[1]-W*4.6}" font-size="${W*4}" font-weight="800" fill="#fff" text-anchor="middle" font-family="system-ui,sans-serif">${a.n}</text></g>`).join('')+
+  `<g class="evP" opacity="0"><circle cx="${st[0]}" cy="${st[1]}" r="${W*5}" fill="none" stroke="${pa}" stroke-width="${W*.8}"><animate attributeName="r" values="${W*4};${W*8};${W*4}" dur="1.8s" repeatCount="indefinite"/></circle><rect x="${st[0]-W*3.4}" y="${st[1]-W*3}" width="${W*6.8}" height="${W*6}" rx="${W*1.4}" fill="${pa}"/><text x="${st[0]}" y="${st[1]+W*1.6}" font-size="${W*4.2}" font-weight="800" fill="#fff" text-anchor="middle" font-family="system-ui,sans-serif">A</text></g>
+  <circle class="evD" r="${W*1.9}" fill="#fff" stroke="${hl}" stroke-width="${W*.8}" opacity="0"/><circle class="evD2" r="${W*4}" fill="${hl}" opacity="0"/>`;
+ const LL=O.map(o=>lung(o.pts)),tot=LL.reduce((a,b)=>a+b,0)||1;document.querySelectorAll('#v8cv .ev .gl,#v8cv .ev .co').forEach(x=>{const L=LL[+x.dataset.i];x.style.strokeDasharray=L;x.style.strokeDashoffset=L;});
+ titolo(n);scheda();const pr=$v('.pr i');pr.style.width='0';
+ await vola(vbTutto(tutto),650);if(g!==V.GIRO)return fine(O);await pausa(200);
+ await vola(vbIntorno(st[0],st[1],2.4),750);if(g!==V.GIRO||!$v('.evP'))return fine(O);$v('.evP').setAttribute('opacity',1);nota(520,0,.12);nota(780,.06,.18);const c=info(n);toast('A · partenza dal quadro'+(c.morsetti&&c.morsetti.length?' · morsetti '+c.morsetti.join('-'):''));await pausa(450);
+ const D=$v('.evD'),D2=$v('.evD2');let fatto=0;
+ for(let i=0;i<O.length;i++){if(g!==V.GIRO||!D.isConnected)return fine(O);const o=O[i],L=LL[i];
+  if(o.ramo){D.setAttribute('opacity',0);D2.setAttribute('opacity',0);const r=$v('.ramo');r.textContent='RAMO '+(O.slice(0,i+1).filter(x=>x.ramo).length+1);r.classList.remove('on');void r.offsetWidth;r.classList.add('on');nota(660,0,.1);await vola(vbIntorno(o.pts[0][0],o.pts[0][1],V.BOX.w/V.VB[2]),550);if(g!==V.GIRO)return fine(O);}
+  D.setAttribute('opacity',1);D2.setAttribute('opacity',.35);const dur=fermo()?1:Math.max(250,L/(V.BOX.w*V.VEL)*1000),t0=performance.now(),els=document.querySelectorAll(`#v8cv .ev [data-i="${i}"]`);
+  await new Promise(ok=>{(function f(now){if(g!==V.GIRO||!D.isConnected)return ok();const t=Math.min(1,(now-t0)/dur),l=L*t,q=pAt(o.pts,l);els.forEach(x=>x.style.strokeDashoffset=L-l);D.setAttribute('cx',q[0]);D.setAttribute('cy',q[1]);D2.setAttribute('cx',q[0]);D2.setAttribute('cy',q[1]);
+   const w=V.VB[2],h=V.VB[3];setVB([V.VB[0]+((q[0]-w/2)-V.VB[0])*.1,V.VB[1]+((q[1]-h/2)-V.VB[1])*.1,w,h]);pr.style.width=((fatto+l)/tot*100)+'%';
+   A.forEach(a=>{if(!a.on&&a.pz===i&&l>=a.l-1){a.on=1;V.AI=a.n-1;scheda();const e=document.querySelector(`#v8cv .ev .arr[data-n="${a.n}"]`);if(!e)return;e.setAttribute('opacity',1);nota(880+a.n*90,0,.14);vib(15);}});
+   if(t<1)V.ANIM=requestAnimationFrame(f);else ok();})(t0);});fatto+=L;}
+ return fine(O);}
+async function fine(O){document.querySelectorAll('#v8cv .ev .gl,#v8cv .ev .co').forEach(x=>x.style.strokeDashoffset=0);document.querySelectorAll('#v8cv .ev .arr').forEach(x=>x.setAttribute('opacity',1));const P=$v('.evP');if(P)P.setAttribute('opacity',1);['.evD','.evD2'].forEach(s=>{const e=$v(s);if(e)e.setAttribute('opacity',0);});const pr=$v('.pr i');if(pr)pr.style.width='100%';
+ if(O&&O.length&&V.on)await vola(vbTutto(O.flatMap(x=>x.pts)),750);return true;}
+async function vaiArrivo(i){if(!V.C||!V.ARR.length)return null;V.AI=(i+V.ARR.length)%V.ARR.length;V.GIRO++;scheda();const a=V.ARR[V.AI];await vola(vbIntorno(a.xy[0],a.xy[1],3.2),600);nota(880,0,.12);return a;}
+/* scheda in fondo */
+function scheda(){const sc=$v('.sc');if(!sc)return;if(V.TR)return schedaTr();if(!V.C){sc.innerHTML=`<div class="t mut">Tocca un cavo o chiedilo al Capitano</div>`;const t=$v('.tit');if(t)t.classList.remove('on');return;}
+ const c=info(V.C),n=V.ARR.length,a=V.ARR[V.AI];sc.innerHTML=`<div class="t"><b>${esc(V.C)}</b> · ${esc(c.descrizione||'cavo')}${c.morsetti&&c.morsetti.length?' · morsetti '+esc(c.morsetti.join('-')):''}</div><div class="r"><span class="pt"></span><span class="ar">${n?`arrivo <b>${V.AI+1} di ${n}</b>${a&&a.nome?' · '+esc(a.nome):''}`:'nessun arrivo segnato'}</span>
+ <button data-k="prima">‹</button><button data-k="dopo">›</button><button data-k="tutto" aria-label="tutto il cavo">${ICT}</button><button data-k="giro" aria-label="rifai il giro">▶</button>${isCapo()?`<button data-k="ok" class="${okCavo(V.C)?'on':''}" aria-label="controllato">✓</button><button data-k="trc" aria-label="correggi">✎</button>`:''}</div>`;}
+/* ---------- correzione con i rami (capo) ---------- */
+function trApri(nuovo){const p=pianta();if(!p)return;if(!V.C&&!nuovo)return toast('Scegli prima un cavo');let n=V.C;
+ if(nuovo){n=String(nuovo);V.C=n;}const cv=cavoDi(p,n);V.GIRO++;V.TR={n,pz:cv.pz.map(q=>semplifica(q,sw()*.6).map(z=>[+z[0].toFixed(1),+z[1].toFixed(1)])),arr:cv.arr.map(a=>a.slice()),part:cv.part?cv.part.slice():null,sel:null,nuovo:cv.pz.length?-1:0,storia:[]};if(!cv.pz.length)V.TR.pz=[[]];
+ $v('.ev').style.opacity=.18;disTr();if(cv.pz.length)vola(vbTutto(V.TR.pz.flat()),400);toast(cv.pz.length?'Trascina i pallini · tocca la linea per una curva':'Cavo nuovo: tocca il quadro, poi il percorso punto per punto');}
+function trChiudi(zitto){V.TR=null;const e=$v('.ev');if(e)e.style.opacity=1;const t=$v('.trc');if(t)t.innerHTML='';if(!zitto)scheda();}
+function trMemo(){const T=V.TR;T.storia.push(JSON.stringify({pz:T.pz,arr:T.arr,part:T.part,sel:T.sel,nuovo:T.nuovo}));if(T.storia.length>80)T.storia.shift();}
+const selXY=()=>V.TR&&V.TR.sel?V.TR.pz[V.TR.sel.p][V.TR.sel.i]:null;
+const isArr=q=>q&&V.TR.arr.some(a=>d2(a,q)<sw()*1.5),isPart=q=>q&&V.TR.part&&d2(V.TR.part,q)<sw()*1.5;
+function schedaTr(){const T=V.TR,sc=$v('.sc'),q=selXY(),ar=isArr(q),pa=isPart(q),a=ar?T.arr.find(x=>d2(x,q)<sw()*1.5):null;
+ sc.innerHTML=`<div class="t"><b>✎ ${esc(T.n)}</b> · correggi <span class="mut" style="font-size:12px">· ${T.pz.filter(x=>x.length).length} tratti · ${T.arr.length} arrivi${T.nuovo>=0?' · <b style="color:#ff8ccc">ramo nuovo: tocca dove va</b>':''}</span></div>
+ <div class="trc8"><span>scelto: <b>${!q?'niente':pa?'partenza A':ar?'arrivo':'curva'}</b></span>${ar?`<input class="trNome" value="${esc(a[2]||'')}" placeholder="nome dell'arrivo (es. pulsante letto)">`:''}</div>
+ <div class="trc8"><button data-k="trR" class="${T.nuovo>=0?'on':''}" ${q?'':'disabled'}>＋ ramo</button><button data-k="trA" ${q?'':'disabled'}>${ar?'○ arrivo':'● arrivo'}</button><button data-k="trP" ${q&&!pa?'':'disabled'}>A partenza</button><button data-k="trD" ${q?'':'disabled'}>✕</button><button data-k="trU" ${T.storia.length?'':'disabled'}>↩</button><span style="flex:1"></span><button data-k="trX">Annulla</button><button class="p" data-k="trS">Salva</button></div>`;
+ const ni=$v('.trNome');if(ni)ni.oninput=()=>{a[2]=ni.value;};}
+function disTr(solo){if(!solo)scheda();const T=V.TR,g=$v('.trc');if(!T||!g)return;const r=$v('.vw').getBoundingClientRect(),s=Math.max(V.VB[2]/r.width,V.VB[3]/r.height);
+ g.innerHTML=T.pz.map((p,pi)=>`<polyline points="${p.map(q=>q.join(',')).join(' ')}" fill="none" stroke="${T.nuovo===pi?'#ff8ccc':'#ff3fa4'}" stroke-width="${3*s}" stroke-dasharray="${9*s} ${6*s}"/>`).join('')+
+  T.pz.map((p,pi)=>p.map((q,i)=>{const sel=T.sel&&T.sel.p===pi&&T.sel.i===i,ar=isArr(q),pa=isPart(q),rr=(ar||pa?10:6.5)*s;
+   return `${sel?`<circle cx="${q[0]}" cy="${q[1]}" r="${rr+8*s}" fill="none" stroke="#ff3fa4" stroke-width="${2*s}" stroke-opacity=".7"><animate attributeName="r" values="${rr+4*s};${rr+11*s};${rr+4*s}" dur="1.2s" repeatCount="indefinite"/></circle>`:''}<circle cx="${q[0]}" cy="${q[1]}" r="${rr}" fill="${pa?PA():ar?'#ff3fa4':'#fff'}" stroke="${pa?PA():'#ff3fa4'}" stroke-width="${2.2*s}"/>${pa?`<text x="${q[0]}" y="${q[1]+4*s}" font-size="${11*s}" font-weight="800" fill="#fff" text-anchor="middle" font-family="system-ui">A</text>`:''}`;}).join('')).join('');}
+async function trSalva(){const T=V.TR,p=pianta(),n=T.n,pz=T.pz.filter(x=>x.length>1);if(!pz.length)return toast('Serve almeno un tratto');
+ const liv=(p.livelli||[]).filter(x=>String(x.cavo)!==String(n)).concat(pz.map(pts=>({tipo:'linea',cavo:n,colore:'g',pts})),T.part?[{tipo:'punto',cavo:n,ruolo:'partenza',xy:T.part}]:[],T.arr.map(a=>({tipo:'punto',cavo:n,ruolo:'arrivo',xy:[a[0],a[1]],nome:a[2]||''})));
+ try{await metti(`dis/lib/t/${K(V.T)}/piante/${V.pi}/livelli`,liv);p.livelli=liv;trChiudi(true);toast('Cavo '+n+' salvato');nota(660,0,.16);nota(990,.07,.22);await disegna();evidenzia(n);}catch(e){toast('⚠ Non salvato: '+e.message);}}
+/* ---------- dito ---------- */
+function eventi(el){const vw=el.querySelector('.vw'),P=new Map();let ult=0,d0=null,giu=null;
+ const aSvg=(cx,cy)=>{const r=vw.getBoundingClientRect(),s=Math.max(V.VB[2]/r.width,V.VB[3]/r.height),ox=(r.width*s-V.VB[2])/2,oy=(r.height*s-V.VB[3])/2;return [V.VB[0]+(cx-r.left)*s-ox,V.VB[1]+(cy-r.top)*s-oy,s];};
+ const vicino=(x,y,s)=>{let b=null,bd=20*s;V.TR.pz.forEach((p,pi)=>p.forEach((q,i)=>{const d=Math.hypot(q[0]-x,q[1]-y);if(d<bd){bd=d;b={p:pi,i};}}));return b;};
+ const tratto=(x,y,s)=>{let b=null,bd=12*s;V.TR.pz.forEach((p,pi)=>{for(let i=0;i<p.length-1;i++){const d=distSeg([x,y],p[i],p[i+1]);if(d<bd){bd=d;b={p:pi,i};}}});return b;};
+ vw.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;try{vw.setPointerCapture(e.pointerId);}catch(er){}P.set(e.pointerId,[e.clientX,e.clientY]);V.GIRO++;cancelAnimationFrame(V.ANIM);giu={x:e.clientX,y:e.clientY,mosso:false,tr:null};
+  if(V.TR&&P.size===1){const [x,y,s]=aSvg(e.clientX,e.clientY),k=vicino(x,y,s);if(k){trMemo();giu.tr=k;giu.vec=V.TR.pz[k.p][k.i].slice();V.TR.sel=k;disTr();}}
+  if(P.size===2){giu=null;const [a,b]=[...P.values()];d0={d:Math.hypot(a[0]-b[0],a[1]-b[1]),vb:V.VB.slice(),c:aSvg((a[0]+b[0])/2,(a[1]+b[1])/2)};}});
+ vw.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;const p=P.get(e.pointerId),dx=e.clientX-p[0],dy=e.clientY-p[1];P.set(e.pointerId,[e.clientX,e.clientY]);
+  if(giu&&Math.hypot(e.clientX-giu.x,e.clientY-giu.y)>8)giu.mosso=true;
+  if(giu&&giu.tr&&giu.mosso){const [x,y]=aSvg(e.clientX,e.clientY),q=[+x.toFixed(1),+y.toFixed(1)],v=giu.vec,T=V.TR;T.arr.forEach(a=>{if(d2(a,v)<sw()*1.5){a[0]=q[0];a[1]=q[1];}});if(T.part&&d2(T.part,v)<sw()*1.5)T.part=q.slice();T.pz.forEach(pp=>pp.forEach((qq,i)=>{if(d2(qq,v)<.01)pp[i]=q.slice();}));giu.vec=q.slice();disTr(true);return;}
+  if(giu&&giu.tr)return;
+  if(P.size===1){const s=aSvg(0,0)[2];setVB([V.VB[0]-dx*s,V.VB[1]-dy*s,V.VB[2],V.VB[3]]);}
+  else if(P.size===2&&d0){const [a,b]=[...P.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),k=Math.max(.15,Math.min(8,d0.d/d));let w=Math.max(V.BOX.w/12,Math.min(V.BOX.w*1.6,d0.vb[2]*k)),h=w*d0.vb[3]/d0.vb[2];const [cx,cy]=d0.c;setVB([cx-(cx-d0.vb[0])*w/d0.vb[2],cy-(cy-d0.vb[1])*h/d0.vb[3],w,h]);}});
+ const su=e=>{if(!P.has(e.pointerId))return;P.delete(e.pointerId);if(P.size<2)d0=null;const g=giu;giu=null;if(!g)return;const T=V.TR;
+  if(T){if(g.tr){if(!g.mosso&&T.storia.length)T.storia.pop();return disTr();}if(g.mosso)return;const [x,y,s]=aSvg(e.clientX,e.clientY),q=[+x.toFixed(1),+y.toFixed(1)];
+   if(T.nuovo>=0){trMemo();T.pz[T.nuovo].push(q);if(!T.part&&T.pz[T.nuovo].length===1)T.part=q.slice();T.sel={p:T.nuovo,i:T.pz[T.nuovo].length-1};nota(1200,0,.05,.04);return disTr();}
+   const t=tratto(x,y,s);if(t){trMemo();T.pz[t.p].splice(t.i+1,0,q);T.sel={p:t.p,i:t.i+1};toast('Curva aggiunta');return disTr();}
+   if(T.sel){const p=T.pz[T.sel.p];if(T.sel.i===p.length-1){trMemo();p.push(q);T.sel.i++;return disTr();}if(T.sel.i===0){trMemo();p.unshift(q);return disTr();}}
+   return toast('Per un ramo nuovo: scegli un pallino e tocca «＋ ramo»');}
+  if(g.mosso)return;const n=Date.now();if(n-ult<300){const [x,y]=aSvg(e.clientX,e.clientY);vola(vbIntorno(x,y,Math.min(10,V.BOX.w/V.VB[2]*2)),350);}ult=n;};
+ vw.addEventListener('pointerup',su);vw.addEventListener('pointercancel',su);
+ vw.addEventListener('wheel',e=>{e.preventDefault();const [x,y]=aSvg(e.clientX,e.clientY),k=e.deltaY>0?1.15:1/1.15,w=Math.max(V.BOX.w/12,Math.min(V.BOX.w*1.6,V.VB[2]*k)),h=w*V.VB[3]/V.VB[2];setVB([x-(x-V.VB[0])*w/V.VB[2],y-(y-V.VB[1])*h/V.VB[3],w,h]);},{passive:false});
+ el.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset['8']==='riduci'){try{history.back();}catch(er){}return chiudi();}
+  if(b.dataset['8']==='tipo'){const d=el.querySelector('.dd8');d.innerHTML=Object.keys(IDX.tipi).map(k=>`<button class="${k===V.T?'on':''}" data-t="${esc(k)}">${esc(k)} <small>${IDX.tipi[k].piante.length}</small></button>`).join('');d.classList.toggle('on');return;}
+  if(b.dataset.t){el.querySelector('.dd8').classList.remove('on');V.T=b.dataset.t;V.pi=0;V.C=null;if(V.TR)trChiudi(true);$v('.ev').innerHTML='';$v('.vw').classList.remove('spento');await tipo(V.T);await disegna();V.GIRO++;return vola(vbPagina());}
+  if(b.dataset.pi!=null){V.pi=+b.dataset.pi;V.C=null;if(V.TR)trChiudi(true);$v('.ev').innerHTML='';$v('.vw').classList.remove('spento');await disegna();V.GIRO++;return vola(vbPagina());}
+  if(b.dataset.c)return evidenzia(b.dataset.c);
+  if(b.dataset.v){V.VEL=+b.dataset.v;el.querySelectorAll('.vel button').forEach(x=>x.classList.toggle('on',x===b));return;}
+  if(b.dataset.z){const k=b.dataset.z==='+'?1.5:1/1.5,cx=V.VB[0]+V.VB[2]/2,cy=V.VB[1]+V.VB[3]/2,w=Math.max(V.BOX.w/12,Math.min(V.BOX.w*1.6,V.VB[2]/k)),h=w*V.VB[3]/V.VB[2];return vola([cx-w/2,cy-h/2,w,h],250);}
+  const k=b.dataset.k;if(!k||b.disabled)return;
+  if(k==='prima')return vaiArrivo(V.AI-1);if(k==='dopo')return vaiArrivo(V.AI+1);if(k==='tutto'&&V.C){V.GIRO++;return vola(vbTutto(cavoDi(pianta(),V.C).pz.flat()));}if(k==='giro'&&V.C)return evidenzia(V.C);
+  if(k==='ok'&&V.C){const kk=K(V.T+'|'+V.C+'|'+pianta().pagina),gia=!!(CONF&&CONF[kk]);try{await metti('dis/lib/conf/'+kk,gia?null:{da:CFG.me,t:Date.now()});CONF=CONF||{};if(gia)delete CONF[kk];else CONF[kk]={da:CFG.me};toast(gia?'Tolto il controllato':'✓ Cavo controllato');scheda();titolo(V.C);disegna();}catch(er){toast('⚠ '+er.message);}return;}
+  if(k==='trc')return trApri();const T=V.TR;if(!T)return;const q=selXY();
+  if(k==='trR'&&q){trMemo();if(T.nuovo>=0){T.nuovo=-1;return disTr();}T.pz.push([q.slice()]);T.nuovo=T.pz.length-1;T.sel={p:T.nuovo,i:0};toast('Ramo nuovo: tocca dove va, punto per punto');return disTr();}
+  if(k==='trA'&&q){trMemo();const i=T.arr.findIndex(a=>d2(a,q)<sw()*1.5);if(i>=0)T.arr.splice(i,1);else T.arr.push([q[0],q[1],'']);return disTr();}
+  if(k==='trP'&&q){trMemo();T.part=q.slice();return disTr();}
+  if(k==='trD'&&q){trMemo();const p=T.pz[T.sel.p];p.splice(T.sel.i,1);T.arr=T.arr.filter(a=>d2(a,q)>=sw()*1.5);if(p.length<1){T.pz.splice(T.sel.p,1);T.nuovo=-1;}T.sel=null;return disTr();}
+  if(k==='trU'&&T.storia.length){Object.assign(T,JSON.parse(T.storia.pop()));return disTr();}
+  if(k==='trX'){trChiudi();return V.C&&cavoDi(pianta(),V.C).pz.length?evidenzia(V.C):scheda();}
+  if(k==='trS')return trSalva();});}
+return {indice,tipo,tipoDi,importa,apri,chiudi,evidenzia,vaiArrivo,trApri,V,info,pianta,cavoDi,conf,IDX:()=>IDX,K,TIPO};
+})();
+/* ---------- nella chat: scheda «cavo» con ⛶ e fissa ---------- */
+{const o=carta0;carta0=function(m){const c=m.card||{};if(c.tipo!=='cv')return o(m);
+ return `<div class="box v8card"><div class="v8ct"><span class="v8cn">${esc(c.cavo||'—')}</span><span class="v8cd"><b>${esc(c.desc||'cavo')}</b><small>${esc(c.T||'')}${c.u?' · cabina '+esc(c.u):''}${c.parte?' · '+esc(c.parte):''}${c.narr?' · '+c.narr+' arrivi':''}</small></span></div>
+ <div class="act sm"><button class="p" data-a="cvApri" data-id="${m.id}">${V6I.full} Apri il disegno</button><button class="ic ${PIN.includes(m.id)?'on':''}" data-a="pin" data-id="${m.id}" aria-label="fissa in alto">${V6I.pin}</button></div></div>`;};}
+{const o=pinRiass;pinRiass=function(m){const c=m.card||{};if(c.tipo==='cv')return `Cavo ${c.cavo||''} · ${c.T||''}${c.u?' · '+c.u:''}`;return o(m);};}
+{const o=window.V6A;window.V6A=(a,m,v,b,e)=>{if(a==='cvApri'&&m){const c=m.card;CAVI.apri({tipo:c.T,u:c.u,cavo:c.cavo,pi:c.pi});return true;}return o?o(a,m,v,b,e):false;};}
+async function v8Mostra(o){await CAVI.indice();const I=CAVI.IDX();if(!I||!I.tipi)return 'Il libretto dei disegni non è ancora caricato: il capo lo carica da Disegni e cavi → Importa libretto.';
+ let T=o.tipo&&I.tipi[String(o.tipo).toUpperCase()]?String(o.tipo).toUpperCase():null;if(!T&&o.u){if(!U(String(o.u)))return `La cabina ${o.u} non esiste.`;T=CAVI.tipoDi(o.u);if(!T)return `Per la cabina ${o.u} (tipo ${U(String(o.u))[3]}) non c'è il disegno nel libretto.`;}
+ if(!T)return 'Dimmi il tipo di cabina o il numero della cabina. Tipi nel libretto: '+Object.keys(I.tipi).join(', ')+'.';
+ const t=await CAVI.tipo(T);let pi=0,dove='';if(o.cavo!=null){pi=t.piante.findIndex(p=>(p.livelli||[]).some(x=>x.tipo==='linea'&&String(x.cavo)===String(o.cavo)));if(pi<0){const c=(t.cavi||[]).find(x=>String(x.cavo)===String(o.cavo));return c?`Il ${o.cavo} (${c.descrizione}) c'è nello schema ma non è tracciato sui disegni del ${T}.`:`Nel ${T} non c'è il cavo ${o.cavo}. Ci sono: ${[...new Set(t.piante.flatMap(p=>(p.livelli||[]).filter(x=>x.tipo==='linea').map(x=>String(x.cavo))))].slice(0,40).join(', ')}.`;}}
+ else if(o.parte){pi=Math.max(0,t.piante.findIndex(p=>new RegExp(o.parte,'i').test(p.parte||p.titolo||'')));}
+ const p=t.piante[pi],c=o.cavo!=null?CAVI.info.call(null,o.cavo):null;CAVI.V.T=T;const inf=o.cavo!=null?((t.cavi||[]).find(x=>String(x.cavo)===String(o.cavo))||{descrizione:(t.segnali||{})[o.cavo]||'cavo'}):null;
+ const narr=o.cavo!=null?(p.livelli||[]).filter(x=>x.tipo==='punto'&&x.ruolo==='arrivo'&&String(x.cavo)===String(o.cavo)).length:0;
+ cap('',{tipo:'cv',T,u:o.u||null,cavo:o.cavo!=null?String(o.cavo):null,pi,parte:p.parte||'',desc:inf?inf.descrizione:'disegno '+(p.parte||''),narr});
+ CAVI.apri({tipo:T,u:o.u,cavo:o.cavo,pi});
+ return o.cavo!=null?`Cavo ${o.cavo} del ${T} (${p.parte||''}): ${inf.descrizione||''}${inf.morsetti&&inf.morsetti.length?', morsetti '+inf.morsetti.join('-'):''}, ${narr} arrivi. È sullo schermo e il giro parte dal quadro.`:`Disegno ${T} (${p.parte||''}) sullo schermo.`;}
+/* ---------- il Capitano ---------- */
+ANIMA.registra({id:'cavi',ic:'⌁',nome:'Disegni e cavi (libretto)',chi:'tutti',serve:'mostrare il disegno di un tipo di cabina o di una cabina e seguire un cavo dal quadro fino agli arrivi (anche nei rami); andare a un arrivo; mostrare tutto il cavo; il capo corregge',copre:[],
+ frasi:['fammi vedere il cavo 57 della S01','evidenzia il 37 nella 7031','mostra il soffitto della SS04','vai all\'arrivo 2','tutto il cavo','correggi il cavo'],
+ stato(){const V=CAVI.V;if(!V.on)return '';return `Disegno aperto: ${V.T} · ${(CAVI.pianta()||{}).parte||''}${V.C?' · cavo '+V.C+' · arrivo '+(V.AI+1)+' di '+V.ARR.length:''}${V.TR?' · in correzione':''}`;},
+ azioni:{
+  mostra:{semplice:1,desc:'apre il disegno e segue il cavo (tipo = tipo di cabina, unita = numero della cabina, cavo = numero del cavo/morsetto, piano = pavimento/soffitto)',dati:{tipo:1,unita:1,cavo:1,piano:1},fai:(a,t)=>{const u=anArr(a.unita).map(String)[0]||null;const cavo=a.cavo!=null&&a.cavo!==''?String(a.cavo).replace(/^cavo\s*/i,''):null;
+    v8Mostra({tipo:a.tipo,u,cavo,parte:a.piano?(/soff|ceil/i.test(a.piano)?'soff|ceil':/pav|floor/i.test(a.piano)?'pav|floor':String(a.piano).replace(/[^\w ]/g,'')):null}).then(r=>{if(/^(Per |La |Nel |Il libretto|Dimmi)/.test(r))cap(r);});
+    return cavo?`Apro il disegno e seguo il cavo ${cavo}${u?' della cabina '+u:a.tipo?' del '+a.tipo:''}.`:`Apro il disegno${u?' della cabina '+u:a.tipo?' del '+a.tipo:''}.`;},dire:f=>f},
+  arrivo:{semplice:1,desc:'va all\'arrivo numero n del cavo aperto',dati:{numero:1},fai:a=>{const V=CAVI.V;if(!V.on||!V.C)return 'Prima apri un cavo.';const n=parseInt(a.numero,10)||1;if(n>V.ARR.length)return `Il cavo ${V.C} ha ${V.ARR.length} arrivi.`;CAVI.vaiArrivo(n-1);return `Arrivo ${n} di ${V.ARR.length}.`;},dire:f=>f},
+  tutto:{semplice:1,desc:'mostra tutto il cavo aperto',fai:()=>{const V=CAVI.V;if(!V.on||!V.C)return 'Prima apri un cavo.';CAVI.evidenzia(V.C);return 'Rifaccio il giro del cavo '+V.C+'.';},dire:f=>f},
+  chiudi:{semplice:1,desc:'chiude il disegno',fai:()=>{CAVI.chiudi();return 'Chiuso.';},dire:f=>f},
+  correggi:{semplice:1,chi:'capo',desc:'apre la correzione del cavo aperto (pallini da trascinare, rami)',fai:()=>{const V=CAVI.V;if(!V.on||!V.C)return 'Prima apri un cavo.';CAVI.trApri();return 'Correggi pure: trascina i pallini, «＋ ramo» per un ramo nuovo, poi Salva.';},dire:f=>f}},
+ valori:()=>({parole:Object.keys((CAVI.IDX()||{}).tipi||{})}),
+ prove:[[{fai:'cavi.arrivo',dati:{numero:'2'}},'/Prima apri|Arrivo|arrivi/']]});
+/* nella pagina Disegni: importa il libretto (capo) e apri il libretto */
+{const o=SH.disegni;SH.disegni=function(){const r=o.apply(this,arguments);if(!Array.isArray(r))return r;const I=CAVI.IDX()||LS.get('cant-lib:'+(CFG?CFG.prog:''),null);
+ const blocco=`<div class="box v8lib"><b>Libretto dei disegni</b> <span class="mut">${I&&I.tipi?Object.keys(I.tipi).length+' tipi · '+Object.values(I.tipi).reduce((a,t)=>a+t.piante.length,0)+' tavole':'non ancora caricato'}</span>
+  <div class="act sm">${I&&I.tipi?'<button class="p" data-v8="apri">Apri il libretto</button>':''}${isCapo()?'<button data-v8="importa">Importa libretto</button>':''}</div><div class="mut v8st"></div></div>`;
+ r[1]=blocco+r[1];const f=r[2];r[2]=()=>{if(f)f();const sc=$('#shC');if(!sc)return;sc.addEventListener('click',async e=>{const b=e.target.closest('[data-v8]');if(!b)return;e.stopPropagation();
+  if(b.dataset.v8==='apri'){apriSheet(null);return CAVI.apri({});}
+  const fi=$('#fIn');fi.value='';fi.accept='.json,application/json';fi.onchange=async()=>{const fl=fi.files[0];if(!fl)return;const st=sc.querySelector('.v8st');
+   if(!confirm(`Caricare il libretto «${fl.name}» (${(fl.size/1e6).toFixed(1)} MB)? Prende il posto di quello di prima.`))return;
+   try{st.textContent='Leggo il file…';const x=await CAVI.importa(fl,(n,t,c)=>{st.textContent=`Carico ${n} di ${t} · ${c}`;});st.textContent=`✓ Caricato: ${x.tipi} tipi, ${x.disegni} disegni${x.tolti?' · '+x.tolti+' tipi non usati nel progetto lasciati fuori':''}`;toast('✓ Libretto caricato');disegnaSheet();}
+   catch(er){st.textContent='⚠ '+(er.message||er);toast('⚠ '+(er.message||er));}};fi.click();},true);};return r;};}
+CAVI.indice();
+
+/* ===== [V8b] CABINE NELL'EDITOR (lato SN/DX/centro, estrema poppa/prua), NAVE NUOVA, RESET ===== */
+/* posizione: DNA.pos = {numero:'poppa'|'prua'}; lato «C» = centro (prende tutta la larghezza) */
+const v8Pos=n=>((DNA()||{}).pos||{})[String(n)]||'';
+const V8LATO=l=>l==='C'?'centro':(((DNA()||{}).lati||{})[l]||l||'');
+/* nelle griglie (Assegnazione, Segna, Sposta) le cabine al centro sono una cella larga in fondo (poppa) o in cima (prua) */
+{const o=v6Lati;v6Lati=function(c,z){const r=o(c,z),cen=[...r.sx,...r.dx].filter(n=>(U(n)||[])[4]==='C');if(cen.length){r.sx=r.sx.filter(n=>!cen.includes(n));r.dx=r.dx.filter(n=>!cen.includes(n));}r.cen=cen;return r;};}
+{const o=nvSez;nvSez=function(m){let h=o(m);const c=m.card,{cen}=v6Lati(c,String(c.nz??''));if(!cen||!cen.length)return h;
+ const cel=c.tipo==='seg'?segCella:c.tipo==='spo'?spoCella:nvCella,riga=A=>A.length?`<div class="v8cen">${A.map(n=>cel(c,n,m.id).replace('class="nc ','class="nc v8w ').replace('</b>',`</b><em>${v8Pos(n)?'estrema '+v8Pos(n):'centro'}</em>`)).join('')}</div>`:'';
+ const prua=cen.filter(n=>v8Pos(n)==='prua'),poppa=cen.filter(n=>v8Pos(n)!=='prua');
+ return h.replace('<div class="v6g"',riga(prua)+'<div class="v6g"')+riga(poppa);};}
+function v8SalvaDna(b,nota){const a=DNA();b.tipi=edTipi(b);b.versione=(+a.versione||1)+1;fai(nota,{dna:b},{k:'dna'});IDXv=null;}
+function v8Riga(o){return [String(o.n),isNaN(+o.l1)?String(o.l1):+o.l1,o.l2===''||o.l2==null?'':(isNaN(+o.l2)?String(o.l2):+o.l2),String(o.tipo||''),String(o.lato||''),String(o.vr||'')];}
+function v8Cabina(o,vecchio){const d=DNA();if(!d)throw new Error('serve un progetto');const n=String(o.n||'').trim();if(!n)throw new Error('manca il numero o il nome');
+ if((!vecchio||vecchio!==n)&&U(n))throw new Error(`${n} c'è già`);if(o.l1===''||o.l1==null)throw new Error('manca il '+(d.livelli[0].nome||'ponte').toLowerCase());
+ const b=clona(d);let i=vecchio?b.elenco.findIndex(r=>String(r[0])===String(vecchio)):-1;const r=v8Riga(Object.assign({},o,{n}));if(i>=0)b.elenco[i]=r;else b.elenco.push(r);
+ b.pos=Object.assign({},b.pos||{});if(vecchio&&vecchio!==n)delete b.pos[vecchio];if(o.pos)b.pos[n]=o.pos;else delete b.pos[n];
+ v8SalvaDna(b,`${i>=0?'Cabina cambiata':'Cabina aggiunta'}: ${vecchio&&vecchio!==n?vecchio+' → ':''}${n} · ${o.tipo||''} · ${(d.livelli[0].nome||'')} ${o.l1}${o.l2!==''&&o.l2!=null?' · '+(d.livelli[1]||{}).nome+' '+o.l2:''} · ${V8LATO(o.lato)}${o.pos?' · estrema '+o.pos:''}`);return n;}
+function v8Togli(n){const d=DNA(),b=clona(d);const i=b.elenco.findIndex(r=>String(r[0])===String(n));if(i<0)throw new Error(`${n} non c'è`);b.elenco.splice(i,1);if(b.pos)delete b.pos[n];v8SalvaDna(b,'Cabina tolta: '+n);}
+let V8C={q:'',ed:null};
+SH.cabine=()=>{const d=DNA();if(!d)return ['Cabine','<div class="box warn">Prima serve un progetto.</div>'];const capo=isCapo(),L1=(d.livelli[0]||{}).nome||'Ponte',L2=(d.livelli[1]||{}).nome||'Zona',la=nvLati()||Object.keys(d.lati||{});
+ const q=norm(V8C.q),R=d.elenco.filter(r=>!q||norm(r.join(' ')).includes(q)).slice(0,60),e=V8C.ed;
+ const tipiLib=Object.keys(((CAVI.IDX()||{}).tipi)||{}),tipiD=[...new Set(d.elenco.map(r=>String(r[3])))],tipi=[...new Set([...tipiD,...tipiLib])].sort();
+ const ph=tipiLib.includes('PENTHOUSE')&&!d.elenco.some(r=>r[3]==='PENTHOUSE');
+ const form=e?`<div class="box v8ed"><b>${e.vecchio?'Cambia '+esc(e.vecchio):'Cabina nuova'}</b>
+  <div class="v8f"><label>Numero o nome<input id="v8n" value="${esc(e.n||'')}" placeholder="es. 8100 o PH-DK8"></label>
+  <label>${esc(L1)}<input id="v8l1" value="${esc(e.l1??'')}" inputmode="numeric"></label><label>${esc(L2)}<input id="v8l2" value="${esc(e.l2??'')}"></label>
+  <label>Tipo<input id="v8t" list="v8tl" value="${esc(e.tipo||'')}"><datalist id="v8tl">${tipi.map(t=>`<option value="${esc(t)}">`).join('')}</datalist></label>
+  <label>Variante<input id="v8vr" value="${esc(e.vr||'')}" placeholder="facoltativa"></label></div>
+  <div class="lbl">Lato</div><div class="chs">${[...la,'C'].map(k=>`<button class="chip ${e.lato===k?'on':''}" data-v8l="${esc(k)}">${esc(V8LATO(k))}</button>`).join('')}</div>
+  <div class="lbl">Posizione</div><div class="chs">${[['','normale'],['poppa','estrema poppa'],['prua','estrema prua']].map(([k,t])=>`<button class="chip ${(e.pos||'')===k?'on':''}" data-v8p="${k}">${t}</button>`).join('')}</div>
+  <div class="act"><button class="p" data-v8="salva">Salva</button>${e.vecchio?`<button data-v8="togli" style="color:var(--ko)">Togli la cabina</button>`:''}<button data-v8="annulla">Annulla</button></div></div>`:'';
+ return ['Cabine',`<div class="mut">${d.elenco.length} ${esc(uPlur().toLowerCase())} nel progetto. ${capo?'Tocca per cambiare.':''}</div>
+  ${capo&&!e?`<div class="act"><button class="p" data-v8="nuova">＋ Aggiungi</button>${ph?'<button data-v8="ph">＋ Penthouse di poppa (DK8 e DK7)</button>':''}</div>`:''}${form}
+  <input id="v8q" placeholder="cerca numero, tipo, ${esc(L1.toLowerCase())}…" value="${esc(V8C.q)}" style="margin:6px 0">
+  ${R.map(r=>`<button class="it v8it" data-v8e="${esc(r[0])}"><span class="t"><b>${esc(r[0])}</b><span>${esc(r[3])}${r[5]?' · '+esc(r[5]):''} · ${esc(L1)} ${esc(r[1])}${r[2]!==''?' · '+esc(L2)+' '+esc(r[2]):''} · ${esc(V8LATO(r[4]))}${v8Pos(r[0])?' · estrema '+v8Pos(r[0]):''}</span></span></button>`).join('')}${d.elenco.length>R.length?`<div class="mut">… cerca per vedere le altre</div>`:''}`,
+ ()=>{const sc=$('#shC');const qi=$('#v8q');if(qi)qi.oninput=()=>{V8C.q=qi.value;const p=qi.selectionStart;disegnaSheet();const n=$('#v8q');if(n){n.focus();n.setSelectionRange(p,p);}};
+  sc.onclick=e2=>{const b=e2.target.closest('button');if(!b)return;const leggi=()=>{const x=V8C.ed;x.n=$('#v8n').value.trim();x.l1=$('#v8l1').value.trim();x.l2=$('#v8l2').value.trim();x.tipo=$('#v8t').value.trim().toUpperCase();x.vr=$('#v8vr').value.trim();};
+   if(b.dataset.v8e&&capo){const r=U(b.dataset.v8e);V8C.ed={vecchio:String(r[0]),n:String(r[0]),l1:r[1],l2:r[2],tipo:r[3],lato:r[4],vr:r[5]||'',pos:v8Pos(r[0])};return disegnaSheet();}
+   if(b.dataset.v8l!=null){leggi();V8C.ed.lato=b.dataset.v8l;return disegnaSheet();}if(b.dataset.v8p!=null){leggi();V8C.ed.pos=b.dataset.v8p;return disegnaSheet();}
+   const k=b.dataset.v8;if(!k)return;
+   if(k==='nuova'){V8C.ed={n:'',l1:'',l2:'',tipo:'',lato:(la||[])[0]||'',vr:'',pos:''};return disegnaSheet();}
+   if(k==='ph'){try{v8Cabina({n:'PH-DK8',l1:'8',l2:'1',tipo:'PENTHOUSE',lato:'C',pos:'poppa'});v8Cabina({n:'PH-DK7',l1:'7',l2:'1',tipo:'PENTHOUSE',lato:'C',pos:'poppa'});toast('✓ Penthouse aggiunta: PH-DK8 e PH-DK7, centro, estrema poppa');}catch(er){toast('⚠ '+er.message);}return setTimeout(disegnaSheet,300);}
+   if(k==='annulla'){V8C.ed=null;return disegnaSheet();}
+   if(k==='togli'){if(!confirm(`Togliere ${V8C.ed.vecchio} dal progetto? (stati e assegnazioni restano nelle copie di sicurezza)`))return;try{v8Togli(V8C.ed.vecchio);V8C.ed=null;toast('Tolta');}catch(er){toast('⚠ '+er.message);}return setTimeout(disegnaSheet,300);}
+   if(k==='salva'){leggi();try{const n=v8Cabina(V8C.ed,V8C.ed.vecchio);V8C.ed=null;toast('✓ Salvata '+n);}catch(er){toast('⚠ '+er.message);}return setTimeout(disegnaSheet,300);}};}];};
+
+/* ---------- RESET: ripartire da zero (A = tengo il progetto, B = progetto nuovo) ---------- */
+let V8R={liv:'A',tieni:null,fatto:null};
+function v8Backup(){const d={};for(const x of ['dna','pers','st','ass','rap','msg','mat','lez','cfg','stili','log'])if(DB[x]!=null)d[x]=DB[x];return {tipo:'cantiere-backup',prog:CFG.prog,t:Date.now(),v:VER,d};}
+function v8Profondo(nome,o,liv){const u={};const giu=(p,x,l)=>{if(l<=0||!x||typeof x!=='object'){u[p]=null;return;}for(const k of Object.keys(x))giu(p+'/'+k,x[k],l-1);};giu(nome,o,liv);return u;}
+async function v8Reset(liv,tieni){if(!isCapo())throw new Error('solo il capo');const bk=v8Backup();
+ scarica(`backup-${CFG.prog}-${new Date().toISOString().slice(0,16).replace(/[:T]/g,'-')}.json`,JSON.stringify(bk),'application/json');try{await bkFai(true);}catch(e){}
+ const upd={};const P={st:2,ass:2,rap:2,msg:2,mat:1,log:1};for(const [k,l] of Object.entries(P))if(DB[k])Object.assign(upd,v8Profondo(k,DB[k],l));
+ for(const id of Object.keys(PERS()))if(id!==CFG.me&&!tieni.includes(id))upd['pers/'+id]=null;
+ upd['cfg/reset']=Date.now();if(liv==='B')upd['dna']=null;
+ fai(liv==='B'?'Reset: progetto tolto, si riparte con una nave nuova':'Reset: lavoro cancellato, il progetto resta',upd,{k:'cfg'});
+ if(liv==='B'){for(const p of ['dis/lib/_i','dis/lib/t','dis/lib/img','dis/lib/conf'])try{await fb(fileU(p),{...JH,method:'PUT',body:'null'});}catch(e){}LS.set('cant-lib:'+CFG.prog,null);}
+ CH=[];salvaCH();disegnaTutto();LS.set('cant-reset-visto:'+CFG.prog,Date.now());return Object.keys(upd).length;}
+/* sui telefoni degli altri: quando arriva il reset, si pulisce la chat del telefono */
+setInterval(()=>{try{const t=(DB.cfg||{}).reset,k='cant-reset-visto:'+(CFG?CFG.prog:'');if(t&&t>(LS.get(k,0)||0)){LS.set(k,t);CH=[];salvaCH();disegnaTutto();cap('Il capo ha azzerato il lavoro: si riparte da zero.');}}catch(e){}},5000);
+async function v8Ripristina(file){const j=JSON.parse(await file.text());if(j.tipo!=='cantiere-backup'||!j.d)throw new Error('non è un file di backup');if(j.prog!==CFG.prog&&!confirm(`Il backup è del progetto ${j.prog}, non di ${CFG.prog}. Continuo?`))throw new Error('annullato');
+ const upd={};for(const [k,v] of Object.entries(j.d)){if(k==='cfg'){for(const [a,b] of Object.entries(v||{}))if(a!=='reset')upd['cfg/'+a]=b;continue;}if(v&&typeof v==='object')for(const [a,b] of Object.entries(v))upd[k+'/'+a]=b;else upd[k]=v;}
+ fai('Ripristinato il backup del '+new Date(j.t).toLocaleString('it-IT'),upd,{k:'cfg'});return Object.keys(upd).length;}
+SH.reset=()=>{if(!isCapo())return ['Reset','<div class="box warn">Solo il capo.</div>'];const d=DNA(),P=Object.entries(PERS()),nome=d?d.id||d.nome:CFG.prog;if(!V8R.tieni)V8R.tieni=P.map(([id])=>id);
+ const n={st:0,ass:0,rap:0,msg:0};for(const k of Object.keys(n))for(const o of Object.values(DB[k]||{}))n[k]+=o&&typeof o==='object'?Object.keys(o).length:1;
+ if(V8R.fatto)return ['Reset',`<div class="box ok">✓ ${esc(V8R.fatto)}</div><div class="mut">Il backup è stato scaricato sul telefono e salvato tra le copie di sicurezza.</div><button class="big2" data-r8="fine">Chiudi</button>`,()=>{$('#shC').onclick=e=>{if(e.target.closest('[data-r8="fine"]')){V8R={liv:'A',tieni:null,fatto:null};apriSheet(null);}};}];
+ return ['Reset · ripartire da zero',`<div class="lbl">Cosa cancello</div><div class="chs"><button class="chip ${V8R.liv==='A'?'on':''}" data-r8l="A">A · il lavoro (il progetto resta)</button><button class="chip ${V8R.liv==='B'?'on':''}" data-r8l="B">B · anche il progetto (nave nuova)</button></div>
+  <div class="box"><b>Si cancella:</b> ${n.st} stati (fatte, da finire), ${n.ass} assegnazioni, ${n.rap} rapportini, ${n.msg} messaggi, materiale e storico${V8R.liv==='B'?', <b>il progetto</b> (cabine, lavori) e <b>il libretto dei disegni</b>':''}.<br><b>Resta:</b> ${V8R.liv==='B'?'':'il progetto, il libretto dei disegni, '}le persone spuntate qui sotto, le impostazioni, le combinazioni, le cose imparate dal Capitano.</div>
+  <div class="lbl">Persone da tenere <span class="mut">(tu resti sempre)</span></div><div class="chs">${P.map(([id,p])=>`<button class="chip ${id===CFG.me||V8R.tieni.includes(id)?'on':''}" data-r8p="${esc(id)}" ${id===CFG.me?'disabled':''}>${esc(p.nome||id)}</button>`).join('')}</div>
+  <div class="box warn">Prima di cancellare scarico sul telefono un <b>backup completo</b> e lo salvo anche tra le copie di sicurezza. Per confermare scrivi il nome del progetto: <b>${esc(nome)}</b></div>
+  <input id="r8n" placeholder="scrivi ${esc(nome)}" autocomplete="off"><button class="big" data-r8="vai" style="background:var(--ko);border-color:var(--ko)">Reset ${V8R.liv}</button>
+  <div class="lbl">Se ti sei sbagliato</div><button class="big2" data-r8="rip">Ripristina da un file di backup</button><button class="big2" data-r8="copie">Copie di sicurezza (ogni ora)</button>`,
+ ()=>{$('#shC').onclick=async e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.r8l){V8R.liv=b.dataset.r8l;return disegnaSheet();}
+  if(b.dataset.r8p){const id=b.dataset.r8p;V8R.tieni=V8R.tieni.includes(id)?V8R.tieni.filter(x=>x!==id):[...V8R.tieni,id];return disegnaSheet();}
+  const k=b.dataset.r8;if(k==='copie')return apriSheet('copie');
+  if(k==='rip'){const fi=$('#fIn');fi.value='';fi.accept='.json,application/json';fi.onchange=async()=>{const f=fi.files[0];if(!f)return;if(!confirm('Rimettere i dati di questo backup?'))return;try{const n2=await v8Ripristina(f);toast(`✓ Ripristinati ${n2} gruppi di dati`);}catch(er){toast('⚠ '+er.message);}};return fi.click();}
+  if(k==='vai'){if(norm($('#r8n').value).replace(/\s/g,'')!==norm(nome).replace(/\s/g,''))return toast('Scrivi esattamente '+nome);
+   if(!confirm(V8R.liv==='B'?'Ultima conferma: tolgo il lavoro E il progetto. Continuo?':'Ultima conferma: cancello tutto il lavoro fatto. Continuo?'))return;
+   try{const n2=await v8Reset(V8R.liv,V8R.tieni);V8R.fatto=V8R.liv==='B'?`Reset B fatto: lavoro e progetto tolti (${n2} voci). Ora carica il progetto nuovo.`:`Reset A fatto: lavoro cancellato (${n2} voci). Il progetto resta.`;disegnaSheet();}catch(er){toast('⚠ '+er.message);}}};}];};
+
+/* ---------- NAVE NUOVA: i passi in fila ---------- */
+SH.nave=()=>{const d=DNA(),I=CAVI.IDX(),cab=d?d.elenco.length:0,tipiL=I&&I.tipi?Object.keys(I.tipi):[],tipiD=d?[...new Set(d.elenco.map(r=>String(r[3])))]:[],senzaDis=tipiD.filter(t=>!tipiL.includes(t)&&!(d.elenco.some(r=>r[3]===t&&CAVI.tipoDi(r[0]))));
+ const passo=(n,fatto,tit,sotto,bt)=>`<div class="v8ps ${fatto?'ok':''}"><span class="n">${fatto?'✓':n}</span><span class="t"><b>${tit}</b><small>${sotto}</small></span>${bt}</div>`;
+ return ['Nave nuova',`<div class="mut">I passi per preparare l'app per una nave nuova. Il progetto e il libretto li prepari tu o li chiedi a Claude dal booklet.</div>
+  ${passo(1,!!d,'Progetto',d?`${esc(d.nome||d.id)} · ${cab} ${esc(uPlur().toLowerCase())}`:'carica progetto.json (o crealo da zero)','<button class="chip" data-n8="progetto">Apri</button>')}
+  ${passo(2,tipiL.length>0,'Libretto dei disegni',tipiL.length?`${tipiL.length} tipi${senzaDis.length?' · senza disegno: '+esc(senzaDis.join(', ')):''}`:'carica libretto.json','<button class="chip" data-n8="disegni">Apri</button>')}
+  ${passo(3,false,'Controlla i cavi','apri i tipi, guarda il giro, correggi con ✎ e segna ✓','<button class="chip" data-n8="cavi">Apri</button>')}
+  ${passo(4,!!(d&&d.elenco.some(r=>r[3]==='PENTHOUSE'))||!tipiL.includes('PENTHOUSE'),'Cabine',`aggiungi o cambia cabine (centro, estrema poppa/prua)`,'<button class="chip" data-n8="cabine">Apri</button>')}
+  ${passo(5,false,'Persone','aggiungi la squadra e le mansioni','<button class="chip" data-n8="persone">Apri</button>')}
+  ${passo(6,false,'Reset','cancella le prove e parti pulito','<button class="chip" data-n8="reset">Apri</button>')}`,
+ ()=>{$('#shC').onclick=e=>{const b=e.target.closest('[data-n8]');if(!b)return;const k=b.dataset.n8;if(k==='cavi'){apriSheet(null);return CAVI.apri({});}apriSheet(k);};}];};
+/* nel menu del capo */
+{const o=SH.menu;SH.menu=function(){const r=o.apply(this,arguments);if(!Array.isArray(r)||!isCapo()||DIT())return r;const f=r[2];r[2]=()=>{if(f)f();const sc=$('#shC');if(!sc)return;const prima=sc.onclick;sc.onclick=e=>{const b=e.target.closest('[data-go]');if(b&&['nave','cabine','reset'].includes(b.dataset.go)){return apriSheet(b.dataset.go);}return prima&&prima(e);};};
+ r[1]=r[1].replace(/(<button[^>]*data-go="spo"[\s\S]*?<\/button>)/,`$1<button class="it mv" data-go="nave"><span class="v8mi">${svgI('<path d="M3 15h18l-3 5H6z"/><path d="M12 3v12M12 4l6 7h-6"/>')}</span><span class="t"><b>Nave nuova</b><span>progetto, libretto, cavi, reset</span></span><span class="mut">›</span></button><button class="it mv" data-go="cabine"><span class="v8mi">${svgI('<rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><path d="M16.5 14v6M13.5 17h6"/>')}</span><span class="t"><b>Cabine</b><span>aggiungi, cambia, togli</span></span><span class="mut">›</span></button><button class="it mv" data-go="reset"><span class="v8mi">${svgI('<path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v5h5"/>')}</span><span class="t"><b>Reset</b><span>ripartire da zero</span></span><span class="mut">›</span></button>`);return r;};}
+/* il Capitano */
+ANIMA.registra({id:'cabine',ic:'▦',nome:'Cabine, nave nuova, reset (capo)',chi:'capo',serve:'aggiungere, cambiare o togliere una cabina dal progetto (lato SN/DX o centro, estrema poppa/prua); aprire Nave nuova; aprire il Reset (il reset lo conferma solo il capo scrivendo il nome)',copre:['cabine','nave','reset'],
+ frasi:['aggiungi la cabina 8100 tipo PENTHOUSE al centro estrema poppa','PH-DK8 è la 8100','togli la cabina 6090','apri il reset','nave nuova'],
+ azioni:{
+  aggiungi:{desc:'aggiunge una cabina (unita = numero o nome; livello1 = ponte; livello2 = zona; tipo; lato = SN/DX/centro; posizione = poppa/prua)',dati:{unita:1,livello1:1,livello2:1,tipo:1,lato:1,posizione:1},fai:a=>{try{const la=nvLati()||['SN','DX'],lt=/centr|mezzo|tutt/i.test(a.lato||'')?'C':(a.lato?la[v6Lato01(a.lato)]:'C');const n=v8Cabina({n:anArr(a.unita)[0],l1:anArr(a.livello1)[0],l2:anArr(a.livello2)[0]??'',tipo:String(a.tipo||'').toUpperCase(),lato:lt,pos:/prua/i.test(a.posizione||'')?'prua':/poppa/i.test(a.posizione||'')?'poppa':''});return `Aggiunta ${n}.`;}catch(e){return 'Non aggiunta: '+e.message;}},dire:f=>f},
+  cambia:{desc:'cambia una cabina: unita = [vecchio, nuovo] o un campo (lato, posizione, tipo, livello1, livello2)',dati:{unita:1,livello1:1,livello2:1,tipo:1,lato:1,posizione:1},fai:a=>{const U2=anArr(a.unita).map(String);const r=U(U2[0]);if(!r)return `Non trovo ${U2[0]}.`;try{const la=nvLati()||['SN','DX'],lt=a.lato?(/centr|mezzo/i.test(a.lato)?'C':la[v6Lato01(a.lato)]):r[4];const n=v8Cabina({n:U2[1]||r[0],l1:anArr(a.livello1)[0]??r[1],l2:anArr(a.livello2)[0]??r[2],tipo:a.tipo?String(a.tipo).toUpperCase():r[3],lato:lt,vr:r[5]||'',pos:a.posizione?(/prua/i.test(a.posizione)?'prua':/poppa/i.test(a.posizione)?'poppa':''):v8Pos(r[0])},String(r[0]));return `Cambiata: ${n}.`;}catch(e){return 'Non cambiata: '+e.message;}},dire:f=>f},
+  togli:{desc:'toglie una cabina dal progetto',dati:{unita:1},fai:a=>{const n=String(anArr(a.unita)[0]||'');try{v8Togli(n);return `Tolta ${n}.`;}catch(e){return 'Non tolta: '+e.message;}},dire:f=>f},
+  apri:{semplice:1,desc:'apre la pagina Cabine',fai:()=>{apriSheet('cabine');return 'Ecco le cabine.';},dire:f=>f},
+  nave:{semplice:1,desc:'apre Nave nuova',fai:()=>{apriSheet('nave');return 'Ecco i passi per la nave nuova.';},dire:f=>f},
+  reset:{semplice:1,desc:'apre il Reset (non lo esegue: conferma il capo scrivendo il nome del progetto)',fai:()=>{apriSheet('reset');return 'Ho aperto il Reset: scegli A o B e conferma scrivendo il nome del progetto.';},dire:f=>f}},
+ prove:[[{fai:'cabine.apri'},'*']]});
+
 </script>
 <script id="cant-boot">
 /* GUSCIO: sceglie quale versione far partire (quella del file, o una più nuova firmata e già controllata).
    Dopo 2 avvii falliti torna da solo alla versione del file. Questo pezzo NON si aggiorna a distanza: tienilo piccolo. */
-(function(){var W=window,D=document,L=localStorage;W.__CANT_BASE='0.17.0';
+(function(){var W=window,D=document,L=localStorage;W.__CANT_BASE='0.18.0';
  var html='<!DOCTYPE html>\n'+D.documentElement.outerHTML,code=D.getElementById('cant-js').textContent,a=null,h=null;
  try{a=JSON.parse(L.getItem('cant-agg')||'null');h=L.getItem('cant-agg-html');}catch(e){}
  var nv=function(v){return String(v||'').split('.').map(function(x){return parseInt(x,10)||0;});},piu=function(x,y){x=nv(x);y=nv(y);for(var i=0;i<4;i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0);}return false;};
