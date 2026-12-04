@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Esempio · Disegni e cavi evidenziati</title>
+<style>
+:root{--tx:#fff;--m:#c9cdf0;--ln:255,255,255;--led:255,255,255;--sp:#5dff9a;--card:rgba(255,255,255,.10);--p:#2c2170;
+ --bgi:radial-gradient(80% 60% at 10% 0%,#5b8cff 0%,transparent 60%),radial-gradient(70% 60% at 100% 30%,#b25bff 0%,transparent 60%),radial-gradient(80% 70% at 30% 100%,#2fd2c9 0%,transparent 60%),#3b2a8f}
+html.notte{--m:#8b9099;--card:rgba(255,255,255,.04);--p:#0d0f13;--bgi:#07080a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bgi);background-attachment:fixed;color:var(--tx);font:14px system-ui,-apple-system,Roboto,sans-serif;overflow:hidden}
+body::after{content:'';position:fixed;inset:3px;border:1.5px solid rgba(var(--led),.5);border-radius:18px;pointer-events:none;z-index:60;animation:cor 4s ease-in-out infinite}
+@keyframes cor{0%,100%{border-color:rgba(var(--led),.25)}50%{border-color:rgba(var(--led),.9);box-shadow:0 0 16px rgba(var(--led),.4)}}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+#app{position:fixed;inset:0;max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:6px;padding:10px 10px calc(8px + env(safe-area-inset-bottom))}
+/* riga 1: tipo, livello, chiudi */
+.r1{display:flex;align-items:center;gap:6px;height:34px}
+.ch{height:32px;border:1px solid rgba(var(--ln),.25);border-radius:10px;padding:0 11px;font-size:13px;display:flex;align-items:center;gap:5px;white-space:nowrap}
+.ch.on{border-color:var(--tx);box-shadow:0 0 8px rgba(var(--ln),.35)}.ch i{font-style:normal;color:var(--m);font-size:10px}
+.sp{flex:1}.tb{width:32px;height:32px;border:1px solid rgba(var(--ln),.25);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;flex:none}
+.q{width:20px;height:20px;border:1px solid rgba(var(--ln),.3);border-radius:50%;font-size:11px;color:var(--m);flex:none}
+.dd{display:none;position:absolute;z-index:20;top:48px;left:10px;background:var(--p);border:1px solid rgba(var(--ln),.25);border-radius:12px;padding:6px;gap:4px;flex-wrap:wrap;max-width:300px}.dd.on{display:flex}
+.dd button{height:32px;border:1px solid rgba(var(--ln),.2);border-radius:9px;padding:0 12px}.dd button.on{border-color:var(--tx)}
+/* riga 2: circuiti */
+.cir{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;height:34px;align-items:center}.cir::-webkit-scrollbar{display:none}
+.cir button{flex:none;min-width:40px;height:30px;border:1.5px solid hsla(var(--h),85%,70%,.7);border-radius:999px;padding:0 10px;font-size:13.5px;color:hsl(var(--h),85%,80%)}
+.cir button.on{background:hsla(var(--h),85%,65%,.18);box-shadow:0 0 10px hsla(var(--h),85%,65%,.6);color:#fff;border-color:hsl(var(--h),90%,72%)}
+.cir button.via{opacity:.35}
+/* disegno */
+.vw{position:relative;flex:1;min-height:0;border-radius:14px;overflow:hidden;background:#f6f6f2;border:1px solid rgba(var(--ln),.25);touch-action:none}
+html.notte .vw{background:#111317}
+svg#d{width:100%;height:100%;display:block}
+.carta line,.carta rect,.carta path,.carta circle,.carta polyline{vector-effect:non-scaling-stroke}
+.vw.spento .carta{opacity:.38}
+.vel{position:absolute;top:8px;right:8px;display:flex;gap:4px;z-index:3}.vel button{height:28px;border-radius:99px;padding:0 10px;font-size:12px;background:rgba(20,20,30,.82);color:#fff;border:1px solid rgba(255,255,255,.2)}.vel button.on{border-color:#ffd38a;color:#ffd38a}
+.zz{position:absolute;left:8px;bottom:8px;display:flex;align-items:center;gap:5px;z-index:3}.zz button{width:36px;height:36px;border-radius:10px;background:rgba(20,20,30,.82);color:#fff;font-size:18px}.zz span{font-size:12.5px;color:#333;background:rgba(255,255,255,.75);border-radius:6px;padding:2px 6px}
+html.notte .zz span{color:#ddd;background:rgba(0,0,0,.5)}
+.dim{position:absolute;left:8px;top:8px;z-index:3;height:28px;border-radius:99px;padding:0 10px;font-size:12px;background:rgba(20,20,30,.82);color:#fff;border:1px solid rgba(255,255,255,.2)}
+.dim.on{border-color:#ffd38a;color:#ffd38a}
+/* scheda del circuito in fondo */
+.sc{border:1.5px solid hsla(var(--h),85%,70%,.7);border-radius:14px;background:var(--card);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:8px 10px;box-shadow:0 0 14px hsla(var(--h),85%,60%,.25)}
+.sc .t{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sc .t b{color:hsl(var(--h),90%,75%);font-size:16px}
+.sc .r{display:flex;align-items:center;gap:6px;margin-top:6px}.sc .r .pt{width:12px;height:12px;border-radius:50%;background:hsl(var(--h),90%,65%);box-shadow:0 0 8px hsl(var(--h),90%,65%);flex:none}
+.sc .r .ar{flex:1;font-size:13px;color:var(--m);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sc .r .ar b{color:var(--tx)}
+.sc .r button{width:36px;height:32px;border:1px solid rgba(var(--ln),.28);border-radius:9px;font-size:14px;display:flex;align-items:center;justify-content:center}.sc .r button svg{width:16px;height:16px}
+.sc .r button.on{border-color:#ffd38a;color:#ffd38a}
+.trc{display:none;margin-top:6px;font-size:12px;color:var(--m);gap:5px;align-items:center;flex-wrap:wrap}.trc.on{display:flex}.trc button{height:28px;border:1px solid rgba(var(--ln),.28);border-radius:8px;padding:0 9px;font-size:12px}.trc .p{background:var(--tx);color:#2c2170;font-weight:700}
+/* Capitano */
+.cp{border:1px solid rgba(var(--ln),.25);border-radius:14px;background:var(--card);padding:6px;display:flex;flex-direction:column;gap:5px}
+.msg{font-size:12.5px;min-height:18px;display:flex;gap:6px;align-items:flex-start}.msg .ic{width:16px;height:16px;border:1.5px solid var(--tx);border-radius:50%;flex:none;margin-top:1px;position:relative}
+.msg .ic::after{content:'';position:absolute;inset:3px;border-radius:50%;background:var(--tx)}.parla .msg .ic{animation:pulsa 1s infinite}@keyframes pulsa{50%{box-shadow:0 0 10px rgba(var(--led),.8)}}
+.es{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}.es::-webkit-scrollbar{display:none}.es button{flex:none;height:28px;border:1px solid rgba(var(--ln),.22);border-radius:99px;padding:0 10px;font-size:11.5px;color:var(--m)}
+.in{display:flex;gap:5px}.in input{flex:1;min-width:0;height:36px;border-radius:11px;border:1px solid rgba(var(--ln),.25);background:rgba(255,255,255,.08);color:var(--tx);padding:0 10px;font:inherit}
+.in button{height:36px;padding:0 12px;border-radius:11px;background:var(--tx);color:#2c2170;font-weight:700}
+.toast{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);background:rgba(0,0,0,.75);padding:6px 12px;border-radius:99px;font-size:12px;opacity:0;transition:opacity .25s;z-index:90;pointer-events:none}.toast.on{opacity:1}
+.aiuto{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:95;align-items:flex-end}.aiuto.on{display:flex}
+.aiuto div{width:100%;max-width:760px;margin:0 auto;background:var(--p);border-radius:18px 18px 0 0;padding:14px;font-size:13px;line-height:1.5}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<div id="app">
+ <div class="r1"><button class="ch on" id="tipoB"><span id="tipoN">S01</span> <i>▾</i></button><button class="ch on" data-liv="pav">PAVIMENTO</button><button class="ch" data-liv="sof">SOFFITTO</button><span class="sp"></span><button class="q" id="q">?</button><button class="tb" id="tema">◐</button></div>
+ <div class="dd" id="dd"></div>
+ <div class="cir" id="cir"></div>
+ <div class="vw" id="vw">
+  <button class="dim on" id="dim">disegno spento</button>
+  <div class="vel" id="vel"><button data-v="140">lento</button><button data-v="300" class="on">medio</button><button data-v="600">veloce</button></div>
+  <svg id="d" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid meet"><g class="carta" id="carta"></g><g id="cavi"></g><g id="ev"></g><g id="trc"></g></svg>
+  <div class="zz"><button id="zm">−</button><button id="zp">+</button><span id="zv">100%</span></div>
+ </div>
+ <div class="sc" id="sc"></div>
+ <div class="cp" id="cp">
+  <div class="msg"><span class="ic"></span><span id="msg">Dimmi quale circuito vuoi vedere: lo seguo io sul disegno.</span></div>
+  <div class="es" id="es"></div>
+  <div class="in"><input id="frase" placeholder="es. evidenzia il 57"><button id="vai">Dì</button></div>
+ </div>
+</div>
+<div class="toast" id="toast"></div>
+<div class="aiuto" id="aiuto"><div><b>Come funziona</b><br>
+· In alto: tipo di cabina ▾ e livello (pavimento / soffitto). Sotto, i circuiti con il numero dei morsetti.<br>
+· Tocca un circuito (o dillo al Capitano): il disegno si spegne, la vista vola alla <b>partenza A</b>, il cavo si accende man mano e la vista lo segue fino a ogni <b>arrivo</b>. Alla fine mostra tutto il percorso.<br>
+· Con un dito sposti, con due dita zoomi; doppio tocco = zoom lì. ‹ › = arrivo prima / dopo. ◎ = tutto il cavo. ▶ = rifai il giro.<br>
+· ✎ (capo): corregge il cavo. Tocchi per aggiungere punti, tieni premuto per segnare un arrivo, ↩ toglie l'ultimo.<br>
+· Nell'app vera questa vista è una scheda della chat: si fissa in alto e si apre a tutto schermo come le altre.<br><br>
+<button id="chiudiA" style="border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:6px 14px">Chiudi</button></div></div>
+<script>
+/* ---------- disegno finto di una cabina (niente disegni veri) ---------- */
+const PIANTA=`<rect x="40" y="60" width="760" height="440" fill="none" stroke="#555" stroke-width="2.2"/>
+<rect x="560" y="60" width="240" height="210" fill="none" stroke="#777" stroke-width="1.6"/><text x="610" y="90" font-size="16" fill="#777">BAGNO</text>
+<rect x="590" y="110" width="80" height="60" rx="8" fill="none" stroke="#999"/><circle cx="740" cy="140" r="26" fill="none" stroke="#999"/><rect x="600" y="200" width="160" height="50" rx="6" fill="none" stroke="#999"/>
+<rect x="230" y="150" width="120" height="220" rx="14" fill="none" stroke="#888"/><rect x="370" y="150" width="120" height="220" rx="14" fill="none" stroke="#888"/>
+${Array.from({length:10},(_,i)=>`<line x1="242" y1="${175+i*19}" x2="338" y2="${175+i*19}" stroke="#bbb"/><line x1="382" y1="${175+i*19}" x2="478" y2="${175+i*19}" stroke="#bbb"/>`).join('')}
+<rect x="60" y="120" width="120" height="70" fill="none" stroke="#999"/><text x="72" y="160" font-size="13" fill="#999">SCRIVANIA</text>
+<rect x="560" y="300" width="90" height="190" fill="none" stroke="#999"/>${Array.from({length:7},(_,i)=>`<line x1="568" y1="${320+i*24}" x2="642" y2="${325+i*24}" stroke="#bbb"/>`).join('')}<text x="566" y="488" font-size="12" fill="#999">ARMADIO</text>
+<path d="M120 500 a70 70 0 0 1 70 -70" fill="none" stroke="#999"/><line x1="120" y1="500" x2="120" y2="430" stroke="#999"/><text x="70" y="525" font-size="12" fill="#999">PORTA</text>
+<rect x="840" y="250" width="120" height="150" fill="none" stroke="#444" stroke-width="2"/><text x="852" y="280" font-size="13" fill="#444">QUADRO</text><text x="852" y="298" font-size="12" fill="#666">PD 200</text>
+${[1,3,5,17,19,21,23,57].map((n,i)=>`<text x="${850+(i%4)*27}" y="${330+Math.floor(i/4)*22}" font-size="11" fill="#666">${n}</text>`).join('')}
+<rect x="840" y="430" width="120" height="70" fill="none" stroke="#666"/><text x="848" y="460" font-size="11" fill="#666">SEGNALI</text>
+<line x1="20" y1="540" x2="980" y2="540" stroke="#8a8fd8" stroke-dasharray="14 6 3 6"/><line x1="20" y1="30" x2="980" y2="30" stroke="#8a8fd8" stroke-dasharray="14 6 3 6"/>
+<text x="40" y="22" font-size="13" fill="#888">TIPO S01 · disegno di prova (finto) · valido anche per S01-02, S01-03</text>
+${[[250,120,'MT'],[470,120,'MC'],[90,230,'TV'],[700,290,'FC'],[300,520,'BELL'],[60,330,'MA']].map(([x,y,t])=>`<rect x="${x-10}" y="${y-8}" width="20" height="16" fill="none" stroke="#777"/><text x="${x+14}" y="${y+4}" font-size="10" fill="#888">${t}</text>`).join('')}`;
+const PIANTA_SOF=`<rect x="40" y="60" width="760" height="440" fill="none" stroke="#555" stroke-width="2.2"/><rect x="560" y="60" width="240" height="210" fill="none" stroke="#777" stroke-width="1.6"/>
+${[[300,260],[430,260],[680,160],[150,160],[150,400],[420,430]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="13" fill="none" stroke="#888"/><line x1="${x-9}" y1="${y-9}" x2="${x+9}" y2="${y+9}" stroke="#888"/><line x1="${x+9}" y1="${y-9}" x2="${x-9}" y2="${y+9}" stroke="#888"/>`).join('')}
+<line x1="60" y1="80" x2="540" y2="80" stroke="#aaa" stroke-dasharray="4 4"/><text x="70" y="100" font-size="12" fill="#999">STRIP LED</text><rect x="660" y="330" width="90" height="60" fill="none" stroke="#888"/><text x="666" y="364" font-size="11" fill="#888">FAN COIL</text>
+<rect x="840" y="250" width="120" height="150" fill="none" stroke="#444" stroke-width="2"/><text x="852" y="280" font-size="13" fill="#444">QUADRO</text><text x="852" y="298" font-size="12" fill="#666">PD 200</text>
+<text x="40" y="22" font-size="13" fill="#888">TIPO S01 · soffitto · disegno di prova (finto)</text>`;
+/* circuiti: partenza dal quadro, percorso, arrivi */
+const TIPI={S01:{pav:{carta:PIANTA,cir:{
+  57:{nome:'Pulsanti luci strip cabina',mors:'57-58',h:32,pt:[[900,370],[820,370],[820,520],[520,520],[520,120],[480,120],[480,110],[250,110],[250,120]],arr:[[520,120,'pulsante letto destro'],[480,110,'comando MC'],[250,120,'pulsante letto sinistro']]},
+  1:{nome:'Prese cabina',mors:'1-2',h:200,pt:[[860,330],[820,330],[820,290],[700,290],[700,500],[300,500],[300,520],[60,520],[60,330]],arr:[[700,290,'presa fan coil'],[300,520,'campanello'],[60,330,'presa scrivania']]},
+  3:{nome:'Presa TV',mors:'3-4',h:140,pt:[[887,330],[830,330],[830,240],[540,240],[540,230],[90,230]],arr:[[90,230,'TV']]},
+  5:{nome:'Bagno · prese e specchio',mors:'5-6',h:280,pt:[[914,330],[810,330],[810,140],[770,140]],arr:[[770,140,'specchio bagno']]},
+  23:{nome:'Riscaldamento pavimento bagno',mors:'23-24',h:12,pt:[[941,352],[805,352],[805,230],[630,230],[630,175]],arr:[[630,175,'termostato TH']]}}},
+ sof:{carta:PIANTA_SOF,cir:{
+  17:{nome:'Luci soffitto camera',mors:'17-18',h:50,pt:[[860,352],[815,352],[815,300],[430,300],[430,260],[300,260],[300,160],[150,160],[150,400]],arr:[[430,260,'faretto letto'],[300,260,'faretto centro'],[150,160,'faretto scrivania'],[150,400,'faretto ingresso']]},
+  19:{nome:'Luci bagno',mors:'19-20',h:170,pt:[[887,352],[812,352],[812,160],[680,160]],arr:[[680,160,'faretto bagno']]},
+  21:{nome:'Fan coil',mors:'21-22',h:250,pt:[[914,352],[808,352],[808,360],[750,360]],arr:[[750,360,'fan coil']]},
+  57:{nome:'Strip LED perimetro',mors:'57-58',h:32,pt:[[941,374],[805,374],[805,80],[540,80],[60,80]],arr:[[540,80,'inizio strip'],[60,80,'fine strip']]}}}},
+ S02:{pav:{carta:PIANTA.replace('TIPO S01','TIPO S02'),cir:{1:{nome:'Prese cabina',mors:'1-2',h:200,pt:[[860,330],[820,330],[820,500],[60,500],[60,330]],arr:[[60,330,'presa scrivania']]}}},sof:{carta:PIANTA_SOF.replace('TIPO S01','TIPO S02'),cir:{}}}};
+let T='S01',L='pav',C=null,AI=0,VEL=300,TR=null;const $=s=>document.querySelector(s);
+/* ---------- la vista: viewBox che si muove ---------- */
+const W0=1000,H0=600;let VB=[0,0,W0,H0],ANIM=null;
+function setVB(v){VB=v;$('#d').setAttribute('viewBox',v.map(x=>x.toFixed(1)).join(' '));$('#zv').textContent=Math.round(W0/v[2]*100)+'%';}
+const asp=()=>{const r=$('#vw').getBoundingClientRect();return r.width/r.height;};
+function vbIntorno(x,y,zoom){const w=W0/zoom,h=w/asp();return [x-w/2,y-h/2,w,h];}
+function vbTutto(pts,pad=60){let x0=Math.min(...pts.map(p=>p[0]))-pad,x1=Math.max(...pts.map(p=>p[0]))+pad,y0=Math.min(...pts.map(p=>p[1]))-pad,y1=Math.max(...pts.map(p=>p[1]))+pad;let w=x1-x0,h=y1-y0;const a=asp();if(w/h>a)h=w/a;else w=h*a;const cx=(x0+x1)/2,cy=(y0+y1)/2;return [cx-w/2,cy-h/2,w,h];}
+function vola(to,dur=700){return new Promise(ok=>{cancelAnimationFrame(ANIM);const da=VB.slice(),t0=performance.now();const e=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+ (function f(n){const t=Math.min(1,(n-t0)/dur),k=e(t);setVB(da.map((v,i)=>v+(to[i]-v)*k));if(t<1)ANIM=requestAnimationFrame(f);else ok();})(t0);});}
+/* ---------- dito: sposta, due dita zoom, doppio tocco ---------- */
+{const P=new Map();let ult=0,d0=null;const vw=$('#vw');
+ const aSvg=(cx,cy)=>{const r=vw.getBoundingClientRect(),s=Math.max(VB[2]/r.width,VB[3]/r.height),ox=(r.width*s-VB[2])/2,oy=(r.height*s-VB[3])/2;return [VB[0]+(cx-r.left)*s-ox,VB[1]+(cy-r.top)*s-oy,s];};
+ vw.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;vw.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);GIRO++;cancelAnimationFrame(ANIM);
+  if(TR&&P.size===1){TR.down=[e.clientX,e.clientY,Date.now()];TR.lp=setTimeout(()=>{const [x,y]=aSvg(e.clientX,e.clientY);TR.arr.push([Math.round(x),Math.round(y),'arrivo '+(TR.arr.length+1)]);TR.pt.push([Math.round(x),Math.round(y)]);TR.down=null;disTr();vib([12,30,12]);toast('Arrivo segnato');},500);}
+  if(P.size===2){const [a,b]=[...P.values()];d0={d:Math.hypot(a[0]-b[0],a[1]-b[1]),vb:VB.slice(),c:aSvg((a[0]+b[0])/2,(a[1]+b[1])/2)};}});
+ vw.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;const p=P.get(e.pointerId),dx=e.clientX-p[0],dy=e.clientY-p[1];P.set(e.pointerId,[e.clientX,e.clientY]);
+  if(TR&&TR.down&&Math.hypot(e.clientX-TR.down[0],e.clientY-TR.down[1])>8){clearTimeout(TR.lp);TR.down=null;}
+  if(P.size===1){const s=aSvg(0,0)[2];setVB([VB[0]-dx*s,VB[1]-dy*s,VB[2],VB[3]]);}
+  else if(P.size===2&&d0){const [a,b]=[...P.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),k=Math.max(.25,Math.min(8,d0.d/d));let w=Math.max(W0/8,Math.min(W0*1.6,d0.vb[2]*k)),h=w*d0.vb[3]/d0.vb[2];
+   const [cx,cy]=d0.c;setVB([cx-(cx-d0.vb[0])*w/d0.vb[2],cy-(cy-d0.vb[1])*h/d0.vb[3],w,h]);}});
+ const su=e=>{if(!P.has(e.pointerId))return;P.delete(e.pointerId);if(P.size<2)d0=null;
+  if(TR&&TR.down){clearTimeout(TR.lp);const [x,y]=aSvg(e.clientX,e.clientY);TR.pt.push([Math.round(x),Math.round(y)]);TR.down=null;disTr();return;}
+  const n=Date.now();if(n-ult<300&&!TR){const [x,y]=aSvg(e.clientX,e.clientY);const z=W0/VB[2];vola(vbIntorno(x,y,Math.min(8,z*2)),350);}ult=n;};
+ vw.addEventListener('pointerup',su);vw.addEventListener('pointercancel',su);
+ vw.addEventListener('wheel',e=>{e.preventDefault();const [x,y]=aSvg(e.clientX,e.clientY),k=e.deltaY>0?1.15:1/1.15,w=Math.max(W0/8,Math.min(W0*1.6,VB[2]*k)),h=w*VB[3]/VB[2];setVB([x-(x-VB[0])*w/VB[2],y-(y-VB[1])*h/VB[3],w,h]);},{passive:false});}
+function zoomBtn(k){const cx=VB[0]+VB[2]/2,cy=VB[1]+VB[3]/2,w=Math.max(W0/8,Math.min(W0*1.6,VB[2]/k)),h=w*VB[3]/VB[2];vola([cx-w/2,cy-h/2,w,h],250);}
+/* ---------- suoni leggeri e vibrazione ---------- */
+let AC=null;function nota(f,da,dur,v=.06,tipo='sine'){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime+da,o=AC.createOscillator(),g=AC.createGain();o.type=tipo;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+dur+.02);}catch(e){}}
+const vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+/* ---------- disegna livello, circuiti, scheda ---------- */
+const liv=()=>TIPI[T][L];
+function disegna(){$('#carta').innerHTML=liv().carta;$('#tipoN').textContent=T;document.querySelectorAll('[data-liv]').forEach(b=>b.classList.toggle('on',b.dataset.liv===L));
+ const K=Object.keys(liv().cir);$('#cir').innerHTML=K.length?K.map(n=>`<button data-c="${n}" style="--h:${liv().cir[n].h}" class="${C===n?'on':''} ${C&&C!==n?'via':''}">${n}</button>`).join(''):'<span style="color:var(--m);font-size:12px">nessun circuito tracciato su questo livello</span>';
+ $('#cavi').innerHTML=K.map(n=>{const c=liv().cir[n];return `<polyline points="${c.pt.map(p=>p.join(',')).join(' ')}" fill="none" stroke="hsl(${c.h},70%,55%)" stroke-width="2" stroke-opacity="${C?.08:.35}" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`;}).join('');
+ scheda();}
+function scheda(){const sc=$('#sc');if(!C){sc.style.setProperty('--h',0);sc.innerHTML=`<div class="t" style="color:var(--m)">Tocca un circuito o chiedilo al Capitano</div>`;return;}const c=liv().cir[C];sc.style.setProperty('--h',c.h);
+ const a=c.arr[AI]||c.arr[0];sc.innerHTML=`<div class="t"><b>${C}</b> · ${c.nome} · morsetti ${c.mors}</div><div class="r"><span class="pt"></span><span class="ar">arrivo <b>${AI+1} di ${c.arr.length}</b> · ${a[2]}</span>
+ <button data-k="prima">‹</button><button data-k="dopo">›</button><button data-k="tutto" title="tutto il cavo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg></button><button data-k="giro" title="rifai il giro">▶</button><button data-k="trc" class="${TR?'on':''}" title="correggi">✎</button></div>
+ <div class="trc ${TR?'on':''}"><span>Tocca = punto · tieni premuto = arrivo · punti <b>${TR?TR.pt.length:0}</b></span><button data-k="trU">↩</button><button class="p" data-k="trS">Salva</button><button data-k="trX">✕</button></div>`;}
+/* ---------- il giro sul cavo: partenza A → cavo che si accende → arrivi ---------- */
+let GIRO=0;
+async function evidenzia(n,daCapitano){const c=liv().cir[n];if(!c)return false;C=String(n);AI=0;TR=null;disegna();$('#vw').classList.add('spento');$('#dim').classList.add('on');const g=++GIRO;
+ const pts=c.pt,col=`hsl(${c.h},95%,58%)`,glow=`hsl(${c.h},95%,65%)`;
+ $('#ev').innerHTML=`<polyline id="evL" points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${glow}" stroke-width="10" stroke-opacity=".28" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline id="evC" points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${col}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <g id="evA">${c.arr.map((a,i)=>`<g class="arr" data-i="${i}" opacity="0"><circle cx="${a[0]}" cy="${a[1]}" r="18" fill="none" stroke="${col}" stroke-width="2.5" vector-effect="non-scaling-stroke"><animate attributeName="r" values="12;24;12" dur="1.6s" repeatCount="indefinite"/><animate attributeName="stroke-opacity" values="1;.2;1" dur="1.6s" repeatCount="indefinite"/></circle><circle cx="${a[0]}" cy="${a[1]}" r="5" fill="${col}"/><text x="${a[0]+14}" y="${a[1]-12}" font-size="17" font-weight="700" fill="${col}" stroke="#fff" stroke-width="3" paint-order="stroke">${i+1}</text></g>`).join('')}
+  <g id="evP"><rect x="${pts[0][0]-16}" y="${pts[0][1]-14}" width="32" height="28" rx="6" fill="${col}"/><text x="${pts[0][0]}" y="${pts[0][1]+6}" font-size="17" font-weight="800" fill="#fff" text-anchor="middle" font-family="system-ui,sans-serif">A</text></g></g>
+  <circle id="evD" r="7" fill="#fff" stroke="${col}" stroke-width="3" vector-effect="non-scaling-stroke" opacity="0"/>`;
+ const L1=$('#evL'),L2=$('#evC'),tot=L2.getTotalLength();[L1,L2].forEach(x=>{x.style.strokeDasharray=tot;x.style.strokeDashoffset=tot;});
+ di(`${daCapitano?'Ecco il ':''}${n} · ${c.nome}, morsetti ${c.mors}: parte dal quadro${c.arr.length>1?' e arriva in '+c.arr.length+' punti':''}.`);
+ await vola(vbTutto(pts,90),650);if(g!==GIRO)return fine(pts,c);await new Promise(r=>setTimeout(r,250));
+ await vola(vbIntorno(pts[0][0],pts[0][1],2.6),700);if(g!==GIRO)return fine(pts,c);nota(520,0,.12);nota(780,.06,.18);toast('A · partenza: quadro, morsetti '+c.mors);await new Promise(r=>setTimeout(r,500));
+ /* il cavo si accende e la vista lo segue */
+ const D=$('#evD');D.setAttribute('opacity',1);const fatti=new Set();
+ const LA=c.arr.map(a=>{let best=0,bd=1e9;for(let l=0;l<=tot;l+=2){const q=L2.getPointAtLength(l),d=Math.hypot(q.x-a[0],q.y-a[1]);if(d<bd){bd=d;best=l;}}return best;});const dur=tot/VEL*1000,t0=performance.now();
+ await new Promise(ok=>{(function f(now){if(g!==GIRO)return ok();const t=Math.min(1,(now-t0)/dur),l=tot*t,p=L2.getPointAtLength(l);[L1,L2].forEach(x=>x.style.strokeDashoffset=tot-l);D.setAttribute('cx',p.x);D.setAttribute('cy',p.y);
+  const w=VB[2],h=VB[3];setVB([VB[0]+((p.x-w/2)-VB[0])*.12,VB[1]+((p.y-h/2)-VB[1])*.12,w,h]);
+  c.arr.forEach((a,i)=>{if(!fatti.has(i)&&l>=LA[i]-1){fatti.add(i);AI=i;scheda();document.querySelector(`#evA .arr[data-i="${i}"]`).setAttribute('opacity',1);nota(880+i*120,0,.14);vib(15);}});
+  if(t<1)ANIM=requestAnimationFrame(f);else ok();})(t0);});
+ return fine(pts,c);}
+async function fine(pts,c){[$('#evL'),$('#evC')].forEach(x=>{if(x)x.style.strokeDashoffset=0;});document.querySelectorAll('#evA .arr').forEach(x=>x.setAttribute('opacity',1));const D=$('#evD');if(D)D.setAttribute('opacity',0);
+ await vola(vbTutto(pts,70),700);return true;}
+async function vaiArrivo(i){if(!C)return;const c=liv().cir[C];AI=(i+c.arr.length)%c.arr.length;GIRO++;scheda();const a=c.arr[AI];await vola(vbIntorno(a[0],a[1],3.5),600);nota(880,0,.12);}
+/* ---------- correzione del cavo (capo) ---------- */
+function disTr(){scheda();if(!TR){$('#trc').innerHTML='';return;}$('#trc').innerHTML=`<polyline points="${TR.pt.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#ff3fa4" stroke-width="3" stroke-dasharray="8 5" vector-effect="non-scaling-stroke"/>${TR.pt.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="#ff3fa4"/>`).join('')}${TR.arr.map((a,i)=>`<circle cx="${a[0]}" cy="${a[1]}" r="12" fill="none" stroke="#ff3fa4" stroke-width="2" vector-effect="non-scaling-stroke"/>`).join('')}`;}
+/* ---------- Capitano (nell'esempio un lettore semplice; nell'app lo fa Gemini) ---------- */
+function capitano(fr){const s=fr.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');$('#frase').value='';
+ const tp=s.match(/\bs0?(\d)\b/);if(tp&&TIPI['S0'+tp[1]]&&T!=='S0'+tp[1]){T='S0'+tp[1];C=null;disegna();}
+ if(/soffitt/.test(s)&&L!=='sof'){L='sof';C=null;disegna();}else if(/pavimen/.test(s)&&L!=='pav'){L='pav';C=null;disegna();}
+ const ar=s.match(/arriv\w*\s+(\d)/);if(ar&&C){vaiArrivo(+ar[1]-1);return di(`Arrivo ${ar[1]}: ${liv().cir[C].arr[AI][2]}.`);}
+ if(/\b(tutto|intero|percorso)\b/.test(s)&&C){GIRO++;vola(vbTutto(liv().cir[C].pt,70));return di('Ecco tutto il percorso.');}
+ if(/\bquadro\b|\bpartenza\b/.test(s)&&C){GIRO++;const p=liv().cir[C].pt[0];vola(vbIntorno(p[0],p[1],3.5));return di('Partenza: quadro, morsetti '+liv().cir[C].mors+'.');}
+ const n=(s.match(/\b(\d{1,2})\b/g)||[]).find(x=>liv().cir[x]);
+ if(n)return evidenzia(n,true);
+ const per=Object.entries(liv().cir).find(([k,c])=>c.nome.toLowerCase().split(/\W+/).some(w=>w.length>4&&s.includes(w.slice(0,5))));if(per)return evidenzia(per[0],true);
+ const ov=Object.entries(TIPI[T]).find(([l,x])=>(s.match(/\b(\d{1,2})\b/g)||[]).some(k=>x.cir[k]));if(ov){L=ov[0];disegna();const k=(s.match(/\b(\d{1,2})\b/g)||[]).find(x=>liv().cir[x]);di('È sul '+(L==='sof'?'soffitto':'pavimento')+': ci vado.');return evidenzia(k,true);}
+ di('Su questo disegno non trovo quel circuito. Ci sono: '+Object.keys(liv().cir).join(', ')+'.');}
+function di(t){$('#msg').textContent=t;$('#cp').classList.add('parla');setTimeout(()=>$('#cp').classList.remove('parla'),1500);}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1600);}
+/* ---------- eventi ---------- */
+$('#cir').onclick=e=>{const b=e.target.closest('[data-c]');if(b)evidenzia(b.dataset.c);};
+document.querySelectorAll('[data-liv]').forEach(b=>b.onclick=()=>{L=b.dataset.liv;C=null;$('#ev').innerHTML='';$('#vw').classList.remove('spento');disegna();GIRO++;vola(vbTutto([[20,20],[980,560]],10));});
+$('#tipoB').onclick=()=>{const d=$('#dd');d.innerHTML=Object.keys(TIPI).map(k=>`<button class="${k===T?'on':''}" data-t="${k}">${k}</button>`).join('');d.classList.toggle('on');};
+$('#dd').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;T=b.dataset.t;C=null;$('#ev').innerHTML='';$('#dd').classList.remove('on');disegna();};
+$('#vel').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;VEL=+b.dataset.v;document.querySelectorAll('#vel button').forEach(x=>x.classList.toggle('on',x===b));};
+$('#dim').onclick=()=>{const on=$('#vw').classList.toggle('spento');$('#dim').classList.toggle('on',on);$('#dim').textContent=on?'disegno spento':'disegno acceso';};
+$('#zm').onclick=()=>zoomBtn(1/1.5);$('#zp').onclick=()=>zoomBtn(1.5);
+$('#sc').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;
+ if(k==='prima')return vaiArrivo(AI-1);if(k==='dopo')return vaiArrivo(AI+1);if(k==='tutto'&&C){GIRO++;return vola(vbTutto(liv().cir[C].pt,70));}if(k==='giro'&&C)return evidenzia(C);
+ if(k==='trc'){TR=TR?null:{pt:[],arr:[]};if(TR)toast('Correggi: tocca il disegno punto per punto');disTr();return;}
+ if(k==='trU'&&TR){TR.pt.pop();TR.arr=TR.arr.filter(a=>TR.pt.some(p=>p[0]===a[0]&&p[1]===a[1]));return disTr();}
+ if(k==='trX'){TR=null;return disTr();}
+ if(k==='trS'&&TR){if(TR.pt.length<2)return toast('Almeno due punti');const n=C||String(90+Object.keys(liv().cir).length);const vec=liv().cir[n]||{nome:'Cavo nuovo',mors:'—',h:300};liv().cir[n]=Object.assign({},vec,{pt:TR.pt,arr:TR.arr.length?TR.arr:[[...TR.pt[TR.pt.length-1],'arrivo']]});TR=null;$('#trc').innerHTML='';toast('Cavo '+n+' salvato');nota(660,0,.16);nota(990,.07,.22);return evidenzia(n);}};
+const ES=['evidenzia il 57','vai all\'arrivo 2','mostra tutto il percorso','il quadro','evidenzia il 23','luci soffitto','apri S02 e il cavo 1'];
+$('#es').innerHTML=ES.map(e=>`<button>${e}</button>`).join('');$('#es').onclick=e=>{const b=e.target.closest('button');if(b)capitano(b.textContent);};
+$('#vai').onclick=()=>capitano($('#frase').value);$('#frase').onkeydown=e=>{if(e.key==='Enter')capitano($('#frase').value);};
+$('#tema').onclick=()=>document.documentElement.classList.toggle('notte');$('#q').onclick=()=>$('#aiuto').classList.add('on');$('#chiudiA').onclick=()=>$('#aiuto').classList.remove('on');
+disegna();setTimeout(()=>setVB(vbTutto([[20,20],[980,560]],10)),50);
+</script></body></html>
