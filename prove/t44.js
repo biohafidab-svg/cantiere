@@ -80,15 +80,15 @@ const senza=await p.evaluate(()=>ANIMA.senza());ok(!senza.length,'funzioni senza
 await p.evaluate(()=>{assFs(segAperta(),false);v6PdfApri({l1:['7']});});await p.waitForTimeout(400);
 let d=await p.evaluate(()=>({on:document.getElementById('v6pdf').className,pv:!!document.querySelector('#v6pdf .v6pv svg'),ch:document.querySelector('#v6pdf .v6ch').textContent}));console.log('pdf:',JSON.stringify(d));ok(/on/.test(d.on)&&d.pv,'pdf a tutto schermo');ok(/ponte 7|Ponte 7|DK 7/.test(d.ch),'chip filtro');
 const pv0=await p.$eval('#v6pdf .v6pv',e=>e.getBoundingClientRect().top);
-await p.click('#v6pdf [data-dx2="ruote"]');await p.waitForTimeout(300);const pv1=await p.$eval('#v6pdf .v6pv',e=>e.getBoundingClientRect().top);ok(Math.abs(pv1-pv0)<2,'il PDF non si sposta',pv0,pv1);
-const ru=await p.evaluate(()=>[...document.querySelectorAll('#v6pdf .sc')].map(x=>x.dataset.r).join(','));console.log('ruote:',ru);ok(/lav,l1,l2,op,st/.test(ru)&&/stile,elenco/.test(ru)&&/or/.test(ru),'ruote');
+await p.click('#v6pdf .v7lh');await p.waitForTimeout(300);const pv1=await p.$eval('#v6pdf .v6pv',e=>e.getBoundingClientRect().top);ok(Math.abs(pv1-pv0)<2,'il PDF non si sposta',pv0,pv1);
+const ru=await p.evaluate(()=>[...document.querySelectorAll('#v6pdf .v7rul')].map(x=>x.dataset.r).join(','));console.log('rulli:',ru);ok(/lav,l1,l2,op,st/.test(ru)&&/stile,elenco/.test(ru)&&/or/.test(ru),'rulli del lucchetto');
 if(SH)await p.screenshot({path:SH+'-pdf.png'});
 /* scorri la ruota del ponte → sceglie 8 */
-await p.evaluate(()=>{const sc=document.querySelector('#v6pdf .sc[data-r="l1"]'),i=[...sc.children].findIndex(x=>x.dataset.rv==='8');sc.scrollTop=i*32;sc.dispatchEvent(new Event('scroll'));});await p.waitForTimeout(500);
+await p.evaluate(()=>{const r=V7R.l1,i=r.o.findIndex(o=>String(o[0])==='8');r.i=i;v7Pos(r,i);v7Scelta(r);});await p.waitForTimeout(300);
 ok(await p.evaluate(()=>JSON.stringify(FG.l1)==='["8"]'),'ruota sceglie',await p.evaluate(()=>JSON.stringify(FG.l1)));
 /* tieni premuto il 9 → due valori */
-const b9=await p.$('#v6pdf .sc[data-r="l1"] [data-rv="9"]');await b9.scrollIntoViewIfNeeded().catch(()=>{});const bb=await b9.boundingBox();
-await p.evaluate(()=>{const b=document.querySelector('#v6pdf .sc[data-r="l1"] [data-rv="9"]');b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));});await p.waitForTimeout(600);await p.evaluate(()=>document.querySelector('#v6pdf').dispatchEvent(new PointerEvent('pointerup',{bubbles:true})));
+/* (v0.17: tieni premuto sul rullo del lucchetto) */
+await p.evaluate(()=>v7Tieni(V7R.l1,'9'));await p.waitForTimeout(200);
 ok(await p.evaluate(()=>arr(FG.l1).map(String).sort().join()==='8,9'),'tieni premuto = due valori',await p.evaluate(()=>JSON.stringify(FG.l1)));
 /* Capitano: documento.scegli */
 const ds=await p.evaluate(()=>{const x=ANIMA.trova('documento.scegli','fai');return String(x.a.fai({foglio:'orizzontale',elenco:'griglia'},''));});console.log('doc.scegli:',ds);ok(await p.evaluate(()=>DOCC.or==='o'&&DOCC.elenco==='gri'),'documento.scegli');

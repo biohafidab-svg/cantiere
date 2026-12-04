@@ -507,6 +507,45 @@ html.fermo .v6g .nc,html.lamp-f .v6g .nc{animation:none!important}
 .v6pv{flex:1;min-height:0;overflow:auto;display:flex;justify-content:center;align-items:flex-start}.v6pv .pg{width:100%;max-width:560px;box-shadow:0 6px 24px rgba(0,0,0,.35);border-radius:6px}
 .v6dst{display:flex;flex-wrap:wrap;gap:4px}.v6dst button{height:30px;border:1px solid rgba(var(--ln),.22);border-radius:999px;padding:0 10px;background:none;color:var(--tx);font-size:12px;min-height:0}.v6dst button.on{border-color:var(--tx);background:rgba(var(--ln),.12)}.v6dst .p{margin-left:auto;background:var(--tx);color:var(--bg);font-weight:700}.v6dst button:disabled{opacity:.35}
 .v6pf{display:flex;gap:5px}.v6pf button{flex:1;height:44px;min-height:0;border:1px solid rgba(var(--ln),.25);border-radius:12px;background:var(--card);color:var(--tx);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:10.5px;padding:0}.v6pf button svg{width:17px;height:17px}.v6pf .p{background:var(--tx);color:var(--bg);border-color:var(--tx);font-weight:700}.v6pf button.on{border-color:var(--tx)}
+/* ===== [V7] v0.17.0 · lucchetto, combinazioni, grafico zona/cabina, sposta ===== */
+.v7lk{position:relative;border:1px solid rgba(var(--ln),.25);border-radius:12px;background:var(--card)}
+.v7lh{display:flex;align-items:center;gap:7px;width:100%;height:32px;padding:0 10px;font-size:10.5px;letter-spacing:.14em;color:var(--tx);background:none;border:0;min-height:0}
+.v7lh .v7lc{width:15px;height:17px;flex:none}.v7lc .sh{transition:transform .35s cubic-bezier(.5,-0.6,.5,1.6);transform-origin:12px 9px}.v7lk.aperto .v7lh .sh{transform:translateY(-3px)}
+.v7lh em{flex:1;font-style:normal;letter-spacing:0;color:var(--m);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}.v7lh i{font-style:normal;color:var(--m)}
+.v7lk.chiuso{border-color:var(--sp)}.v7lk.chiuso .v7lh .v7lc{color:var(--sp);filter:drop-shadow(0 0 6px var(--sp))}
+.v7rr{display:none}.v7lk.aperto .v7rr{display:block;position:absolute;left:-1px;right:-1px;top:32px;z-index:4;background:var(--p);border:1px solid rgba(var(--ln),.25);border-top:0;border-radius:0 0 12px 12px;padding:2px 6px 6px;box-shadow:0 14px 30px rgba(0,0,0,.45)}
+.v7cb{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;align-items:center;height:30px}.v7cb::-webkit-scrollbar{display:none}.v7cb>small{flex:none;font-size:8.5px;letter-spacing:.12em;color:var(--m);margin-right:2px}
+.v7cb button{flex:none;height:26px;min-height:0;border:1px solid rgba(var(--ln),.4);border-radius:8px;padding:0 9px;font-size:11.5px;display:flex;align-items:center;gap:5px;background:none;color:var(--tx)}
+.v7cb button .v7lc{width:10px;height:12px}.v7cb button i{font-style:normal;font-size:9px;color:var(--m)}
+.v7cb button.on{border-color:var(--sp);box-shadow:0 0 8px color-mix(in srgb,var(--sp) 45%,transparent)}.v7cb button.on .v7lc{color:var(--sp)}.v7cb button.via{border-color:var(--ko);color:var(--ko)}.v7cb .piu{border-style:dashed;color:var(--m)}
+.v7sv{display:none;gap:5px;margin:0 0 4px}.v7sv.on{display:flex}.v7sv input{flex:1;min-width:0;height:32px;border-radius:9px;border:1px solid rgba(var(--ln),.3);background:var(--inp,rgba(255,255,255,.08));color:var(--tx);padding:0 9px;font:inherit;font-size:13px}
+.v7sv button{height:32px;min-height:0;padding:0 10px;border-radius:9px;border:1px solid rgba(var(--ln),.3);font-size:12px;background:none;color:var(--tx)}.v7sv .p{background:var(--tx);color:var(--bg);font-weight:700;border-color:var(--tx)}.v7sv .v7tt.on{border-color:var(--sp);color:var(--sp)}
+.v7riga{display:flex;gap:5px;margin-top:2px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent);padding-right:24px}.v7riga::-webkit-scrollbar{display:none}
+.v7sep{flex:none;width:1px;background:rgba(var(--ln),.25);margin:16px 2px 2px}
+.v7rl{flex:none;width:64px;display:flex;flex-direction:column;align-items:center;scroll-snap-align:start}
+.v7rl>small{font-size:8.5px;letter-spacing:.12em;color:var(--m);text-transform:uppercase;margin-bottom:3px;white-space:nowrap}.v7rl>small b{color:var(--sp)}
+.v7rul{position:relative;width:100%;height:78px;overflow:hidden;border-radius:9px;touch-action:none;-webkit-user-select:none;user-select:none;
+ background:linear-gradient(180deg,rgba(0,0,0,.45),rgba(255,255,255,.08) 22%,rgba(255,255,255,.14) 50%,rgba(255,255,255,.08) 78%,rgba(0,0,0,.45));border:1px solid rgba(var(--ln),.18)}
+html.giorno .v7rul{background:linear-gradient(180deg,rgba(0,0,0,.18),rgba(255,255,255,.5) 22%,rgba(255,255,255,.8) 50%,rgba(255,255,255,.5) 78%,rgba(0,0,0,.18))}
+.v7rul .fin{position:absolute;left:2px;right:2px;top:26px;height:26px;border:1.5px solid rgba(var(--ln),.55);border-radius:7px;pointer-events:none;z-index:2}
+.v7rul.scatta .fin{animation:v7sc .45s ease-out}@keyframes v7sc{0%{border-color:var(--sp);box-shadow:0 0 16px var(--sp),inset 0 0 12px var(--sp)}}
+.v7rul.gira .fin{border-color:rgba(var(--ln),.95)}
+.v7rul .str{position:absolute;left:0;right:0;top:0;will-change:transform}
+.v7rul .str div{height:26px;display:flex;align-items:center;justify-content:center;font-size:11.5px;color:var(--m);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 3px}
+.v7rul .str div.c{color:var(--tx);font-weight:700;font-size:12.5px}
+.v7rul .str div.on::before{content:'✓';color:var(--sp);margin-right:3px;font-size:10px}.v7rul .str div[data-rv=""].on::before{content:''}
+.v7rh{display:flex;justify-content:space-between;font-size:9.5px;color:var(--m);margin-top:5px;padding:0 2px}
+.v7vola{position:fixed;z-index:80;pointer-events:none;border-radius:99px;background:var(--tx);color:var(--bg);font:700 12px system-ui;padding:4px 10px;box-shadow:0 0 14px rgba(var(--ln),.7);white-space:nowrap}
+/* grafico di una zona e di una cabina */
+.v7gz,.v7gc{padding:10px!important}.v7gh{display:flex;align-items:baseline;gap:8px;margin-bottom:6px}.v7gh b{font-size:13px;letter-spacing:.08em;text-transform:uppercase}.v7gh span{margin-left:auto;color:var(--m);font-size:11.5px;text-align:right}
+.v7gr{display:grid;grid-template-columns:18px 98px 1fr 44px;align-items:center;gap:6px;height:26px}.v7gr .sim,.v7cr .sim{width:15px;height:15px;animation:none}.v7gr .n{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v7gr .b{display:flex;height:8px;border-radius:5px;overflow:hidden;background:rgba(var(--ln),.08)}.v7gr .b i{display:block;height:100%}.v7gr .p{font-size:11.5px;text-align:right;color:var(--m)}
+.v7gl{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:6px;font-size:10.5px;color:var(--m)}.v7gl i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.v7cr{display:grid;grid-template-columns:18px 98px 1fr;align-items:center;gap:6px;min-height:26px;border-top:1px solid rgba(var(--ln),.08);font-size:12px}.v7cr .s{color:var(--m)}
+.v7cr.k-fatta .s{color:var(--sp)}.v7cr.k-manca .s{color:#ff8a8a}html.giorno .v7cr.k-manca .s{color:var(--ko)}.v7cr.k-ass .s{color:#8fb9ff}html.giorno .v7cr.k-ass .s{color:#1f6fe5}.v7cr.k-attesa .s{color:#e0a400}
+/* sposta */
+.v7sp .v7fr{color:var(--m);font-size:14px;flex:none}.v7sp .v6pb{padding:0 8px}.v7sp .v7a.vuoto{border-style:dashed;color:var(--m)}
+.v7sp .nvft button{padding:0 9px}
 </style></head><body>
 <div id="cant-ui">
 <div id="app">
@@ -531,7 +570,7 @@ html.fermo .v6g .nc,html.lamp-f .v6g .nc{animation:none!important}
    MAPPA DEL CODICE: cerca «===== [» per saltare da una parte all'altra
    ====================================================================== */
 const OWN=window.__CANT_HTML||('<!DOCTYPE html>\n'+document.documentElement.outerHTML); /* copia pulita per «manda app» (la prepara il guscio) */
-const VER='0.16.1';
+const VER='0.17.0';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){if(LS.fermo)return;try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
@@ -3822,6 +3861,7 @@ const ANF=()=>{const d=DNA(),L1=d&&d.livelli[0]?d.livelli[0].nome.toLowerCase():
  cosa:{type:'STRING'},quantita:{type:'NUMBER'},testo:{type:'STRING'},a_chi:{type:'STRING'},importante:{type:'BOOLEAN'},regola:{type:'BOOLEAN',description:'vera = regola di lavoro (la approva il capo)'},
  nome:{type:'STRING'},dopo:{type:'ARRAY',items:{type:'STRING'}},prima_di:{type:'ARRAY',items:{type:'STRING'}},
  schermata:{type:'STRING',enum:['quadro','ponte','zona','lavoro','problemi','ditte','ritmo','obiettivi']},
+ verso:{type:'STRING',description:'a chi dare le unità (nome) o «nessuno» = tornano da fare'},
  lato:{type:'STRING',description:'lato del corridoio: sinistra/destra (o la sigla del progetto)'},stile:{type:'STRING',description:'nome dello stile del PDF'},foglio:{type:'STRING',enum:['verticale','orizzontale']},
  cantiere:Object.assign({description:'il cantiere nuovo descritto a parole'},TOOLCREA.parameters)};};
 function anDecl(){const F=ANF(),dich=(nome,campo,desc)=>{const L=ANIMA.azioni(nome);const P={},usati=new Set(L.flatMap(x=>Object.keys(x.a.dati)));for(const k of usati)if(F[k])P[k]=F[k];
@@ -4540,11 +4580,232 @@ ANIMA.registra({id:'aspetto',ic:'◐',nome:'Tema',chi:'tutti',serve:'cambia il t
   base:{semplice:1,chi:'capo',desc:'tema di base per tutti',dati:{nome:1},fai:a=>{const k=v6TemaK(a.nome);if(!k||['ora','tel'].includes(k))return 'Non conosco quel tema.';fai('Tema di base per tutti: '+(V6TEMI.find(x=>x[0]===k)||[])[1],{'cfg/tema':k},{k:'cfg'});DB.cfg=Object.assign({},DB.cfg||{},{tema:k});v6Segui();return 'Tema di base per tutti: '+(V6TEMI.find(x=>x[0]===k)||[])[1]+'. Chi ha scelto un tema suo lo tiene.';},dire:f=>f}},
  prove:[[{fai:'aspetto.metti',dati:{nome:'oceano'}},'/Oceano/'],[{fai:'aspetto.segui'},'/base/']]});
 
+/* ===== [V7] v0.17.0 · LUCCHETTO NEL PDF, COMBINAZIONI, GRAFICO ZONA/CABINA, SPOSTA ASSEGNAZIONI ===== */
+/* ---------- suoni del lucchetto (rispettano il muto e la sera zitta) ---------- */
+const v7Puo=()=>{try{return ASP.su&&!seraZitta();}catch(e){return false;}};
+function v7Nota(f,da,dur,v,tipo){if(!v7Puo())return;const C=sac();if(!C)return;try{const t=C.currentTime+da,o=C.createOscillator(),g=C.createGain();o.type=tipo||'sine';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v||.07,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(C.destination);o.start(t);o.stop(t+dur+.02);}catch(e){}}
+function v7Tic(){v7Nota(2000+Math.random()*300,0,.012,.035,'square');}
+function v7Suono(k){if(k==='metti'){v7Nota(660,0,.16);v7Nota(990,.07,.22);}else if(k==='togli'){v7Nota(880,0,.14);v7Nota(587,.07,.2,.06);}else if(k==='chiudi'){v7Nota(180,0,.06,.09,'triangle');v7Nota(1320,.05,.35,.05);}}
+const v7Vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+
+/* ---------- il lucchetto: tutti i rulli su una riga che scorre ---------- */
+const V7H=26;let V7R={},V7OCC=0;
+const v7Lucch='<svg class="v7lc" viewBox="0 0 24 26" fill="none" stroke="currentColor" stroke-width="2.2"><path class="sh" d="M7 11V7a5 5 0 0 1 10 0v4"/><rect x="4" y="11" width="16" height="13" rx="3"/></svg>';
+const v7Rulli=()=>{const R=v6Ruote();return [...R[0],null,...R[1]];};
+function v7LabV(k,v){const r=V7R[k];return r?((r.o.find(o=>String(o[0])===String(v))||[,v])[1]):v;}
+function v7RulliHTML(){return v7Rulli().map(x=>{if(!x)return '<div class="v7sep"></div>';const [k,n,o]=x;return `<div class="v7rl"><small data-lb="${k}">${esc(n)}</small><div class="v7rul" data-r="${k}"><div class="str">${o.map(([v,t])=>`<div data-rv="${esc(v)}">${esc(t)}</div>`).join('')}</div><div class="fin"></div></div></div>`;}).join('');}
+function v6PdfHTML(){const doc=docCrea(FG,DOCC),N=doc.pag.length;V6D.pag=Math.min(V6D.pag,N-1);
+ return `<div class="v6ph"><button class="tb" data-dx2="chiudi" aria-label="chiudi">${V6I.x}</button><div class="tt"><small>CREA DOCUMENTO</small><b>${esc(doc.titolo)}</b></div><span class="pn">${V6D.pag+1}/${N}</span></div>
+ <div class="v7lk ${V6D.ruote?'aperto':''} ${V6D.chiuso?'chiuso':''}"><button class="v7lh" data-dx2="ruote">${v7Lucch}<span>LUCCHETTO</span><em>${esc(v6Chiaro(riassF(FG))||'tutto')}</em><i>${V6D.ruote?'▴':'▾'}</i></button>
+ <div class="v7rr">${V6D.ruote?`<div class="v7cb">${v7CombHTML()}</div><div class="v7sv"><input id="v7svn" maxlength="24" placeholder="nome (es. 33, controllo sera)">${isCapo()?'<button data-sv2="tutti" class="v7tt">per tutti</button>':''}<button class="p" data-sv2="ok">Salva</button><button data-sv2="x">✕</button></div><div class="v7riga">${v7RulliHTML()}</div><div class="v7rh"><span>su e giù = scegli · di lato = altri rulli</span><span>tieni premuto = aggiungi</span></div>`:''}</div></div>
+ <div class="v6ch">${v6Chips()}</div>
+ <div class="v6pv"><div class="pg">${docSVG(doc,V6D.pag)}</div></div>
+ ${V6D.manda?`<div class="v6dst">${Object.entries(PERS()).filter(([id])=>id!==CFG.me).map(([id,p])=>`<button class="${V6D.dest.has(id)?'on':''}" data-dd2="${id}">${esc(p.nome.split(' ')[0])}</button>`).join('')}<button class="p" data-dx2="manda" ${V6D.dest.size?'':'disabled'}>Manda a ${V6D.dest.size}</button></div>`:''}
+ <div class="v6pf"><button class="p" data-dx2="pdf">${IC.giu}<span>Scarica</span></button><button data-dx2="cond">${V6I.cond}<span>Condividi</span></button><button class="${V6D.manda?'on':''}" data-dx2="invia">${V6I.invia}<span>Invia</span></button><button data-dx2="altro">${V6I.altro}<span>Altro</span></button></div>`;}
+function v6RuoteCentra(){V7R={};document.querySelectorAll('#v6pdf .v7rul').forEach(el=>{const k=el.dataset.r,x=v7Rulli().find(y=>y&&y[0]===k);if(!x)return;const r=V7R[k]={k,n:x[1],o:x[2],el,str:el.querySelector('.str'),i:0,y:0};
+  const v=v6Val(k)[0];r.i=Math.max(0,r.o.findIndex(o=>String(o[0])===String(v)));v7Pos(r,r.i);v7Segni(r);v7Gesti(r);});}
+function v7Pos(r,i,off){r.y=-(i*V7H)+V7H+(off||0);r.str.style.transform=`translateY(${r.y}px)`;const c=Math.round((V7H-r.y)/V7H);[...r.str.children].forEach((d,j)=>d.classList.toggle('c',j===c));}
+function v7Segni(r){const S=v6Val(r.k).map(String);[...r.str.children].forEach(d=>d.classList.toggle('on',S.includes(d.dataset.rv)));const n=S.filter(x=>x!=='').length,lb=document.querySelector(`#v6pdf [data-lb="${r.k}"]`);if(lb)lb.innerHTML=esc(r.n)+(n>1?` · <b>${n}</b>`:'');}
+function v7Scatto(r){r.el.classList.remove('scatta');void r.el.offsetWidth;r.el.classList.add('scatta');}
+function v7Gesti(r){let y0=null,lp=null,mosso=false,last=0;
+ r.el.addEventListener('pointerdown',e=>{if(r.anim||V7OCC)return;try{r.el.setPointerCapture(e.pointerId);}catch(er){}y0=e.clientY;mosso=false;last=r.i;const d=e.target.closest('.str div');clearTimeout(lp);lp=setTimeout(()=>{if(mosso||!d)return;y0=null;v7Tieni(r,d.dataset.rv);},480);});
+ r.el.addEventListener('pointermove',e=>{if(y0==null)return;const dy=e.clientY-y0;if(Math.abs(dy)>6){mosso=true;clearTimeout(lp);}if(!mosso)return;const base=-(r.i*V7H),min=-(r.o.length-1)*V7H;let off=dy;if(base+off>0)off=-base+(base+off)*.3;if(base+off<min)off=min-base+(base+off-min)*.3;v7Pos(r,r.i,off);
+  const c=Math.round((V7H-r.y)/V7H);if(c!==last){last=c;v7Tic();v7Vib(4);}});
+ const su=()=>{clearTimeout(lp);if(y0==null)return;y0=null;if(!mosso)return;let c=Math.round((V7H-r.y)/V7H);c=Math.max(0,Math.min(r.o.length-1,c));r.i=c;v7Anim(r,c,180,()=>v7Scelta(r));};
+ r.el.addEventListener('pointerup',su);r.el.addEventListener('pointercancel',su);r.el.addEventListener('contextmenu',e=>e.preventDefault());}
+/* scorrere sceglie UN valore solo se sul rullo non ce ne sono già 2 o più: così le scelte multiple restano */
+function v7Scelta(r){const v=String(r.o[r.i][0]),S=v6Val(r.k).filter(x=>x!==''),multi=S.length>1;
+ if(multi&&v!==''){v7Segni(r);toast(`${r.n}: ${S.length} scelte tenute · «tutti» per azzerare`);return;}
+ if(S.length===1&&String(S[0])===v)return;v6Metti(r.k,v,false);v7Segni(r);v7Scatto(r);v7Suono(v===''?'togli':'metti');V6D.pag=0;V6D.chiuso=0;v6PdfDisegna(1);}
+function v7Tieni(r,v){if(V6FORMA.includes(r.k)||r.k==='lav'){toast('Qui si sceglie un valore solo');return;}
+ if(v===''){delete FG[r.k];salvaFG();v7Segni(r);v7Suono('togli');V6D.pag=0;return v6PdfDisegna(1);}
+ const via=v6Val(r.k).map(String).includes(v);v6Metti(r.k,v,true);v7Segni(r);v7Vib([12,30,12]);v7Suono(via?'togli':'metti');v7Scatto(r);toast(`${r.n}: ${v6Val(r.k).filter(x=>x!=='').length} valori`);V6D.pag=0;v6PdfDisegna(1);}
+function v7Anim(r,to,dur,fine){const da=r.y,a=-(to*V7H)+V7H,t0=performance.now();let lastC=Math.round((V7H-da)/V7H);r.anim=1;r.el.classList.add('gira');
+ if(fermo())dur=1;const ease=t=>t<1?1-Math.pow(1-t,3)+Math.sin(t*Math.PI)*.04:1;
+ (function f(now){const t=Math.min(1,(now-t0)/dur),y=da+(a-da)*ease(t);r.y=y;r.str.style.transform=`translateY(${y}px)`;const c=Math.round((V7H-y)/V7H);
+  if(c!==lastC){lastC=c;v7Tic();[...r.str.children].forEach((d,j)=>d.classList.toggle('c',j===c));}
+  if(t<1)requestAnimationFrame(f);else{r.i=to;v7Pos(r,to);r.anim=0;r.el.classList.remove('gira');fine&&fine();}})(t0);}
+/* il rullo gira da solo fino ai valori (Capitano e combinazioni), poi il valore vola nel PDF */
+function v7Fissa(k,vs){if(V6FORMA.includes(k)||k==='lav')v6Metti(k,vs[0],false);else if(vs.every(x=>x===''))delete FG[k];else FG[k]=vs.filter(x=>x!=='');salvaFG();}
+function v7Gira(k,valori){return new Promise(ok=>{const r=V7R[k];const vs=(valori&&valori.length?valori:['']).map(String);
+ const fissa=()=>v7Fissa(k,vs);
+ if(!r){fissa();return ok();}
+ try{const rl=r.el.closest('.v7rl'),rg=rl.parentElement,x=rl.offsetLeft-rg.offsetLeft;if(x<rg.scrollLeft||x+rl.offsetWidth>rg.scrollLeft+rg.clientWidth-24)rg.scrollTo({left:Math.max(0,x-8),behavior:'smooth'});}catch(e){}
+ const to=Math.max(0,r.o.findIndex(o=>String(o[0])===vs[0]));v7Anim(r,to,500+Math.min(9,Math.abs(to-r.i))*90,()=>{fissa();v7Segni(r);v7Scatto(r);v7Suono(vs.some(x=>x!=='')?'metti':'togli');v7Vib(18);
+  const lab=vs.filter(x=>x!=='').map(v=>v6Chiaro(v7LabV(k,v))).join(' + ')||r.o[0][1];v7Vola(r.el.querySelector('.fin'),lab);V6D.pag=0;v6PdfDisegna(1);setTimeout(ok,240);});});}
+function v7Vola(da,txt){try{if(fermo())return;const pg=document.querySelector('#v6pdf .v6pv .pg');if(!da||!pg)return;const a=da.getBoundingClientRect(),b=pg.getBoundingClientRect(),g=document.createElement('div');g.className='v7vola';g.textContent=txt;document.body.appendChild(g);
+ g.style.left=a.left+'px';g.style.top=a.top+'px';const dx=b.left+24-a.left,dy=b.top+18-a.top;g.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:`translate(${dx*.5}px,${dy*.5-30}px) scale(1.05)`,opacity:1,offset:.5},{transform:`translate(${dx}px,${dy}px) scale(.7)`,opacity:.2}],{duration:650,easing:'ease-in-out'}).onfinish=()=>g.remove();}catch(e){}}
+function v7Chiudi(){setTimeout(()=>{V6D.chiuso=1;const lk=document.querySelector('#v6pdf .v7lk');if(lk)lk.classList.add('chiuso');v7Suono('chiudi');v7Vib([10,40,20]);setTimeout(()=>{if(V7OCC)return;V6D.ruote=0;v6PdfDisegna();},750);},300);}
+const V7K=()=>v7Rulli().filter(Boolean).map(x=>x[0]);
+const v7Ora=()=>{const o={};for(const k of V7K()){const v=v6Val(k).map(String).filter(x=>x!=='');if(v.length)o[k]=v;}return o;};
+/* gira più rulli insieme (uno dietro l'altro): lo usano il Capitano e le combinazioni */
+async function v7Applica(voluti,chiudi,forza){if(!V6D.on)v6PdfApri();if(!V6D.ruote){V6D.ruote=1;V6D.chiuso=0;v6PdfDisegna();}V7OCC=1;const P=[];let j=0;
+ for(const k of V7K()){if(!(k in voluti))continue;const vuole=(voluti[k]||[]).map(String).filter(x=>x!=='');const ha=v6Val(k).map(String).filter(x=>x!=='');if(!forza&&vuole.slice().sort().join()===ha.slice().sort().join())continue;
+  const d=j++*170;P.push(new Promise(r=>setTimeout(r,d)).then(()=>v7Gira(k,vuole.length?vuole:(V6FORMA.includes(k)?[String(V7R[k]?V7R[k].o[0][0]:'')]:['']))));}
+ await Promise.all(P);V7OCC=0;if(chiudi!==false)v7Chiudi();return j;}
+
+/* ---------- combinazioni: le mie (sul telefono) e quelle della squadra (le mette il capo) ---------- */
+let V7C=LS.get('cant-comb',[])||[];const v7SalvaC=()=>LS.set('cant-comb',V7C);let V7VIA=null;
+const v7Tutte=()=>[...Object.entries((DB.cfg&&DB.cfg.comb)||{}).filter(([id,c])=>c&&c.nome).map(([id,c])=>({id,nome:c.nome,f:c.f||{},sq:1,da:c.da})),...V7C.map(c=>Object.assign({sq:0},c))];
+const v7Uguale=c=>{const o=v7Ora();return V7K().every(k=>{const a=((c.f||{})[k]||[]).map(String).sort().join(),b=(o[k]||[]).slice().sort().join();if(a===b)return true;if(!a&&V6FORMA.includes(k)){const r=V7R[k];return r&&b===String(r.o[0][0]);}return false;});};
+function v7CombHTML(){const T=v7Tutte();return `<small>COMB.</small>${T.map(c=>`<button data-cb="${c.sq?'s':'m'}|${esc(c.id)}" class="${V6D.ruote&&v7Uguale(c)?'on':''} ${V7VIA===c.id?'via':''}">${v7Lucch}${V7VIA===c.id?'cancella?':esc(c.nome)}${c.sq?'<i>squadra</i>':''}</button>`).join('')}<button class="piu" data-cb="+">＋ salva</button>`;}
+function v7TrovaC(t){const s=norm(String(t||'')).replace(/\s+/g,' ').trim();let best=null;for(const c of v7Tutte()){const n=norm(c.nome).trim();if(!n)continue;const re=new RegExp('(^|[^\\p{L}\\d])'+n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'($|[^\\p{L}\\d])','u');if((s===n||re.test(s))&&(!best||n.length>norm(best.nome).length))best=c;}return best;}
+function v7SalvaCome(nome,tutti){nome=String(nome||'').trim().slice(0,24);if(!nome)return null;const f=v7Ora();
+ if(tutti&&isCapo()){const ex=Object.entries((DB.cfg&&DB.cfg.comb)||{}).find(([id,c])=>c&&norm(c.nome)===norm(nome)),id=ex?ex[0]:uid('cb');fai(`Combinazione per tutti: «${nome}»`,{[`cfg/comb/${id}`]:{nome,f,da:CFG.me,t:Date.now()}},{k:'cfg'});DB.cfg=DB.cfg||{};DB.cfg.comb=Object.assign({},DB.cfg.comb||{},{[id]:{nome,f,da:CFG.me}});return {id,nome,f,sq:1};}
+ const i=V7C.findIndex(c=>norm(c.nome)===norm(nome));if(i>=0)V7C[i].f=f;else V7C.push({id:uid('cb'),nome,f});v7SalvaC();return V7C.find(c=>norm(c.nome)===norm(nome));}
+function v7Cancella(c){if(c.sq){if(!isCapo())return toast('La cancella solo il capo');fai(`Tolta la combinazione per tutti «${c.nome}»`,{[`cfg/comb/${c.id}`]:null},{k:'cfg'});if(DB.cfg&&DB.cfg.comb)delete DB.cfg.comb[c.id];}else{V7C=V7C.filter(x=>x.id!==c.id);v7SalvaC();}v7Suono('togli');toast(`Cancellata «${c.nome}»`);}
+function v7PortaC(c){const voluti={};for(const k of V7K())voluti[k]=(c.f||{})[k]||[];V6D.comb=c.nome;return v7Porta(voluti);}
+async function v7Comb(c){if(!c)return 0;if(!V6D.on)v6PdfApri();const voluti={};for(const k of V7K())voluti[k]=(c.f||{})[k]||[];const n=await v7Applica(voluti);V6D.comb=c.nome;return n;}
+/* subito i valori giusti (il Capitano risponde con i numeri veri), poi i rulli girano per farlo vedere */
+function v7Porta(voluti){if(!V6D.on)v6PdfApri();if(!V6D.ruote){V6D.ruote=1;V6D.chiuso=0;v6PdfDisegna();}const cambi={};for(const k of V7K()){if(!(k in voluti))continue;const vuole=(voluti[k]||[]).map(String).filter(x=>x!=='');const ha=v6Val(k).map(String).filter(x=>x!=='');if(vuole.slice().sort().join()===ha.slice().sort().join())continue;cambi[k]=vuole;}
+ for(const k in cambi){const vs=cambi[k].length?cambi[k]:(V6FORMA.includes(k)?[String(V7R[k]?V7R[k].o[0][0]:'')]:['']);v7Fissa(k,vs);}v7Applica(cambi,true,true);return Object.keys(cambi).length;}
+{let lp=null,lpT=0;let tt=false;
+ document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('#v6pdf [data-cb]');if(!b||b.dataset.cb==='+')return;clearTimeout(lp);lp=setTimeout(()=>{lpT=Date.now();V7VIA=b.dataset.cb.split('|')[1];v7Vib(20);const r=document.querySelector('#v6pdf .v7cb');if(r)r.innerHTML=v7CombHTML();},520);},true);
+ const f=()=>clearTimeout(lp);document.addEventListener('pointerup',f,true);document.addEventListener('pointercancel',f,true);
+ document.addEventListener('click',e=>{const w=e.target.closest&&e.target.closest('#v6pdf');if(!w)return;
+  const b=e.target.closest('[data-cb]');if(b){e.stopPropagation();if(Date.now()-lpT<500)return;if(b.dataset.cb==='+'){const s=w.querySelector('.v7sv');if(s){s.classList.add('on');tt=false;const t=w.querySelector('.v7tt');if(t)t.classList.remove('on');w.querySelector('#v7svn').focus();}return;}
+   const [q,id]=b.dataset.cb.split('|'),c=v7Tutte().find(x=>x.id===id&&(q==='s')===!!x.sq);if(!c)return;if(V7VIA===id){V7VIA=null;v7Cancella(c);const r=w.querySelector('.v7cb');if(r)r.innerHTML=v7CombHTML();return;}V7VIA=null;v7PortaC(c);return;}
+  const s=e.target.closest('[data-sv2]');if(s){e.stopPropagation();const k=s.dataset.sv2;if(k==='tutti'){tt=!tt;s.classList.toggle('on',tt);return;}if(k==='x'){w.querySelector('.v7sv').classList.remove('on');return;}
+   const c=v7SalvaCome(w.querySelector('#v7svn').value,tt);if(c){toast(`Salvata «${c.nome}»${c.sq?' per tutti':''}`);v7Suono('chiudi');const r=w.querySelector('.v7cb');if(r)r.innerHTML=v7CombHTML();w.querySelector('.v7sv').classList.remove('on');}}},true);
+ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='v7svn'){const b=document.querySelector('#v6pdf [data-sv2="ok"]');if(b)b.click();}});}
+{const o=v6PdfDisegna;v6PdfDisegna=function(solo){o(solo);if(solo){const r=document.querySelector('#v6pdf .v7cb');if(r)r.innerHTML=v7CombHTML();const em=document.querySelector('#v6pdf .v7lh em');if(em)em.textContent=v6Chiaro(riassF(FG))||'tutto';Object.values(V7R).forEach(v7Segni);}};}
+
+/* ---------- GRAFICO: una zona e una cabina singola ---------- */
+const V7COL={fatta:'var(--sp)',attesa:'#e0a400',manca:'#ff6b6b',ass:'#6aa8ff',libera:'rgba(var(--ln),.18)'};
+function v7GrafZona(f){const d=DNA(),R=righeF(Object.assign({},f,{st:undefined,lav:undefined})),N=R.length,L=LAVN().filter(l=>!f.lav||l.id===f.lav);
+ const dove=[arr(f.l1).length?`${v6Liv(0).nome||''} ${arr(f.l1).join(', ')}`:'',arr(f.l2).length?`${v6Liv(1).nome||''} ${arr(f.l2).join(', ')}`:''].filter(Boolean).join(' · ');
+ const righe=L.map(l=>{const c={fatta:0,attesa:0,manca:0,ass:0,libera:0};for(const r of R){const k=statoU(String(r[0]),l.id);c[c[k]!=null?k:'libera']++;}return {l,c};});
+ return `<div class="box v7gz"><div class="v7gh"><b>${esc(dove||'tutto')}</b><span>${N} ${esc(uPlur().toLowerCase())}</span></div>
+ ${righe.map(({l,c})=>{const p=N?Math.round(c.fatta/N*100):0;return `<div class="v7gr">${simSvg(l.id,'p')}<span class="n">${esc(l.nome)}</span><span class="b">${['fatta','attesa','manca','ass','libera'].map(k=>c[k]?`<i style="width:${c[k]/N*100}%;background:${V7COL[k]}"></i>`:'').join('')}</span><span class="p">${c.fatta}/${N}</span></div>`;}).join('')}
+ <div class="v7gl">${[['fatta','fatte'],['attesa','in attesa'],['manca','da finire'],['ass','assegnate'],['libera','da fare']].map(([k,t])=>`<span><i style="background:${V7COL[k]}"></i>${t}</span>`).join('')}</div></div>`;}
+function v7GrafCab(f){const U2=arr(f.u).map(String).filter(n=>U(n)).slice(0,6),d=DNA();if(!U2.length)return '<div class="box">Nessuna cabina</div>';
+ return U2.map(n=>{const r=U(n),L=LAVN().filter(l=>!f.lav||l.id===f.lav);
+  return `<div class="box v7gc"><div class="v7gh"><b>${esc(n)}</b><span>${esc(v6Liv(0).nome||'')} ${esc(r[1])}${r[2]!=null&&r[2]!==''?' · '+esc(v6Liv(1).nome||'')+' '+esc(r[2]):''}${r[3]?' · '+esc(r[3]):''}${r[4]?' '+esc(r[4]):''}</span></div>
+  ${L.map(l=>{const s=st(n,l.id)||{},a=ass(n,l.id),k=statoU(n,l.id),chi=s.chi||a,quando=s.t?new Date(s.t).toLocaleDateString('it-IT',{day:'numeric',month:'short'}):'';
+   const tx=k==='fatta'?`✓ fatta${chi?' · '+nomeP(chi).split(' ')[0]:''}${quando?' · '+quando:''}${s.conf?'':' · da confermare'}`:k==='manca'?`da finire · ${s.nota||''}`:k==='attesa'?'in attesa del lavoro prima':k==='ass'?`assegnata a ${nomeP(a).split(' ')[0]}`:'da fare';
+   return `<div class="v7cr k-${k}">${simSvg(l.id,'p')}<span class="n">${esc(l.nome)}</span><span class="s">${esc(tx)}</span></div>`;}).join('')}</div>`;}).join('');}
+{const o=graficaHTML;graficaHTML=function(g,f){if(g==='zona')return v7GrafZona(f||{});if(g==='cabina')return v7GrafCab(f||{});return o(g,f);};}
+/* ponte/zona dal contesto: «zona 2» senza ponte = la zona 2 del ponte su cui sei */
+function v7Contesto(){const m=(typeof assAperta==='function'&&assAperta())||(typeof segAperta==='function'&&segAperta());if(m&&m.card&&m.card.np!=null)return String(m.card.np);
+ const g=[...CH].reverse().find(x=>x.card&&x.card.tipo==='g'&&arr((x.card.f||{}).l1).length===1);return g?String(arr(g.card.f.l1)[0]):null;}
+function v7Grafico(a,testo){const sc=[],f=filtroAI(a,sc);
+ const U2=anArr(a.unita).flatMap(x=>String(x).match(/\d{3,}/g)||[]).map(String);if(U2.length){const no=U2.filter(n=>!U(n));if(no.length)return `Non mostrato: ${no.join(', ')} non esiste.`;f.u=[...new Set(U2)];}
+ if(sc.length)return 'Non mostrato.'+scartiTxt(sc)+' Chiedi quale intendeva.';
+ if(!f.u&&arr(f.l2).length&&!arr(f.l1).length){const P=[...new Set(DNA().elenco.filter(r=>arr(f.l2).map(String).includes(String(r[2]))).map(r=>String(r[1])))];
+  if(P.length>1){const p=v7Contesto();if(p&&P.includes(p))f.l1=[p];else return `Non mostrato: la ${v6Nome(1)} ${arr(f.l2).join(', ')} c'è sul ${v6Nome(0)} ${P.slice(0,-1).join(', ')} e ${P[P.length-1]}. Chiedi quale ${v6Nome(0)}.`;}}
+ if(!trovaLav(testo||'')&&!a.lavoro){const mm=((ME()&&ME().mansioni)||[]).filter(LAV);if(mm.length===1&&!isCapo())f.lav=mm[0];else delete f.lav;}
+ let g=GRAF.some(x=>x[0]===a.grafico)?a.grafico:'ponti';
+ if(f.u)g='cabina';else if(arr(f.l2).length&&(g==='ponti'||g==='lavori'))g='zona';
+ if(g==='cabina'){cap('',{tipo:'g',g,f});return 'Grafico della cabina mostrato: '+f.u.map(n=>n+': '+LAVN().map(l=>l.nome+' '+(STATI[statoU(n,l.id)]||['?'])[0]).join(', ')).join(' | ')+'.';}
+ cap('',{tipo:'g',g,f});const rows=righeF(Object.assign({},f,{st:undefined}));
+ return (rows.length?`Grafico «${g}» mostrato (${rows.length} unità${riassF(f)?', '+riassF(f):''}). Numeri veri: ${numeriLavori(rows,f.lav&&LAV(f.lav)?f.lav:null)}`:`Grafico vuoto: 0 unità con questi filtri (${riassF(f)}).`)+scartiTxt(sc);}
+{const o=strumento;strumento=function(n,a,testo){if(n==='grafico'||n==='avanzamento'){regS(n);return v7Grafico(a||{},testo);}return o.apply(this,arguments);};}
+{const b=ANIMA.blocco('grafiche');if(b){b.serve='grafici: avanzamento per ponte e zona (una zona = una barra per mansione), stati (ciambella), mappa, e una cabina sola (stato di ogni mansione)';
+ b.azioni.mostra.dati=Object.assign({},b.azioni.mostra.dati,{unita:1});const of=b.azioni.mostra.fai;b.azioni.mostra.fai=(a,t)=>anS('grafico',Object.assign(anFiltri(a),{grafico:a.grafico,unita:a.unita}),t);
+ b.frasi=[...b.frasi,'grafico della zona 2 del ponte 8','come sta la cabina 8211','grafico della 7031'];b.prove=[...(b.prove||[]),[{fai:'grafiche.mostra',dati:{unita:['8211']}},'/cabina|non esiste/']];}}
+
+/* ---------- SPOSTA: togliere le cabine a chi manca e darle a un altro ---------- */
+const spoOk=(c,n)=>ass(n,c.lav)===c.pid&&!((st(n,c.lav)||{}).s==='fatta');
+function spoCella(c,n,id){const l=c.lav,s=st(n,l),a=ass(n,l),r=U(n),g=(c.unita||[]).includes(n);let k='',sm=r&&r[3]||'';
+ if(g){k='mia g';sm='→ '+(c.a&&c.a!=='nessuno'?nomeP(c.a).split(' ')[0]:'da fare');}
+ else if(s&&s.s==='fatta'){k=s.conf?'ft':'at';sm='✓';}else if(a===c.pid){k='mia';if(s&&s.s==='manca')sm=String(s.nota||'manca').slice(0,12);}
+ else if(a){k='al';sm='◎ '+nomeP(a).split(' ')[0];}else k='lib';
+ return `<button class="nc ${k}" data-a="spC" data-v="${esc(n)}" data-id="${id}" style="--tc:${v6Tc(r&&r[3])}"><b>${esc(n)}</b><small>${esc(sm)}</small></button>`;}
+function spoApri(o){o=o||{};if(!DNA())return toast('Nessun progetto');if(!isCapo())return toast('Solo il capo sposta le assegnazioni');apriSheet(null);
+ const P=PERS();let pid=o.pid,lav=o.lav;if(!pid){const cont={};for(const r of DNA().elenco){const n=String(r[0]),oa=DB.ass&&DB.ass[ku(n)];if(!oa)continue;for(const l in oa){if((st(n,l)||{}).s==='fatta')continue;if(lav&&l!==lav)continue;cont[oa[l]+'|'+l]=(cont[oa[l]+'|'+l]||0)+1;}}const K=Object.entries(cont).sort((a,b)=>b[1]-a[1]);if(K.length){const [p,l]=K[0][0].split('|');pid=p;lav=lav||l;}}
+ if(!pid)return toast('Nessuno ha cabine assegnate');if(!lav){const L=LAVN().map(l=>[l.id,segContaL(pid,l.id)]).sort((a,b)=>b[1]-a[1]);lav=L.length&&L[0][1]?L[0][0]:(LAVN()[0]||{}).id;}
+ const m=cap('',{tipo:'spo',pid,lav,a:o.a||null,np:null,nz:null,unita:[],filtro:{},stato:'bozza'});segPos(m.card);if(o.tutte)spoTutte(m,true);assFs(m,true);suona('sezione');return m;}
+function spoAperta(){const m=ASSFS&&CH.find(x=>x.id===ASSFS);if(m&&m.card.tipo==='spo')return m;return [...CH].reverse().find(x=>x.card&&x.card.tipo==='spo'&&x.card.stato==='bozza')||null;}
+function spoTutte(m,zitto){const c=m.card,T=DNA().elenco.map(r=>String(r[0])).filter(n=>spoOk(c,n)),gia=T.length&&T.every(n=>c.unita.includes(n));c.unita=gia?[]:T;if(!zitto)spoAgg(m);return {n:T.length,tolte:!!gia};}
+function spoPiede(m){const c=m.card,u=c.unita.length,a=c.a?(c.a==='nessuno'?'da fare':nomeP(c.a).split(' ')[0]):null;
+ return `<span class="n"><b>${u}</b> ${u===1?'scelta':'scelte'}</span><button data-a="spTutte" data-id="${m.id}">tutte ${segContaL(c.pid,c.lav)}</button><button data-a="spX" data-id="${m.id}">${u?'Togli':'✕'}</button><button class="ok" data-a="spOk" data-id="${m.id}" ${u&&a?'':'disabled'}>${a?(c.a==='nessuno'?'✓ Rimetti da fare':'✓ Sposta a '+esc(a)):'scegli a chi ▴'}</button>`;}
+function spoHTML(m){const c=m.card,da=esc(nomeP(c.pid).split(' ')[0]);
+ if(c.stato==='fatto')return `<div class="box ok asd v6fatto ${Date.now()-(c._tf||0)<4000?'anim':''}"><span class="v6ok">✓ ${c.n||0} ${c.a==='nessuno'?'rimesse da fare':'a '+esc(nomeP(c.a).split(' ')[0])}</span> · ${esc(lavNome(c.lav))} · tolte a <b>${da}</b> <span class="mut">avvisati</span></div>`;
+ if(c.stato==='no')return `<div class="box no asd"><span class="mut">✗ sposta annullato · ${esc(lavNome(c.lav))} · ${da}</span></div>`;
+ const a=c.a?(c.a==='nessuno'?'da fare':nomeP(c.a).split(' ')[0]):'a chi?';
+ return `<div class="box nvb v6a v7sp" data-id="${m.id}" style="--mcl:${mcl(c.lav)};--vc:${agColP(c.lav)}"><div class="v6r1">${simSvg(c.lav,'p')}<button class="mb" data-a="v6dd" data-v="man" data-id="${m.id}"><span class="man">${esc(lavNome(c.lav).toUpperCase())}</span><i>▾</i></button>
+ <button class="v6pb" data-a="v6dd" data-v="per" data-id="${m.id}"><small>da</small> ${da} <small>${segContaL(c.pid,c.lav)}</small> ▾</button><span class="v7fr">→</span><button class="v6pb v7a ${c.a?'':'vuoto'}" data-a="v6dd" data-v="a" data-id="${m.id}">${esc(a)} <em>${c.unita.length?'+'+c.unita.length:''}</em> ▾</button>
+ <button class="tb" data-a="assFs" data-id="${m.id}" aria-label="tutto schermo">${ASSFS===m.id?V6I.x:V6I.full}</button></div>${spoDd(m)}${nvHTML(m)}<div class="nvft" data-id="${m.id}">${spoPiede(m)}</div></div>`;}
+function spoDd(m){const c=m.card;if(c._dd==='man'){const L=LAVN().map(l=>({id:l.id,nome:l.nome,n:segContaL(c.pid,l.id)}));return `<div class="v6dd">${L.map(l=>`<button class="${l.id===c.lav?'on':''}" data-a="v6lav" data-v="${l.id}" data-id="${m.id}">${simSvg(l.id,'p')}<b>${esc(l.nome)}</b><small>${l.n}</small></button>`).join('')}</div>`;}
+ const P=Object.entries(PERS()).filter(([id,p])=>p.ruolo!=='ditta');
+ if(c._dd==='per')return `<div class="v6dd">${P.map(([id,p])=>({id,nome:String(p.nome||'?').split(' ')[0],n:segContaL(id,c.lav)})).sort((a,b)=>b.n-a.n).map(x=>`<button class="${x.id===c.pid?'on':''}" data-a="spDa" data-v="${x.id}" data-id="${m.id}"><b>${esc(x.nome)}</b><small>${x.n} in mano</small></button>`).join('')}</div>`;
+ if(c._dd==='a')return `<div class="v6dd">${P.filter(([id])=>id!==c.pid).map(([id,p])=>({id,nome:String(p.nome||'?').split(' ')[0],n:inMano(id),mia:(p.mansioni||[]).includes(c.lav)})).sort((a,b)=>(b.mia-a.mia)||a.n-b.n).map(x=>`<button class="${x.id===c.a?'on':''} ${x.mia?'':'no'}" data-a="spA" data-v="${x.id}" data-id="${m.id}">${x.mia?'':'⚠ '}<b>${esc(x.nome)}</b><small>${x.n} in mano</small></button>`).join('')}<button class="${c.a==='nessuno'?'on':''}" data-a="spA" data-v="nessuno" data-id="${m.id}"><b>nessuno</b><small>rimetti da fare</small></button></div>`;
+ return '';}
+function spoAgg(m){document.querySelectorAll(`.nv[data-id="${m.id}"]`).forEach(nv=>{const t=nv.querySelector('.nvtt');if(t)t.innerHTML=nvTesta(m);const s=nv.querySelector('.nvs');if(s)s.innerHTML=nvSez(m);});
+ document.querySelectorAll(`.nvft[data-id="${m.id}"]`).forEach(f=>f.innerHTML=spoPiede(m));document.querySelectorAll(`.v7a[data-id="${m.id}"] em`).forEach(e=>e.textContent=m.card.unita.length?'+'+m.card.unita.length:'');salvaCH();}
+function spoApplica(m){const c=m.card,U2=c.unita.filter(n=>spoOk(c,n));if(!U2.length||!c.a)return;const upd={},t=Date.now(),a=c.a==='nessuno'?null:c.a,dove=agZone(U2).map(z=>v6Chiaro(agDove(z))+' ('+z.u.length+')').join(' · ');
+ for(const n of U2)upd[`ass/${ku(n)}/${c.lav}`]=a;
+ upd[`msg/${c.pid}/${uid('k')}`]={da:CFG.me,t,testo:`Ti ho tolto ${U2.length} ${uPlur().toLowerCase()} · ${lavNome(c.lav)}: ${U2.join(', ')}${a?' (passate a '+nomeP(a).split(' ')[0]+')':''}`,lin:'it'};
+ if(a)upd[`msg/${a}/${uid('k')}`]={da:CFG.me,t,testo:`🎯 Ti ho assegnato ${U2.length} ${uPlur().toLowerCase()} · ${lavNome(c.lav)}: ${U2.join(', ')} (erano di ${nomeP(c.pid).split(' ')[0]})`,ass:1,lav:c.lav,u:U2.map(String),lin:'it'};
+ c.n=U2.length;c.stato='fatto';c._tf=t;fai(`Spostate ${U2.length} da ${nomeP(c.pid)} ${a?'a '+nomeP(a):'(rimesse da fare)'} · ${lavNome(c.lav)}: ${U2.join(', ')}`,upd,{k:'ass'});
+ if(ASSFS===m.id){ASSFS=null;fsDisegna();}ridisegna(m);toast(`${U2.length} ${a?'a '+nomeP(a).split(' ')[0]:'rimesse da fare'} · ${dove}`);return U2.length;}
+/* la griglia di Assegnazione/Segna serve anche a Sposta */
+{const oS=nvSez;nvSez=function(m){const c=m.card;if(c.tipo!=='spo')return oS(m);const z=String(c.nz??''),{sx,dx}=v6Lati(c,z),rig=Math.max(sx.length,dx.length,1);
+ return `<div class="v6g" data-z="${esc(z)}" style="--rig:${rig}"><div class="col">${sx.map(n=>spoCella(c,n,m.id)).join('')}</div><div class="cor"><b>${esc(z===''?'·':z)}</b></div><div class="col">${dx.map(n=>spoCella(c,n,m.id)).join('')}</div></div>`;};}
+{const oT=nvTesta;nvTesta=function(m){const c=m.card;if(c.tipo!=='spo')return oT(m);const t0=c.tipo;c.tipo='seg';const sg=c.seg;c.seg=Object.fromEntries((c.unita||[]).map(n=>[n,'ok']));let h;try{h=oT(m);}finally{c.tipo=t0;c.seg=sg;}
+ return h.replace(/<b>✓(\d+)<\/b>/g,'<b>＋$1</b>').replace('niente da segnare qui ✓','niente di suo qui');};}
+{const oH=nvHTML;nvHTML=function(m){if(m.card.tipo==='spo'){segPos(m.card);return `<div class="nv v6n" data-id="${m.id}"><div class="nvtt">${nvTesta(m)}</div><div class="nvbo"><div class="nvw" data-id="${m.id}"><div class="nvs">${nvSez(m)}</div></div></div></div>`;}return oH(m);};}
+{const oA=nvAgg;nvAgg=function(m){if(m.card.tipo==='spo')return spoAgg(m);return oA(m);};}
+{const oL=v6Lato;v6Lato=function(m,i){const c=m.card;if(c.tipo!=='spo')return oL(m,i);const {sx,dx}=v6Lati(c,String(c.nz??'')),A=+i?dx:sx,T=A.filter(n=>spoOk(c,n)),gia=T.length&&T.every(n=>c.unita.includes(n));
+ c.unita=gia?c.unita.filter(n=>!T.includes(n)):[...new Set([...c.unita,...T])];spoAgg(m);suona('conferma');return {n:T.length,tolte:!!gia};};}
+function fsDisegna(){let el=$('#assfs');if(!el){el=document.createElement('div');el.id='assfs';document.body.appendChild(el);el.addEventListener('click',e=>{if(window.FLOWCLICK)window.FLOWCLICK(e);});}
+ const m=ASSFS&&CH.find(x=>x.id===ASSFS);if(!m||!m.card||!['ass','mie','seg','spo'].includes(m.card.tipo)||m.card.stato==='fatto'||m.card.stato==='no'){ASSFS=null;el.className='';el.innerHTML='';document.body.classList.remove('assfs');return;}
+ el.className='on'+(m.card.tipo==='mie'?' mie':'');document.body.classList.add('assfs');el.innerHTML=`<div data-m="${m.id}">${m.card.tipo==='mie'?mieLavHTML(m):carta(m)}</div>`;anima();}
+{const o=carta0;carta0=function(m){if((m.card||{}).tipo==='spo')return spoHTML(m);return o(m);};}
+{const o=pinRiass;pinRiass=function(m){const c=m.card||{};if(c.tipo==='spo')return `Sposta · ${lavNome(c.lav)} · da ${nomeP(c.pid).split(' ')[0]} · ${c.unita.length} scelte`;if(c.tipo==='g'&&c.g==='cabina')return 'Cabina '+arr((c.f||{}).u).join(', ');if(c.tipo==='g'&&c.g==='zona')return 'Grafico '+v6Chiaro(riassF(c.f||{}));return o(m);};}
+{const o=window.V6A;window.V6A=(a,m,v,b,e)=>{
+ if(a==='spC'&&m){if(Date.now()-NVSW<400||Date.now()-V6SW<400)return true;const c=m.card;if(!spoOk(c,v)&&!c.unita.includes(v)){const s=st(v,c.lav),x=ass(v,c.lav);toast(s&&s.s==='fatta'?`${v}: già fatta, resta di chi l'ha fatta`:x?`${v}: è di ${nomeP(x).split(' ')[0]}`:`${v}: non è assegnata`);return true;}
+  const add=!c.unita.includes(v);c.unita=add?[...c.unita,v]:c.unita.filter(x=>x!==v);if(add){suona('scatto');v6Vola(b,m);}spoAgg(m);return true;}
+ if(a==='spDa'&&m){const c=m.card;c._dd=null;if(v!==c.pid){c.pid=v;c.unita=[];c.np=null;c.nz=null;if(c.a===v)c.a=null;segPos(c);}ridisegna(m);return true;}
+ if(a==='spA'&&m){const c=m.card;c._dd=null;c.a=v;ridisegna(m);return true;}
+ if(a==='spTutte'&&m){const r=spoTutte(m);toast(r.tolte?'Tolte tutte':`Prese tutte: ${r.n}`);return true;}
+ if(a==='spX'&&m){const c=m.card;if(c.unita.length){c.unita=[];spoAgg(m);}else{c.stato='no';if(ASSFS===m.id){ASSFS=null;fsDisegna();}ridisegna(m);}return true;}
+ if(a==='spOk'&&m){spoApplica(m);return true;}
+ if(a==='v6dd'&&m&&m.card.tipo==='spo'){m.card._dd=m.card._dd===v?null:v;ridisegna(m);return true;}
+ if(a==='v6lav'&&m&&m.card.tipo==='spo'){const c=m.card;c._dd=null;c.lav=v;c.unita=[];c.np=null;c.nz=null;segPos(c);ridisegna(m);return true;}
+ return o?o(a,m,v,b,e):false;};}
+/* il volo verso «a chi» */
+{const o=v6Vola;v6Vola=function(b,m){if(m&&m.card&&m.card.tipo==='spo'){try{if(fermo())return;const box=b.closest('.v6a'),pb=box&&box.querySelector('.v7a');if(!pb)return;const r=b.getBoundingClientRect(),q=pb.getBoundingClientRect(),g=document.createElement('div');g.className='v6vola';g.textContent=b.dataset.v;Object.assign(g.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});document.body.appendChild(g);
+ g.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:`translate(${q.left+q.width/2-(r.left+r.width/2)}px,${q.top+q.height/2-(r.top+r.height/2)}px) scale(.3)`,opacity:.1}],{duration:520,easing:'ease-in'}).onfinish=()=>{g.remove();pb.classList.remove('prende');void pb.offsetWidth;pb.classList.add('prende');};}catch(e){}return;}return o(b,m);};}
+/* nel menu del capo: Sposta assegnazioni */
+{const o=SH.menu;SH.menu=function(){const r=o.apply(this,arguments);if(!Array.isArray(r)||!isCapo()||DIT())return r;const f=r[2];r[2]=()=>{if(f)f();const sc=$('#shC');if(!sc)return;const prima=sc.onclick;sc.onclick=e=>{const b=e.target.closest('[data-go]');if(b&&b.dataset.go==='spo'){apriSheet(null);return spoApri();}return prima&&prima(e);};};
+ r[1]=r[1].replace(/(<button[^>]*data-go="rapA"[\s\S]*?<\/button>)/,`$1<button class="mi" data-go="spo">${svgI('<path d="M4 8h13l-3-3M20 16H7l3 3"/>')}<span>Sposta assegnazioni</span></button>`);return r;};}
+
+/* ---------- il Capitano sa usare tutto questo ---------- */
+{const b=ANIMA.blocco('documento');if(b){
+ const of=b.azioni.scegli.fai;b.azioni.scegli.fai=(a,t)=>{const era=V6D.on,prima=v7Ora();const pFG=clona(FG),pD=clona(DOCC);const r=of(a,t);if(/^Non /.test(String(r)))return r;
+  const dopo=v7Ora();for(const k of Object.keys(FG))delete FG[k];Object.assign(FG,pFG);Object.assign(DOCC,pD);salvaFG();salvaDOCC();V6D.ruote=1;V6D.chiuso=0;v6PdfDisegna();
+  const voluti={};for(const k of V7K()){const x=(dopo[k]||[]).join(),y=(prima[k]||[]).join();if(x!==y)voluti[k]=dopo[k]||[];}
+  v7Porta(voluti);const doc=docCrea(FG,DOCC);return `PDF: ${v6Chiaro(riassF(FG))||'tutto'} · ${doc.n} ${uPlur().toLowerCase()} · ${doc.pag.length} ${doc.pag.length===1?'pagina':'pagine'}.`;};
+ Object.assign(b.azioni,{
+  combinazione:{semplice:1,k:'documento.combinazione',tipo:'fai',desc:'mette una combinazione salvata (i rulli girano da soli)',dati:{nome:1},fai:a=>{const c=v7TrovaC(a.nome);if(!c){const T=v7Tutte();return T.length?`Non trovo «${a.nome||''}». Ci sono: ${T.map(x=>x.nome).join(', ')}.`:'Non ci sono combinazioni salvate.';}v7PortaC(c);return `Combinazione «${c.nome}»: ${docCrea(FG,DOCC).n} ${uPlur().toLowerCase()} nel PDF.`;},dire:f=>f},
+  salva_combinazione:{semplice:1,k:'documento.salva_combinazione',tipo:'fai',desc:'salva i rulli di adesso con un nome; «per tutti» = la vede tutta la squadra (solo capo)',dati:{nome:1},fai:(a,t)=>{const tutti=/\bper tutti|\bsquadra|\bcondivid/i.test(String(t||''))||/\bper tutti/i.test(String(a.nome||''));const nome=String(a.nome||'').replace(/\s*per tutti\s*/i,'').trim();if(!nome)return 'Dimmi il nome.';const c=v7SalvaCome(nome,tutti);if(!c)return 'Non salvata.';if(V6D.on)v6PdfDisegna(1);return `Salvata «${c.nome}»${c.sq?' per tutta la squadra':''}. Per rimetterla: «metti ${c.nome}».`;},dire:f=>f},
+  combinazioni:{tipo:'leggi',k:'documento.combinazioni',desc:'elenco delle combinazioni salvate',dati:{},fai:()=>{const T=v7Tutte();return T.length?'Combinazioni: '+T.map(c=>c.nome+(c.sq?' (squadra)':'')).join(', ')+'.':'Nessuna combinazione salvata.';}}});
+ const os=b.stato;b.stato=function(){const s=os?os.apply(this,arguments):'';const T=v7Tutte();return (s?s+' · ':'')+(T.length?'Combinazioni salvate: '+T.map(c=>c.nome).join(', '):'')+(V6D.on?' · PDF aperto a tutto schermo con il lucchetto':'');};
+ b.frasi=[...b.frasi,'metti la combinazione 33','filtro controllo sera','salva questa combinazione come 33','salvala per tutti come controllo sera'];
+ b.valori=(o=>()=>{const v=o?o():{};return Object.assign({},v,{parole:[...((v&&v.parole)||[]),...v7Tutte().map(c=>c.nome)]});})(b.valori);
+ b.prove=[...b.prove,[{fai:'documento.salva_combinazione',dati:{nome:'prova'}},'/Salvata/'],[{fai:'documento.combinazione',dati:{nome:'prova'}},'/Combinazione/']];}}
+ANIMA.registra({id:'sposta',ic:'⇄',nome:'Sposta assegnazioni (capo)',chi:'capo',serve:'togliere le cabine a chi è assente e darle a un altro, o rimetterle da fare. Si conferma con il tasto ✓ Sposta',copre:['spo'],
+ frasi:['Leo è assente, dai le sue cabine dei frutti a Giovanni','togli a Leo la 7031 e la 7033','sposta le cabine di Leo','rimettile da fare'],
+ stato(){const m=spoAperta();if(!m)return '';const c=m.card;return `Sposta${ASSFS===m.id?' (a tutto schermo)':''} · ${lavNome(c.lav)} · da ${nomeP(c.pid).split(' ')[0]} (${segContaL(c.pid,c.lav)} in mano) · a ${c.a?(c.a==='nessuno'?'nessuno (da fare)':nomeP(c.a).split(' ')[0]):'(non scelto)'} · scelte ${c.unita.length}${c.unita.length?': '+c.unita.slice(0,12).join(', '):''}`;},
+ azioni:{
+  apri:{semplice:1,desc:'apre Sposta: persona = da chi togliere, verso = a chi dare (o «nessuno»), tutte = prende già tutte le sue',dati:{persona:1,verso:1,lavoro:1},fai:(a,t)=>{const pid=a.persona?trovaPers(a.persona):null;if(a.persona&&!pid)return `Non trovo ${a.persona}.`;
+   let to=null;if(a.verso){to=/^(nessuno|nessuna|da fare|liber)/i.test(norm(a.verso))?'nessuno':trovaPers(a.verso);if(!to)return `Non trovo ${a.verso}.`;}const l=a.lavoro?trovaLav(a.lavoro):null;
+   if(!pid&&!Object.keys(DB.ass||{}).length)return 'Nessuno ha cabine assegnate adesso.';const tutte=/\b(tutt|assente|malat|manca oggi|non c.?e)\w*/i.test(norm(String(t||'')));const m=spoApri({pid,lav:l,a:to,tutte});if(!m||!m.card)return 'Non riesco ad aprire Sposta.';const c=m.card;
+   return `Sposta aperto: ${lavNome(c.lav)}, da ${nomeP(c.pid).split(' ')[0]} (${segContaL(c.pid,c.lav)} in mano)${c.a?' a '+(c.a==='nessuno'?'nessuno (da fare)':nomeP(c.a).split(' ')[0]):''}${c.unita.length?', scelte '+c.unita.length:''}. Si conferma con il tasto.`;},dire:f=>f},
+  cabine:{desc:'sceglie le unità da spostare',dati:{unita:1},fai:a=>{const m=spoAperta();if(!m)return 'Prima apri Sposta.';const c=m.card,ok=[],no=[];for(const u of anArr(a.unita).map(String)){if(!U(u)){no.push(u+' non esiste');continue;}if(!spoOk(c,u)){no.push(u+((st(u,c.lav)||{}).s==='fatta'?' già fatta':' non è sua'));continue;}if(!c.unita.includes(u))c.unita.push(u);ok.push(u);}spoAgg(m);return `${ok.length?'Scelte '+ok.join(', ')+'.':''}${no.length?' Non scelte: '+no.join(', ')+'.':''}`.trim();},dire:f=>f},
+  tutte:{semplice:1,desc:'prende tutte le sue di questa mansione',fai:()=>{const m=spoAperta();if(!m)return 'Prima apri Sposta.';const r=spoTutte(m);return r.tolte?'Tolte tutte.':`Prese tutte: ${r.n}.`;},dire:f=>f},
+  lato:{semplice:1,dati:{lato:1},fai:a=>{const m=spoAperta();if(!m)return 'Prima apri Sposta.';const r=v6Lato(m,v6Lato01(a.lato));return r.n?`${r.tolte?'Tolte':'Prese'} ${r.n} ${v6LatoParola(v6Lato01(a.lato))}.`:'Lì non ha niente.';},dire:f=>f},
+  verso:{semplice:1,desc:'a chi dare (o «nessuno» = da fare)',dati:{verso:1},fai:a=>{const m=spoAperta();if(!m)return 'Prima apri Sposta.';const v=String(a.verso||'');const to=/^(nessuno|nessuna|da fare|liber)/i.test(norm(v))?'nessuno':trovaPers(v);if(!to)return `Non trovo ${v}.`;if(to===m.card.pid)return 'È la stessa persona.';m.card.a=to;ridisegna(m);const mia=to==='nessuno'||(((PERS()[to]||{}).mansioni)||[]).includes(m.card.lav);return `A ${to==='nessuno'?'nessuno (tornano da fare)':nomeP(to).split(' ')[0]}.${mia?'':' ⚠ Non ha questa mansione.'}`;},dire:f=>f},
+  applica:{semplice:1,desc:'= il tasto ✓ Sposta (solo se la persona lo chiede dopo aver visto la scheda)',fai:()=>{const m=spoAperta();if(!m)return 'Non c\'è Sposta aperto.';if(!m.card.a)return 'Manca a chi darle.';if(!m.card.unita.length)return 'Non hai scelto niente.';const n=spoApplica(m);return `Spostate ${n}.`;},dire:f=>f}},
+ valori:()=>({nomi:Object.values(PERS()).map(p=>p.nome),parole:LAVN().map(l=>l.nome)}),
+ prove:[[{fai:'sposta.apri'},'/Sposta aperto|Nessuno ha/']]});
+
 </script>
 <script id="cant-boot">
 /* GUSCIO: sceglie quale versione far partire (quella del file, o una più nuova firmata e già controllata).
    Dopo 2 avvii falliti torna da solo alla versione del file. Questo pezzo NON si aggiorna a distanza: tienilo piccolo. */
-(function(){var W=window,D=document,L=localStorage;W.__CANT_BASE='0.16.1';
+(function(){var W=window,D=document,L=localStorage;W.__CANT_BASE='0.17.0';
  var html='<!DOCTYPE html>\n'+D.documentElement.outerHTML,code=D.getElementById('cant-js').textContent,a=null,h=null;
  try{a=JSON.parse(L.getItem('cant-agg')||'null');h=L.getItem('cant-agg-html');}catch(e){}
  var nv=function(v){return String(v||'').split('.').map(function(x){return parseInt(x,10)||0;});},piu=function(x,y){x=nv(x);y=nv(y);for(var i=0;i<4;i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0);}return false;};
