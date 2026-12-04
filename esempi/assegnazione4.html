@@ -36,7 +36,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 .c.sel{background:#f2f3f5;border-color:#f2f3f5;color:#000}.c.sel small{color:#444}
 .c.mia{border-style:dashed;border-color:#4a4e56;color:#6c727b}
 .c.al{border-color:#1c1e22;color:#4d525a}.c.al small{color:#5d636c}
-.c.ft{border-color:#1c1e22;color:#4d525a}.c.ft small{color:var(--sp);opacity:.85;font-size:11px}
+.c.ft{border-color:rgba(61,255,143,.55);color:#9aa0a8;box-shadow:0 0 6px rgba(61,255,143,.18)}.c.ft small{color:var(--sp);opacity:1;font-size:11px}
 /* riga in fondo: scelte · togli · manda */
 .r4{display:flex;align-items:center;gap:6px;height:42px}.r4 .n{flex:1;font-size:11.5px;color:var(--m);white-space:nowrap}.r4 .n b{font-size:19px;color:#fff}
 .bt{height:40px;padding:0 12px;border:1px solid #34373e;border-radius:11px;font-size:12.5px}.bt.p{background:#f2f3f5;color:#000;border-color:#f2f3f5;font-weight:600}.bt:disabled{opacity:.3}
@@ -59,7 +59,7 @@ body.tL .c.sel:not(.al):not(.ft):not(.mia):not(.mc):not(.at) small{color:#333!im
 .c.mia{border:1.5px solid rgba(255,255,255,.55)!important;color:#cfd3d9!important;animation:bmia 2.6s ease-in-out infinite}
 @keyframes bmia{0%,100%{border-color:rgba(255,255,255,.25);box-shadow:none}50%{border-color:rgba(255,255,255,.9);box-shadow:0 0 8px rgba(255,255,255,.35)}}
 .c.al{border-color:#2a2d33!important;animation:bal 3.4s ease-in-out infinite}@keyframes bal{0%,100%{border-color:#1f2126}50%{border-color:#3f434b}}
-.c.at{border-color:#2a2d33;color:#8a9099}.c.at small{color:var(--sp)!important}.c.at::after{content:'';position:absolute;top:4px;right:4px;width:5px;height:5px;border-radius:50%;background:#fff;animation:bat 1.2s steps(2,end) infinite}@keyframes bat{50%{opacity:0}}
+.c.at{border-color:rgba(61,255,143,.45);color:#8a9099}.c.at small{color:var(--sp)!important}.c.at::after{content:'';position:absolute;top:4px;right:4px;width:5px;height:5px;border-radius:50%;background:#fff;animation:bat 1.2s steps(2,end) infinite}@keyframes bat{50%{opacity:0}}
 .c.mc{border:1px dashed rgba(255,150,150,.7);color:#e9ecef;animation:bmc 1.6s ease-in-out infinite}.c.mc small{color:#ffb3b3!important}@keyframes bmc{0%,100%{box-shadow:none;border-color:rgba(255,150,150,.35)}50%{box-shadow:0 0 8px rgba(255,120,120,.45);border-color:rgba(255,170,170,.95)}}
 .c.bl{border-style:dotted;border-color:#3a3d44;color:#6c727b}.c.bl small{color:#6c727b!important}
 .c.sel{animation:bsel .35s ease-out}@keyframes bsel{from{box-shadow:0 0 0 3px rgba(255,255,255,.6)}to{box-shadow:none}}
@@ -68,7 +68,9 @@ html.fermo .c{animation:none!important}
 .vola{position:fixed;z-index:30;pointer-events:none;border-radius:7px;background:#f2f3f5;color:#000;font:600 13px system-ui;display:flex;align-items:center;padding:0 7px;box-shadow:0 0 12px rgba(255,255,255,.6)}
 .pb.prende{animation:prende .5s ease-out}@keyframes prende{30%{transform:scale(1.18);box-shadow:0 0 18px rgba(255,255,255,.8);border-color:#fff}}
 .piu{position:fixed;z-index:31;pointer-events:none;font:700 15px system-ui;color:#fff;text-shadow:0 0 8px #fff}
-.c.parte{visibility:hidden}
+.pb em{font-style:normal;color:#fff;font-weight:700;margin-left:2px}.pb em.su{animation:su .35s ease-out}@keyframes su{from{transform:translateY(-6px);opacity:.2}}
+.pb.fatto{animation:fatto 1.3s ease-out}@keyframes fatto{0%{box-shadow:0 0 0 0 rgba(61,255,143,.9);border-color:#3dff8f}25%{box-shadow:0 0 18px 4px rgba(61,255,143,.7);border-color:#3dff8f;transform:scale(1.12)}100%{box-shadow:none;transform:none}}
+.pb .ok{color:#3dff8f;font-weight:700;text-shadow:0 0 8px rgba(61,255,143,.8)}
 /* scorrimento: ponte con ← →, zona con ↑ ↓ */
 @keyframes inL{from{transform:translateX(30px);opacity:.2}}@keyframes inR{from{transform:translateX(-30px);opacity:.2}}@keyframes inU{from{transform:translateY(30px);opacity:.2}}@keyframes inD{from{transform:translateY(-30px);opacity:.2}}
 .gr.aL{animation:inL .22s ease-out}.gr.aR{animation:inR .22s ease-out}.gr.aU{animation:inU .22s ease-out}.gr.aD{animation:inD .22s ease-out}
@@ -85,7 +87,7 @@ html.fermo .c{animation:none!important}
 <div class="toast" id="toast"></div>
 <div class="fs" style="position:relative">
  <div class="r1"><svg class="sim" id="simH"><use href="#s-fru"/></svg><button class="mb" id="mb"><span class="man" id="manT">FRUTTI E FARETTI</span><i>▾</i></button><button class="pb" id="pb"></button><button class="q" data-q="hp">?</button><button class="x">✕</button></div>
- <div class="hp" id="hp">Tutta la zona in una schermata: le cabine si adattano all'altezza del telefono. Tocca il nome della mansione o della persona per cambiarli. Sotto ponti e zone: le libere; il puntino = lì hai cabine scelte. «＋14» prende tutto il lato. Bianche piene = scelte; tratteggio = già sue; spente = di altri o fatte. Il tipo di cabina è scritto nel suo colore (tocca «colore:» per spegnerlo). Bordi: bianco che respira = già sua, da fare · grigio che respira piano = di un collega · spia che lampeggia + ✓ verde = fatta, da confermare · tratteggio rosso che pulsa = problema · puntini = il lavoro prima non è fatto · bianca piena = scelta adesso. Con ✓ le cabine scelte partono e volano verso la persona. Tocca un tipo nella riga dei tipi per prendere tutte le libere di quel tipo. Sotto ogni ponte un LED blu: più alto il ponte, più acceso. Striscia ← → sulle cabine = cambi ponte; ↑ ↓ = cambi zona (↑ verso prua). Esempio con dati finti.</div>
+ <div class="hp" id="hp">Tutta la zona in una schermata: le cabine si adattano all'altezza del telefono. Tocca il nome della mansione o della persona per cambiarli. Sotto ponti e zone: le libere; il puntino = lì hai cabine scelte. «＋14» prende tutto il lato. Bianche piene = scelte; tratteggio = già sue; spente = di altri o fatte. Il tipo di cabina è scritto nel suo colore (tocca «colore:» per spegnerlo). Bordi: bianco che respira = già sua, da fare · grigio che respira piano = di un collega · spia che lampeggia + ✓ verde = fatta, da confermare · tratteggio rosso che pulsa = problema · puntini = il lavoro prima non è fatto · bianca piena = scelta adesso. Quando tocchi una cabina vola verso la persona; con ✓ il nome si accende in verde: assegnate. Bordo verde = fatta. Tocca un tipo nella riga dei tipi per prendere tutte le libere di quel tipo. Sotto ogni ponte un LED blu: più alto il ponte, più acceso. Striscia ← → sulle cabine = cambi ponte; ↑ ↓ = cambi zona (↑ verso prua). Esempio con dati finti.</div>
  <div class="dd" id="ddM"></div><div class="dd" id="ddP"></div>
  <div class="r2"><div class="g" id="nvP"></div><span class="sep"></span><div class="g" id="nvZ"></div></div>
  <div class="r3" id="r3"></div>
@@ -105,7 +107,7 @@ let TM='tL';const TMN={tL:'led','':'niente'};
 const pl=p=>{const i=PONTI.indexOf(p),n=PONTI.length;return (38+i*(32/(n-1||1))).toFixed(0)+'%';};
 const ST={};E.forEach((r,i)=>{ST[r[0]]={};if(['7011','7029'].includes(r[0]))ST[r[0]].at=1;if(['7013'].includes(r[0]))ST[r[0]].mc='manca presa';if(['7033','7034'].includes(r[0]))ST[r[0]].bl=1;if(r[1]===7&&r[2]===4&&['7020','7022','7024','7026'].includes(r[0]))ST[r[0]].mia='Giovanni';else if(i%13===0)ST[r[0]].al='Noor';if(i%19===0)ST[r[0]].ft=1;});
 const PONTI=[...new Set(E.map(r=>r[1]))],zoneDi=p=>[...new Set(E.filter(r=>r[1]===p).map(r=>r[2]))].sort((a,b)=>a-b);
-let L='fru',P=7,Z=4,PE='Giovanni';const SEL=new Set();
+let L='fru',P=7,Z=4,PE='Giovanni',FATTO=null;const SEL=new Set();
 const libera=n=>!ST[n].al&&!ST[n].ft&&!ST[n].mia&&!ST[n].at&&!ST[n].mc,lib=(p,z)=>E.filter(r=>r[1]===p&&(z==null||r[2]===z)&&libera(r[0])).length,scelte=(p,z)=>E.some(r=>r[1]===p&&(z==null||r[2]===z)&&SEL.has(r[0]));
 function cella(r){const n=r[0],s=ST[n];let cl='',sm=r[3];if(SEL.has(n))cl='sel'+(s.bl?' bl':'');else if(s.at){cl='at';sm='✓';}else if(s.mc){cl='mc';sm=s.mc;}else if(s.ft){cl='ft';sm='✓';}else if(s.bl){cl='bl';sm=r[3]+' ⋯';}else if(s.mia){cl='mia';sm='◎ sua';}else if(s.al){cl='al';sm='◎ '+s.al;}return `<button class="c ${cl}" data-n="${n}" style="--tc:${tc(r[3])}"><b>${n}</b><small>${sm}</small></button>`;}
 function tutto(){const Zs=zoneDi(P),R=E.filter(r=>r[1]===P&&r[2]===Z).sort((a,b)=>a[0].localeCompare(b[0],'it',{numeric:true})),sx=R.filter(r=>r[4]==='SN'),dx=R.filter(r=>r[4]==='DX'),ls=x=>x.filter(r=>libera(r[0])).length;
@@ -116,7 +118,7 @@ function tutto(){const Zs=zoneDi(P),R=E.filter(r=>r[1]===P&&r[2]===Z).sort((a,b)
  /* altezza delle cabine: la zona intera entra nello schermo (tra 26 e 40 px) */
  const righe=Math.max(sx.length,dx.length,1),h=$('#gr').clientHeight;document.body.style.setProperty('--ch',Math.max(26,Math.min(40,Math.floor((h-3*(righe-1))/righe)))+'px');
  const zz=new Set(E.filter(r=>SEL.has(r[0])).map(r=>r[1]+'/'+r[2]));$('#nS').textContent=SEL.size;$('#nZ').textContent=zz.size>1?'· '+zz.size+' zone':'';$('#ok').textContent='✓ a '+PE;$('#ok').disabled=!SEL.size;
- $('#pb').innerHTML=`a ${PE} <small>${PER.find(x=>x[0]===PE)[1]}</small> ▾`;
+ $('#pb').innerHTML=FATTO&&FATTO.pe===PE?`<span class="ok">✓ ${FATTO.n} a ${PE}</span>`:`a ${PE} <small>${PER.find(x=>x[0]===PE)[1]}</small>${SEL.size?`<em class="${SEL.size!==tutto.ult?'su':''}">+${SEL.size}</em>`:''} ▾`;tutto.ult=SEL.size;
  $('#ddM').innerHTML=LAV.map(([k,n])=>`<button class="${k===L?'on':''}" data-l="${k}"><svg class="sim" style="width:16px;height:16px;animation:none;--mcl:${MCOL[k]}"><use href="#s-${k}"/></svg>${n} <b>${k===L?E.filter(r=>libera(r[0])).length:0}</b></button>`).join('');
  $('#ddP').innerHTML=PER.map(([n,h])=>`<button class="${n===PE?'on':''}" data-pe="${n}">${n} <b>${h}</b></button>`).join('')+'<button>＋</button>';
  const T={};R.forEach(r=>{if(libera(r[0]))T[r[3]]=(T[r[3]]||0)+1;});
@@ -129,26 +131,21 @@ $('#ddM').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;L=b.data
 $('#ddP').onclick=e=>{const b=e.target.closest('[data-pe]');if(!b)return;PE=b.dataset.pe;chiudiDD();tutto();};
 $('#nvP').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;P=+b.dataset.p;Z=zoneDi(P)[0];tutto();};
 $('#nvZ').onclick=e=>{const b=e.target.closest('[data-z]');if(!b)return;Z=+b.dataset.z;tutto();};
-$('#r3').onclick=e=>{const lt=e.target.closest('[data-lato]');if(!lt)return;const R=E.filter(r=>r[1]===P&&r[2]===Z&&r[4]===lt.dataset.lato&&libera(r[0]));const tutti=R.length&&R.every(r=>SEL.has(r[0]));R.forEach(r=>tutti?SEL.delete(r[0]):SEL.add(r[0]));toast((tutti?'Tolto':'Preso')+' il lato '+(lt.dataset.lato==='SN'?'sinistro':'destro'));tutto();};
+$('#r3').onclick=e=>{const lt=e.target.closest('[data-lato]');if(!lt)return;const R=E.filter(r=>r[1]===P&&r[2]===Z&&r[4]===lt.dataset.lato&&libera(r[0]));const tutti=R.length&&R.every(r=>SEL.has(r[0]));if(!tutti)[...document.querySelectorAll('#gr .c')].filter(c=>R.some(r=>r[0]===c.dataset.n)&&!SEL.has(c.dataset.n)).slice(0,20).forEach((c,i)=>setTimeout(()=>vola(c,true),i*30));R.forEach(r=>tutti?SEL.delete(r[0]):SEL.add(r[0]));toast((tutti?'Tolto':'Preso')+' il lato '+(lt.dataset.lato==='SN'?'sinistro':'destro'));tutto();};
 $('#tipi').onclick=e=>{if(e.target.closest('[data-tm]')){TM=TM==='tL'?'':'tL';return tutto();}const b=e.target.closest('[data-tp]');if(!b)return;const R=E.filter(r=>r[1]===P&&r[2]===Z&&r[3]===b.dataset.tp&&libera(r[0]));const tutti=R.every(r=>SEL.has(r[0]));R.forEach(r=>tutti?SEL.delete(r[0]):SEL.add(r[0]));toast((tutti?'Tolte':'Prese')+' le '+b.dataset.tp+' libere ('+R.length+')');tutto();};
-$('#gr').onclick=e=>{const b=e.target.closest('.c');if(!b)return;const n=b.dataset.n,s=ST[n];if(s.ft||s.at)return toast(n+(s.at?': fatta, da confermare':': già fatta'));if(s.mc)return toast(n+': '+s.mc);if(s.mia)return toast(n+': già di '+s.mia);if(s.al&&!SEL.has(n))return toast(n+': ce l\'ha '+s.al);SEL.has(n)?SEL.delete(n):SEL.add(n);navigator.vibrate&&navigator.vibrate(10);tutto();};
+$('#gr').onclick=e=>{const b=e.target.closest('.c');if(!b)return;const n=b.dataset.n,s=ST[n];if(s.ft||s.at)return toast(n+(s.at?': fatta, da confermare':': già fatta'));if(s.mc)return toast(n+': '+s.mc);if(s.mia)return toast(n+': già di '+s.mia);if(s.al&&!SEL.has(n))return toast(n+': ce l\'ha '+s.al);const via=!SEL.has(n);via?SEL.add(n):SEL.delete(n);navigator.vibrate&&navigator.vibrate(10);vola(b,via);setTimeout(tutto,via?470:0);};
 /* striscia ← → = ponte dopo / prima · ↑ ↓ = zona dopo / prima (se la zona non scorre o sei in cima/in fondo) */
 let T0=null;const anim=k=>{const g=$('#gr');g.classList.remove('aL','aR','aU','aD');void g.offsetWidth;g.classList.add(k);};
 $('#gr').addEventListener('touchstart',e=>{const g=$('#gr');T0={x:e.touches[0].clientX,y:e.touches[0].clientY,top:g.scrollTop<=0,fondo:g.scrollTop+g.clientHeight>=g.scrollHeight-2};},{passive:true});
 $('#gr').addEventListener('touchend',e=>{if(!T0)return;const dx=e.changedTouches[0].clientX-T0.x,dy=e.changedTouches[0].clientY-T0.y,t=T0;T0=null;
  if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.3){const i=PONTI.indexOf(P)+(dx<0?1:-1);if(i<0||i>=PONTI.length)return toast(dx<0?'È l\'ultimo ponte':'È il primo ponte');P=PONTI[i];const Zs=zoneDi(P);if(!Zs.includes(Z))Z=Zs[Zs.length-1];tutto();anim(dx<0?'aL':'aR');toast('DK '+P);return;}
  if(Math.abs(dy)>60&&Math.abs(dy)>Math.abs(dx)*1.3){const su=dy<0;if(su&&!t.fondo||!su&&!t.top)return;const Zs=zoneDi(P),i=Zs.indexOf(Z)+(su?1:-1);if(i<0||i>=Zs.length)return toast(su?'Sei a prua':'Sei a poppa');Z=Zs[i];tutto();anim(su?'aU':'aD');toast('MVZ '+Z+(i===Zs.length-1?' · prua':i===0?' · poppa':''));}});
-$('#tt').onclick=()=>{SEL.clear();tutto();};$('#ok').onclick=async()=>{if(!SEL.size)return;const dest=$('#pb').getBoundingClientRect(),tx=dest.left+dest.width/2,ty=dest.top+dest.height/2,el=[...document.querySelectorAll('#gr .c.sel')].slice(0,40),n=SEL.size,fermo=document.documentElement.classList.contains('fermo');
- $('#ok').disabled=true;
- if(!fermo){const prom=el.map((c,i)=>{const r=c.getBoundingClientRect(),g=document.createElement('div');g.className='vola';g.style.cssText+=`left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;g.textContent=c.querySelector('b').textContent;document.body.appendChild(g);c.classList.add('parte');
-   const dx=tx-(r.left+r.width/2),dy=ty-(r.top+r.height/2),mx=dx*.45+(i%2?-40:40),my=dy*.55-60;
-   return g.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:`translate(${mx}px,${my}px) scale(.6)`,opacity:.95,offset:.55},{transform:`translate(${dx}px,${dy}px) scale(.15)`,opacity:0}],{duration:620,delay:i*28,easing:'cubic-bezier(.5,0,.4,1)',fill:'forwards'}).finished.then(()=>g.remove());});
-  await Promise.all(prom);}
- const pe=PER.find(x=>x[0]===PE);pe[1]+=n;SEL.forEach(x=>ST[x].mia=PE);SEL.clear();tutto();
- const pb=$('#pb');pb.classList.remove('prende');void pb.offsetWidth;pb.classList.add('prende');
- const pi=document.createElement('div');pi.className='piu';pi.textContent='+'+n;pi.style.left=(tx-10)+'px';pi.style.top=(dest.bottom+2)+'px';document.body.appendChild(pi);pi.animate([{transform:'translateY(0)',opacity:1},{transform:'translateY(18px)',opacity:0}],{duration:900,easing:'ease-out'}).finished.then(()=>pi.remove());
- navigator.vibrate&&navigator.vibrate([20,30,20]);toast(`Mandate ${n} cabine a ${PE}`);};
+$('#tt').onclick=()=>{SEL.clear();tutto();};function vola(c,via){if(document.documentElement.classList.contains('fermo'))return;const r=c.getBoundingClientRect(),d=$('#pb').getBoundingClientRect(),g=document.createElement('div');g.className='vola';g.style.cssText+=`left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;g.textContent=c.querySelector('b').textContent;document.body.appendChild(g);
+ const dx=d.left+d.width/2-(r.left+r.width/2),dy=d.top+d.height/2-(r.top+r.height/2),K=via?[{transform:'translate(0,0) scale(1)',opacity:1},{transform:`translate(${dx*.45+(r.left<150?40:-40)}px,${dy*.55-50}px) scale(.55)`,opacity:.9,offset:.55},{transform:`translate(${dx}px,${dy}px) scale(.12)`,opacity:0}]:[{transform:`translate(${dx}px,${dy}px) scale(.12)`,opacity:0},{transform:'translate(0,0) scale(1)',opacity:.6}];
+ g.animate(K,{duration:via?520:380,easing:'cubic-bezier(.5,0,.4,1)',fill:'forwards'}).finished.then(()=>{g.remove();if(via){const pb=$('#pb');pb.classList.remove('prende');void pb.offsetWidth;pb.classList.add('prende');}});}
+$('#ok').onclick=()=>{if(!SEL.size)return;const n=SEL.size,pe=PER.find(x=>x[0]===PE);pe[1]+=n;SEL.forEach(x=>ST[x].mia=PE);SEL.clear();FATTO={pe:PE,n,t:Date.now()};tutto();
+ const pb=$('#pb');pb.classList.remove('fatto');void pb.offsetWidth;pb.classList.add('fatto');navigator.vibrate&&navigator.vibrate([20,30,20]);setTimeout(()=>{FATTO=null;tutto();},1600);};
 document.addEventListener('click',e=>{const q=e.target.closest('[data-q]');if(q){e.stopPropagation();const on=$('#hp').classList.contains('on');chiudiDD();if(!on)$('#hp').classList.add('on');return;}if(!e.target.closest('.dd'))chiudiDD();});
 addEventListener('resize',tutto);
-['7005','7009','7004','7006','7015','7019','7008','7010'].forEach(n=>SEL.add(n));tutto();
+tutto();
 </script></body></html>
