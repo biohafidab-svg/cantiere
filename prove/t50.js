@@ -42,12 +42,12 @@ await p.waitForTimeout(1800);const v1=await p.evaluate(()=>({on:CAVI.V.on,T:CAVI
 if(SH)await p.screenshot({path:SH+'s20-candidati.png'});
 /* 2 · «quella del letto» → il 25, primo controllo */
 r=await fa('guasti.risposta',{scelta:'quella del letto'},'quella del letto');console.log('2:',r);
-ok(/cavo 25/.test(r)&&/Passo 1:/.test(r)&&/Ora va\?/.test(r)&&/letto/.test(r),'sceglie il 25 e dà il passo 1',r);
+ok(/cavo 25/.test(r)&&/Passo 1\b/.test(r)&&/Ora va\?/.test(r)&&/letto/.test(r),'sceglie il 25 e dà il passo 1',r);
 const c1=await p.evaluate(()=>CH.some(m=>m.card&&m.card.tipo==='gs'&&m.card.R.k==='25'));ok(c1,'scheda del guasto in chat');
 await p.waitForTimeout(1200);if(SH)await p.screenshot({path:SH+'s20-passo1.png'});
 /* 3 · «no» (senza AI, dalla chat) → passo 2 */
 const r3=await p.evaluate(()=>{const x=capisciPre('no ancora niente');const n=CH.length;eseguiPre(x,'no ancora niente');return {f:x&&x.f,t:CH.slice(n).map(m=>m.testo).join(' ')};});console.log('3:',r3.t);
-ok(r3.f==='gsx'&&/Passo 2:/.test(r3.t),'«no» senza AI → passo 2',r3);
+ok(r3.f==='gsx'&&/Passo 2\b/.test(r3.t),'«no» senza AI → passo 2',r3);
 /* 4 · «ora va» → risolto e ricordato */
 r=await fa('guasti.risposta',{esito:'va'},'ora va');console.log('4:',r);ok(/Risolto al passo 2/.test(r),'risolto',r);
 await p.waitForTimeout(300);const es=await p.evaluate(()=>Object.keys(FSTORE).filter(k=>k.includes('gs/esiti')).length);ok(es>=1,'esito salvato',es);

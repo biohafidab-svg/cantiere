@@ -1,4 +1,4 @@
-# Passaggio · piattaforma cantiere con il Capitano · da v0.21.0
+# Passaggio · piattaforma cantiere con il Capitano · da v0.22.0
 
 Documento per ripartire in una nuova chat. Si legge dall'alto in basso.
 Primo messaggio da scrivere nella chat nuova:
@@ -8,7 +8,7 @@ Primo messaggio da scrivere nella chat nuova:
 
 ## 1. Il progetto in breve
 
-- **App:** un solo file, `cantiere.html` (versione 0.21.0).
+- **App:** un solo file, `cantiere.html` (versione 0.22.0).
   - Pubblicata: https://biohafidab-svg.github.io/cantiere/cantiere.html
   - Repo: `biohafidab-svg/cantiere`.
 - **Firebase:** cantiere-capitano (non è quello della SIEM). **Progetto:** C6322, nave 6321.
@@ -103,19 +103,24 @@ Primo messaggio da scrivere nella chat nuova:
 - Azione `guasti.quadretto`.
 - Il file `quadretti-C6322.json` (tipo `cantiere-quadretti`) si carica da Importa libretto e riprende da dove si era fermato.
 
-**Ordine dei passi nel guasto** (dai punteggi di `ipotesi`)
-1. Tessera (relè della tessera).
-2. Termico.
-3. Relè.
-4. Morsetti.
-5. Morsetto vicino vero sulla pagina.
-6. Scambio nel punto frutti.
-7. Linea presa sbagliata.
-8. Sigla.
-9. Disegno.
-10. Pezzo guasto.
+**v22** (nuovo): il Capitano decide come un tecnico (troubleshooting decisionale). I vecchi punteggi fissi sono stati tolti.
+- **Ogni ipotesi ha due numeri:**
+  - `kd` = tipo di controllo;
+  - `p` = probabilità. Parte da una tabella `PRI[kd][sintomo]` e si aggiorna con i casi risolti: peso = 10·priore + n risolti;
+  - `c` = costo in minuti, dalla tabella `COSTO`. Esempi: tessera 0,5, termico 1, relè 3, frutti 6, morsetti 8, pezzo 10, carta 15, stesura 25, controsoffitto 35. Il consiglio del capo costa 1 e ha priore 0,30, quindi va in cima.
+- **Ordine:** `p/c` decrescente (`GS.ordina`). Si assume un solo guasto.
+- **Dopo «non va»:** il controllo esce e le altre probabilità si ricalcolano.
+- **Misure** (`GS.prova` + tabella `PROVE`): «il K2 scatta», «non scatta», «0 V / tensione ai morsetti», «termico su / giù», «al frutto arriva tensione». Cambiano i pesi per zona (`ZONA`: monte, quadro, valle, carta).
+  - L'azione `guasti.risposta` ha il campo `misura`.
+  - Le frasi brevi le capisce l'app da sola, senza AI.
+- **Passo:** «Passo n (p%, ~c min): Vado al quadretto / Torno alla pianta. …».
+- **Scheda in chat:** mostra le % e i minuti.
+- **↩ pagina prima** nel visore (`GSX.storia`).
 
-Il capo può insegnare consigli. Gli esiti risolti alzano il punteggio delle ipotesi la volta dopo.
+**Officina**
+- Nella fila dei cavi, i cavi del tipo non tracciati sono tratteggiati, con il contatore «tracciati/totali».
+- Con un tocco su un cavo tratteggiato parte il tracciamento a mano (`trApri`), con «segui» sulle linee del disegno.
+- File privato `officina-C6322.json` (tipo `cantiere-officina`, va in `dis/lib/of/<T>`): partenze dei cavi lette dal PDF. Per ora solo PENTHOUSE pag. 192, DK8 pavimento 1: 24 cavi dal bordo del PD*215XT. La traccia nuova parte già dal quadro.
 
 ## 5. Strumenti (cartella `strumenti/`, Python + pdfplumber)
 
@@ -214,10 +219,11 @@ Gli script hanno i percorsi della vecchia sessione (`/home/claude/...`): vanno a
 
 ## 8. Non verificato / aperto
 
-- **PENTHOUSE senza cavi tracciati** (nota di Hafid, 5/12; da fare quando dice «vai»).
+- **PENTHOUSE senza cavi tracciati** (in parte risolto in v0.22: ora si traccia a mano dall'officina; per DK8 pavimento 1 la partenza è già segnata) (nota di Hafid, 5/12; da fare quando dice «vai»).
   - **Fatto, nel libretto:** 16 tavole (DK8 e DK7: pavimento 1-3, soffitto 1-3, luci), tutte con 0 linee. I 39 cavi esistono solo come elenco. Le pagine hanno le linee colorate con i numeri (33, 35, 55, 57, 95…), ma `estrai.py` non le ha prese. Precisazione di Hafid: la penthouse ha anche i cavi dritti (quadretto → punti, come le altre cabine). Le curve sono il «cucito» del soffitto, cioè i ponti tra un faretto e l'altro. Perché nemmeno i cavi dritti sono stati estratti resta da capire (forse colori o spessori diversi, o pagine divise in 3 parti).
   - **Fatto, nell'app:** sulla tavola compare «nessun cavo tracciato · ✎ per tracciarne uno», ma Hafid non riesce a tracciare a mano.
-  - **Ipotesi da verificare:** il tasto ✎ resta fuori schermo nella fila delle schede (sono 16), oppure il tracciamento a mano richiede un cavo già tracciato o i binari della pagina, e la penthouse non ne ha.
+  - **Causa trovata:** ✎ compariva solo dopo aver scelto un cavo già tracciato. Corretto in v0.22.
+  - **Estrattore automatico vecchio** (`estrai.py`) sulla pag. 192: unisce quasi tutto il rosso in un cavo solo (9306 pezzi). Serve un estrattore che parta dal bordo del quadro e segua un cavo senza unirlo agli altri. DK7 non ha il quadro: i cavi arrivano da «CABLE BELOW».
   - **Da fare:**
     1. estrarre dalle pagine 192-207 i cavi dritti e anche le curve del cucito (le curve del PDF, non solo le linee) e abbinarli ai numeri. Il cucito va tenuto distinto: sono ponti tra i faretti, non partenze dal quadretto;
     2. rendere il tracciamento a mano sempre raggiungibile, anche su tavole senza cavi e senza binari;
