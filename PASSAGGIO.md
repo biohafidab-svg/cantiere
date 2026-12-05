@@ -219,6 +219,13 @@ Gli script hanno i percorsi della vecchia sessione (`/home/claude/...`): vanno a
 
 ## 8. Non verificato / aperto
 
+- **In attesa del «vai» (nota di Hafid, 5/12): assegnazioni.**
+  1. Avviso A dentro la riga fissata in alto, al posto della scheda grande. Esempi: `esempi/avviso-assegnazione.html` e `esempi/cabine-urgenti.html`.
+  2. Cabine urgenti: il capo le segna nella scheda di assegnazione. All'operaio arriva la riga rossa che lampeggia («N urgenti + M cabine»), con le urgenti in cima nel foglio e in «Le mie». Il Capitano le dice per prime. Una urgente fatta torna normale.
+  3. **Bug da correggere** (letto nel codice, non provato):
+     - togliendo le cabine, il messaggio `rit` aggiorna `card.unita` di «mie» ma non ridisegna la scheda né la riga fissata;
+     - `mandaRap` non controlla se le cabine sono ancora assegnate a chi lo manda: va fermato per l'operaio, il capo può sempre.
+
 - **Accessi: rimandato a quando l'app sarà pronta al 100%** (decisione di Hafid, 5/12). Oggi l'amministratore è solo lui.
   - **Fatto, 5/12:** Hafid ha usato la riserva sul PC. Il telefono ha perso l'accesso, poi anche il PC alla chiusura (dati del browser persi). Usare una riserva cancella **tutti** i codici `amm/rec`, e il messaggio «ne è stato fatto uno più nuovo» è sbagliato. È rientrato.
   - **Proposta concordata, da fare dopo:**
