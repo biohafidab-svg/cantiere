@@ -604,6 +604,11 @@ html.giorno #v8cv .cir button{color:hsl(var(--h),70%,32%);border-color:hsla(var(
 .v9b{display:flex;gap:5px;margin-top:5px}.v9b button{height:28px;min-height:0;padding:0 9px;border-radius:8px;border:1px solid rgba(var(--ln),.25);background:none;color:var(--tx);font-size:11.5px}.v9b button.on{border-color:var(--ok,#39ff9c);color:var(--ok,#39ff9c)}
 .v9pt{display:flex;align-items:center;gap:6px;padding:5px 0;border-bottom:1px dashed rgba(var(--ln),.14);font-size:12.5px;flex-wrap:wrap}.v9pt button{height:26px;min-height:0;width:30px;padding:0;border-radius:8px;border:1px solid rgba(var(--ln),.25);background:none;color:var(--tx)}
 .v9q{margin:4px 0 6px}
+/* v0.21 striscia del quadretto */
+.q21s{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-top:4px;font-size:12px;cursor:pointer}
+.q21s b{padding:2px 7px;border-radius:7px;border:1px solid;font-weight:700;letter-spacing:.02em}
+.q21s .q21t{color:#ffb35c;border-color:#ff9a1f99;background:#ff9a1f1a}.q21s .q21r{color:#5fe1f5;border-color:#00b8d999;background:#00b8d91a}.q21s .q21m{color:#8fc1ff;border-color:#2f7bff99;background:#2f7bff1a}
+.q21s i{font-style:normal;opacity:.55}.q21s span{margin-left:auto;font-size:11px;color:#39ff9c;opacity:.85}
 </style></head><body>
 <div id="cant-ui">
 <div id="app">
@@ -628,7 +633,7 @@ html.giorno #v8cv .cir button{color:hsl(var(--h),70%,32%);border-color:hsla(var(
    MAPPA DEL CODICE: cerca «===== [» per saltare da una parte all'altra
    ====================================================================== */
 const OWN=window.__CANT_HTML||('<!DOCTYPE html>\n'+document.documentElement.outerHTML); /* copia pulita per «manda app» (la prepara il guscio) */
-const VER='0.20.0';
+const VER='0.21.0';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){if(LS.fermo)return;try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
@@ -4879,7 +4884,7 @@ let IDX=null;const TIPO={},IMG={};
 const lsK=()=>'cant-lib:'+(CFG?CFG.prog:'');
 async function indice(forza){if(IDX&&!forza)return IDX;IDX=LS.get(lsK(),null);if(!fileU('x')||navigator.onLine===false)return IDX;
  try{const r=await fb(fileU('dis/lib/_i'));if(r.ok){IDX=(await r.json())||null;LS.set(lsK(),IDX);}}catch(e){}return IDX;}
-async function tipo(T){if(TIPO[T])return TIPO[T];const r=await fb(fileU('dis/lib/t/'+K(T)));if(!r.ok)throw new Error('server '+r.status);const v=await r.json();if(!v)throw new Error('tipo '+T+' non trovato');TIPO[T]=v;return v;}
+async function tipo(T){if(TIPO[T]){if(!TIPO[T]._q&&window.v21Inj)try{await v21Inj(T,TIPO[T]);}catch(e){}return TIPO[T];}const r=await fb(fileU('dis/lib/t/'+K(T)));if(!r.ok)throw new Error('server '+r.status);const v=await r.json();if(!v)throw new Error('tipo '+T+' non trovato');TIPO[T]=v;try{if(window.v21Inj)await v21Inj(T,v);}catch(e){}return v;}
 async function img(p){if(IMG[p])return IMG[p];const r=await fb(fileU('dis/lib/img/'+p));if(!r.ok)throw new Error('server '+r.status);const v=await r.json();IMG[p]=v;return v;}
 async function metti(path,v){if(!isCapo())throw new Error('lo fa solo il capo');const r=await fb(fileU(path),{...JH,method:'PUT',body:JSON.stringify(v)});if(!r.ok)throw new Error('il server ha detto '+r.status);}
 /* la cabina → il tipo del libretto (S01F-01 → S01F, SS01I-L-01 → SS01I, S01I-01 → S01) */
@@ -4998,7 +5003,7 @@ async function disegna(){const p=pianta(),el=$('#v8cv');if(!el||!p)return;$v('.t
  $v('.livs').innerHTML=TIPO[V.T].piante.map((q,i)=>`<button class="ch ${i===V.pi?'on':''}" data-pi="${i}">${esc(String(q.parte||('tavola '+(i+1))).toUpperCase())}</button>`).join('');
  V.BOX=Object.assign({x:0,y:0,w:1000,h:600},p.img||{});
  const K2=[...new Set((p.livelli||[]).filter(x=>x.tipo==='linea').map(x=>String(x.cavo)))].sort((a,b)=>(parseInt(a.replace(/\D/g,''))||0)-(parseInt(b.replace(/\D/g,''))||0));
- $v('.cir').innerHTML=K2.map(n=>`<button data-c="${esc(n)}" style="--h:${hue(n)}" class="${V.C===n?'on':''} ${V.C&&V.C!==n?'via':''} ${okCavo(n)?'ok':''}">${esc(n)}</button>`).join('')||'<span class="mut" style="font-size:12px">nessun cavo tracciato su questa tavola'+(isCapo()?' · ✎ per tracciarne uno':'')+'</span>';
+ $v('.cir').innerHTML=K2.map(n=>`<button data-c="${esc(n)}" style="--h:${hue(n)}" class="${V.C===n?'on':''} ${V.C&&V.C!==n?'via':''} ${okCavo(n)?'ok':''}">${esc(n)}</button>`).join('')||(p.quad?'<span class="mut" style="font-size:12px">quadretto del libretto · nel guasto si accendono termico, relè e morsetti</span>':'')||'<span class="mut" style="font-size:12px">nessun cavo tracciato su questa tavola'+(isCapo()?' · ✎ per tracciarne uno':'')+'</span>';
  $v('.tutti').innerHTML=K2.map(n=>cavoDi(p,n).pz.map(pts=>`<polyline points="${pts.map(q=>q.join(',')).join(' ')}" fill="none" stroke="hsl(${hue(n)},70%,50%)" data-w="${sw()*.7}" stroke-width="${sw()*.7}" stroke-opacity="${V.C?.06:.3}" stroke-linejoin="round"/>`).join('')).join('');
  scheda();
  try{const im=await img(p.pagina);if(pianta()!==p)return;$v('.carta').innerHTML=im&&im.b?`<image href="data:${im.m||'image/jpeg'};base64,${im.b}" x="${V.BOX.x}" y="${V.BOX.y}" width="${V.BOX.w}" height="${V.BOX.h}" preserveAspectRatio="none"/>`:'';$v('.vuoto').style.display=im&&im.b?'none':'flex';if(!(im&&im.b))$v('.vuoto').textContent='Disegno della pagina '+p.pagina+' non caricato';}
@@ -5103,7 +5108,7 @@ function eventi(el){const vw=el.querySelector('.vw'),P=new Map();let ult=0,d0=nu
   if(k==='trU'&&T.storia.length){Object.assign(T,JSON.parse(T.storia.pop()));return disTr();}
   if(k==='trX'){trChiudi();return V.C&&cavoDi(pianta(),V.C).pz.length?evidenzia(V.C):scheda();}
   if(k==='trS')return trSalva();});}
-return {indice,tipo,tipoDi,importa,apri,chiudi,evidenzia,vaiArrivo,trApri,V,info,pianta,cavoDi,conf,IDX:()=>IDX,K,TIPO,bin,grafo,segui,aggancia,BIN,STILI8,disegna,vola,vbIntorno,setVB,img,metti};
+return {indice,tipo,tipoDi,importa,apri,chiudi,evidenzia,vaiArrivo,trApri,V,info,pianta,cavoDi,conf,IDX:()=>IDX,K,TIPO,bin,grafo,segui,aggancia,BIN,STILI8,disegna,vola,vbIntorno,vbTutto,ridim,setVB,img,metti};
 })();
 /* ---------- nella chat: scheda «cavo» con ⛶ e fissa ---------- */
 {const o=carta0;carta0=function(m){const c=m.card||{};if(c.tipo!=='cv')return o(m);
@@ -5124,11 +5129,11 @@ async function v8Mostra(o){await CAVI.indice();const I=CAVI.IDX();if(!I||!I.tipi
  const narr=o.cavo!=null?(p.livelli||[]).filter(x=>x.tipo==='punto'&&x.ruolo==='arrivo'&&String(x.cavo)===String(o.cavo)).length:0;
  cap('',{tipo:'cv',T,u:o.u||null,cavo:o.cavo!=null?String(o.cavo):null,pi,parte:p.parte||'',desc:inf?inf.descrizione:'disegno '+(p.parte||''),narr});
  CAVI.apri({tipo:T,u:o.u,cavo:o.cavo,pi});
- return o.cavo!=null?`Cavo ${o.cavo} del ${T} (${p.parte||''}): ${inf.descrizione?v9It(inf.descrizione)+' ('+inf.descrizione+')':'il libretto non ha la descrizione di questo cavo'}${inf.morsetti&&inf.morsetti.length?', morsetti '+inf.morsetti.join('-'):''}${inf.termico?', termico '+inf.termico:''}${inf.fuoriKeyCard===false?', sotto KeyCard':''}, ${narr} arrivi${(inf.dubbi||[]).length?' (⚠ '+inf.dubbi[0]+')':''}. È sullo schermo e il giro parte dal quadro.`:`Disegno ${T} (${p.parte||''}) sullo schermo.`;}
+ return o.cavo!=null?`Cavo ${o.cavo} del ${T} (${p.parte||''}): ${inf.descrizione?v9It(inf.descrizione)+' ('+inf.descrizione+')':'il libretto non ha la descrizione di questo cavo'}${inf.morsetti&&inf.morsetti.length?', morsetti '+inf.morsetti.join('-'):''}${inf.termico?', termico '+inf.termico:''}${inf.rele&&inf.rele.length?', relè '+inf.rele.join(', '):''}${inf.fuoriKeyCard===false?', sotto KeyCard':''}, ${narr} arrivi${(inf.dubbi||[]).length?' (⚠ '+inf.dubbi[0]+')':''}. È sullo schermo e il giro parte dal quadro.`:`Disegno ${T} (${p.parte||''}) sullo schermo.`;}
 /* ---------- il Capitano ---------- */
 ANIMA.registra({id:'cavi',ic:'⌁',nome:'Disegni e cavi (libretto)',chi:'tutti',serve:'mostrare il disegno di un tipo di cabina o di una cabina e seguire un cavo dal quadro fino agli arrivi (anche nei rami); andare a un arrivo; mostrare tutto il cavo; il capo corregge',copre:[],
  frasi:['fammi vedere il cavo 57 della S01','traccia il cavo dello specchio nella 8095','dov\'è il cavo vanity','cosa fa questo cavo?','evidenzia il 37 nella 7031','mostra il soffitto della SS04','vai all\'arrivo 2','tutto il cavo','correggi il cavo'],
- stato(){const V=CAVI.V;if(!V.on)return '';const c=V.C?CAVI.info(V.C):{};return `Disegno aperto: ${V.T} · ${(CAVI.pianta()||{}).parte||''}${V.C?' · cavo '+V.C+(c.descrizione?' = '+v9It(c.descrizione)+' ('+c.descrizione+')':' (il libretto non ha la descrizione)')+(c.morsetti&&c.morsetti.length?' · morsetti '+c.morsetti.join('-'):'')+(c.termico?' · termico '+c.termico:'')+(c.fuoriKeyCard===false?' · sotto KeyCard':'')+' · arrivo '+(V.AI+1)+' di '+V.ARR.length:''}${V.TR?' · in correzione':''}. Se chiede cosa fa il cavo, rispondi con questi dati.`;},
+ stato(){const V=CAVI.V;if(!V.on)return '';const c=V.C?CAVI.info(V.C):{};return `Disegno aperto: ${V.T} · ${(CAVI.pianta()||{}).parte||''}${V.C?' · cavo '+V.C+(c.descrizione?' = '+v9It(c.descrizione)+' ('+c.descrizione+')':' (il libretto non ha la descrizione)')+(c.morsetti&&c.morsetti.length?' · morsetti '+c.morsetti.join('-'):'')+(c.termico?' · termico '+c.termico:'')+(c.rele&&c.rele.length?' · relè '+c.rele.join(', '):'')+(c.fuoriKeyCard===false?' · sotto KeyCard':'')+' · arrivo '+(V.AI+1)+' di '+V.ARR.length:''}${V.TR?' · in correzione':''}. Se chiede cosa fa il cavo, rispondi con questi dati.`;},
  azioni:{
   mostra:{semplice:1,desc:'apre il disegno e segue il cavo (tipo = tipo di cabina, unita = numero della cabina, cavo = numero del cavo OPPURE cosa fa: specchio, vanity, comodino, fan coil…, piano = pavimento/soffitto)',dati:{tipo:1,unita:1,cavo:1,piano:1},fai:(a,t)=>{const u=anArr(a.unita).map(String)[0]||null;const cavo=a.cavo!=null&&a.cavo!==''?String(a.cavo).replace(/^cavo\s*/i,''):null;
     v8Mostra({tipo:a.tipo||(!u&&CAVI.V.on?CAVI.V.T:null),u,cavo,parte:a.piano?(/soff|ceil/i.test(a.piano)?'soff|ceil':/pav|floor/i.test(a.piano)?'pav|floor':String(a.piano).replace(/[^\w ]/g,'')):null}).then(r=>{if(/^(Per |La |Nel |Il libretto|Dimmi)/.test(r))cap(r);});
@@ -5321,8 +5326,11 @@ function GSM(){
   const add=(sc,f,ti,tx,mark,key)=>{const e=(X.esiti||{})[key];H.push({sc:sc+(e?Math.min(2.5,Math.log2(1+e.n)*1.2):0),f,t:ti,s:tx+(e?` · già risolto così ${e.n} ${e.n===1?'volta':'volte'}`:''),mark,key,fatti:e?e.n:0});};
   const P=A.tav.flatMap(tv=>tv.punti.filter(x=>x.cavi.includes(k))),VV=A.tav.flatMap(tv=>tv.vic.filter(v=>v.a===k||v.b===k).map(v=>({pi:tv.pi,v,o:v.a===k?v.b:v.a,sof:/soff|ceil/i.test(tv.parte)})));
   for(const x of (X.cons||[]))if((!x.T||x.T===X.T)&&(!x.cavo||String(x.cavo)===k)&&(!x.sint||x.sint===sint))add(3.6,'CONSIGLIO DEL CAPO',x.testo,'scritto dal capo',null,'cons|'+x.id);
-  if(c.fuoriKeyCard===false&&sint!=='term')add(sint==='non'?2.6:1.2,'QUADRETTO','Tessera nella KeyCard','il cavo '+k+' è sotto KeyCard: senza tessera non c\'è tensione',null,'kc|'+k);
-  if(c.termico){const st=cavi.filter(q=>q.termico===c.termico&&String(q.cavo)!==k).map(q=>String(q.cavo));add(sint==='term'?3:sint==='non'?2.4:1,'QUADRETTO','Termico '+c.termico,(sint==='term'?'scatta il '+c.termico+': ':'guarda il termico '+c.termico+': è giù? Rialzalo una volta, se scatta ancora non insistere. ')+(st.length?'Sullo stesso termico ci sono anche '+st.slice(0,8).join(', ')+': se non vanno neanche loro, il guasto è prima.':'')+(c.termicoDubbio?' (⚠ termico da confermare)':''),null,'term|'+k);}
+  const QC=t._qc||{},qpg=c.quad&&c.quad.pag,qpi=qpg!=null&&t._qpi?t._qpi[qpg]:null,qxy=(L,n)=>{const z=((QC[qpg]||{})[L]||[]).find(x=>String(L==='M'?x.c:x.n)===String(n));return z?z.xy:null;},qm=(xy,o)=>qpi!=null&&xy?{pi:qpi,xy,z:o.z||3.4,quad:Object.assign({cavo:k,term:c.termico,rele:c.rele||[],tes:c.releTes||[]},o)}:null,tesR=(c.releTes||[]);
+  if((c.fuoriKeyCard===false||tesR.length)&&sint!=='term')add(sint==='non'?2.6:1.2,'QUADRETTO','Tessera nella KeyCard','il cavo '+k+(tesR.length?' passa dal relè '+tesR[0]+' comandato dalla tessera':' è sotto KeyCard')+': senza tessera non c\'è tensione',qm(tesR.length?qxy('R',tesR[0]):qxy('M',k),{mors:[k],z:3}),'kc|'+k);
+  if(c.termico){const st=cavi.filter(q=>q.termico===c.termico&&String(q.cavo)!==k).map(q=>String(q.cavo));add(sint==='term'?3:sint==='non'?2.4:1,'QUADRETTO','Termico '+c.termico,(sint==='term'?'scatta il '+c.termico+': ':'guarda il termico '+c.termico+': è giù? Rialzalo una volta, se scatta ancora non insistere. ')+(st.length?'Sullo stesso termico ci sono anche '+st.slice(0,8).join(', ')+': se non vanno neanche loro, il guasto è prima.':'')+(c.termicoDubbio?' (⚠ termico da confermare)':''),qm(qxy('T',c.termico),{mors:[k],z:3}),'term|'+k);}
+  for(const r of (c.rele||[]))if(sint!=='term'){const ts=tesR.includes(r);add(sint==='non'?(ts?2.15:2.2):1.1,'QUADRETTO','Relè '+r,'il '+k+' passa dal relè '+r+(ts?' (comandato dalla tessera)':'')+': '+(ts?'con la tessera inserita':'con il comando acceso')+' deve scattare. Se non scatta il guasto è nel comando'+(ts?' o nella tessera':'')+'; se scatta, misura all\'uscita del '+r+' verso i morsetti '+mo(k)+'.',qm(qxy('R',r),{mors:[k],z:3.2}),'rel|'+k+'|'+r);}
+  if(sint!=='term'&&c.quad)add(sint==='non'?1.95:sint==='tens'?1.5:1.2,'CENTRALINO','Morsetti '+mo(k),'a quadro senza tensione controlla che i fili del '+k+' siano serrati nei morsetti '+mo(k)+' e che siano proprio quelli del '+k+'. Poi, con tensione, misura sui morsetti.',qm(qxy('M',k),{mors:[k],z:4}),'mor|'+k);
   if(c.dimmer)add(sint==='non'?1.8:1.2,'QUADRETTO','Dimmer '+c.dimmer,'il cavo '+k+' passa dal dimmer '+c.dimmer+' nel quadretto: controlla che sia acceso e collegato (⚠ da confermare)',null,'dim|'+k);
   if(sint==='term')add(3,'STESURA / FRUTTI','Corto sul cavo '+k,'a quadro senza tensione scollega gli arrivi uno alla volta: '+(P.map(x=>x.nome).join(', ')||'gli arrivi sul disegno'),P[0]?{pi:P[0].pi,xy:P[0].xy,cavi:[k]}:{cavi:[k]},'corto|'+k);
   for(const x of P){const al=x.cavi.filter(q=>q!==k);const te=al.filter(q=>['230','127'].includes(cl(q))&&['230','127'].includes(cl(k))&&cl(q)!==cl(k)),ug=al.filter(q=>cl(q)===cl(k));
@@ -5330,7 +5338,8 @@ function GSM(){
    add(sc,'FRUTTI','Scambio nel punto '+x.nome,'qui arrivano insieme '+x.cavi.map(q=>q+' ('+CLN[cl(q)]+')').join(', ')+'.'+(te.length?' ⚠ ci sono 127 V e 230 V nello stesso punto: controlla che '+(it(c.descrizione)||'il frutto')+' sia sul cavo '+k+'.':' Controlla che ogni frutto sia sul suo cavo.'),{pi:x.pi,xy:x.xy,cavi:x.cavi,punto:x.nome},'fru|'+x.cavi.join('-'));}
   for(const x of VV.slice(0,4)){const sc=(altro&&x.o===String(altro))?3.1:x.v.n>15?(sint==='sbag'?2.4:1.9):1.2;
    add(sc,x.sof?'STESURA · CONTROSOFFITTO':'STESURA','Linea presa sbagliata con il '+x.o,'il '+k+' e il '+nm(x.o)+' corrono insieme per un tratto'+(x.sof?': nel collegamento in controsoffitto può essere stata presa la linea sbagliata':': sigla scambiata o cavo portato nel punto sbagliato'),{pi:x.pi,xy:x.v.xy,cavi:[k,x.o]},'ste|'+[k,x.o].sort().join('-'));}
-  for(const [a,b] of A.adj)if(a===k||b===k){const o=a===k?b:a;add((altro&&o===String(altro))?3.2:sint==='sbag'||sint==='tens'?2.2:1.8,'CENTRALINO','Morsetto accanto: '+o,'nel quadretto il '+k+' ('+mo(k)+') è accanto al '+nm(o)+', morsetti '+mo(o)+': controlla che non siano invertiti',{cavi:[k,o]},'cen|'+[k,o].sort().join('-'));}
+  const MQ=(QC[qpg]||{}).M||[],me=MQ.find(x=>String(x.c)===k),fis=me?MQ.filter(x=>String(x.c)!==k&&Math.abs(x.xy[1]-me.xy[1])<6&&Math.abs(x.xy[0]-me.xy[0])<40).sort((a,b)=>Math.abs(a.xy[0]-me.xy[0])-Math.abs(b.xy[0]-me.xy[0])).slice(0,2).map(x=>[k,String(x.c)]):null;
+  for(const [a,b] of (fis&&fis.length?fis:A.adj))if(a===k||b===k){const o=a===k?b:a;add((altro&&o===String(altro))?3.2:sint==='sbag'||sint==='tens'?2.2:1.8,'CENTRALINO','Morsetto accanto: '+o,'nel quadretto il '+k+' ('+mo(k)+') è accanto al '+nm(o)+', morsetti '+mo(o)+': controlla che non siano invertiti',qm(qxy('M',k),{mors:[k],vic:[o],z:4})||{cavi:[k,o]},'cen|'+[k,o].sort().join('-'));}
   for(const [a,b] of A.sim)if(a===k||b===k){const o=a===k?b:a;add((altro&&o===String(altro))?3:1.3,'SIGLA','Numero che si confonde: '+o,'se la sigla è scritta male il '+k+' si legge '+o+' ('+(it(cv(o).descrizione)||'cavo')+'): leggi la sigla su tutti e due',{cavi:[k,o]},'sig|'+[k,o].sort().join('-'));}
   if((c.dubbi||[]).length)add(1.6,'DISEGNO','Il libretto ha un dubbio','sul cavo '+k+': '+c.dubbi.join('; '),null,'dis|'+k);
   else add(.8,'DISEGNO','Errore nel disegno','se tutto sembra giusto, il disegno può avere un errore: confronta con lo schema unifilare',null,'dis|'+k);
@@ -5399,7 +5408,7 @@ async function v9Punto(T,mk,tit){mk=mk||{};const t=await CAVI.tipo(T);let pi=mk.
  ev.innerHTML=h;ev.style.opacity=1;document.querySelector('#v8cv .vw').classList.add('spento');
  const ti=document.querySelector('#v8cv .tit');if(ti){ti.innerHTML=`<b>${esc((mk.cavi||[]).join(' · '))}</b> <span>· ${esc(tit||mk.punto||'')}</span><small>${(mk.cavi||[]).map(k=>esc(k)+' '+esc(GS.it(cv(k).descrizione)||'')).join(' · ')}</small>`;ti.classList.add('on');}
  const sc=document.querySelector('#v8cv .sc');if(sc)sc.innerHTML=`<div class="t"><b>${esc(mk.punto||'guasto')}</b> · ${(mk.cavi||[]).map(k=>`<span style="color:${V9COL[GS.classe(cv(k))]}">■</span> ${esc(k)}`).join(' ')}</div><div class="r"><span class="ar">rosso 230 V · blu 127 V · arancio pulsanti · viola 0-10 V</span></div>`;
- await CAVI.vola(mk.xy?CAVI.vbIntorno(mk.xy[0],mk.xy[1],2.8):(pts.length?CAVI.vbIntorno(pts[0][0],pts[0][1],1.4):V.VB),650);}
+ await CAVI.vola(mk.xy?CAVI.vbIntorno(mk.xy[0],mk.xy[1],2.8):(pts.length?CAVI.vbTutto(pts):V.VB),650);}
 
 /* ---------- pagina Cerca guasti ---------- */
 const V9S={T:null,u:'',k:'',sint:'non',R:null,txt:''};
@@ -5589,8 +5598,8 @@ async function v20Mostra(T,mk,tit,etich){try{await v9Punto(T,mk,tit);if(!etich)r
   c.arr.forEach(a=>{h+=`<g data-mx="${a[0]}" data-my="${a[1]}" transform="translate(${a[0]} ${a[1]})"><circle r="${W*5}" fill="none" stroke="${col}" stroke-width="${W*.6}"/><rect x="${W*3}" y="${-W*9}" width="${W*9}" height="${W*5.6}" rx="${W*1.2}" fill="${col}"/><text x="${W*7.5}" y="${-W*4.8}" font-size="${W*4.2}" font-weight="800" fill="#fff" text-anchor="middle" font-family="system-ui">${esc(k)}</text></g>`;});});
  ev.insertAdjacentHTML('beforeend',h);}catch(e){}}
 function v20Passo(){const R=GSX.R,h=R.H[GSX.step];if(!h)return null;const n=GSX.step+1;
- const q=/^Tessera/.test(h.t)?'La tessera è inserita nella KeyCard? Il cavo '+R.k+' è sotto KeyCard.':/^Termico/.test(h.t)?h.s.replace(/^guarda/,'Guarda nel quadretto').replace(/^scatta/,'Scatta'):h.t+': '+h.s.replace(/([^.!?])$/,'$1.');
- return `Passo ${n}: ${q}${/CONSIGLIO/.test(h.f)?' (consiglio del capo)':''}${/morsett|fili|scollega|collegament/i.test(q)?' A quadro senza tensione.':''} Ora va?`;}
+ const q=/^Tessera/.test(h.t)?'La tessera è inserita nella KeyCard? '+((R.c.releTes||[]).length?'Il cavo '+R.k+' passa dal relè '+R.c.releTes[0]+' della tessera: te l\'ho acceso nel quadretto.':'Il cavo '+R.k+' è sotto KeyCard.'):/^Termico/.test(h.t)?h.s.replace(/^guarda/,'Guarda nel quadretto').replace(/^scatta/,'Scatta'):h.t+': '+h.s.replace(/([^.!?])$/,'$1.');
+ return `Passo ${n}: ${q}${/CONSIGLIO/.test(h.f)?' (consiglio del capo)':''}${/morsett|fili|scollega|collegament/i.test(q)&&!/senza tensione|^Relè/i.test(q)?' A quadro senza tensione.':''} Ora va?`;}
 function v20Avvia(k){const t=CAVI.TIPO[GSX.T],A=v20An(GSX.T),c=v20Cv(t,k);
  let H=GS.ipotesi(t,A,k,GSX.sint,GSX.altro,{T:GSX.T,cons:V9.cons||[],esiti:V9.esiti[GSX.T]||{}});H.forEach(h=>{const ch=v9Chi(GSX.u,h.f);if(ch)h.s+=' · nella '+GSX.u+' questa fase l\'ha fatta '+ch;});
  /* un tecnico non parte dal «pezzo guasto»: le ipotesi deboli vanno in fondo */
@@ -5675,6 +5684,90 @@ function v20Presenta(a){const d=DNA();if(!d)return 'Nessun progetto.';const c=St
  if(c==='quadro'){v20Riu();return 'Quadro e grafici in chat. '+quadroRiu();}
  if(c==='ditte'){const be=blocchiEsterni(d.elenco);const tx=be.length?be.slice(0,5).map(o=>`${lavNome(o.lav)} fermi su ${o.n} perché aspettano ${lavNome(o.est)}`).join('; '):'Nessun blocco dovuto a ditte esterne.';cap('🏢 '+tx);return tx;}
  cap('',{tipo:'g',g,f});let tx='';try{tx=grafTesto(g,f);}catch(e){}return 'Grafico in chat. '+(tx||quadroRiu());}
+
+
+/* ---------- v0.21: il quadretto vero (pagina One Line Diagram del libretto) dentro il disegno ----------
+   file «quadretti-C6322.json» (tipo cantiere-quadretti): per ogni tipo le pagine del quadretto, dove stanno
+   termici, relè e morsetti, e per ogni cavo il percorso termico → relè → morsetti letto dalle sigle dei fili.
+   sul server: dis/lib/q/<T> (dati) e dis/lib/img/<pagina> (immagine). */
+const V21Q={},V21W=1191,V21H=842;
+async function v21Dati(T){if(T in V21Q)return V21Q[T];try{const r=await fb(fileU('dis/lib/q/'+CAVI.K(T)));V21Q[T]=r.ok?await r.json():null;}catch(e){V21Q[T]=null;}return V21Q[T];}
+/* aggiunge le tavole «quadretto» al tipo e corregge termico/relè dei cavi (una volta sola) */
+async function v21Inj(T,t){if(!t||t._q)return t;const q=await v21Dati(T);if(!q||!q.pag)return t;if(t._q)return t;t._q=1;
+ const n0=(t.piante||[]).length;t.piante=(t.piante||[]).concat(q.pag.map((n,i)=>({pagina:n,parte:q.pag.length>1?'quadretto '+(i+1):'quadretto',titolo:'Quadretto '+T+(q.var&&q.var[n]?' · '+q.var[n]:''),img:{x:0,y:0,w:V21W,h:V21H},livelli:[],quad:1})));
+ t._qc=q.comp||{};t._qleg=q.leg||[];t._qpi=Object.fromEntries(q.pag.map((n,i)=>[n,n0+i]));
+ for(const c of t.cavi||[]){const x=(q.cavi||{})[String(c.cavo)];if(!x)continue;c.quad={pag:x.pag,xy:x.xy};
+  if(x.term){c.termico=x.term;c.termicoDubbio=false;}c.rele=x.rele||[];c.releTes=x.tes||[];}
+ return t;}
+/* dove sta un pezzo sulla pagina del quadretto */
+function v21Pos(t,pag,cosa,n){const C=(t._qc||{})[pag]||{};const L=cosa==='T'?C.T:cosa==='R'?C.R:C.M;const x=(L||[]).find(z=>String(cosa==='M'?z.c:z.n)===String(n));return x?x.xy:null;}
+function v21Cerca(t,cosa,n,pref){const pp=Object.keys(t._qc||{});const o=[pref,...pp.filter(p=>String(p)!==String(pref))];for(const p of o){if(p==null)continue;const xy=v21Pos(t,p,cosa,n);if(xy)return {pag:+p,xy};}return null;}
+const v21Desc=(t,n)=>{const l=(t._qleg||[]).find(x=>x[0]===n);return l?l[1]:'';};
+/* la striscia sotto il disegno: termico → relè → morsetti */
+function v21Strip(t,k){const c=(t.cavi||[]).find(x=>String(x.cavo)===String(k));if(!c||!c.quad)return '';const tes=new Set(c.releTes||[]);
+ const pz=[c.termico?`<b class="q21t">${esc(c.termico)}</b>`:'',...(c.rele||[]).map(r=>`<b class="q21r">${esc(r)}${tes.has(r)?' ▣':''}</b>`),`<b class="q21m">${esc((c.morsetti||[k]).join('-'))}</b>`].filter(Boolean);
+ return `<div class="q21s" data-q21="${esc(String(k))}">${pz.join('<i>→</i>')}<span>quadretto ›</span></div>`;}
+/* disegna sul quadretto: riquadri su termico, relè, morsetti + il percorso */
+function v21Disegna(t,pag,Q){const W=V21W/420,cv=k=>(t.cavi||[]).find(c=>String(c.cavo)===String(k))||{};let h='',path=[];const lab=(x,y,txt,col)=>`<g data-mx="${x}" data-my="${y}" transform="translate(${x} ${y})"><rect x="0" y="${-W*6.4}" width="${txt.length*W*3.1+W*3}" height="${W*6.2}" rx="${W*1.4}" fill="${col}"/><text x="${W*1.5}" y="${-W*2}" font-size="${W*4.4}" font-weight="800" fill="#fff" font-family="system-ui">${esc(txt)}</text></g>`;
+ const box=(x0,y0,x1,y1,col,dash,glow)=>`<rect x="${x0}" y="${y0}" width="${x1-x0}" height="${y1-y0}" rx="${W*.8}" fill="${col}" fill-opacity="${glow?.14:.05}" stroke="${col}" stroke-width="${W*(dash?.45:.75)}" ${dash?`stroke-dasharray="${W*1.4} ${W*1}"`:''}>${glow?`<animate attributeName="stroke-opacity" values="1;.35;1" dur="1.3s" repeatCount="indefinite"/>`:''}</rect>`;
+ if(Q.term){const xy=v21Pos(t,pag,'T',Q.term);if(xy){h+=box(xy[0]-16,xy[1]-36,xy[0]+50,xy[1]+42,'#ff9a1f',0,1)+lab(xy[0]-16,xy[1]-38,Q.term+' termico','#ff9a1f');path.push([xy[0]+26,xy[1]+42]);}}
+ for(const r of Q.rele||[]){const xy=v21Pos(t,pag,'R',r);if(!xy)continue;const tes=(Q.tes||[]).includes(r);h+=box(xy[0]-23,xy[1]-26,xy[0]+24,xy[1]+44,'#00b8d9',0,1)+lab(xy[0]-23,xy[1]-28,r+(tes?' tessera':' relè'),'#00a3c4');path.push([xy[0],xy[1]-26],[xy[0],xy[1]+44]);}
+ const mor=(k,dash)=>{const xy=v21Pos(t,pag,'M',k);if(!xy)return null;const col=V9COL[GS.classe(cv(k))]||'#2f7bff';h+=box(xy[0]-13,xy[1]-48,xy[0]+13,xy[1]+10,dash?'#ff9a1f':col,dash,!dash)+(dash?'':lab(xy[0]-13,xy[1]+22,(cv(k).morsetti||[k]).join('-'),col));return xy;};
+ for(const k of Q.vic||[])mor(k,1);
+ for(const k of Q.mors||[]){const xy=mor(k,0);if(xy&&k===String(Q.cavo||k))path.push([xy[0],xy[1]-48]);}
+ if(path.length>1)h=`<polyline points="${path.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#39ff9c" stroke-width="${W*.7}" stroke-dasharray="${W*2} ${W*1.4}" stroke-linejoin="round" opacity=".9"><animate attributeName="stroke-dashoffset" values="${W*6.8};0" dur="1s" repeatCount="indefinite"/></polyline>`+h;
+ return h;}
+async function v21Quad(T,mk,tit){const t=await CAVI.tipo(T);await v21Inj(T,t);const Q=mk.quad||{};
+ await CAVI.apri({tipo:T,pi:mk.pi});const V=CAVI.V;V.C=null;V.GIRO++;const p=CAVI.pianta(),ev=document.querySelector('#v8cv .ev');if(!ev||!p)return;
+ ev.innerHTML=v21Disegna(t,p.pagina,Q);ev.style.opacity=1;document.querySelector('#v8cv .vw').classList.remove('spento');
+ const k=Q.cavo||(Q.mors||[])[0],c=(t.cavi||[]).find(x=>String(x.cavo)===String(k))||{};
+ const ti=document.querySelector('#v8cv .tit');if(ti){ti.innerHTML=`<b>QUADRETTO</b> <span>· ${esc(tit||'')}</span><small>${esc([Q.term?Q.term+(v21Desc(t,Q.term)?' = '+v21Desc(t,Q.term):''):'',...(Q.rele||[]).map(r=>'relè '+r+((Q.tes||[]).includes(r)?' (tessera)':'')),k?'morsetti '+((c.morsetti||[]).join('-')||k):''].filter(Boolean).join(' · '))}</small>`;ti.classList.add('on');}
+ const sc=document.querySelector('#v8cv .sc');if(sc)sc.innerHTML=`<div class="t">${k?v21Strip(t,k).replace('quadretto ›','disegno ›').replace('data-q21','data-q21d'):'<b>quadretto</b>'}</div><div class="r"><span class="ar">arancio termico · azzurro relè · colore del cavo = morsetti · tratteggio = accanto</span></div>`;
+ const xy=mk.xy||(p&&[V21W/2,V21H/2]);await CAVI.vola(CAVI.vbIntorno(xy[0],xy[1],mk.z||3.6),650);}
+/* v9Punto: quadretto se il passo è nel quadretto; più spesso, alone, zoom su tutti i cavi */
+const v21Punto0=v9Punto;
+v9Punto=async function(T,mk,tit){mk=mk||{};const t=await CAVI.tipo(T);await v21Inj(T,t);
+ if(mk.quad&&mk.pi!=null)return v21Quad(T,mk,tit);
+ /* cavo non tracciato sulla pianta ma presente nel quadretto: mostro i morsetti */
+ const ks=(mk.cavi||[]).map(String),tracciato=k=>(t.piante||[]).some(p=>!p.quad&&(p.livelli||[]).some(x=>x.tipo==='linea'&&String(x.cavo)===k));
+ if(ks.length&&!ks.some(tracciato)){const c=(t.cavi||[]).find(x=>String(x.cavo)===ks[0]);if(c&&c.quad&&t._qpi){toast('Il '+ks[0]+' non è tracciato sul disegno: ti mostro i suoi morsetti nel quadretto');return v21Quad(T,{pi:t._qpi[c.quad.pag],xy:c.quad.xy,z:4,quad:{cavo:ks[0],mors:ks,term:c.termico,rele:c.rele,tes:c.releTes}},tit);}}
+ await v21Punto0(T,mk,tit);
+ const V=CAVI.V,p=CAVI.pianta(),ev=document.querySelector('#v8cv .ev');if(!ev||!p)return;const W=V.BOX.w/420;
+ /* alone sotto le linee e linee più spesse */
+ ev.querySelectorAll('polyline.ly').forEach(l=>{const w=W*2.1;l.setAttribute('data-w',w);l.setAttribute('stroke-width',w);const a=l.cloneNode();a.removeAttribute('class');a.setAttribute('data-w',W*7);a.setAttribute('stroke-width',W*7);a.setAttribute('stroke-opacity',.22);ev.insertBefore(a,ev.firstChild);});
+ const pts=[];for(const k of ks)CAVI.cavoDi(p,k).pz.forEach(q=>pts.push(...q));
+ const k0=ks[0],sc=document.querySelector('#v8cv .sc .t');if(sc&&k0&&ks.length===1)sc.insertAdjacentHTML('beforeend',v21Strip(t,k0));
+ if(!mk.xy&&pts.length)await CAVI.vola(CAVI.vbTutto(pts),650);
+ try{CAVI.ridim&&CAVI.ridim();}catch(e){}};
+/* tocco sulla striscia: va al quadretto (o torna al disegno) */
+document.addEventListener('click',e=>{const s=e.target.closest('[data-q21],[data-q21d]');if(!s)return;const T=CAVI.V.T,t=CAVI.TIPO[T];if(!t)return;const k=s.dataset.q21||s.dataset.q21d,c=(t.cavi||[]).find(x=>String(x.cavo)===String(k));if(!c)return;
+ if(s.dataset.q21&&c.quad)v21Quad(T,{pi:t._qpi[c.quad.pag],xy:c.quad.xy,z:3.2,quad:{cavo:String(k),mors:[String(k)],term:c.termico,rele:c.rele,tes:c.releTes}},'cavo '+k);else v9Punto(T,{cavi:[String(k)]},'cavo '+k);});
+/* importa: il file dei quadretti si riconosce dall'inizio, il resto va all'importa di sempre */
+const v21Imp0=CAVI.importa;
+CAVI.importa=async function(file,avanz){let testa='';try{testa=await file.slice(0,400).text();}catch(e){}if(!/cantiere-quadretti/.test(testa))return v21Imp0(file,avanz);
+ let j;try{j=JSON.parse(await file.text());}catch(e){throw new Error('il file dei quadretti non si legge');}if(!j.q)throw new Error('non è un file dei quadretti');
+ await CAVI.indice();const I=CAVI.IDX();if(!I||!I.tipi)throw new Error('prima carica il libretto dei disegni, poi i quadretti');
+ const tipi=Object.keys(j.q).filter(T=>I.tipi[T]),pag=new Set();tipi.forEach(T=>j.q[T].pag.forEach(n=>pag.add(n)));
+ const lav=[...tipi.map(T=>['dis/lib/q/'+CAVI.K(T),j.q[T],'quadretto '+T]),...[...pag].map(n=>['dis/lib/img/'+n,j.img['img:'+n],'pagina '+n]).filter(x=>x[1])];
+ const sig=[file.name,file.size,file.lastModified||0].join('|'),RK='cant-qimp:'+(CFG?CFG.prog:''),R0=LS.get(RK,null),fatti=new Set(R0&&R0.sig===sig?R0.f:[]),salta=lav.filter(x=>fatti.has(x[0])).length;
+ let n=0;const coda=lav.slice();async function op(){for(;;){const x=coda.shift();if(!x)return;if(!fatti.has(x[0])){await CAVI.metti(x[0],x[1]);fatti.add(x[0]);LS.set(RK,{sig,f:[...fatti]});}avanz&&avanz(++n,lav.length,x[2]);}}
+ await Promise.all([op(),op(),op()]);LS.set(RK,null);
+ for(const T of tipi){delete V21Q[T];delete CAVI.TIPO[T];try{await CAVI.tipo(T);}catch(e){}}
+ return {tipi:tipi.length,disegni:pag.size,linee:0,ripresi:salta,quadretti:1};};
+/* il Capitano: «aprimi il quadretto», «dove sono i morsetti del 25» */
+{const b=ANIMA.blocco('guasti');if(b){
+ b.azioni.quadretto={semplice:1,desc:'apre il QUADRETTO vero (pagina del libretto) del tipo o della cabina e, se c\'è il cavo, accende i suoi morsetti, il termico e i relè con il percorso',dati:{unita:1,tipo:1,cavo:1},
+  fai:(a,tx)=>{const u=anArr(a.unita).map(String)[0]||null;let T=a.tipo||null;if(!T&&/pent|attico/i.test(String(tx||'')))T='PENTHOUSE';if(!T&&u)T=CAVI.tipoDi(u);if(!T&&GSX)T=GSX.T;if(!T&&CAVI.V.T)T=CAVI.V.T;
+   const I=CAVI.IDX();if(!I||!I.tipi)return 'Il libretto dei disegni non è caricato.';if(!T||!I.tipi[T])return 'Di quale cabina o tipo?';
+   const t=CAVI.TIPO[T];if(!t||!t._q)return {fatti:`Apro il quadretto del ${T}.`,dire:'Lo apro.',_:v21Apri(T,a.cavo)};
+   return v21ApriSync(T,a.cavo);},dire:f=>f};
+ b.frasi=[...b.frasi,'aprimi il quadretto della 8024','dove sono i morsetti del 25'];ANIMA.registra(b);}}
+function v21ApriSync(T,k){const t=CAVI.TIPO[T];if(!t._qpi||!Object.keys(t._qpi).length)return 'Il quadretto del '+T+' non è caricato: il capo carica il file dei quadretti da Disegni e cavi → Importa libretto.';
+ let c=null;if(k!=null){const r=GS.cerca(t.cavi||[],String(k));c=(t.cavi||[]).find(x=>String(x.cavo)===String(r&&r[0]?(r[0].cavo||r[0]):k))||(t.cavi||[]).find(x=>String(x.cavo)===String(k));}
+ if(c&&c.quad){v21Quad(T,{pi:t._qpi[c.quad.pag],xy:c.quad.xy,z:3.4,quad:{cavo:String(c.cavo),mors:[String(c.cavo)],term:c.termico,rele:c.rele,tes:c.releTes}},'cavo '+c.cavo);
+  return `Quadretto del ${T}: il cavo ${c.cavo} (${GS.it(c.descrizione)||'senza descrizione'}) è sui morsetti ${(c.morsetti||[]).join('-')||'?'}${c.termico?', termico '+c.termico+(v21Desc(t,c.termico)?' ('+GS.it(v21Desc(t,c.termico))+')':''):''}${(c.rele||[]).length?', passa dal relè '+c.rele.join(' e ')+((c.releTes||[]).length?' (comandato dalla tessera)':''):', senza relè'}. Te li ho accesi.`;}
+ const pg=+Object.keys(t._qpi)[0];v21Quad(T,{pi:t._qpi[pg],quad:{},z:1.05,xy:[V21W/2,V21H/2]},'');return `Quadretto del ${T} aperto${k!=null?' (il cavo '+k+' non l\'ho trovato)':''}.`;}
+async function v21Apri(T,k){const t=await CAVI.tipo(T);await v21Inj(T,t);const r=v21ApriSync(T,k);try{cap(r);}catch(e){}return r;}
 
 </script>
 <script id="cant-boot">
