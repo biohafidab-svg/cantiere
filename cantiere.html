@@ -628,7 +628,7 @@ html.giorno #v8cv .cir button{color:hsl(var(--h),70%,32%);border-color:hsla(var(
    MAPPA DEL CODICE: cerca «===== [» per saltare da una parte all'altra
    ====================================================================== */
 const OWN=window.__CANT_HTML||('<!DOCTYPE html>\n'+document.documentElement.outerHTML); /* copia pulita per «manda app» (la prepara il guscio) */
-const VER='0.19.0';
+const VER='0.20.0';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){if(LS.fermo)return;try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
@@ -867,7 +867,7 @@ ABILITÀ: ${abilitaPer(testo)}
 COSE IMPARATE (attive): ${Object.values(DB.lez||{}).filter(z=>z.stato==='attiva').map(z=>z.testo).join(' | ')||'nessuna'}
 PERSONE: ${Object.entries(PERS()).map(([id,p])=>`${p.nome} (${p.ruolo==='capo'?'capo':'operaio'}; mansioni: ${(p.mansioni||[]).map(lavNome).join(', ')||'nessuna'})`).join('; ')}.`;}
 /* ===== [K] CAPITANO v0.6: lunghezza delle risposte, modalità riunione, abilità al bisogno, crea cantiere a dialogo ===== */
-const RIUTXT='MODALITÀ RIUNIONE (con i capi grandi). Sullo schermo c\'è la PRESENTAZIONE: per domande su un ponte, una zona, un lavoro, cosa manca, le ditte, il ritmo o gli obiettivi usa SEMPRE fai riunione.presenta (mostra la schermata e ti dà i numeri giusti) e poi di\' con parole tue solo quei numeri. Tono professionale, frasi complete, ogni numero col suo significato («il 12% delle cabine è finito del tutto», «in media i lavori sono al 57%»): mai un numero da solo. NIENTE domande in chiusura («vuoi…?», «ti è chiaro?»). Niente singole unità se non le chiedono, niente nomi di operai. NON imparare niente durante la riunione. Se la frase è di una parola, tagliata o senza senso (es. «6», «se»), rispondi solo «Ripeti?». I numeri sono nel QUADRO qui sotto o negli strumenti: non inventarne altri.';
+const RIUTXT='MODALITÀ RIUNIONE (con i capi grandi). In chat ci sono il QUADRO e i GRAFICI: per domande su un ponte, una zona, un lavoro, cosa manca, le ditte, il ritmo o gli obiettivi usa SEMPRE fai riunione.presenta (mette il grafico in chat e ti dà i numeri giusti) e poi di\' con parole tue solo quei numeri. Tono professionale, frasi complete, ogni numero col suo significato («il 12% delle cabine è finito del tutto», «in media i lavori sono al 57%»): mai un numero da solo. NIENTE domande in chiusura («vuoi…?», «ti è chiaro?»). Niente singole unità se non le chiedono, niente nomi di operai. NON imparare niente durante la riunione. Se la frase è di una parola, tagliata o senza senso (es. «6», «se»), rispondi solo «Ripeti?». I numeri sono nel QUADRO qui sotto o negli strumenti: non inventarne altri.';
 const LUN={corta:['Corta','Risposta di UNA frase, massimo 15 parole: solo numeri e fatti.'],normale:['Normale','Massimo 2 frasi corte.'],dettagliata:['Dettagliata','Puoi usare fino a 6 righe corte: prima i numeri, poi dove sono i problemi, poi cosa conviene fare.']};
 let RIU=LS.get('cant-riu',false);
 /* v0.13.0 · la PRESENTAZIONE della riunione sta in riunione.js: si scarica solo quando serve (gli operai mai) */
@@ -894,7 +894,7 @@ function eseguiPre(x,testo){
  if(x.f==='ciamb')return cap(grafTesto('stati',{}),{tipo:'g',g:'stati',f:{}});
  if(x.f==='lun'){PREF.lun=x.v;salvaPREF();return cap('Va bene: risposte <b>'+LUN[x.v][0].toLowerCase()+'</b>.');}
  if(x.f==='riu'){if(!isCapo())return cap('La modalità riunione è solo per i capi.');RIU=!!x.on;LS.set('cant-riu',RIU);stato();
-  if(RIU){riuPresenta(true);return evento('riu','<b>Riunione</b> · presentazione in alto · domande a voce o scritte · per finire: «fine riunione»');}
+  if(RIU){riuPresenta(true);return evento('riu','<b>Riunione</b> · grafici in chat · domande a voce o scritte · per finire: «fine riunione»');}
   if(window.RIUP){try{RIUP.salvaFoto();RIUP.chiudi();}catch(e){}}
   return cap('Riunione finita. Il verbale è pronto in anteprima: scegli tu stile e a chi mandarlo.',DNA()?{tipo:'doc',f:{lav:null},c:{elenco:'no'}}:null);}
  if(x.f==='quadro'){if(RIU&&isCapo()){riuPresenta(true);return;}return cap('',{tipo:'g',g:'stati',f:{}});}
@@ -2402,7 +2402,7 @@ const TOOLS=[{functionDeclarations:[
  {name:'situazione',description:'Cosa è stato fatto in un periodo: chi ha fatto cosa, quante, mancanze con le note, cose da confermare. Per «cosa hanno fatto oggi / ieri / questa settimana».',parameters:{type:'OBJECT',properties:{periodo:{type:'STRING',enum:['oggi','ieri','settimana','sempre']},lavoro:{type:'STRING'},persona:{type:'STRING'}}}},
  {name:'vicine',description:'Le unità accanto (stesso lato, quella prima e quella dopo) e quelle di fronte (altro lato) di una unità, con lo stato.',parameters:{type:'OBJECT',properties:{unita:{type:'STRING'},lavoro:{type:'STRING'}},required:['unita']}},
  {name:'persone',description:'Le persone del cantiere: mansioni, cosa hanno ancora da fare, quante ne hanno fatte, ultimo segno di attività e versione dell\'app. Facoltativi: persona, mansione (= lavoro).',parameters:{type:'OBJECT',properties:{persona:{type:'STRING'},mansione:{type:'STRING'}}}},
- {name:'presenta',description:'Solo in riunione: mostra sulla PRESENTAZIONE una schermata e restituisce i numeri giusti da dire. cosa: quadro (rifà tutta la presentazione) · ponte · zona · lavoro · problemi (cosa manca) · ditte · ritmo (quando finiamo) · obiettivi.',parameters:{type:'OBJECT',properties:{cosa:{type:'STRING',enum:['quadro','ponte','zona','lavoro','problemi','ditte','ritmo','obiettivi']},ponte:{type:'STRING'},zona:{type:'STRING'},lavoro:{type:'STRING'}},required:['cosa']}},
+ {name:'presenta',description:'Solo in riunione: mette in chat il grafico giusto e restituisce i numeri giusti da dire. cosa: quadro (rifà tutta la presentazione) · ponte · zona · lavoro · problemi (cosa manca) · ditte · ritmo (quando finiamo) · obiettivi.',parameters:{type:'OBJECT',properties:{cosa:{type:'STRING',enum:['quadro','ponte','zona','lavoro','problemi','ditte','ritmo','obiettivi']},ponte:{type:'STRING'},zona:{type:'STRING'},lavoro:{type:'STRING'}},required:['cosa']}},
  {name:'scheda_assegnazione',description:'Solo capo: la scheda Assegnazione (navigatore). azione: apri (senza domande: persona, lavoro, ponte e zona se detti; il resto lo sceglie l\'app) · mansione (gira la ruota su «lavoro») · persona · ponte (e zona) · zona (numero, «prua», «poppa») · prendi_zona · togli_zona · prendi_ponte · togli_tutto · manda (= il tasto ✓) · dove (libere per lavoro). Muovere la scheda NON cambia dati: niente conferma; solo «manda» assegna.',parameters:{type:'OBJECT',properties:{azione:{type:'STRING',enum:['apri','mansione','persona','ponte','zona','prendi_zona','togli_zona','prendi_ponte','togli_tutto','manda','dove']},lavoro:{type:'STRING'},persona:{type:'STRING'},ponte:{type:'STRING'},zona:{type:'STRING'}},required:['azione']}},
 {name:'cambia_mansione',description:'Solo capo: gira la scheda Assegnazione GIÀ APERTA su un altro lavoro (la ruota delle mansioni). Senza lavoro = dice quante libere ci sono per ogni lavoro con i filtri della scheda («dove c\'è lavoro?»).',parameters:{type:'OBJECT',properties:{lavoro:{type:'STRING'}}}},
  {name:'togli_assegnazione',description:'Solo capo: PROPONE di togliere unità assegnate a una persona (scheda da confermare). Vuoto = tutte quelle non ancora fatte di quella persona.',parameters:{type:'OBJECT',properties:{persona:{type:'STRING'},lavoro:{type:'STRING'},unita:{type:'ARRAY',items:{type:'STRING'}},livello1:{type:'STRING'},livello2:{type:'STRING'}},required:['persona']}},
@@ -2515,9 +2515,9 @@ function strumento(n,a,testo){const d=DNA();regS(n);
   if(n==='da_montare'){const D=DIT()?DIT().ditta:(a.ditta?dittaDa(a.ditta):null);if(a.ditta&&!D)return 'Ditta non trovata. Ci sono: '+DITTE().join(', ');const x=filtroOk({livello1:a.livello1,livello2:a.livello2});if(x.err)return x.err;
    const L=mdTutte(x.f,D);cap('',{tipo:'mon',ditta:D,f:x.f});if(!L.length)return 'Niente da montare'+(D?' per '+D:'')+'.';const per={};for(const y of L){const k=y.d+' · '+y.p;per[k]=(per[k]||0)+1;}
    return `Elenco in chat: ${L.length} pezzi da montare. ${Object.entries(per).map(([k,v])=>k+': '+v).join('; ')}.`;}
-  if(n==='mostra_disegno'){disChat('mostra disegno '+String((a||{}).cosa||''));return 'Cerco il disegno: se c\'è lo mostro in chat, altrimenti apro l\'elenco dei disegni.';}
+  if(n==='mostra_disegno'){disChat('mostra disegno '+String((a||{}).cosa||''));return window.CAVI&&CAVI.IDX()&&CAVI.IDX().tipi?'Apro il disegno dal libretto.':'Cerco il disegno: se c\'è lo mostro in chat, altrimenti apro l\'elenco dei disegni.';}
   if(n==='conta')return strConta(a||{},testo);if(n==='elenco_unita')return strElenco(a||{},testo);if(n==='situazione')return strSituazione(a||{});if(n==='vicine')return strVicine(a||{});if(n==='persone')return strPersone(a||{});
-  if(n==='presenta'){if(!isCapo())return 'Rifiutato: solo il capo.';if(!window.RIUP){caricaRiu().then(R=>{R.apri(false);R.tool(a||{});}).catch(()=>{});return 'Sto aprendo la presentazione: ripeti la domanda tra un attimo.';}return RIUP.tool(a||{});}
+  if(n==='presenta'){if(!isCapo())return 'Rifiutato: solo il capo.';return v20Presenta(a||{});}
   if(n==='scheda_assegnazione'){if(!isCapo())return 'Rifiutato: solo il capo.';const az=String(a.azione||'');
    if(az==='apri'){const f={};if(a.ponte)f.l1=[String(a.ponte).replace(/\D+/g,'')];if(a.zona&&/\d/.test(a.zona))f.l2=[String(a.zona).replace(/\D+/g,'')];const pid=a.persona?trovaPers(String(a.persona)):null;if(a.persona&&!pid)return 'Persona non trovata: '+a.persona;
     const lav=a.lavoro?trovaLav(String(a.lavoro)):null;assApri({pid,lav,f});const m=assAperta();if(!m)return 'Scheda non aperta.';const c=m.card;nvPos(c);return `Scheda aperta: ${lavNome(c.lav)} · ${nomeP(c.pid).split(' ')[0]} · ${nvLiv(0)} ${c.np}${c.nz!==''?' '+nvLiv(1)+' '+c.nz:''} · ${c.unita.length} già scelte. Ruota, persone e corridoio li cambia la persona o tu.`;}
@@ -3924,7 +3924,7 @@ const ANF=()=>{const d=DNA(),L1=d&&d.livelli[0]?d.livelli[0].nome.toLowerCase():
  nome:{type:'STRING'},dopo:{type:'ARRAY',items:{type:'STRING'}},prima_di:{type:'ARRAY',items:{type:'STRING'}},
  schermata:{type:'STRING',enum:['quadro','ponte','zona','lavoro','problemi','ditte','ritmo','obiettivi']},
  verso:{type:'STRING',description:'a chi dare le unità (nome) o «nessuno» = tornano da fare'},
- cavo:{type:'STRING',description:'numero del cavo / morsetto sul disegno (es. 57, 15/1, P2)'},piano:{type:'STRING',description:'pavimento, soffitto, luci o il nome della tavola'},numero:{type:'STRING',description:'un numero (es. l\'arrivo 2)'},posizione:{type:'STRING',enum:['normale','poppa','prua'],description:'estrema poppa / estrema prua'},
+ cavo:{type:'STRING',description:'numero del cavo OPPURE cosa fa (specchio, presa 115, comodino…)'},sintomo:{type:'STRING',description:'cosa non va: non va / tensione sbagliata / comanda la cosa sbagliata / scatta il termico, o le parole dell\'utente'},altro:{type:'STRING',description:'l\'altro cavo, se lo dice'},scelta:{type:'STRING',description:'nella sessione guasto: quale (numero del cavo, «la prima», «quella del letto»)'},esito:{type:'STRING',enum:['va','non va','fatto','riparti']},piano:{type:'STRING',description:'pavimento, soffitto, luci o il nome della tavola'},numero:{type:'STRING',description:'un numero (es. l\'arrivo 2)'},posizione:{type:'STRING',enum:['normale','poppa','prua'],description:'estrema poppa / estrema prua'},
  lato:{type:'STRING',description:'lato del corridoio: sinistra/destra (o la sigla del progetto)'},stile:{type:'STRING',description:'nome dello stile del PDF'},foglio:{type:'STRING',enum:['verticale','orizzontale']},
  cantiere:Object.assign({description:'il cantiere nuovo descritto a parole'},TOOLCREA.parameters)};};
 function anDecl(){const F=ANF(),dich=(nome,campo,desc)=>{const L=ANIMA.azioni(nome);const P={},usati=new Set(L.flatMap(x=>Object.keys(x.a.dati)));for(const k of usati)if(F[k])P[k]=F[k];
@@ -4115,7 +4115,7 @@ ANIMA.registra({id:'riunione',ic:'🧭',nome:'Riunione e presentazione',chi:'cap
  frasi:['modalità riunione','situazione nave modalità riunione','come va il DK 8?','fine riunione'],
  stato(){return RIU?'Modalità riunione accesa'+(window.RIUP&&RIUP.attiva&&RIUP.attiva()?' · presentazione sullo schermo':''):'';},
  azioni:{presenta:{desc:'in riunione: mostra una schermata e dà i numeri',dati:{schermata:1,livello1:1,livello2:1,lavoro:1},fai:a=>anS('presenta',{cosa:a.schermata||'quadro',ponte:anArr(a.livello1)[0],zona:anArr(a.livello2)[0],lavoro:a.lavoro})},
-  accendi:{semplice:1,fai:()=>{eseguiPre({f:'riu',on:true},'modalità riunione');return 'Modalità riunione accesa: presentazione in alto.';}},
+  accendi:{semplice:1,fai:()=>{eseguiPre({f:'riu',on:true},'modalità riunione');return 'Modalità riunione accesa: ti metto in chat il quadro e i grafici.';}},
   spegni:{semplice:1,fai:()=>{eseguiPre({f:'riu',on:false},'fine riunione');return 'Riunione finita: il verbale è in anteprima.';}}},
  prove:[['modalità riunione','riu'],['fine riunione','scheda:doc']]});
 ANIMA.registra({id:'lavori',ic:'🔧',nome:'Lavori e ordine',chi:'capo',serve:'aggiungere, togliere o spostare lavori e il loro ordine',copre:['lavori','lav'],
@@ -5336,7 +5336,7 @@ function GSM(){
   else add(.8,'DISEGNO','Errore nel disegno','se tutto sembra giusto, il disegno può avere un errore: confronta con lo schema unifilare',null,'dis|'+k);
   add(.9,'PEZZO','Frutto o apparecchio guasto','se i collegamenti sono giusti, prova a cambiare il frutto o l\'apparecchio',null,'pez|'+k);
   const vis=new Set();return H.filter(h=>{if(vis.has(h.key))return false;vis.add(h.key);return true;}).sort((a,b)=>b.sc-a.sc).map(h=>Object.assign(h,{liv:h.sc>=2.8?'alta':h.sc>=1.9?'media':'bassa'}));}
- const sintomo=q=>{q=String(q||'').toLowerCase();if(/scatt|salta|termico/.test(q))return 'term';if(/\b(127|115|110|220|230)\b|tension|volt/.test(q))return 'tens';if(/con l.altro|sbagliat|invece|scambiat|al posto|si accende (con|col)|accende (i|il|la|le|lo) /.test(q))return 'sbag';return 'non';};
+ const sintomo=q=>{q=String(q||'').toLowerCase();if(/scatt|salta|termico/.test(q))return 'term';if(/tensione sbagliata|(arriv|c.e|trovo|misuro|esce|ci sono|da)\w*\s+(i\s+|la\s+|il\s+)?(127|115|110|220|230)\b|(127|115|110|220|230)\s*(v\s+)?(sulla|al posto)/.test(q))return 'tens';if(/non va|non funziona|non da corrente|non si accende|spent|mort/.test(q))return /con l.altro|sbagliat|invece|al posto/.test(q)?'sbag':'non';if(/\b(127|115|110|220|230)\b.*\b(127|115|110|220|230)\b|tension|volt/.test(q))return 'tens';if(/con l.altro|sbagliat|invece|scambiat|al posto|si accende (con|col)|accende (i|il|la|le|lo) /.test(q))return 'sbag';return 'non';};
  const SINT={non:'non va',tens:'tensione sbagliata',sbag:'comanda la cosa sbagliata',term:'scatta il termico'};
  return {it,cerca,classe,CLN,analizza,ipotesi,sintomo,SINT};}
 const GS=GSM();
@@ -5560,11 +5560,127 @@ function GSAPP(D,GS){
  disegna();}
 const V9TPL='<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>/*TITOLO*/</title></head><body><scr'+'ipt>var D=/*DATI*/null;/*MOTORE*/;('+GSAPP.toString()+')(D,GSM());<'+'/script></body></html>';
 
+
+/* ===== [V20] v0.20.0 · CAPITANO TECNICO (sessione guasto passo per passo, disegno che mostra, fatti controllati), DISEGNI DAL LIBRETTO, RIUNIONE IN CHAT CON I GRAFICI ===== */
+
+/* ---------- dati del libretto pronti all'avvio: il Capitano risponde subito, non «dopo» ---------- */
+let V20P=null;
+async function v20Pronti(){if(V20P)return V20P;V20P=(async()=>{try{const I=await CAVI.indice();if(!I||!I.tipi)return false;
+ await Promise.all([v9Cons().catch(()=>{})]);for(const T of Object.keys(I.tipi)){try{await CAVI.tipo(T);await v9Nomi(T);await v9Esiti(T);}catch(e){}}return true;}catch(e){return false;}})();return V20P;}
+setTimeout(()=>{try{if(DNA())v20Pronti();}catch(e){}},2500);
+/* analisi senza attese, se i dati sono già qui */
+const V20F=new WeakMap();
+function v20An(T){const t=CAVI.TIPO[T];if(!t)return null;const nomi=V9.nomi[T]||[];let c=V20F.get(t);const k=JSON.stringify(nomi).length;
+ if(c&&c.k===k&&(t.piante||[]).every((p,i)=>c.liv[i]===p.livelli))return c.A;const A=GS.analizza(t,nomi);V20F.set(t,{k,A,liv:(t.piante||[]).map(p=>p.livelli)});V9.A[T]=A;return A;}
+const V20PH=/\b(pent ?h?ou?se?|pent ?haus|pentaus|pentole?|pentola|attico|ph)\b/i;
+function v20Tipo(testo){const I=CAVI.IDX();if(!I||!I.tipi)return null;const q=' '+String(testo||'').toUpperCase().replace(/[^A-Z0-9 ]/g,' ')+' ';if(V20PH.test(testo)&&I.tipi.PENTHOUSE)return 'PENTHOUSE';
+ return Object.keys(I.tipi).sort((a,b)=>b.length-a.length).find(k=>q.includes(' '+k+' '))||null;}
+
+/* ---------- la sessione guasto: il Capitano lavora come un tecnico, un passo alla volta ---------- */
+let GSX=null;
+const v20Punti=(A,k)=>A?[...new Set(A.tav.flatMap(t=>t.punti.filter(x=>x.cavi.includes(String(k))).map(x=>x.nome)))]:[];
+const v20Cv=(t,k)=>(t.cavi||[]).find(c=>String(c.cavo)===String(k))||{cavo:k,descrizione:'',morsetti:[]};
+function v20Dove(t,A,k){const P=v20Punti(A,k);if(P.length)return P.length===1?'va al punto '+P[0]:'va ai punti '+P.slice(0,3).join(', ');let n=0;(t.piante||[]).forEach(p=>(p.livelli||[]).forEach(x=>{if(x.tipo==='punto'&&x.ruolo==='arrivo'&&String(x.cavo)===String(k))n++;}));return n?'ha '+n+(n===1?' arrivo':' arrivi')+' sul disegno':'non è ancora tracciato';}
+function v20Chi(u,T){return u?`La ${u} è una ${T}`:`Nel ${T}`;}
+/* il disegno: i cavi colorati e, se c'è, il punto; per i candidati un numero vicino a ogni arrivo */
+const V20COL=['#2f7bff','#ff3b3b','#ff9a1f','#00a884','#8e44ad','#c2185b'];
+async function v20Mostra(T,mk,tit,etich){try{await v9Punto(T,mk,tit);if(!etich)return;const t=CAVI.TIPO[T],p=CAVI.pianta(),ev=document.querySelector('#v8cv .ev');if(!ev||!p)return;const W=CAVI.V.BOX.w/420;let h='';
+ etich.forEach((k,i)=>{const c=CAVI.cavoDi(p,k),col=V20COL[i%V20COL.length];c.pz.forEach(q=>{h+=`<polyline class="ly" data-w="${W*1.1}" points="${q.map(z=>z.join(',')).join(' ')}" fill="none" stroke="${col}" stroke-width="${W*1.1}" stroke-linecap="round" stroke-linejoin="round"/>`;});
+  c.arr.forEach(a=>{h+=`<g data-mx="${a[0]}" data-my="${a[1]}" transform="translate(${a[0]} ${a[1]})"><circle r="${W*5}" fill="none" stroke="${col}" stroke-width="${W*.6}"/><rect x="${W*3}" y="${-W*9}" width="${W*9}" height="${W*5.6}" rx="${W*1.2}" fill="${col}"/><text x="${W*7.5}" y="${-W*4.8}" font-size="${W*4.2}" font-weight="800" fill="#fff" text-anchor="middle" font-family="system-ui">${esc(k)}</text></g>`;});});
+ ev.insertAdjacentHTML('beforeend',h);}catch(e){}}
+function v20Passo(){const R=GSX.R,h=R.H[GSX.step];if(!h)return null;const n=GSX.step+1;
+ const q=/^Tessera/.test(h.t)?'La tessera è inserita nella KeyCard? Il cavo '+R.k+' è sotto KeyCard.':/^Termico/.test(h.t)?h.s.replace(/^guarda/,'Guarda nel quadretto').replace(/^scatta/,'Scatta'):h.t+': '+h.s.replace(/([^.!?])$/,'$1.');
+ return `Passo ${n}: ${q}${/CONSIGLIO/.test(h.f)?' (consiglio del capo)':''}${/morsett|fili|scollega|collegament/i.test(q)?' A quadro senza tensione.':''} Ora va?`;}
+function v20Avvia(k){const t=CAVI.TIPO[GSX.T],A=v20An(GSX.T),c=v20Cv(t,k);
+ let H=GS.ipotesi(t,A,k,GSX.sint,GSX.altro,{T:GSX.T,cons:V9.cons||[],esiti:V9.esiti[GSX.T]||{}});H.forEach(h=>{const ch=v9Chi(GSX.u,h.f);if(ch)h.s+=' · nella '+GSX.u+' questa fase l\'ha fatta '+ch;});
+ /* un tecnico non parte dal «pezzo guasto»: le ipotesi deboli vanno in fondo */
+ GSX.k=String(k);GSX.cands=null;GSX.step=0;GSX.R={T:GSX.T,u:GSX.u,k:String(k),sint:GSX.sint,H,c};
+ const h=H[0];v20Mostra(GSX.T,h&&h.mark&&(h.mark.xy||h.mark.cavi)?h.mark:{cavi:[String(k)]},h?h.t:'');
+ cap('',{tipo:'gs',R:GSX.R});
+ return `${v20Chi(GSX.u,GSX.T)}: il cavo ${k} (${GS.it(c.descrizione)||'senza descrizione nel libretto'}${c.morsetti&&c.morsetti.length?', morsetti '+c.morsetti.join('-'):''}) ${v20Dove(t,A,k)}. ${v20Passo()} ⚠ da verificare sullo schema.`;}
+/* trova la cabina, il tipo e i cavi possibili: senza attese */
+function v20Cerca(o){const I=CAVI.IDX();if(!I||!I.tipi)return 'Il libretto dei disegni non è caricato: il capo lo carica da Disegni e cavi → Importa libretto.';
+ const testo=String(o.testo||'');let u=o.u||(testo.match(/\b(\d{4,5}|PH-DK\d)\b/i)||[])[1]||null;let T=o.tipo&&I.tipi[String(o.tipo).toUpperCase()]?String(o.tipo).toUpperCase():(V20PH.test(o.tipo||'')?'PENTHOUSE':null)||v20Tipo(testo);
+ if(u&&!T){if(!U(String(u)))return `La cabina ${u} non c'è nel progetto. Dimmi il numero giusto.`;T=CAVI.tipoDi(u);if(!T)return `Per la cabina ${u} non c'è il disegno nel libretto.`;}
+ if(!T&&GSX)T=GSX.T;if(!T&&CAVI.V.on)T=CAVI.V.T;if(!T)return 'In quale cabina? Dimmi il numero (es. 8095).';
+ const t=CAVI.TIPO[T];if(!t){v20Pronti();CAVI.tipo(T);return 'Sto preparando il disegno del '+T+': ripeti tra un secondo.';}
+ const A=v20An(T),sint=o.sint||GS.sintomo(testo+' '+(o.sintomo||''));GSX={u,T,sint,altro:o.altro?String(o.altro):null,testo,k:null,step:-1,cands:null,R:null,t0:Date.now()};
+ let L=[];const k=o.cavo!=null&&o.cavo!==''?String(o.cavo).replace(/^cavo\s*/i,'').trim():'';
+ if(k&&(t.cavi||[]).some(c=>String(c.cavo)===k))L=[v20Cv(t,k)];else L=v9Filtra(GS.cerca(t.cavi||[],(k+' '+testo).trim()),k+' '+testo,A);
+ if(!L.length){GSX.cands=[];return `${v20Chi(u,T)} non trovo un cavo per «${(k||testo).slice(0,60)}». Cosa non va? Per esempio la presa 115, lo specchio, il fan coil, oppure il numero del cavo.`;}
+ if(L.length===1)return v20Avvia(L[0].cavo);
+ GSX.cands=L.slice(0,6).map(c=>String(c.cavo));v20Mostra(T,{cavi:GSX.cands},'quale non va?',GSX.cands);
+ const tipoN=(()=>{const cl=[...new Set(L.map(c=>GS.classe(c)))];return cl.length===1?({127:'Le prese a 115/127 V',230:'Le prese a 230 V',pulsanti:'I pulsanti',alim:'Le alimentazioni'}[cl[0]]||'I cavi possibili'):'I cavi possibili';})();
+ return `${v20Chi(u,T)}. ${tipoN} sono ${GSX.cands.length}: ${GSX.cands.map(c=>'il '+c+' '+v20Dove(t,A,c)).join('; ')}. Te li ho tracciati sul disegno. Quale non va?`;}
+/* la risposta dell'utente durante la sessione */
+function v20Risposta(o){if(!GSX)return 'Non c\'è un guasto aperto. Dimmi cosa non va e in quale cabina.';const t=CAVI.TIPO[GSX.T],A=v20An(GSX.T),q=norm(String(o.scelta||o.testo||'')),es=String(o.esito||'');
+ if(es==='riparti'||/^(ricomincia|riparti|da capo|altro guasto)/.test(q)){GSX=null;return 'Va bene, ricominciamo: cosa non va e in quale cabina?';}
+ if(!GSX.k){const C=GSX.cands||[];if(!C.length)return v20Cerca({u:GSX.u,tipo:GSX.T,testo:o.scelta||o.testo||''});
+  let k=(q.match(/\b(\d{1,3})\b/)||[])[1];if(k&&!C.includes(k))k=null;
+  if(!k){const ord=['prim','second','terz','quart','quint','sest'].findIndex(w=>q.includes(w));if(ord>=0&&C[ord])k=C[ord];}
+  if(!k){const sc=C.map(c=>{const P=v20Punti(A,c).join(' ').toLowerCase(),d=(String(v20Cv(t,c).descrizione)+' '+GS.it(v20Cv(t,c).descrizione)).toLowerCase();let p=0;q.split(' ').filter(w=>w.length>2&&!/^(quell|della|dello|nella|presa|prese|cavo|che|non)/.test(w)).forEach(w=>{if(P.includes(w))p+=2;if(d.includes(w))p+=1;});return [c,p];}).sort((a,b)=>b[1]-a[1]);if(sc[0][1]>0&&(!sc[1]||sc[0][1]>sc[1][1]))k=sc[0][0];}
+  if(!k)return `Non ho capito quale. Sono: ${C.map((c,i)=>(i+1)+') il '+c+' '+v20Dove(t,A,c)).join('; ')}. Dimmi il numero del cavo o dove sta.`;
+  return v20Avvia(k);}
+ const R=GSX.R,h=R.H[GSX.step];
+ const va=es==='va'||/^(si va|ora va|adesso va|va|funziona|ora funziona|risolto|fatto e va|ok va|a posto|si accende)$/.test(q)||/\b(ora|adesso) (va|funziona)\b|\brisolt/.test(q);
+ const nonva=es==='non va'||es==='fatto'||/^(no|non va|ancora no|niente|nada|ancora niente|fatto|si ma non va|gia fatto|e su|e inserita|si e inserita|si)$/.test(q)||/\b(non va|ancora no|non funziona|niente)\b/.test(q);
+ if(va){const fatto=h;v9Risolto(R,fatto).catch(()=>{});fatto.ok=1;try{salvaCH();disegnaTutto();}catch(e){}const n=GSX.step+1;GSX=null;
+  return `Bene. Risolto al passo ${n}: «${fatto.t}» (${fatto.f.toLowerCase()}). L'ho segnato: la prossima volta su questo tipo lo controllo prima.`;}
+ if(nonva){GSX.step++;const p=v20Passo();if(!p){const k=R.k;GSX=null;return `Ho finito i controlli sul cavo ${k} e ancora non va. Probabile cavo interrotto o un errore nel disegno: segna la cabina da finire con la nota «cavo ${k} da verificare» e chiama chi l'ha passato.`;}
+  const h2=R.H[GSX.step];v20Mostra(GSX.T,h2.mark&&(h2.mark.xy||h2.mark.cavi)?h2.mark:{cavi:[R.k]},h2.t);return p;}
+ return `Siamo al ${v20Passo()}`;}
+
+/* ---------- il Capitano: cerca e risposta senza attese; nello stato il metodo da tecnico ---------- */
+{const b=ANIMA.blocco('guasti');if(b){
+ b.azioni.cerca={semplice:1,desc:'INIZIA un guasto come un tecnico: apre il disegno, mostra i cavi possibili e chiede quale, poi dà UN controllo alla volta. unita = cabina, tipo, cavo = numero o cosa (presa 115, specchio…), sintomo = le parole dell\'utente, altro = l\'altro cavo',dati:{unita:1,tipo:1,cavo:1,sintomo:1,altro:1},
+  fai:(a,t)=>{const u=anArr(a.unita).map(String)[0]||null;return v20Cerca({u,tipo:a.tipo,cavo:a.cavo,testo:[t||'',a.sintomo||''].join(' ').trim(),sintomo:a.sintomo,altro:a.altro});},dire:f=>f};
+ b.azioni.risposta={semplice:1,desc:'DURANTE un guasto aperto: la risposta dell\'utente. scelta = quale cavo/presa («la prima», «quella del letto», «il 25»); esito = va (risolto) / non va (passo successivo) / fatto / riparti',dati:{scelta:1,esito:1},
+  fai:(a,t)=>v20Risposta({scelta:a.scelta,esito:a.esito,testo:t||a.scelta||''}),dire:f=>f};
+ b.frasi=[...b.frasi,'ho una presa 115 nella 8024 che non va','quella del letto','no, ancora niente','ora va','la seconda'];
+ const st0=b.stato;b.stato=function(){if(!GSX)return st0?st0.call(this):'';const R=GSX.R,es=V9.esiti[GSX.T]||{},top=Object.entries(es).sort((a,b)=>b[1].n-a[1].n).slice(0,3).map(([k,v])=>({fru:'scambio nel punto',cen:'morsetti accanto',ste:'linea scambiata',sig:'sigla sbagliata',term:'termico',kc:'tessera',dim:'dimmer',corto:'corto',pez:'pezzo guasto',dis:'errore del disegno',cons:'consiglio'}[k.split('|')[0]]||k.split('|')[0])+' cavi '+k.split('|')[1]+' ('+v.n+' volte)').join(', ');
+  return `GUASTO APERTO${GSX.u?' nella '+GSX.u:''} (${GSX.T}). ${GSX.k?'Cavo '+GSX.k+'. Ultima domanda fatta: «'+(v20Passo()||'')+'»':'Cavi possibili: '+(GSX.cands||[]).join(', ')+'. Ho chiesto quale non va.'} ${top?'Esperienza su questo tipo: '+top+'.':''} METODO DA TECNICO: quando l'utente risponde (sì, no, va, non va, «quella del letto», «la prima», un numero) chiama SUBITO fai guasti.risposta con scelta o esito e di' SOLO quello che ti restituisce. Una domanda alla volta, frasi brevi, solo numeri e cavi che ti dà l'app. Se la frase non c'entra o è in un'altra lingua, chiedi in italiano «Ripeti?».`;};ANIMA.registra(b);}}
+
+/* risposte brevi durante il guasto: anche senza intelligenza artificiale */
+{const o=capisciPre;capisciPre=function(l){const q0=String(l||'').replace(/[.!?]+$/,'').trim().toLowerCase();if(typeof RIU!=='undefined'&&RIU&&!GSX){if(/^(avanti|prossim[oa]|dopo|continua)$/.test(q0))return {f:'riuav'};if(/^\S{1,3}$/.test(q0)&&!/^(no|si|sì|ok)$/.test(q0))return {f:'ripeti'};}if(GSX&&isCapo!==undefined){const q=String(l||'').replace(/[.!?]+$/,'').trim().toLowerCase();
+  if(q.split(/\s+/).length<=7&&/^(si|sì|no|ok|fatto|niente|ancora|ora|adesso|va|non|funziona|risolto|la |il |quella|quello|prima|seconda|terza|ricomincia|riparti|\d)/.test(q))return {f:'gsx',t:l};}return o(l);};}
+let V20AV=0;{const o=eseguiPre;eseguiPre=function(x,testo){if(x&&x.f==='gsx')return cap(v20Risposta({testo:x.t}));if(x&&x.f==='ripeti')return cap('Ripeti?');if(x&&x.f==='riuav'){const g=['ponti','lavori','andamento','stati'][V20AV++%4];return cap(grafTesto(g,{}),{tipo:'g',g,f:{}});}return o(x,testo);};}
+
+/* ---------- fatti controllati: un cavo che non esiste non arriva all'utente; i comandi scritti come testo si eseguono ---------- */
+{const o=push;push=function(m){try{if(m&&m.k==='cap'&&typeof m.testo==='string'){
+  const c=m.testo.match(/^\s*(?:call\s*:\s*)?fai\s*\{([\s\S]*)\}\s*$/i);
+  if(c){let a=null;try{a=JSON.parse(('{'+c[1]+'}').replace(/'/g,'"').replace(/([{,]\s*)([a-zA-Z_]\w*)\s*:/g,'$1"$2":'));}catch(e){}
+   if(a&&a.azione){const r=anTool('fai',a,'');m.testo=(r&&(r.dire||r.fatti))||'Fatto.';}}
+  const T=GSX?GSX.T:(CAVI.V&&CAVI.V.on?CAVI.V.T:null),t=T&&CAVI.TIPO[T];
+  if(t&&t.cavi&&t.cavi.length){const no=[...new Set([...m.testo.matchAll(/\bcav[oi]\s+(\d{1,3})\b/gi)].map(x=>x[1]).filter(k=>!t.cavi.some(c=>String(c.cavo)===k)))];if(no.length)m.testo+=` (⚠ nel ${T} il cavo ${no.join(', ')} non c'è: controlla il numero)`;}}}catch(e){}return o(m);};}
+
+/* ---------- «apri il disegno»: se non è un disegno-foto, apre il libretto ---------- */
+{const o=disChat;disChat=function(testo){(async()=>{const I=await disIndice(true),t=disTrova(testo,I);if(t||!(CAVI.IDX()&&CAVI.IDX().tipi))return o(testo);
+  const s=String(testo||'').replace(/^mostra disegno\s*/i,''),u=(s.match(/\b(\d{4,5}|PH-DK\d)\b/i)||[])[1]||(GSX&&GSX.u)||null,T=v20Tipo(s)||(!u&&GSX?GSX.T:null),cv=(s.match(/\bcavo\s*(\d{1,3})\b/i)||[])[1]||(GSX&&GSX.k)||null;
+  if(!u&&!T){if(CAVI.V.on)return;await CAVI.apri({});return;}
+  const r=await v8Mostra({u,tipo:T,cavo:cv});if(typeof r==='string'&&/^(Per |La |Nel |Il libretto|Dimmi)/.test(r))cap(r);})();return true;};}
+{const o=v8Mostra;v8Mostra=async function(x){x=Object.assign({},x||{});if(x.tipo&&V20PH.test(String(x.tipo)))x.tipo='PENTHOUSE';if(!x.tipo&&!x.u&&x.cavo&&V20PH.test(String(x.cavo))){x.tipo='PENTHOUSE';x.cavo=null;}return o(x);};}
+{const b=ANIMA.blocco('cavi');if(b){const m=b.azioni.mostra,f0=m.fai;m.fai=(a,t)=>{a=Object.assign({},a);if(!a.tipo&&V20PH.test(String(t||'')))a.tipo='PENTHOUSE';if(a.tipo&&V20PH.test(String(a.tipo)))a.tipo='PENTHOUSE';if(!a.cavo&&!anArr(a.unita).length&&!a.tipo&&GSX){a.tipo=GSX.T;if(GSX.k)a.cavo=GSX.k;}return f0(a,t);};
+ const tu=b.azioni.tutto;if(tu){const f1=tu.fai;tu.fai=(a,t)=>{if(!CAVI.V.C&&GSX&&(GSX.k||(GSX.cands||[])[0])){v8Mostra({tipo:GSX.T,cavo:GSX.k||GSX.cands[0]});return 'Apro il cavo '+(GSX.k||GSX.cands[0])+' e lo seguo dalla partenza.';}return f1(a,t);};}
+ b.frasi=[...b.frasi,'apri disegni penthouse','seguilo','segui il cavo','fammi vedere tutto il percorso'];}}
+{const b=ANIMA.blocco('disegni');if(b){b.serve='disegni-foto caricati a mano; per i disegni del libretto (tipi di cabina, penthouse, cavi) usa cavi.mostra';}}
+
+/* ---------- riunione: niente presentazione a parte, il quadro e i grafici in chat ---------- */
+function v20Riu(){if(!DNA())return;const t=quadroRiu();cap('📋 '+t.split('. ').slice(0,3).join('. ')+'.');cap('',{tipo:'riu',q:quadro()});
+ cap('',{tipo:'g',g:'ponti',f:{}});cap('',{tipo:'g',g:'lavori',f:{}});cap('',{tipo:'g',g:'andamento',f:{}});cap('',{tipo:'g',g:'stati',f:{}});}
+riuPresenta=function(auto){if(!DNA()||!isCapo())return;v20Riu();};
+function v20Presenta(a){const d=DNA();if(!d)return 'Nessun progetto.';const c=String(a.cosa||a.schermata||'quadro');const f={};
+ if(a.livello1!=null&&a.livello1!=='')f.l1=anArr(a.livello1).map(String);if(a.livello2!=null&&a.livello2!=='')f.l2=anArr(a.livello2).map(String);
+ const lv=a.lavoro?trovaLav(String(a.lavoro)):null;if(lv)f.lav=lv;
+ const g=c==='quadro'?null:c==='lavoro'?'ponti':c==='problemi'?'stati':c==='ritmo'||c==='obiettivi'?'andamento':(c==='ponte'||c==='zona')?'lavori':'lavori';
+ if(c==='quadro'){v20Riu();return 'Quadro e grafici in chat. '+quadroRiu();}
+ if(c==='ditte'){const be=blocchiEsterni(d.elenco);const tx=be.length?be.slice(0,5).map(o=>`${lavNome(o.lav)} fermi su ${o.n} perché aspettano ${lavNome(o.est)}`).join('; '):'Nessun blocco dovuto a ditte esterne.';cap('🏢 '+tx);return tx;}
+ cap('',{tipo:'g',g,f});let tx='';try{tx=grafTesto(g,f);}catch(e){}return 'Grafico in chat. '+(tx||quadroRiu());}
+
 </script>
 <script id="cant-boot">
 /* GUSCIO: sceglie quale versione far partire (quella del file, o una più nuova firmata e già controllata).
    Dopo 2 avvii falliti torna da solo alla versione del file. Questo pezzo NON si aggiorna a distanza: tienilo piccolo. */
-(function(){var W=window,D=document,L=localStorage;W.__CANT_BASE='0.19.0';
+(function(){var W=window,D=document,L=localStorage;W.__CANT_BASE='0.20.0';
  var html='<!DOCTYPE html>\n'+D.documentElement.outerHTML,code=D.getElementById('cant-js').textContent,a=null,h=null;
  try{a=JSON.parse(L.getItem('cant-agg')||'null');h=L.getItem('cant-agg-html');}catch(e){}
  var nv=function(v){return String(v||'').split('.').map(function(x){return parseInt(x,10)||0;});},piu=function(x,y){x=nv(x);y=nv(y);for(var i=0;i<4;i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0);}return false;};

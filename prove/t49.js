@@ -65,7 +65,7 @@ ok(/Ricordato/.test(cs.r)&&/CONSIGLIO DEL CAPO/.test(cs.h0),'consiglio del capo 
 const es=await p.evaluate(async c=>{const R=await v9Ipotesi({u:c,cavo:'29',sint:'non'});const h=R.H.find(x=>/Morsetto accanto: 27/.test(x.t));const prima=h.sc;await v9Risolto(R,h);const R2=await v9Ipotesi({u:c,cavo:'29',sint:'non'});const h2=R2.H.find(x=>x.key===h.key);return {prima,dopo:h2.sc,s:h2.s,fs:Object.keys(FSTORE).filter(k=>k.includes('gs/esiti')).length};},CS);
 ok(es.dopo>es.prima&&/già risolto così 1 volta/.test(es.s)&&es.fs===1,'impara dai risultati',es);
 const cap1=await p.evaluate(async c=>{CH=[];disegnaTutto();const r=ANIMA.trova('guasti.cerca','fai').a.fai({unita:[c],cavo:'specchio',sintomo:'non va'},'');await new Promise(r=>setTimeout(r,600));const m=CH.find(x=>x.card&&x.card.tipo==='gs');return {r,card:!!m,k:m&&m.card.R.k,btn:document.querySelectorAll('#flow [data-a="gsD"],.v9card [data-a="gsD"]').length,stato:ANIMA.blocco('guasti').stato()};},CS);
-ok(cap1.card&&cap1.k==='39'&&cap1.btn>0&&/Ultimo guasto/.test(cap1.stato),'Capitano: scheda guasto in chat',cap1);
+ok(cap1.card&&cap1.k==='39'&&cap1.btn>0&&/Ultimo guasto|GUASTO APERTO/.test(cap1.stato),'Capitano: scheda guasto in chat',cap1);
 if(SH){await p.evaluate(()=>CAVI.chiudi());await p.waitForTimeout(300);await p.screenshot({path:SH+'s19-guasto.png'});}
 /* il punto sul disegno */
 const pd=await p.evaluate(async()=>{const b=[...document.querySelectorAll('[data-a="gsD"]')][0];b.click();await new Promise(r=>setTimeout(r,1500));return {on:CAVI.V.on,ly:document.querySelectorAll('#v8cv .ev .ly').length};});ok(pd.on&&pd.ly>0,'◎ disegno: apre il punto',pd);
