@@ -1,0 +1,220 @@
+# Passaggio · piattaforma cantiere con il Capitano · da v0.21.0
+
+Documento per ripartire in una nuova chat. Si legge dall'alto in basso.
+Primo messaggio da scrivere nella chat nuova:
+«Leggi PASSAGGIO.md nel repo biohafidab-svg/cantiere e riparti da lì.»
+
+---
+
+## 1. Il progetto in breve
+
+- **App:** un solo file, `cantiere.html` (versione 0.21.0).
+  - Pubblicata: https://biohafidab-svg.github.io/cantiere/cantiere.html
+  - Repo: `biohafidab-svg/cantiere`.
+- **Firebase:** cantiere-capitano (non è quello della SIEM). **Progetto:** C6322, nave 6321.
+- **Utente:** Hafid.
+  - Scrive in italiano e usa solo un telefono Android con Brave.
+  - Nell'app ha il ruolo «capo».
+  - Il capo cantiere vero è Luigi, un'altra persona.
+- **Il Capitano:** assistente AI dentro l'app (Gemini, con la chiave sul telefono di chi lo usa). Parla, apre schede e disegni, cerca guasti.
+
+## 2. Regole di lavoro (da rispettare sempre)
+
+**Le parole di Hafid**
+- «prendi nota» = annota e aspetta.
+- «fammi un esempio» = file HTML in `esempi/`, con dati finti.
+- «vai» = scrivi il codice, prova con dati finti (Playwright), pubblica, poi resoconto in italiano.
+- Si scrive codice solo dopo «vai». «ok», «sì» o una scelta da sola non sono un vai.
+
+**Come si lavora**
+- Se c'è una soluzione migliore di quella che propone Hafid, dirlo subito.
+- Nei resoconti tenere separati fatti, prove con i loro limiti, ipotesi e proposte. Meglio «non determinabile» che una stima data per certa.
+- Consegnare solo i file cambiati: Hafid li carica su GitHub dal telefono.
+
+**Stile dell'app**
+- LED, compatto, poco scroll sul telefono, sezioni che si chiudono con le frecce.
+- Le spiegazioni stanno dietro un (?) piccolo. Niente emoji.
+
+**Sicurezza**
+- Mai `chiave-madre-siem.json`, mai chiavi API in file, copie o backup.
+- La chiave Gemini sta solo sul telefono di chi la usa (`cant-gem`). La chiave di riserva sta fuori dal telefono.
+- Prima di pubblicare, cercare chiavi in ogni file: `grep -E 'AIza[0-9A-Za-z_-]{30,}|gsk_'`.
+- Le note del carattere stanno solo sul telefono del capo.
+- Mai nomi veri negli esempi. Nelle prove solo chiavi finte.
+- Nel file dell'operaio niente chiavi AI, PIN, Gmail o numeri di telefono.
+- Il Capitano non consiglia lavori sotto tensione: scrive «⚠ da verificare sullo schema».
+- Non toccare il Firebase della SIEM.
+
+**Dati privati**
+- Disegni veri della nave, libretto e quadretti NON vanno su GitHub: si mandano solo come file privati in chat.
+- Nessun dato personale dal file SIEM.
+
+## 3. Come si pubblica (procedura)
+
+1. Lavorare su una copia, es. `lav/c.html`, partendo dal `cantiere.html` pubblicato.
+   - Per rifare la copia si parte sempre dal file pubblicato e si sostituiscono moduli interi. Niente sostituzioni con indici o regex fragili.
+2. Controllo sintassi: `node strumenti/sint.js c.html`. Deve dire «script 3 errori 0».
+3. Prove Playwright (in `prove/`): t39, t42, t44, t46–t51. Devono dare «TUTTO OK» / 0 KO.
+   - Le prove leggono il progetto da `PROG`, di default `/home/claude/an/piatt/progetto-C6322.json`. È un file privato che Hafid deve allegare.
+4. Pubblicare:
+   ```
+   cd cantiere && git pull -q --rebase
+   cp ../lav/c.html cantiere.html && cp ../lav/t5x.js prove/
+   grep -E 'AIza[0-9A-Za-z_-]{30,}|gsk_' …    # deve dare 0
+   git -c user.name=biohafidab-svg -c user.email=biohafidab-svg@users.noreply.github.com commit -m "…"
+   git -c push.negotiate=true push -q
+   ```
+   - Il messaggio di commit finisce con le righe di attribuzione (Co-Authored-By e Claude-Session).
+5. Mandare a Hafid solo i file cambiati.
+
+**Regole del codice**
+- I moduli nuovi vanno prima del primo `</script>` dopo `id="cant-js"`. Il CSS va prima di `</style></head><body>`.
+- A ogni versione si aumenta `VER='0.xx.0'`.
+- Nel codice mai scrivere `</script>` o `<script>` per intero: usare `'<'+'/script>'` e `<scr'+'ipt>`.
+- Le funzioni dichiarate si possono avvolgere riassegnandole: `push`, `capisciPre`, `eseguiPre`, `disChat`, `v8Mostra`, `v9Punto`, `riuPresenta`, `carta0`, `pinRiass`.
+- **ANIMA** (le capacità del Capitano):
+  - `ANIMA.blocco('guasti')` dà il blocco, poi si aggiungono `b.azioni.x={semplice,desc,dati,fai}`.
+  - Dopo le aggiunte va richiamato `ANIMA.registra(b)`.
+  - `fai` deve essere sincrona.
+  - `anTool('fai',{azione,...})` esegue un'azione.
+
+## 4. Cosa c'è nell'app (moduli principali)
+
+**CAVI** (v18): il visore dei disegni dal libretto.
+- `CAVI.apri`, `tipo`, `pianta`, `cavoDi`, `vola`, `vbIntorno`, `vbTutto`, `ridim`, `importa`, `bin`, `grafo`, `segui`.
+- Sul server:
+  - `dis/lib/_i` (indice), `dis/lib/t/<T>`, `dis/lib/img/<pag>`, `dis/lib/bin/<pag>`, `dis/lib/conf`;
+  - dalla v0.21 anche `dis/lib/q/<T>`.
+
+**GSM()** (v19): il motore puro del cerca guasti.
+- `it`, `cerca`, `classe`, `analizza` (tavola dei punti frutti SN/DX, cavi vicini), `ipotesi`, `sintomo`.
+- Vale anche nel file «cerca guasti» per l'operaio.
+
+**v20**: il Capitano tecnico.
+- Sessione `GSX`: `v20Cerca` → `v20Avvia` → `v20Passo` / `v20Risposta`.
+  - Una domanda alla volta, «Ora va?»; con «va» il caso si chiude come risolto.
+- Riunione con i grafici in chat.
+- Penthouse riconosciuta a voce.
+
+**v21** (nuovo): il quadretto vero.
+- `v21Inj` aggiunge al tipo le schede «quadretto» (pagine One Line Diagram) e mette sui cavi `termico`, `rele` e `releTes`.
+- `v21Quad` accende termico (arancio), relè (azzurro) e morsetti (colore del cavo; tratteggio = vicino) e disegna il percorso.
+- `v21Strip` è la striscia «ID02 → K2 ▣ → 25-26».
+- Azione `guasti.quadretto`.
+- Il file `quadretti-C6322.json` (tipo `cantiere-quadretti`) si carica da Importa libretto e riprende da dove si era fermato.
+
+**Ordine dei passi nel guasto** (dai punteggi di `ipotesi`)
+1. Tessera (relè della tessera).
+2. Termico.
+3. Relè.
+4. Morsetti.
+5. Morsetto vicino vero sulla pagina.
+6. Scambio nel punto frutti.
+7. Linea presa sbagliata.
+8. Sigla.
+9. Disegno.
+10. Pezzo guasto.
+
+Il capo può insegnare consigli. Gli esiti risolti alzano il punteggio delle ipotesi la volta dopo.
+
+## 5. Strumenti (cartella `strumenti/`, Python + pdfplumber)
+
+Gli script hanno i percorsi della vecchia sessione (`/home/claude/...`): vanno adattati.
+
+| file | cosa fa |
+|---|---|
+| `estrai.py` | dalla pianta del PDF: linee colorate → cavi, partenza, arrivi |
+| `binari2.py` | le linee vere del disegno (per «segui»), pagina per pagina, riprende |
+| `termici.py` | legenda dei termici dalle pagine potenza (vecchio, sostituito da quad.py) |
+| `costruisci.py` | monta `libretto-C6322.json` (tipi, immagini, binari) |
+| `quad.py` | legge una pagina quadretto: termici, relè (ingresso/uscita/bobina), morsetti, sigle dei fili ruotate, catene sigla → relè → termico |
+| `build.py` | crea `quadretti-C6322.json` (dati e immagini a 160 dpi in grigio) |
+| `sint.js` | controllo sintassi degli script dentro `cantiere.html` |
+
+**File privati da allegare nella chat nuova** (non sono su GitHub)
+- `b.pdf`: il booklet della nave 6321, 207 pagine.
+- `libretto-C6322.json` (56 MB) e `quadretti-C6322.json` (14 MB).
+- `progetto-C6322.json`: il progetto per le prove.
+
+## 6. Fatti sul libretto C6322
+
+**Pagine per tipo di cabina**
+- 17 tipi: S01, S01F, S02, SS01, SS01I, SS02B, SS02C, SS05, SS06, SS07, SS03, SS04, SS04B, HS01, HS02, HS01I, PENTHOUSE.
+- In `tipi[T].pagine` ci sono:
+  - `potenza` = quadretto (One Line Diagram);
+  - `ladder` = schema a scala dei relè;
+  - `segnali`;
+  - `pavimento`;
+  - `soffitto`.
+  - Esempio, S01: potenza 58-59, ladder 60-61, segnali 62-65, pavimento 66, soffitto 67.
+- Conteggio delle pagine per genere: segnali 34, ladder 31, potenza 23, pavimento 21, soffitto 19, programmazione 4, altro 24.
+
+**Quadretti**
+- **Sigle dei fili** (es. R1, S1, T2, N2, Y1) scritte ruotate.
+  - Il percorso si trova seguendo la stessa sigla:
+    - sopra il morsetto;
+    - all'uscita del relè, nella stessa colonna dell'ingresso;
+    - all'uscita del termico.
+  - Le colonne vicine a A1/A2 sono la bobina del relè.
+  - I relè con bobina sulla sigla del contatto tessera (es. S9) sono «della tessera».
+- **Risultato:** termico trovato per 442 cavi su 569 (contati sui 17 tipi).
+  - Vanno bene: S01, S02, SS01, SS02B/C, SS03, HS01, HS02.
+  - Pochi percorsi: SS04, SS05, SS06, SS07 e penthouse (termici ACB01…, legenda non scritta). Penthouse: 12 su 38.
+- **Varianti A e B:** a volte ci sono due pagine dello stesso quadretto (es. 58 e 59: la B è «valida solo da FR.152 a FR.276», con I03 e K3 per il balcone). L'app ancora non sceglie la variante giusta per la cabina.
+- **Asterisco** = cavo fuori dal controllo della tessera.
+- **Legenda S01:**
+  - ID01 = 220 V luci e prese;
+  - ID02 = prese 127 V;
+  - I03 = luci esterne (solo FZ1);
+  - I04 = presa pulizie;
+  - I05 = emergenza;
+  - I06 = fan coil.
+
+**Piante**
+- Scala circa 1:30 (95 pt per metro).
+- Frutti:
+  - MT = presa USA 127 V + USB;
+  - MS2 = 2 schuko + USB;
+  - MA = interruttore;
+  - MC = USB A+C;
+  - MN = schuko.
+- **Buchi trovati nei dati:**
+  - nella HS01I (es. cabina 8024) il cavo 25 non è tracciato sulla pianta;
+  - il 27 corre lungo il bordo della cabina.
+
+## 7. Prossimo lavoro: il Capitano come vero tecnico che sfoglia le pagine
+
+**Obiettivo (parole di Hafid):** il Capitano si comporta come un tecnico umano. Apre il disegno, scambia le pagine per capire il problema, mostra l'ipotesi tracciando nel disegno e chiede una cosa alla volta.
+
+**Proposta da confermare con Hafid** (non è ancora codice)
+
+1. **Fascicolo del cavo.** Per ogni cavo, un riassunto che unisce tutte le pagine del tipo:
+   - pianta pavimento/soffitto: arrivi, punti frutti, cavi vicini;
+   - quadretto: termico, relè, morsetti, vicini veri;
+   - ladder: cosa comanda la bobina del relè (tessera, pulsante, dimmer);
+   - segnali, se il cavo c'è.
+   - Va dato al Capitano nello stato, così ragiona su dati veri e non inventa.
+2. **Sfoglia come un tecnico.** Ogni passo dice da che pagina parte e perché ci va, e la pagina cambia con un'animazione breve. Esempio: «Vado al quadretto: il 25 passa dal K2. Ora lo schema a scala: la bobina del K2 prende dal contatto tessera S9».
+   - Ogni passo ha un ↩ per tornare alla pagina di prima.
+3. **Il ladder diagram.** Estrarre dalle pagine ladder (31 pagine) bobine, contatti e cosa li comanda, come fa `quad.py` per i quadretti. Serve per i passi «il relè non scatta → controlla il comando».
+4. **Controllo incrociato tra pagine** per trovare errori del disegno:
+   - un cavo sulla pianta ma non nel quadretto (o il contrario);
+   - una tensione che non torna (127 V sulla presa 230);
+   - un termico diverso tra legenda e percorso.
+   - Il Capitano lo dice come ipotesi «DISEGNO».
+5. **Ragionamento da tecnico.** Dopo ogni risposta (va / non va / cosa ha misurato), l'app ricalcola le ipotesi con quello che si è escluso. Esempio: «il K2 scatta» esclude tessera e bobina e porta a uscita del relè e morsetti.
+   - Il Capitano spiega in una frase perché passa al controllo dopo.
+   - Hafid può dire la misura («ci sono 0 V sui morsetti 25-26») e l'app la usa.
+6. **Variante A/B** del quadretto scelta dalla posizione della cabina (FR), quando l'elenco cabine ha l'ordinata.
+7. **Correzioni del capo:** dalla scheda quadretto il capo può correggere termico e relè di un cavo, come fa già con il tracciato.
+
+**Da chiedere a Hafid prima di partire**
+- Le priorità tra i punti 1–7.
+- Se vuole prima un esempio («fammi un esempio» della sfogliata delle pagine).
+
+## 8. Non verificato / aperto
+
+- Il Capitano a voce (Gemini Live) in questa sessione non si può provare.
+- Le regole vere di Firebase per `dis/lib/q/*` e `gs/*`.
+- Termici e descrizioni dei tipi ACB e della penthouse: «da confermare».
+- La 3D completa è stata scartata da Hafid («non funziona»). La «vista muro» è rimasta solo come esempio.
