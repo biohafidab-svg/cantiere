@@ -219,6 +219,14 @@ Gli script hanno i percorsi della vecchia sessione (`/home/claude/...`): vanno a
 
 ## 8. Non verificato / aperto
 
+- **Accessi: rimandato a quando l'app sarà pronta al 100%** (decisione di Hafid, 5/12). Oggi l'amministratore è solo lui.
+  - **Fatto, 5/12:** Hafid ha usato la riserva sul PC. Il telefono ha perso l'accesso, poi anche il PC alla chiusura (dati del browser persi). Usare una riserva cancella **tutti** i codici `amm/rec`, e il messaggio «ne è stato fatto uno più nuovo» è sbagliato. È rientrato.
+  - **Proposta concordata, da fare dopo:**
+    - chiave amministratore che non scade, usabile su più dispositivi insieme, revocabile con «rifai la chiave», con la lista dispositivi e ✕;
+    - capo a tempo (3/6/12 mesi o una data), con scadenza controllata **nelle regole Firebase**, rinnovo e revoca;
+    - correzioni alla riserva: cancella solo il suo codice, messaggio vero, avviso prima dell'uso, avviso per la finestra privata.
+  - **Domanda aperta:** cosa può fare il capo a tempo (link agli operai, modificare il progetto?).
+
 - **PENTHOUSE senza cavi tracciati** (in parte risolto in v0.22: ora si traccia a mano dall'officina; per DK8 pavimento 1 la partenza è già segnata) (nota di Hafid, 5/12; da fare quando dice «vai»).
   - **Fatto, nel libretto:** 16 tavole (DK8 e DK7: pavimento 1-3, soffitto 1-3, luci), tutte con 0 linee. I 39 cavi esistono solo come elenco. Le pagine hanno le linee colorate con i numeri (33, 35, 55, 57, 95…), ma `estrai.py` non le ha prese. Precisazione di Hafid: la penthouse ha anche i cavi dritti (quadretto → punti, come le altre cabine). Le curve sono il «cucito» del soffitto, cioè i ponti tra un faretto e l'altro. Perché nemmeno i cavi dritti sono stati estratti resta da capire (forse colori o spessori diversi, o pagine divise in 3 parti).
   - **Fatto, nell'app:** sulla tavola compare «nessun cavo tracciato · ✎ per tracciarne uno», ma Hafid non riesce a tracciare a mano.
