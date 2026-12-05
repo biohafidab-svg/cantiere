@@ -214,6 +214,15 @@ Gli script hanno i percorsi della vecchia sessione (`/home/claude/...`): vanno a
 
 ## 8. Non verificato / aperto
 
+- **PENTHOUSE senza cavi tracciati** (nota di Hafid, 5/12; da fare quando dice «vai»).
+  - **Fatto, nel libretto:** 16 tavole (DK8 e DK7: pavimento 1-3, soffitto 1-3, luci), tutte con 0 linee. I 39 cavi esistono solo come elenco. Le pagine hanno le linee colorate con i numeri (33, 35, 55, 57, 95…), ma `estrai.py` non le ha prese: sono curve (archi tra i frutti), non tratti dritti.
+  - **Fatto, nell'app:** sulla tavola compare «nessun cavo tracciato · ✎ per tracciarne uno», ma Hafid non riesce a tracciare a mano.
+  - **Ipotesi da verificare:** il tasto ✎ resta fuori schermo nella fila delle schede (sono 16), oppure il tracciamento a mano richiede un cavo già tracciato o i binari della pagina, e la penthouse non ne ha.
+  - **Da fare:**
+    1. estrarre le curve colorate delle pagine 192-207 (le curve del PDF, non solo le linee) e abbinarle ai numeri;
+    2. rendere il tracciamento a mano sempre raggiungibile, anche su tavole senza cavi e senza binari;
+    3. provare sulla penthouse vera.
+
 - Il Capitano a voce (Gemini Live) in questa sessione non si può provare.
 - Le regole vere di Firebase per `dis/lib/q/*` e `gs/*`.
 - Termici e descrizioni dei tipi ACB e della penthouse: «da confermare».
