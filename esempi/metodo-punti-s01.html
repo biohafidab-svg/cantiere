@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Esempio · metodo a punti (S01)</title>
+<style>
+:root{--bg:#05070a;--p:#0b1016;--ln:#1c2833;--tx:#d8e6ee;--m:#6f8796;--led:#39ff9c;--or:#ff9f1c;--ko:#ff4d5e;--az:#4aa8ff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:14px/1.4 system-ui,sans-serif;overflow:hidden}
+.app{display:flex;flex-direction:column;height:100%;max-width:480px;margin:0 auto;position:relative}
+.top{display:flex;align-items:center;gap:8px;padding:10px 12px 6px}.top b{letter-spacing:.16em;font-size:12px;color:var(--led);text-shadow:0 0 8px #39ff9c66}.top span{color:var(--m);font-size:11px}
+.q{margin-left:auto;width:24px;height:24px;border-radius:50%;border:1px solid var(--ln);background:none;color:var(--m);font-size:11px}
+.mod{display:flex;gap:6px;padding:2px 10px 6px}.mod button{flex:1;padding:7px 0;border-radius:9px;border:1px solid var(--ln);background:var(--p);color:var(--tx);font-size:12px}.mod button.on{border-color:var(--led);color:var(--led)}
+.pl{margin:0 10px;border-radius:14px;border:1px solid var(--ln);background:#0a0f14;position:relative}
+.pl svg{display:block;width:100%;height:auto}
+.mu{fill:none;stroke:#2a3946;stroke-width:3}.ar{fill:#0e151c;stroke:#22303b;stroke-width:1.2}.lb{fill:#4f6574;font:600 10px system-ui;letter-spacing:.12em}
+.pt circle{stroke-width:2;cursor:pointer;transition:all .2s}.pt text{font:800 12px system-ui;pointer-events:none}
+.pt.ok circle{fill:#39ff9c22;stroke:var(--led)}.pt.ok text{fill:var(--led)}
+.pt.da circle{fill:#ff9f1c18;stroke:var(--or)}.pt.da text{fill:var(--or)}
+.pt.ko circle{fill:#ff4d5e22;stroke:var(--ko)}.pt.ko text{fill:var(--ko)}
+.pt.sel circle{stroke-width:3.5;filter:drop-shadow(0 0 6px currentColor)}
+.pt.dim{opacity:.25}
+.fl{fill:none;stroke-width:2;stroke-dasharray:5 4;opacity:.9}
+.fl.on{animation:fl 1s linear infinite}@keyframes fl{to{stroke-dashoffset:-18}}
+.qd rect{fill:#13202a;stroke:var(--az);stroke-width:1.5}.qd text{fill:var(--az);font:800 10px system-ui}
+.fa circle{fill:#0b1016;stroke:#c8a2ff;stroke-width:1.5}.fa text{fill:#c8a2ff;font:700 9px system-ui;pointer-events:none}.fa.ko circle{stroke:var(--ko);fill:#ff4d5e22}.fa.ok circle{stroke:var(--led)}
+.cu{fill:none;stroke:#c8a2ff;stroke-width:1.5;opacity:.7}
+.leg{display:flex;gap:10px;padding:6px 14px;font-size:11px;color:var(--m)}.leg i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:0}
+.pan{flex:1;overflow-y:auto;margin:6px 10px 10px;padding:10px 11px;border-radius:13px;border:1px solid var(--ln);background:var(--p)}
+.pan h4{margin:0 0 6px;font-size:11px;letter-spacing:.14em;color:var(--m)}.pan h3{margin:0 0 6px;font-size:15px}
+.fr{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0 8px}.fr b{font-size:12px;padding:3px 8px;border-radius:8px;border:1px solid var(--ln);font-weight:600}
+.cv{display:flex;align-items:center;gap:8px;padding:6px 8px;margin:4px 0;border-radius:9px;border:1px solid var(--ln);font-size:13px}
+.cv .n{flex:none;min-width:34px;text-align:center;font-weight:800;border-radius:7px;padding:2px 0;color:#0b1016}.cv span{flex:1}.cv small{color:var(--m);font-size:11px}
+.ck{display:flex;gap:6px;margin-top:8px}.ck button{flex:1;padding:9px 0;border-radius:9px;border:1px solid var(--ln);background:none;color:var(--tx);font-size:12px}
+.ck button.on{border-color:var(--led);color:var(--led);background:#39ff9c12}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}.chips button{padding:6px 10px;border-radius:9px;border:1px solid var(--ln);background:none;color:var(--tx);font-weight:800;font-size:13px}
+.chips button.on{border-color:var(--or);color:var(--or);box-shadow:0 0 10px #ff9f1c44}.chips button.fatto{border-style:solid;border-color:#39ff9c66;color:var(--led)}
+.mut{color:var(--m);font-size:12px}.st{padding:8px 10px;border-radius:10px;border:1px solid #ff9f1c66;background:#ff9f1c0d;margin:6px 0;font-size:13px}.st small{display:block;color:#ffb35c;font-size:10px;letter-spacing:.12em}
+.bt{display:flex;gap:6px;margin-top:6px}.bt button{flex:1;padding:10px 0;border-radius:10px;border:1px solid var(--ln);background:none;color:var(--tx)}.bt .g{border-color:#39ff9c88;color:var(--led)}.bt .r{border-color:#ff4d5e77;color:#ff9aa4}
+.tip{position:absolute;left:10px;right:10px;top:44px;z-index:9;padding:10px;border-radius:12px;background:#0b1016f5;border:1px solid var(--ln);color:#a9bac4;font-size:12px;display:none}.tip.on{display:block}
+</style></head><body><div class="app">
+<div class="top"><b>METODO A PUNTI</b><span>S01 · esempio · dati finti</span><button class="q" id="q">?</button></div>
+<div class="tip" id="tip">Niente tracciati da disegnare. La cabina ha solo <b>punti</b> (A, B, C… dove si montano i frutti), il <b>quadretto</b> (Q) e i <b>faretti</b> del soffitto in catena. Ogni cavo è solo «dal quadretto al punto». <b>Prepara</b>: tocchi un numero di cavo e poi il punto dove arriva. Basta questo. <b>Lavoro</b>: tocchi un punto e vedi cosa ci va, quali cavi, morsetti e termico. Lo segni montato, collegato e provato. <b>Guasto</b>: tocchi il punto che non va e il Capitano dà i controlli uno alla volta. Per i faretti cerca a metà catena.</div>
+<div class="mod" id="mod"><button data-m="prep">1 · prepara</button><button data-m="lav" class="on">2 · lavoro</button><button data-m="gua">3 · guasto</button></div>
+<div class="pl"><svg id="sv" viewBox="0 0 360 230"></svg></div>
+<div class="leg"><span><i style="background:var(--led)"></i>provato</span><span><i style="background:var(--or)"></i>da fare</span><span><i style="background:var(--ko)"></i>guasto</span><span><i style="background:#c8a2ff"></i>faretti</span></div>
+<div class="pan" id="pan"></div>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+/* dati finti di una cabina tipo S01: punti, cavi, quadretto, catena faretti */
+const Q={x:330,y:40};
+const P={A:{x:62,y:58,n:'letto SN',fr:['presa 127 + USB','interruttore luce lettura']},B:{x:62,y:172,n:'letto DX',fr:['presa 127 + USB','presa schuko']},
+ C:{x:205,y:200,n:'scrivania',fr:['presa schuko','2 USB A+C']},D:{x:300,y:198,n:'porta',fr:['interruttore generale','KeyCard']},E:{x:205,y:40,n:'bagno',fr:['presa rasoio','interruttore specchio']}};
+const CV={'25':{d:'prese 127 V',t:'ID02',r:'K2',m:'25-26',c:'#4aa8ff'},'29':{d:'prese 230 V',t:'ID01',r:'K1',m:'29-30',c:'#ff5a5a'},'37':{d:'luci letto (pulsanti)',t:'ID01',r:'K1',m:'37-38',c:'#ffd24a'},
+ '1':{d:'contatto tessera',t:'—',r:'KK',m:'1-2',c:'#39ff9c'},'39':{d:'vanity / specchio',t:'ID01',r:'K1',m:'39-40',c:'#ff8fd8'},'55':{d:'faretti (alimentazione)',t:'ID01',r:'KD1',m:'55-56',c:'#c8a2ff'}};
+const ARR={A:['25','37'],B:['25','29'],C:['29'],D:['1'],E:['39']};/* cosa arriva dove (preparato dal capo) */
+const FAR=[{x:110,y:110},{x:160,y:110},{x:210,y:110},{x:260,y:110}];/* catena faretti: entra il 55 nel primo */
+const ST={A:'ok',B:'da',C:'da',D:'ok',E:'da'},CK={A:[1,1,1],B:[1,1,0],C:[1,0,0],D:[1,1,1],E:[0,0,0]};
+let MOD='lav',SEL='B',CSEL=null,GU=null,FKO=null;
+function svg(){let h=`<rect x="8" y="8" width="344" height="214" rx="6" class="mu"/><line x1="150" y1="8" x2="150" y2="82" class="mu"/><line x1="150" y1="82" x2="250" y2="82" class="mu"/><line x1="250" y1="8" x2="250" y2="82" class="mu"/>
+ <rect x="20" y="70" width="95" height="90" rx="6" class="ar"/><text x="40" y="119" class="lb">LETTO</text><text x="160" y="76" class="lb">BAGNO</text><rect x="170" y="176" width="80" height="34" rx="4" class="ar"/><text x="176" y="172" class="lb">SCRIVANIA</text>
+ <text x="14" y="226" class="lb" style="font-size:8px">BALCONE ←</text><text x="296" y="226" class="lb" style="font-size:8px">→ PORTA</text>`;
+ /* fili logici: dal quadretto dritti al punto (non è il percorso vero) */
+ const vis=MOD==='prep'&&CSEL?Object.keys(ARR).filter(p=>ARR[p].includes(CSEL)):SEL?[SEL]:[];
+ for(const p of vis)for(const k of ARR[p]||[]){if(MOD==='prep'&&CSEL&&k!==CSEL)continue;const a=P[p];h+=`<path class="fl on" stroke="${CV[k].c}" d="M${Q.x} ${Q.y} Q ${(Q.x+a.x)/2} ${Math.min(Q.y,a.y)-20} ${a.x} ${a.y}"/>`;}
+ /* catena faretti */
+ h+=`<path class="cu" d="M${Q.x} ${Q.y} L${FAR[0].x} ${FAR[0].y-26} L${FAR[0].x} ${FAR[0].y}"/>`+FAR.slice(1).map((f,i)=>`<path class="cu" d="M${FAR[i].x} ${FAR[i].y} Q ${(FAR[i].x+f.x)/2} ${f.y-16} ${f.x} ${f.y}"/>`).join('');
+ h+=FAR.map((f,i)=>`<g class="fa ${FKO!=null&&MOD==='gua'&&GU==='far'?(i>=FKO?'ko':'ok'):''}" data-f="${i}"><circle cx="${f.x}" cy="${f.y}" r="9"/><text x="${f.x}" y="${f.y+3}" text-anchor="middle">F${i+1}</text></g>`).join('');
+ h+=`<g class="qd"><rect x="${Q.x-16}" y="${Q.y-12}" width="32" height="24" rx="4"/><text x="${Q.x}" y="${Q.y+4}" text-anchor="middle">Q</text></g>`;
+ for(const [k,a] of Object.entries(P)){const st=MOD==='gua'&&GU===k?'ko':ST[k],dim=MOD==='prep'&&CSEL&&!(ARR[k]||[]).includes(CSEL)?'':'';h+=`<g class="pt ${st} ${SEL===k?'sel':''}" data-p="${k}"><circle cx="${a.x}" cy="${a.y}" r="14"/><text x="${a.x}" y="${a.y+4}" text-anchor="middle">${k}</text></g>`;}
+ $('#sv').innerHTML=h;}
+function cvRiga(k){const c=CV[k];return `<div class="cv"><span class="n" style="background:${c.c}">${k}</span><span>${c.d}<br><small>morsetti ${c.m} · termico ${c.t} · relè ${c.r}</small></span></div>`;}
+function pannello(){const p=P[SEL];
+ if(MOD==='prep'){const fatti=new Set(Object.values(ARR).flat());$('#pan').innerHTML=`<h4>PREPARA · CAPO</h4><div class="mut">Tocca un cavo, poi i punti dove arriva. Un tocco su un punto già collegato lo stacca.</div>
+  <div class="chips">${Object.keys(CV).map(k=>`<button data-c="${k}" class="${CSEL===k?'on':fatti.has(k)?'fatto':''}">${k}</button>`).join('')}</div>
+  ${CSEL?`<div class="st"><small>CAVO ${CSEL}</small>${CV[CSEL].d} · arriva in: <b>${Object.keys(ARR).filter(x=>ARR[x].includes(CSEL)).join(', ')||'— tocca un punto'}</b></div>`:'<div class="mut">Così si prepara una cabina in pochi minuti, senza disegnare linee.</div>'}`;return;}
+ if(MOD==='lav'){if(!p){$('#pan').innerHTML='<div class="mut">Tocca un punto.</div>';return;}const c=CK[SEL];
+  $('#pan').innerHTML=`<h4>PUNTO ${SEL} · ${p.n.toUpperCase()}</h4><div class="fr">${p.fr.map(f=>`<b>${f}</b>`).join('')}</div>${(ARR[SEL]||[]).map(cvRiga).join('')}
+  <div class="ck">${['montato','collegato','provato'].map((t,i)=>`<button data-k="${i}" class="${c[i]?'on':''}">${c[i]?'✓ ':''}${t}</button>`).join('')}</div>`;return;}
+ /* guasto */
+ if(!GU){$('#pan').innerHTML=`<h4>GUASTO</h4><div class="mut">Tocca il punto che non va (A…E) o un faretto (F1…F4).</div>`;return;}
+ if(GU==='far'){$('#pan').innerHTML=`<h4>FARETTI · CATENA DEL 55</h4><div class="st"><small>CAPITANO</small>${FKO==null?'Quale faretto è il primo spento?':`Si spengono da F${FKO+1} in poi: il ponte guasto è tra <b>F${FKO} e F${FKO+1}</b>${FKO===0?' (o l\'arrivo del 55 dal quadretto)':''}. Controlla prima i morsetti del ponte dentro F${FKO||1}. ⚠ da verificare sullo schema`}</div>
+  <div class="mut">Tocca il primo faretto spento sulla pianta.</div>`;return;}
+ const ks=ARR[GU]||[],pas=[`Tessera inserita? I cavi del punto ${GU} passano dai relè della tessera.`,...ks.map(k=>`Termico <b>${CV[k].t}</b> (${CV[k].d}): è su?`),...ks.map(k=>`Morsetti <b>${CV[k].m}</b> del cavo ${k} nel quadretto: serrati e giusti?`),`Nel punto ${GU}: i fili sono sui frutti giusti? (${P[GU].fr.join(', ')})`];
+ const i=Math.min(GU_I,pas.length-1);$('#pan').innerHTML=`<h4>GUASTO · PUNTO ${GU} · ${P[GU].n.toUpperCase()}</h4>${ks.map(cvRiga).join('')}<div class="st"><small>CAPITANO · PASSO ${i+1} DI ${pas.length}</small>${pas[i]} Ora va?</div><div class="bt"><button class="r" id="no">✗ non va</button><button class="g" id="si">✓ ora va</button></div>`;}
+let GU_I=0;
+function tutto(){svg();pannello();}
+$('#sv').onclick=e=>{const g=e.target.closest('[data-p]'),f=e.target.closest('[data-f]');
+ if(f&&MOD==='gua'){GU='far';FKO=+f.dataset.f;SEL=null;return tutto();}
+ if(!g)return;const k=g.dataset.p;
+ if(MOD==='prep'&&CSEL){const a=ARR[k]=ARR[k]||[];a.includes(CSEL)?a.splice(a.indexOf(CSEL),1):a.push(CSEL);return tutto();}
+ SEL=k;if(MOD==='gua'){GU=k;GU_I=0;FKO=null;}tutto();};
+$('#pan').onclick=e=>{const c=e.target.closest('[data-c]');if(c){CSEL=CSEL===c.dataset.c?null:c.dataset.c;return tutto();}
+ const b=e.target.closest('[data-k]');if(b){const v=CK[SEL];v[+b.dataset.k]^=1;ST[SEL]=v.every(Boolean)?'ok':'da';return tutto();}
+ if(e.target.closest('#no')){GU_I++;return pannello();}if(e.target.closest('#si')){$('#pan').innerHTML=`<h4>RISOLTO</h4><div class="st"><small>CAPITANO</small>Bene: punto ${GU} risolto al passo ${GU_I+1}. Lo segno per la prossima volta.</div>`;ST[GU]='ok';GU=null;svg();}};
+$('#mod').onclick=e=>{const b=e.target.closest('button');if(!b)return;MOD=b.dataset.m;[...$('#mod').children].forEach(x=>x.classList.toggle('on',x===b));CSEL=null;GU=null;FKO=null;if(MOD!=='lav')SEL=null;else SEL='B';tutto();};
+$('#q').onclick=()=>$('#tip').classList.toggle('on');$('#tip').onclick=()=>$('#tip').classList.remove('on');
+tutto();
+</script></body></html>
