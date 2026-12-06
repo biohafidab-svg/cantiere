@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Esempio · metodo a punti 3D (S01)</title>
+<style>
+:root{--bg:#05070a;--p:#0b1016;--ln:#1c2833;--tx:#d8e6ee;--m:#6f8796;--led:#39ff9c;--or:#ff9f1c}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:14px/1.4 system-ui,sans-serif;overflow:hidden}
+.app{display:flex;flex-direction:column;height:100%;max-width:520px;margin:0 auto;position:relative}
+.top{display:flex;align-items:center;gap:8px;padding:10px 12px 6px}.top b{letter-spacing:.16em;font-size:12px;color:var(--led);text-shadow:0 0 8px #39ff9c66}.top span{color:var(--m);font-size:11px}
+.q{margin-left:auto;width:24px;height:24px;border-radius:50%;border:1px solid var(--ln);background:none;color:var(--m);font-size:11px}
+.vw{position:relative;margin:0 10px;height:54vh;border-radius:14px;border:1px solid var(--ln);background:radial-gradient(ellipse at 50% 40%,#0f1820,#06090c);touch-action:none;overflow:hidden}
+canvas{display:block;width:100%;height:100%}
+.tb{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px}.tb button{width:40px;height:34px;border-radius:9px;border:1px solid var(--ln);background:#0b1016e6;color:var(--tx);font-size:11px}
+.tb button.on{border-color:var(--led);color:var(--led)}
+.hint{position:absolute;left:10px;bottom:8px;font-size:11px;color:var(--m)}
+.pan{flex:1;overflow-y:auto;margin:8px 10px 10px;padding:10px 11px;border-radius:13px;border:1px solid var(--ln);background:var(--p)}
+.pan h4{margin:0 0 6px;font-size:11px;letter-spacing:.14em;color:var(--m)}
+.fr{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0 8px}.fr b{font-size:12px;padding:3px 8px;border-radius:8px;border:1px solid var(--ln);font-weight:600}
+.cv{display:flex;align-items:center;gap:8px;padding:6px 8px;margin:4px 0;border-radius:9px;border:1px solid var(--ln);font-size:13px}
+.cv .n{flex:none;min-width:34px;text-align:center;font-weight:800;border-radius:7px;padding:2px 0;color:#0b1016}.cv span{flex:1}.cv small{color:var(--m);font-size:11px}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}.chips button{padding:6px 9px;border-radius:9px;border:1px solid var(--ln);background:none;color:var(--tx);font-size:12px}
+.st{padding:8px 10px;border-radius:10px;border:1px solid #39ff9c55;background:#39ff9c0a;margin:6px 0;font-size:13px}.st small{display:block;color:var(--led);font-size:10px;letter-spacing:.12em}
+.mut{color:var(--m);font-size:12px}
+.tip{position:absolute;left:10px;right:10px;top:44px;z-index:9;padding:10px;border-radius:12px;background:#0b1016f5;border:1px solid var(--ln);color:#a9bac4;font-size:12px;display:none}.tip.on{display:block}
+</style></head><body><div class="app">
+<div class="top"><b>METODO A PUNTI 3D</b><span>S01 · esempio · dati finti</span><button class="q" id="q">?</button></div>
+<div class="tip" id="tip">Cabina semplice in 3D, fatta di scatole e non presa dal disegno. Ci sono i punti dei frutti all'altezza giusta (prese in basso, interruttori a 110 cm), il quadretto Q e i faretti al soffitto. <b>Un dito</b>: gira. <b>Due dita</b>: avvicina e allontana. <b>Tocca un punto</b>: vedi cosa c'è, e il cavo si accende dal quadretto, sale al soffitto e scende al punto. Il percorso è logico, non quello vero. Tasti: <b>3D</b>, <b>alto</b> (vista dall'alto), <b>tetto</b> (mostra o nasconde i faretti), <b>↺</b> per tornare all'inizio.</div>
+<div class="vw" id="vw"><canvas id="cv"></canvas>
+ <div class="tb"><button id="b3" class="on">3D</button><button id="bt">alto</button><button id="bf" class="on">tetto</button><button id="br">↺</button></div>
+ <div class="hint">1 dito gira · 2 dita zoom · tocca un punto</div></div>
+<div class="pan" id="pan"></div>
+</div>
+<script>
+const $=s=>document.querySelector(s),cv=$('#cv'),g=cv.getContext('2d');
+/* cabina in metri: x = dal balcone (0) alla porta (6), y = profondità 0..3.6, z = altezza */
+const H=2.2,W=[[[0,0],[6,0]],[[6,0],[6,3.6]],[[6,3.6],[0,3.6]],[[0,3.6],[0,0]],[[2.6,0],[2.6,1.3]],[[2.6,1.3],[3.6,1.3]],[[4.3,1.3],[4.3,0]]];
+const BOX=[{n:'LETTO',a:[0.05,1.0,0],b:[2.0,2.6,0.5],c:'#1b2834'},{n:'SCRIVANIA',a:[3.3,3.15,0],b:[4.9,3.55,0.75],c:'#1b2834'},{n:'ARMADIO',a:[5.1,2.7,0],b:[5.95,3.55,2.0],c:'#16212b'},{n:'BOX DOCCIA',a:[3.5,0.05,0],b:[4.25,0.85,0.05],c:'#13313d'}];
+const P={A:{p:[0.02,0.7,0.45],n:'letto SN',fr:['presa 127 + USB','interruttore luce lettura']},B:{p:[0.02,2.9,0.45],n:'letto DX',fr:['presa 127 + USB','presa schuko']},
+ C:{p:[4.1,3.58,0.3],n:'scrivania',fr:['presa schuko','2 USB A+C']},D:{p:[5.98,0.9,1.1],n:'porta',fr:['interruttore generale','KeyCard']},E:{p:[3.0,0.02,1.2],n:'bagno',fr:['presa rasoio','interruttore specchio']}};
+const QP=[5.98,2.2,1.6];
+const CV={'25':{d:'prese 127 V',t:'ID02',r:'K2',m:'25-26',c:'#4aa8ff'},'29':{d:'prese 230 V',t:'ID01',r:'K1',m:'29-30',c:'#ff5a5a'},'37':{d:'luci letto (pulsanti)',t:'ID01',r:'K1',m:'37-38',c:'#ffd24a'},
+ '1':{d:'contatto tessera',t:'—',r:'KK',m:'1-2',c:'#39ff9c'},'39':{d:'vanity / specchio',t:'ID01',r:'K1',m:'39-40',c:'#ff8fd8'},'55':{d:'faretti (alimentazione)',t:'ID01',r:'KD1',m:'55-56',c:'#c8a2ff'}};
+const ARR={A:['25','37'],B:['25','29'],C:['29'],D:['1'],E:['39']};
+const FAR=[[1.0,1.8,H],[2.0,1.8,H],[3.0,2.3,H],[4.2,2.3,H]];
+let HL=null,yaw=-.75,pit=.62,dist=9.5,ALTO=false,TETTO=true,SEL=null,SELF=false,t0=performance.now(),Y0=yaw,P0=pit,D0=dist;const C=[3,1.8,0.9];
+function rs(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;cv.width=r.width*d;cv.height=r.height*d;g.setTransform(d,0,0,d,0,0);}
+function pr(v){const x=v[0]-C[0],y=v[1]-C[1],z=v[2]-C[2],cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pit),sp=Math.sin(pit);
+ const x1=x*cy-y*sy,y1=x*sy+y*cy;const y2=y1*cp-z*sp,z2=y1*sp+z*cp;const r=cv.getBoundingClientRect(),f=Math.min(r.width,r.height)*1.15,dd=dist+y2;
+ return [r.width/2+x1*f/dd,r.height/2-z2*f/dd,dd];}
+function poly(pts,fill,stroke,lw){const q=pts.map(pr);return {d:q.reduce((a,p)=>a+p[2],0)/q.length,f:()=>{g.beginPath();q.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();if(fill){g.fillStyle=fill;g.fill();}if(stroke){g.strokeStyle=stroke;g.lineWidth=lw||1;g.stroke();}}};}
+function scatola(a,b,c){const [x0,y0,z0]=a,[x1,y1,z1]=b,v=(x,y,z)=>[x,y,z];return [
+ poly([v(x0,y0,z1),v(x1,y0,z1),v(x1,y1,z1),v(x0,y1,z1)],c,'#2c3d4b'),poly([v(x0,y0,z0),v(x1,y0,z0),v(x1,y0,z1),v(x0,y0,z1)],sh(c,.8),'#2c3d4b'),
+ poly([v(x0,y1,z0),v(x1,y1,z0),v(x1,y1,z1),v(x0,y1,z1)],sh(c,.8),'#2c3d4b'),poly([v(x0,y0,z0),v(x0,y1,z0),v(x0,y1,z1),v(x0,y0,z1)],sh(c,.65),'#2c3d4b'),poly([v(x1,y0,z0),v(x1,y1,z0),v(x1,y1,z1),v(x1,y0,z1)],sh(c,.65),'#2c3d4b')];}
+function sh(c,k){const n=parseInt(c.slice(1),16);return '#'+[16,8,0].map(s=>Math.round(((n>>s)&255)*k).toString(16).padStart(2,'0')).join('');}
+function percorso(k,pt){/* dal quadretto su al soffitto, lungo il soffitto, giù al punto */const a=QP,b=pt.p,h=H-0.08;return [a,[a[0],a[1],h],[a[0],b[1],h],[b[0],b[1],h],b];}
+function disegna(now){const r=cv.getBoundingClientRect();g.clearRect(0,0,r.width,r.height);const L=[];
+ L.push(poly([[0,0,0],[6,0,0],[6,3.6,0],[0,3.6,0]],'#0d151c','#22313d',1.5));L[0].d=1e9;
+ for(const [a,b] of W){const p=poly([[a[0],a[1],0],[b[0],b[1],0],[b[0],b[1],H],[a[0],a[1],H]],'rgba(70,100,120,.16)','rgba(120,160,185,.45)',1.2);L.push(p);}
+ for(const B of BOX)L.push(...scatola(B.a,B.b,B.c));
+ L.sort((a,b)=>b.d-a.d).forEach(x=>x.f());
+ /* etichette dei mobili */
+ g.font='600 10px system-ui';g.fillStyle='#4f6574';for(const B of BOX){const p=pr([(B.a[0]+B.b[0])/2,(B.a[1]+B.b[1])/2,B.b[2]+.02]);g.fillText(B.n,p[0]-g.measureText(B.n).width/2,p[1]);}
+ /* faretti e cucito */
+ if(TETTO){const q=FAR.map(pr),qq=pr([QP[0],QP[1],H]);g.strokeStyle=SELF?'#c8a2ff':'rgba(200,162,255,.5)';g.lineWidth=SELF?2.5:1.4;g.setLineDash(SELF?[6,5]:[]);g.lineDashOffset=-(now/40)%22;
+  g.beginPath();g.moveTo(qq[0],qq[1]);q.forEach(p=>g.lineTo(p[0],p[1]));g.stroke();g.setLineDash([]);
+  q.forEach((p,i)=>{g.beginPath();g.arc(p[0],p[1],7,0,7);g.fillStyle='#0b1016';g.fill();g.strokeStyle='#c8a2ff';g.lineWidth=1.6;g.stroke();g.fillStyle='#c8a2ff';g.font='700 9px system-ui';g.fillText('F'+(i+1),p[0]-6,p[1]-10);});}
+ /* cavi del punto scelto */
+ const TR=HL?Object.keys(ARR).filter(p=>ARR[p].includes(HL)).map(p=>[HL,p]):SEL?(ARR[SEL]||[]).map(k=>[k,SEL]):[];
+ for(const [k,pp] of TR){const q=percorso(k,P[pp]).map(pr);g.strokeStyle=CV[k].c;g.lineWidth=3;g.setLineDash([8,6]);g.lineDashOffset=-(now/30)%28;g.shadowColor=CV[k].c;g.shadowBlur=8;
+  g.beginPath();q.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke();g.setLineDash([]);g.shadowBlur=0;}
+ /* quadretto */
+ {const p=pr(QP);g.fillStyle='#13202a';g.strokeStyle='#4aa8ff';g.lineWidth=1.6;g.beginPath();g.roundRect(p[0]-13,p[1]-10,26,20,4);g.fill();g.stroke();g.fillStyle='#4aa8ff';g.font='800 11px system-ui';g.fillText('Q',p[0]-4,p[1]+4);}
+ /* punti dei frutti */
+ for(const [k,o] of Object.entries(P)){const p=pr(o.p),s=HL?(ARR[k]||[]).includes(HL):SEL===k,f=Math.max(.7,Math.min(1.3,9/p[2]));g.beginPath();g.arc(p[0],p[1],13*f,0,7);g.fillStyle=s?'#ff9f1c33':'#0b1016e0';g.fill();g.lineWidth=s?3:2;g.strokeStyle=s?'#ff9f1c':'#39ff9c';
+  if(s){g.shadowColor='#ff9f1c';g.shadowBlur=12;}g.stroke();g.shadowBlur=0;g.fillStyle=s?'#ff9f1c':'#39ff9c';g.font=`800 ${Math.round(12*f)}px system-ui`;g.fillText(k,p[0]-4*f,p[1]+4*f);
+  /* asticella verso il pavimento per capire l'altezza */
+  const b=pr([o.p[0],o.p[1],0]);g.strokeStyle='rgba(57,255,156,.25)';g.lineWidth=1;g.setLineDash([2,3]);g.beginPath();g.moveTo(p[0],p[1]+13*f);g.lineTo(b[0],b[1]);g.stroke();g.setLineDash([]);}
+ requestAnimationFrame(disegna);}
+/* camera: vola verso una vista */
+let anim=null;function vai(y,p,d){const a=[yaw,pit,dist],s=performance.now();anim=t=>{const k=Math.min(1,(t-s)/600),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;yaw=a[0]+(y-a[0])*e;pit=a[1]+(p-a[1])*e;dist=a[2]+(d-a[2])*e;if(k<1)requestAnimationFrame(anim);};requestAnimationFrame(anim);}
+/* tocchi */
+{const vw=$('#vw'),pt=new Map();let d0=null,mosso=0;
+ vw.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;vw.setPointerCapture(e.pointerId);pt.set(e.pointerId,[e.clientX,e.clientY]);mosso=0;d0=null;});
+ vw.addEventListener('pointermove',e=>{if(!pt.has(e.pointerId))return;const a=pt.get(e.pointerId);pt.set(e.pointerId,[e.clientX,e.clientY]);
+  if(pt.size===1){const dx=e.clientX-a[0],dy=e.clientY-a[1];mosso+=Math.abs(dx)+Math.abs(dy);yaw+=dx*.008;pit=Math.max(.12,Math.min(1.45,pit+dy*.006));}
+  else{const [p,q]=[...pt.values()],d=Math.hypot(p[0]-q[0],p[1]-q[1]);if(d0)dist=Math.max(4,Math.min(16,dist*d0/d));d0=d;mosso=99;}});
+ const su=e=>{if(pt.has(e.pointerId)&&pt.size===1&&mosso<8)tocco(e);pt.delete(e.pointerId);d0=null;};vw.addEventListener('pointerup',su);vw.addEventListener('pointercancel',e=>{pt.delete(e.pointerId);});}
+function tocco(e){const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let best=null,bd=30;
+ for(const [k,o] of Object.entries(P)){const p=pr(o.p),d=Math.hypot(p[0]-x,p[1]-y);if(d<bd){bd=d;best=k;}}
+ let fa=false;if(!best&&TETTO)for(const f of FAR){const p=pr(f);if(Math.hypot(p[0]-x,p[1]-y)<20)fa=true;}
+ SEL=best;SELF=fa;HL=null;pannello();}
+function riga(k){const c=CV[k];return `<div class="cv"><span class="n" style="background:${c.c}">${k}</span><span>${c.d}<br><small>morsetti ${c.m} · termico ${c.t} · relè ${c.r}</small></span></div>`;}
+const DOM=['dove arriva il 29?','che termico ha la presa 127 del letto?','come sono collegati i faretti?'];let RIS='';
+function rispondi(q){const n=(q.match(/\b(\d{1,3})\b/)||[])[1];
+ if(/farett/.test(q)){SELF=true;SEL=null;HL=null;return 'Il cavo <b>55</b> sale dal quadretto al soffitto ed entra in F1. Poi i ponti vanno F1→F2→F3→F4. Morsetti 55-56, termico ID01, relè KD1.';}
+ if(/127/.test(q)&&/letto/.test(q)){SEL=null;SELF=false;HL='25';return 'La presa 127 del letto è nei punti <b>A</b> e <b>B</b>, a 45 cm da terra: cavo 25, morsetti 25-26, termico <b>ID02</b>, relè K2 della tessera.';}
+ if(n&&CV[n]){const d=Object.keys(ARR).filter(p=>ARR[p].includes(n));SEL=null;SELF=false;HL=n;return `Il <b>${n}</b> è ${CV[n].d}: morsetti ${CV[n].m}, termico ${CV[n].t}. Arriva ai punti ${d.map(x=>`<b>${x}</b> (${P[x].n})`).join(' e ')}.`;}
+ return 'Chiedimi di un punto, di un cavo o dei faretti.';}
+function pannello(){let h='';
+ if(HL){const d=Object.keys(ARR).filter(p=>ARR[p].includes(HL));h+=`<h4>CAVO ${HL} · ${d.length} PUNTI</h4>${riga(HL)}<div class="mut">Arriva in ${d.map(x=>x+' ('+P[x].n+')').join(', ')}.</div>`;}
+ else if(SEL){const o=P[SEL];h+=`<h4>PUNTO ${SEL} · ${o.n.toUpperCase()} · ${Math.round(o.p[2]*100)} CM DA TERRA</h4><div class="fr">${o.fr.map(f=>`<b>${f}</b>`).join('')}</div>${(ARR[SEL]||[]).map(riga).join('')}`;}
+ else if(SELF)h+=`<h4>FARETTI · CATENA DEL 55</h4>${riga('55')}<div class="mut">Entra in F1, poi ponti F1→F2→F3→F4 nel controsoffitto.</div>`;
+ else h+=`<h4>TOCCA UN PUNTO O UN FARETTO</h4><div class="mut">A letto SN · B letto DX · C scrivania · D porta · E bagno</div>`;
+ h+=`<div class="chips">${DOM.map(d=>`<button data-d="${d}">${d}</button>`).join('')}</div>${RIS?`<div class="st"><small>CAPITANO</small>${RIS}</div>`:''}`;$('#pan').innerHTML=h;}
+$('#pan').onclick=e=>{const d=e.target.closest('[data-d]');if(!d)return;RIS=rispondi(d.dataset.d);pannello();};
+$('#b3').onclick=()=>{ALTO=false;$('#b3').classList.add('on');$('#bt').classList.remove('on');vai(-.75,.62,9.5);};
+$('#bt').onclick=()=>{ALTO=true;$('#bt').classList.add('on');$('#b3').classList.remove('on');vai(0,1.45,8.2);};
+$('#bf').onclick=()=>{TETTO=!TETTO;$('#bf').classList.toggle('on',TETTO);if(!TETTO)SELF=false;};
+$('#br').onclick=()=>{SEL=null;SELF=false;HL=null;RIS='';pannello();$('#b3').click();};
+$('#q').onclick=()=>$('#tip').classList.toggle('on');$('#tip').onclick=()=>$('#tip').classList.remove('on');
+addEventListener('resize',rs);rs();pannello();requestAnimationFrame(disegna);
+</script></body></html>
