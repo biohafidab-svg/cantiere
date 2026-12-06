@@ -1,4 +1,4 @@
-# Passaggio · piattaforma cantiere con il Capitano · da v0.22.0
+# Passaggio · piattaforma cantiere con il Capitano · da v0.23.0
 
 Documento per ripartire in una nuova chat. Si legge dall'alto in basso.
 Primo messaggio da scrivere nella chat nuova:
@@ -8,7 +8,7 @@ Primo messaggio da scrivere nella chat nuova:
 
 ## 1. Il progetto in breve
 
-- **App:** un solo file, `cantiere.html` (versione 0.22.0).
+- **App:** un solo file, `cantiere.html` (versione 0.23.0).
   - Pubblicata: https://biohafidab-svg.github.io/cantiere/cantiere.html
   - Repo: `biohafidab-svg/cantiere`.
 - **Firebase:** cantiere-capitano (non è quello della SIEM). **Progetto:** C6322, nave 6321.
@@ -54,7 +54,7 @@ Primo messaggio da scrivere nella chat nuova:
 1. Lavorare su una copia, es. `lav/c.html`, partendo dal `cantiere.html` pubblicato.
    - Per rifare la copia si parte sempre dal file pubblicato e si sostituiscono moduli interi. Niente sostituzioni con indici o regex fragili.
 2. Controllo sintassi: `node strumenti/sint.js c.html`. Deve dire «script 3 errori 0».
-3. Prove Playwright (in `prove/`): t39, t42, t44, t46–t51. Devono dare «TUTTO OK» / 0 KO.
+3. Prove Playwright (in `prove/`): t39, t42, t44, t46–t53. Devono dare «TUTTO OK» / 0 KO.
    - Le prove leggono il progetto da `PROG`, di default `/home/claude/an/piatt/progetto-C6322.json`. È un file privato che Hafid deve allegare.
 4. Pubblicare:
    ```
@@ -116,6 +116,13 @@ Primo messaggio da scrivere nella chat nuova:
 - **Passo:** «Passo n (p%, ~c min): Vado al quadretto / Torno alla pianta. …».
 - **Scheda in chat:** mostra le % e i minuti.
 - **↩ pagina prima** nel visore (`GSX.storia`).
+
+
+**v23** (nuovo): penthouse dai PDF.
+- File privato `penthouse-C6322.json` (tipo `cantiere-penthouse`, campi `T` e `t` = tipo completo). Si carica da Importa libretto: scrive solo `dis/lib/t/PENTHOUSE` e la sua voce nell'indice, gli altri tipi restano.
+- Dentro: cavi tracciati in automatico sulle pagine intere 195 (DK8 pavimento), 198 (DK8 soffitto intero), 203 (DK7 pavimento), 207 (DK7 soffitto intero); `altre` = linee senza numero; 62 cavi con termici ACB dalla legenda; `catene` = cucito DK8 (gruppi LR/DR/BD/BA…, punti in ordine, coppia alimentazione + bus DALI). Tutto «da confermare».
+- Prova `t53` (dati finti; con `PH=<file>` prova anche il file vero).
+- Strumenti nuovi in `strumenti/`: `etic.py` (scritte ruotate), `cavi2.py` (cavi dalle linee tratteggiate: ogni trattino si unisce solo al più vicino), `luci2.py` (catene dalla pagina luci), `allinea.py` (pagina luci → soffitto: scala 0,886), `tipo_ph.py` (monta il file per l'app).
 
 **Officina**
 - Nella fila dei cavi, i cavi del tipo non tracciati sono tratteggiati, con il contatore «tracciati/totali».
@@ -186,6 +193,17 @@ Gli script hanno i percorsi della vecchia sessione (`/home/claude/...`): vanno a
 - **Buchi trovati nei dati:**
   - nella HS01I (es. cabina 8024) il cavo 25 non è tracciato sulla pianta;
   - il 27 corre lungo il bordo della cabina.
+
+
+**Penthouse (6/12, con Hafid)**
+- DK8 e DK7 sono due cabine, ognuna con il suo quadro PD*215XT; stesso schema. I cavi «/1» (15/1, 17/1, 27/1, 45/1) e ACB014 solo DK7.
+- Quadretto pag. 183-185; la legenda ACB01-ACB15 c'è a pag. 185. Sul disegno ACB010/012/014 hanno 3 cifre.
+- Pagine: DK8 pavimento 192-194 + 195 intera; soffitto 196-197 + 198 intera («CEILING - 3»); 199 luci (gruppi). DK7: 200-202 + 203; 204-206; 207 è il soffitto intero con i cavi, senza gruppi (ci sono F1-F19, PL01, MT01: da chiedere). 209-214 tabelle di programmazione: lasciate da parte.
+- Cucito = coppia rosso alimentazione + viola bus DALI. Coppie: 35+55, 51+53, 33+57, 31+59, 25+61.
+- Pagina luci: i numeri sui faretti sono l'ordine del cucito; il punto 1 è dove arriva l'alimentazione dal quadro.
+- Più cavi con lo stesso numero: 47a-47j, 137a-137c (non ancora divisi sul disegno).
+- Metodi scelti: A «cavo in mano» + B «catene» (STESURA e GUASTO a dimezzamento), poi C collaudo per termico. Esempio: `esempi/penthouse-metodo.html`. Da fare nell'app: la scheda delle catene (B) e il collaudo (C).
+- Idea di Hafid: sezione penthouse da mandare con link (proposta: link all'app in «modo penthouse» con accesso, niente disegni pubblici).
 
 ## 7. Prossimo lavoro: il Capitano come vero tecnico che sfoglia le pagine
 

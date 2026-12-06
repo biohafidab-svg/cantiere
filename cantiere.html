@@ -637,7 +637,7 @@ html.giorno #v8cv .cir button{color:hsl(var(--h),70%,32%);border-color:hsla(var(
    MAPPA DEL CODICE: cerca «===== [» per saltare da una parte all'altra
    ====================================================================== */
 const OWN=window.__CANT_HTML||('<!DOCTYPE html>\n'+document.documentElement.outerHTML); /* copia pulita per «manda app» (la prepara il guscio) */
-const VER='0.22.0';
+const VER='0.23.0';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){if(LS.fermo)return;try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
@@ -5816,6 +5816,17 @@ async function v22Of(T){if(T in V22OF)return V22OF[T];try{const r=await fb(fileU
  const tipi=Object.keys(j.part||{}).filter(T=>I.tipi[T]);let n=0;for(const T of tipi){await CAVI.metti('dis/lib/of/'+CAVI.K(T),j.part[T]);delete V22OF[T];delete CAVI.TIPO[T];avanz&&avanz(++n,tipi.length,'officina '+T);}
  return {tipi:tipi.length,disegni:0,linee:0,ripresi:0,officina:1};};}
 
+
+/* v23 · penthouse dai PDF: file «cantiere-penthouse» (tipo completo: cavi tracciati sulle pagine intere, termici ACB, catene del cucito) → dis/lib/t/<T> + indice. Non tocca gli altri tipi. */
+{const imp0=CAVI.importa;CAVI.importa=async function(file,avanz){let testa='';try{testa=await file.slice(0,300).text();}catch(e){}if(!/cantiere-penthouse/.test(testa))return imp0(file,avanz);
+ let j;try{j=JSON.parse(await file.text());}catch(e){throw new Error('file penthouse rovinato (non è JSON)');}
+ const T=String(j.T||'PENTHOUSE'),t=j.t;if(!t||!Array.isArray(t.piante)||!Array.isArray(t.cavi))throw new Error('file penthouse senza tavole o cavi');
+ const I=await CAVI.indice(true);if(!I||!I.tipi||!I.tipi[T])throw new Error('prima carica il libretto dei disegni');
+ avanz&&avanz(1,3,'tipo '+T);await CAVI.metti('dis/lib/t/'+CAVI.K(T),t);delete CAVI.TIPO[T];
+ const nuovo={piante:t.piante.map((p,n)=>({n,pagina:p.pagina,parte:p.parte||'',titolo:p.titolo||'',cavi:[...new Set((p.livelli||[]).filter(x=>x.tipo==='linea').map(x=>String(x.cavo)))].length})),nota:t.nota||''};
+ const I2=JSON.parse(JSON.stringify(I));I2.tipi[T]=nuovo;I2.t=Date.now();
+ avanz&&avanz(2,3,'indice');await CAVI.metti('dis/lib/_i',I2);await CAVI.indice(true);avanz&&avanz(3,3,T);
+ return {tipi:1,disegni:t.piante.filter(p=>(p.livelli||[]).length).length,linee:0,ripresi:0,penthouse:t.cavi.length};};}
 </script>
 <script id="cant-boot">
 /* GUSCIO: sceglie quale versione far partire (quella del file, o una più nuova firmata e già controllata).

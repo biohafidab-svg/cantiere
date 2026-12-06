@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Esempio · Penthouse · cavo in mano e catene</title>
+<style>
+:root{--bg:#030405;--pan:#0a0c0e;--ln:#1b2026;--tx:#eef3f6;--mu:#7d8a93;--w:#ffffff;
+--pot:#ff6b6b;--dali:#d38bff;--dri:#7dffb0;--ok:#7dffb0;--ko:#ff6b6b;--gi:#ffd27a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:13px/1.35 system-ui,sans-serif}
+.app{max-width:520px;margin:0 auto;padding:0 0 20px}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;align-items:center;gap:6px;padding:9px 10px;border-bottom:1px solid var(--ln)}
+.top b{letter-spacing:.18em;font-size:12px;color:var(--w);text-shadow:0 0 8px #ffffff88}
+.sw{margin-left:auto;display:flex;border:1px solid var(--ln);border-radius:8px;overflow:hidden}
+.sw button,.ly button{background:none;border:0;color:var(--mu);font:600 11px system-ui;letter-spacing:.1em;padding:5px 9px}
+.sw button.on,.ly button.on{color:var(--w);text-shadow:0 0 6px #fff;background:#ffffff12}
+.bar{display:flex;gap:6px;align-items:center;padding:8px 10px}
+.ly{flex:none;display:flex;border:1px solid var(--ln);border-radius:8px;overflow:hidden}
+.cerca{flex:1;min-width:0;display:flex;align-items:center;border:1px solid var(--ln);border-radius:8px;padding:0 8px}
+.cerca input{flex:1;background:none;border:0;color:var(--tx);font:14px system-ui;padding:6px 0;outline:0;min-width:0}
+.cerca span{color:var(--mu);font-size:10px;letter-spacing:.12em}
+.chips{display:flex;gap:5px;overflow-x:auto;padding:0 10px 8px;scrollbar-width:none}
+.chips button{flex:none;background:none;border:1px solid var(--ln);border-radius:12px;color:var(--tx);font:600 12px system-ui;padding:4px 9px}
+.chips button i{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:5px;vertical-align:1px}
+.chips button.on{border-color:#ffffffaa;box-shadow:0 0 8px #ffffff44}
+.map{margin:0 10px;border:1px solid var(--ln);border-radius:12px;overflow:hidden;background:#050607;position:relative}
+.map svg{display:block;width:100%;height:auto;touch-action:manipulation}
+.map .tag{position:absolute;left:8px;top:6px;font-size:10px;letter-spacing:.14em;color:var(--mu)}
+.room{fill:none;stroke:#2b333b;stroke-width:1}
+.rn{fill:#4a5660;font-size:7px;letter-spacing:.12em}
+.w{fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:.22;transition:opacity .25s}
+.w.on{opacity:1;filter:drop-shadow(0 0 2px currentColor)}
+.pt circle{fill:#050607;stroke:#7d8a93;stroke-width:1}
+.pt text{fill:#7d8a93;font-size:6px;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.pt.on circle{stroke:var(--w)}.pt.on text{fill:var(--w)}
+.pt.fat circle{stroke:var(--ok);fill:#0c2016}.pt.fat text{fill:var(--ok)}
+.pt.ko circle{stroke:var(--ko);fill:#2a0c0c}.pt.ko text{fill:var(--ko)}
+.pt.zo circle{stroke:var(--gi);stroke-width:1.6}.pt.zo text{fill:var(--gi)}
+.qd rect{fill:#0a0c0e;stroke:#ffffff99}.qd text{fill:#fff;font-size:6px;letter-spacing:.1em}
+.sec{margin:8px 10px 0;border:1px solid var(--ln);border-radius:12px;background:var(--pan);overflow:hidden}
+.sh{display:flex;align-items:center;gap:7px;padding:8px 10px;cursor:pointer}
+.sh .fr{color:var(--mu);font-size:10px;width:10px;transition:transform .2s}
+.sec.chiusa .fr{transform:rotate(-90deg)}.sec.chiusa .sb{display:none}
+.sh b{font-size:12px;letter-spacing:.12em}
+.sh .n{font-weight:700;font-size:15px;text-shadow:0 0 6px currentColor}
+.sh .q{margin-left:auto;width:19px;height:19px;border-radius:50%;border:1px solid var(--ln);background:none;color:var(--mu);font-size:10px;flex:none}
+.sb{padding:0 10px 10px}
+.aiuto{margin:0 0 8px;padding:6px 8px;border-radius:8px;border:1px solid var(--ln);color:var(--mu);font-size:11px}
+.fila{display:flex;align-items:center;flex-wrap:wrap;gap:4px;font-size:12px}
+.fila span{border:1px solid var(--ln);border-radius:7px;padding:3px 7px}
+.fila em{font-style:normal;color:var(--mu);font-size:10px}
+.riga{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed #1b202699;font-size:12px}
+.riga:last-child{border:0}.riga i{font-style:normal;color:var(--mu)}
+.dc{display:inline-block;font-size:9px;letter-spacing:.12em;color:var(--gi);border:1px solid #ffd27a55;border-radius:6px;padding:1px 5px;margin-left:5px}
+.tabs{display:flex;gap:5px;margin-bottom:8px}
+.tabs button{flex:1;background:none;border:1px solid var(--ln);border-radius:8px;color:var(--mu);font:600 11px system-ui;letter-spacing:.12em;padding:6px}
+.tabs button.on{color:var(--w);border-color:#ffffff88;box-shadow:0 0 8px #ffffff33}
+.cat{display:flex;align-items:center;overflow-x:auto;padding:4px 0 8px;scrollbar-width:none}
+.cat .in{flex:none;font-size:9px;letter-spacing:.1em;color:var(--mu);border:1px solid var(--ln);border-radius:6px;padding:4px 5px}
+.cat .ln{flex:none;width:12px;height:2px;background:linear-gradient(90deg,var(--pot),var(--dali))}
+.cat .ln.ko{background:var(--ko);box-shadow:0 0 6px var(--ko)}
+.cat button{flex:none;width:30px;height:30px;border-radius:50%;border:1px solid #7d8a93;background:#050607;color:var(--tx);font:700 12px system-ui}
+.cat button.fat{border-color:var(--ok);color:var(--ok);background:#0c2016;box-shadow:0 0 8px #7dffb055}
+.cat button.ko{border-color:var(--ko);color:var(--ko);background:#2a0c0c}
+.cat button.zo{border-color:var(--gi);color:var(--gi);box-shadow:0 0 10px #ffd27a66}
+.cat button.va{border-color:#7dffb088;color:var(--ok)}
+.msg{padding:8px 9px;border-radius:9px;border:1px solid var(--ln);font-size:12px;margin-bottom:7px}
+.msg b{color:var(--w)}
+.bt{display:flex;gap:6px}
+.bt button{flex:1;padding:9px;border-radius:9px;border:1px solid var(--ln);background:none;color:var(--tx);font:700 12px system-ui;letter-spacing:.1em}
+.bt .si{border-color:#7dffb088;color:var(--ok)}.bt .no{border-color:#ff6b6b88;color:var(--ko)}
+.avv{margin-top:7px;font-size:10px;color:var(--gi)}
+.prog{height:3px;border-radius:2px;background:var(--ln);overflow:hidden;margin:2px 0 8px}.prog i{display:block;height:100%;background:var(--ok);box-shadow:0 0 6px var(--ok);transition:width .3s}
+.nota{margin:10px 12px 0;color:var(--mu);font-size:10px;letter-spacing:.04em}
+</style></head><body><div class="app">
+
+<div class="top"><b>PENTHOUSE</b>
+ <div class="sw" id="ponte"><button class="on" data-p="DK8">DK8</button><button data-p="DK7">DK7</button></div>
+</div>
+
+<div class="bar">
+ <div class="ly" id="strati"><button data-s="pav">PAV</button><button class="on" data-s="sof">SOF</button><button data-s="luc">LUCI</button></div>
+ <label class="cerca"><input id="q" inputmode="text" placeholder="cavo, es. 12 o 30b" autocomplete="off"><span>CAVO</span></label>
+</div>
+<div class="chips" id="chips"></div>
+
+<div class="map"><span class="tag" id="tag"></span><svg id="sv" viewBox="0 0 360 230"></svg></div>
+
+<div class="sec" id="sA"><div class="sh"><span class="fr">&#9660;</span><b>CAVO</b><span class="n" id="aN">—</span><button class="q" data-h="hA">?</button></div>
+ <div class="sb"><p class="aiuto" id="hA" hidden>Scrivi o tocca un numero, oppure tocca un punto sul disegno. Vedi da dove parte (termico, relè o dimmer, morsetti) e dove arriva, in ordine.</p><div id="aB"></div></div></div>
+
+<div class="sec" id="sB"><div class="sh"><span class="fr">&#9660;</span><b>CATENA</b><span class="n" id="bN">—</span><button class="q" data-h="hB">?</button></div>
+ <div class="sb"><p class="aiuto" id="hB" hidden>Il punto 1 è dove arriva l'alimentazione dal quadro; poi il cavo va al 2, al 3… STESURA: tocca i punti fatti. GUASTO: l'app ti fa provare a metà catena e dimezza finché trova il tratto.</p>
+ <div class="tabs" id="modo"><button class="on" data-m="ste">STESURA</button><button data-m="gua">GUASTO</button></div>
+ <div id="bB"></div></div></div>
+
+<p class="nota">Esempio con dati finti: numeri, gruppi e stanze sono inventati. Niente dati della nave.</p>
+</div>
+<script>
+// ---------- DATI FINTI ----------
+const ROOMS=[[10,40,120,120,'SOGGIORNO'],[130,40,90,120,'PRANZO'],[220,40,130,90,'CAMERA'],[220,130,70,30,'BAGNO'],[10,160,340,50,'BALCONE']];
+const QD={x:300,y:140};
+// punti dei gruppi del soffitto (ordine = cucito)
+const G={
+ SG1:{st:'SOGGIORNO',pot:'12',bus:'14',pts:[[40,70],[80,62],[115,80],[105,120],[60,135],[28,110]]},
+ PR1:{st:'PRANZO',pot:'22',bus:'24',pts:[[150,70],[195,70],[198,130],[152,130]]},
+ CA1:{st:'CAMERA',pot:'26',bus:'28',pts:[[240,60],[290,58],[335,70],[330,110],[280,112],[245,105],[262,85]]}
+};
+const C={
+ '12':{t:'pot',str:'sof',g:'SG1',term:'T2 16A',rel:'KA',dim:null,mor:'12-13',cosa:'Luci soggiorno, alimentazione',dc:0},
+ '14':{t:'dali',str:'sof',g:'SG1',term:'—',rel:null,dim:'D3',mor:'14-15',cosa:'Bus DALI soggiorno',dc:0},
+ '22':{t:'pot',str:'sof',g:'PR1',term:'T2 16A',rel:'KA',dim:null,mor:'22-23',cosa:'Luci pranzo, alimentazione',dc:0},
+ '24':{t:'dali',str:'sof',g:'PR1',term:'—',rel:null,dim:'D4',mor:'24-25',cosa:'Bus DALI pranzo',dc:1},
+ '26':{t:'pot',str:'sof',g:'CA1',term:'T3 16A',rel:'KB',dim:null,mor:'26-27',cosa:'Luci camera, alimentazione',dc:0},
+ '28':{t:'dali',str:'sof',g:'CA1',term:'—',rel:null,dim:'D5',mor:'28-29',cosa:'Bus DALI camera',dc:0},
+ '8':{t:'dri',str:'pav',arr:[[250,120]],term:'T1 16A',rel:null,dim:null,mor:'8-9',cosa:'Prese camera',dc:0},
+ '30a':{t:'dri',str:'pav',arr:[[40,190]],term:'T4 10A',rel:'VM2',dim:null,mor:'30-31',cosa:'Lampada a muro balcone',dc:1},
+ '30b':{t:'dri',str:'pav',arr:[[150,192]],term:'T4 10A',rel:'VM2',dim:null,mor:'30-31',cosa:'Lampada a muro balcone',dc:1},
+ '30c':{t:'dri',str:'pav',arr:[[270,190]],term:'T4 10A',rel:'VM2',dim:null,mor:'30-31',cosa:'Lampada a muro balcone',dc:1}
+};
+const COL={pot:'var(--pot)',dali:'var(--dali)',dri:'var(--dri)'};
+// ---------- STATO ----------
+let S={ponte:'DK8',str:'sof',cavo:'12',modo:'ste',fatti:{},gu:null};
+const $=id=>document.getElementById(id);
+// ---------- DISEGNO ----------
+function curva(a,b,k){const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,dx=b[0]-a[0],dy=b[1]-a[1];return `Q${mx-dy*k},${my+dx*k} ${b[0]},${b[1]}`}
+function pathG(g,k){const p=G[g].pts;let d=`M${QD.x},${QD.y} L${QD.x},${p[0][1]} L${p[0][0]},${p[0][1]}`;
+ // dal quadro sale al punto 1 (dritto), poi cucito a curve
+ d=`M${QD.x-4},${QD.y} C${QD.x-4},20 ${p[0][0]},20 ${p[0][0]},${p[0][1]}`;
+ for(let i=1;i<p.length;i++)d+=' '+curva(p[i-1],p[i],k);return d}
+function disegna(){
+ const sv=$('sv');let h='';
+ ROOMS.forEach(r=>h+=`<rect class="room" x="${r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}" rx="3"/><text class="rn" x="${r[0]+5}" y="${r[1]+10}">${r[4]}</text>`);
+ const sel=S.cavo,gs=sel&&C[sel]?C[sel].g:null;
+ Object.entries(C).forEach(([n,c])=>{
+  if(c.str!==S.str&&!(S.str==='luc'&&c.g))return;
+  if(S.str==='luc'&&c.t!=='pot')return;
+  let d;
+  if(c.g)d=pathG(c.g,c.t==='pot'?.18:-.18);
+  else{const a=c.arr[0];d=`M${QD.x+4},${QD.y+10} L${QD.x+4},${a[1]} L${a[0]},${a[1]}`}
+  const on=n===sel||(S.str==='luc'&&c.g===gs);
+  h+=`<path class="w${on?' on':''}" d="${d}" stroke="${COL[c.t]}" color="${COL[c.t]}" stroke-width="${on?1.8:1.2}" ${S.str==='luc'?'stroke-dasharray="2 3"':''} data-c="${n}"/>`;
+ });
+ // punti
+ if(S.str!=='pav')Object.entries(G).forEach(([g,o])=>o.pts.forEach((p,i)=>{
+  const st=statoPunto(g,i);h+=`<g class="pt ${gs===g?'on':''} ${st}" data-g="${g}" data-i="${i}"><circle cx="${p[0]}" cy="${p[1]}" r="5.5"/><text x="${p[0]}" y="${p[1]}">${i+1}</text></g>`}));
+ if(S.str==='luc')Object.entries(G).forEach(([g,o])=>h+=`<text class="rn" x="${o.pts[0][0]-4}" y="${o.pts[0][1]-9}" style="fill:#cfd6db">${g}</text>`);
+ if(S.str==='pav')Object.entries(C).filter(([n,c])=>!c.g).forEach(([n,c])=>{const a=c.arr[0];h+=`<g class="pt ${n===sel?'on':''}" data-c="${n}"><circle cx="${a[0]}" cy="${a[1]}" r="6"/><text x="${a[0]}" y="${a[1]}">${n}</text></g>`});
+ h+=`<g class="qd"><rect x="${QD.x-12}" y="${QD.y}" width="24" height="18" rx="2"/><text x="${QD.x-9}" y="${QD.y+11}">QD</text></g>`;
+ sv.innerHTML=h;
+ $('tag').textContent=S.ponte+' · '+({pav:'PAVIMENTO',sof:'SOFFITTO',luc:'LUCI'})[S.str]+' · pagina intera';
+}
+function statoPunto(g,i){
+ const f=(S.fatti[g]||[]);if(S.modo==='ste')return f.includes(i)?'fat':'';
+ const u=S.gu;if(!u||u.g!==g)return '';
+ if(u.fine&&i===u.hi)return 'ko';
+ if(i<=u.lo)return 'fat';
+ if(!u.fine&&i===u.mid)return 'zo';
+ return '';
+}
+// ---------- SCHEDE ----------
+function chips(){
+ const v=$('q').value.trim().toLowerCase();
+ $('chips').innerHTML=Object.entries(C).filter(([n,c])=>!v||n.startsWith(v)).map(([n,c])=>`<button class="${n===S.cavo?'on':''}" data-c="${n}"><i style="background:${COL[c.t]}"></i>${n}</button>`).join('');
+}
+function schedaA(){
+ const n=S.cavo,c=C[n];$('aN').textContent=n||'—';
+ if(!c){$('aB').innerHTML='<p class="aiuto">Nessun cavo con questo numero.</p>';return}
+ $('aN').style.color=COL[c.t];
+ const fila=['<span>'+c.term+'</span>'];if(c.rel)fila.push('<span>'+c.rel+'</span>');if(c.dim)fila.push('<span>'+c.dim+' DALI</span>');fila.push('<span>morsetti '+c.mor+'</span>');
+ const dove=c.g?('gruppo '+c.g+' · '+G[c.g].pts.length+' punti'):('punto in '+(c.cosa.includes('balcone')?'balcone':'camera'));
+ const comp=c.g?Object.entries(C).find(([m,o])=>o.g===c.g&&m!==n):null;
+ $('aB').innerHTML=`<div class="fila">${fila.join('<em>&#8594;</em>')}</div>
+ <div style="margin-top:7px">
+ <div class="riga"><i>cosa</i><span>${c.cosa}${c.dc?'<span class="dc">DA CONFERMARE</span>':''}</span></div>
+ <div class="riga"><i>dove</i><span>${dove}</span></div>
+ ${comp?`<div class="riga"><i>in coppia con</i><span style="color:${COL[comp[1].t]}">${comp[0]} · ${comp[1].t==='dali'?'bus DALI':'alimentazione'}</span></div>`:''}
+ <div class="riga"><i>tavola</i><span>${S.ponte} ${({pav:'pavimento',sof:'soffitto',luc:'luci'})[c.str]}</span></div></div>`;
+}
+function schedaB(){
+ const c=C[S.cavo],g=c&&c.g;$('bN').textContent=g||'—';
+ if(!g){$('bB').innerHTML='<p class="aiuto">Questo cavo è dritto: va dal quadro a un punto solo, non fa catena.</p>';return}
+ const p=G[g].pts,N=p.length;let cat=`<span class="in">QD</span>`;
+ for(let i=0;i<N;i++){const st=statoPunto(g,i);const lk=S.modo==='gua'&&S.gu&&S.gu.fine&&i===S.gu.hi;cat+=`<span class="ln${lk?' ko':''}"></span><button class="${st}" data-g="${g}" data-i="${i}">${i+1}</button>`}
+ let h=`<div class="cat">${cat}</div>`;
+ if(S.modo==='ste'){
+  const f=(S.fatti[g]||[]).length;h+=`<div class="prog"><i style="width:${f/N*100}%"></i></div><div class="msg">Stesura <b>${f} di ${N}</b> punti · alimentazione ${G[g].pot} + bus ${G[g].bus} entrano al punto 1</div>`;
+ }else{
+  const u=S.gu&&S.gu.g===g?S.gu:null;
+  if(!u)h+=`<div class="msg">Si accende almeno il punto 1?</div><div class="bt"><button class="si" data-a="parti">SI, ALTRI SPENTI</button><button class="no" data-a="tutti">NO, TUTTI SPENTI</button></div>`;
+  else if(u.tutti)h+=`<div class="msg">Tutta la catena spenta: il guasto è <b>prima del punto 1</b>. Controlla il termico ${C[G[g].pot].term}, il relè ${C[G[g].pot].rel}, il dimmer ${C[G[g].bus].dim} e i morsetti ${C[G[g].pot].mor} / ${C[G[g].bus].mor}.</div><div class="bt"><button data-a="reset">RICOMINCIA</button></div>`;
+  else if(u.fine)h+=`<div class="msg">Trovato in <b>${u.prove} prove</b>: il punto ${u.lo+1} va, il punto ${u.hi+1} no. Il guasto è <b>sul tratto ${u.lo+1} → ${u.hi+1}</b> (cavo ${G[g].pot} o ${G[g].bus}) oppure sul faretto ${u.hi+1}.</div><div class="bt"><button data-a="reset">RICOMINCIA</button></div>`;
+  else h+=`<div class="msg">Prova ${u.prove+1} (circa ${Math.ceil(Math.log2(N))} in tutto): <b>il punto ${u.mid+1} si accende?</b></div><div class="bt"><button class="si" data-a="va">VA</button><button class="no" data-a="nonva">NON VA</button></div>`;
+  h+=`<p class="avv">&#9888; misure sotto tensione: da verificare sullo schema</p>`;
+ }
+ $('bB').innerHTML=h;
+}
+function nuovoMid(u){u.mid=Math.floor((u.lo+u.hi)/2);if(u.hi-u.lo<=1){u.fine=true}}
+function tutto(){disegna();chips();schedaA();schedaB()}
+// ---------- EVENTI ----------
+function scegli(n){if(!C[n])return;S.cavo=n;if(S.str!=='luc')S.str=C[n].str;S.gu=null;setStr();tutto()}
+function setStr(){document.querySelectorAll('#strati button').forEach(b=>b.classList.toggle('on',b.dataset.s===S.str))}
+$('chips').onclick=e=>{const b=e.target.closest('button');if(b)scegli(b.dataset.c)};
+$('q').oninput=()=>{const v=$('q').value.trim().toLowerCase();chips();if(C[v])scegli(v)};
+$('strati').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.str=b.dataset.s;setStr();disegna()};
+$('ponte').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.ponte=b.dataset.p;document.querySelectorAll('#ponte button').forEach(x=>x.classList.toggle('on',x===b));tutto()};
+$('modo').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.modo=b.dataset.m;S.gu=null;document.querySelectorAll('#modo button').forEach(x=>x.classList.toggle('on',x===b));tutto()};
+$('sv').onclick=e=>{const t=e.target.closest('[data-c],[data-g]');if(!t)return;
+ if(t.dataset.g){const g=t.dataset.g;if(C[S.cavo]&&C[S.cavo].g===g&&S.modo==='ste'){tocca(g,+t.dataset.i)}else scegli(G[g].pot)}
+ else scegli(t.dataset.c)};
+function tocca(g,i){const f=S.fatti[g]=S.fatti[g]||[];const k=f.indexOf(i);if(k<0)f.push(i);else f.splice(k,1);tutto()}
+$('bB').onclick=e=>{const b=e.target.closest('button');if(!b)return;const g=C[S.cavo].g,N=G[g].pts.length;
+ if(b.dataset.i!=null){if(S.modo==='ste')tocca(g,+b.dataset.i);return}
+ const a=b.dataset.a;
+ if(a==='parti'){S.gu={g,lo:0,hi:N-1,prove:0};nuovoMid(S.gu)}
+ else if(a==='tutti'){S.gu={g,tutti:true}}
+ else if(a==='reset'){S.gu=null}
+ else if(a==='va'||a==='nonva'){const u=S.gu;u.prove++;if(a==='va')u.lo=u.mid;else u.hi=u.mid;nuovoMid(u)}
+ tutto()};
+document.querySelectorAll('.sh').forEach(s=>s.onclick=e=>{const q=e.target.closest('.q');if(q){const h=$(q.dataset.h);h.hidden=!h.hidden;return}s.parentNode.classList.toggle('chiusa')});
+tutto();
+</script></body></html>
