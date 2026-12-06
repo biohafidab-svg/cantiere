@@ -637,7 +637,7 @@ html.giorno #v8cv .cir button{color:hsl(var(--h),70%,32%);border-color:hsla(var(
    MAPPA DEL CODICE: cerca «===== [» per saltare da una parte all'altra
    ====================================================================== */
 const OWN=window.__CANT_HTML||('<!DOCTYPE html>\n'+document.documentElement.outerHTML); /* copia pulita per «manda app» (la prepara il guscio) */
-const VER='0.23.0';
+const VER='0.23.1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){if(LS.fermo)return;try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
@@ -5158,7 +5158,7 @@ function v8Barra(t,pct,fine){let b=$('#v8imp');if(!b){b=document.createElement('
 async function v8Importa(fl){if(V8IMP)return toast('Sto già caricando il libretto');let wl=null;try{wl=navigator.wakeLock&&await navigator.wakeLock.request('screen');}catch(e){}
  V8IMP={t:'Leggo il file…'};v8Barra('Libretto · leggo il file…',2);
  try{const x=await CAVI.importa(fl,(n,t,c)=>{V8IMP.t=`Carico ${n} di ${t} · ${c}`;v8Barra('Libretto · '+V8IMP.t,n/t*100);const st=$('#shC .v8st');if(st)st.textContent=V8IMP.t;});
-  const m=`✓ Libretto caricato: ${x.tipi} tipi, ${x.disegni} disegni${x.linee?', linee di '+x.linee+' tavole':''}${x.ripresi?' · ripreso da dove si era fermato':''}`;v8Barra(m,100,1);toast(m);const st=$('#shC .v8st');if(st)st.textContent=m;if(PILA[PILA.length-1]==='disegni'&&$('#sheet').style.display!=='none')disegnaSheet();}
+  const m=x.penthouse?`✓ Penthouse aggiornata: ${x.penthouse} cavi, ${x.disegni} tavole con i cavi`:`✓ Libretto caricato: ${x.tipi} tipi, ${x.disegni} disegni${x.linee?', linee di '+x.linee+' tavole':''}${x.ripresi?' · ripreso da dove si era fermato':''}`;v8Barra(m,100,1);toast(m);const st=$('#shC .v8st');if(st)st.textContent=m;if(PILA[PILA.length-1]==='disegni'&&$('#sheet').style.display!=='none')disegnaSheet();}
  catch(er){const m='⚠ Libretto non finito: '+(er.message||er)+' · tocca di nuovo Importa: riparte da dove si è fermato';v8Barra(m,0,1);toast(m);}
  finally{V8IMP=null;try{wl&&wl.release();}catch(e){}}}
 {const o=SH.disegni;SH.disegni=function(){const r=o.apply(this,arguments);if(!Array.isArray(r))return r;const I=CAVI.IDX()||LS.get('cant-lib:'+(CFG?CFG.prog:''),null);
@@ -5168,8 +5168,14 @@ async function v8Importa(fl){if(V8IMP)return toast('Sto già caricando il libret
   sc.addEventListener('click',e=>{const b=e.target.closest('[data-v8]');if(!b)return;e.stopPropagation();
   if(b.dataset.v8==='apri'){apriSheet(null);return CAVI.apri({});}
   if(V8IMP)return toast('Sto già caricando: '+V8IMP.t);
-  const fi=$('#fIn');fi.value='';fi.accept='';fi.onchange=()=>{const fl=fi.files[0];if(!fl)return;
-   if(!confirm(`Caricare il libretto «${fl.name}» (${(fl.size/1e6).toFixed(1)} MB)? Prende il posto di quello di prima. Puoi cambiare pagina: la barra in alto dice a che punto è.`))return;v8Importa(fl);};fi.click();},true);};return r;};}
+  if(b.dataset.v8==='no'){V8SCELTO=null;const st=$('#shC .v8st');if(st)st.innerHTML='';return;}
+  if(b.dataset.v8==='ok'){const fl=V8SCELTO;V8SCELTO=null;if(fl)v8Importa(fl);return;}
+  /* v0.23.1: niente confirm() del browser (su Android a volte non compare e non succede niente): conferma dentro la pagina */
+  const fi=$('#fIn');fi.value='';fi.accept='';fi.onchange=()=>{const fl=fi.files[0];const st=$('#shC .v8st');if(!fl){if(st)st.textContent='Nessun file scelto.';return;}
+   V8SCELTO=fl;const ph=/penthouse/i.test(fl.name);
+   const m=`<div class="v8ok"><b>${esc(fl.name)}</b> · ${(fl.size/1e6).toFixed(1)} MB<br>${ph?'Aggiorna solo la penthouse, il resto resta.':'Prende il posto del libretto di prima.'} Puoi cambiare pagina: la barra in alto dice a che punto è.<div class="act sm"><button class="p" data-v8="ok">Carica</button><button data-v8="no">Annulla</button></div></div>`;
+   if(st)st.innerHTML=m;else v8Importa(fl);};fi.click();},true);};return r;};}
+let V8SCELTO=null;
 CAVI.indice();
 
 /* ===== [V8b] CABINE NELL'EDITOR (lato SN/DX/centro, estrema poppa/prua), NAVE NUOVA, RESET ===== */

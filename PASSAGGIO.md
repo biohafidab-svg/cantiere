@@ -1,4 +1,4 @@
-# Passaggio · piattaforma cantiere con il Capitano · da v0.23.0
+# Passaggio · piattaforma cantiere con il Capitano · da v0.23.1
 
 Documento per ripartire in una nuova chat. Si legge dall'alto in basso.
 Primo messaggio da scrivere nella chat nuova:
@@ -8,7 +8,7 @@ Primo messaggio da scrivere nella chat nuova:
 
 ## 1. Il progetto in breve
 
-- **App:** un solo file, `cantiere.html` (versione 0.23.0).
+- **App:** un solo file, `cantiere.html` (versione 0.23.1).
   - Pubblicata: https://biohafidab-svg.github.io/cantiere/cantiere.html
   - Repo: `biohafidab-svg/cantiere`.
 - **Firebase:** cantiere-capitano (non è quello della SIEM). **Progetto:** C6322, nave 6321.
@@ -122,6 +122,7 @@ Primo messaggio da scrivere nella chat nuova:
 - File privato `penthouse-C6322.json` (tipo `cantiere-penthouse`, campi `T` e `t` = tipo completo). Si carica da Importa libretto: scrive solo `dis/lib/t/PENTHOUSE` e la sua voce nell'indice, gli altri tipi restano.
 - Dentro: cavi tracciati in automatico sulle pagine intere 195 (DK8 pavimento), 198 (DK8 soffitto intero), 203 (DK7 pavimento), 207 (DK7 soffitto intero); `altre` = linee senza numero; 62 cavi con termici ACB dalla legenda; `catene` = cucito DK8 (gruppi LR/DR/BD/BA…, punti in ordine, coppia alimentazione + bus DALI). Tutto «da confermare».
 - Prova `t53` (dati finti; con `PH=<file>` prova anche il file vero).
+- v0.23.1: Importa libretto non usa più confirm() del browser (su Android a volte non compariva e non succedeva niente): conferma «Carica / Annulla» dentro la pagina.
 - Strumenti nuovi in `strumenti/`: `etic.py` (scritte ruotate), `cavi2.py` (cavi dalle linee tratteggiate: ogni trattino si unisce solo al più vicino), `luci2.py` (catene dalla pagina luci), `allinea.py` (pagina luci → soffitto: scala 0,886), `tipo_ph.py` (monta il file per l'app).
 
 **Officina**
