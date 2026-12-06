@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Esempio · circuiti della cabina</title>
+<style>
+:root{--bg:#05070a;--p:#0b1016;--ln:#1c2833;--tx:#d8e6ee;--m:#6f8796;--led:#39ff9c}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:14px/1.4 system-ui,sans-serif;overflow:hidden}
+.app{display:flex;flex-direction:column;height:100%;max-width:520px;margin:0 auto;position:relative}
+.top{display:flex;align-items:center;gap:8px;padding:10px 12px 4px}.top b{letter-spacing:.16em;font-size:12px;color:var(--led);text-shadow:0 0 8px #39ff9c66}.top span{color:var(--m);font-size:11px}
+.q{margin-left:auto;width:24px;height:24px;border-radius:50%;border:1px solid var(--ln);background:none;color:var(--m);font-size:11px}
+.cat{display:flex;gap:5px;padding:4px 10px;overflow-x:auto;scrollbar-width:none}.cat::-webkit-scrollbar{display:none}
+.cat button{flex:none;padding:6px 10px;border-radius:9px;border:1px solid var(--ln);background:var(--p);color:var(--tx);font-size:12px}
+.cat button.on{border-color:var(--c);color:var(--c);box-shadow:0 0 10px color-mix(in srgb,var(--c) 30%,transparent)}
+.cat button i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:5px}
+.cir{display:flex;flex-wrap:wrap;gap:6px;padding:6px 10px 8px}
+.cir button{min-width:52px;padding:7px 9px;border-radius:10px;border:1.5px solid color-mix(in srgb,var(--c) 55%,transparent);background:color-mix(in srgb,var(--c) 8%,transparent);color:var(--c);font-weight:800;font-size:15px;line-height:1.1}
+.cir button small{display:block;font-weight:500;font-size:9.5px;color:var(--m);letter-spacing:.02em}
+.cir button.on{background:var(--c);color:#0b1016;box-shadow:0 0 14px var(--c)}.cir button.on small{color:#0b1016aa}
+.pl{margin:0 10px;border-radius:14px;border:1px solid var(--ln);background:#0a0f14;position:relative}
+.pl svg{display:block;width:100%;height:auto}
+.mu{fill:none;stroke:#2f4150;stroke-width:3.2}.ar{fill:#0e151c;stroke:#22303b;stroke-width:1.2}.lb{fill:#4a606f;font:600 9.5px system-ui;letter-spacing:.12em}
+.fr{fill:#0b1016;stroke:#3a4c5a;stroke-width:1.2}
+.ln{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.bd circle{stroke-width:2}.bd text{font:800 11px system-ui;fill:#0b1016}
+.qd rect{fill:#13202a;stroke:#4aa8ff;stroke-width:1.5}.qd text{fill:#4aa8ff;font:800 10px system-ui}
+.inf{flex:1;overflow-y:auto;margin:8px 10px 10px;padding:10px 11px;border-radius:13px;border:1px solid var(--ln);background:var(--p)}
+.inf h4{margin:0 0 4px;font-size:11px;letter-spacing:.14em;color:var(--m)}.inf .t{font-size:15px;font-weight:700;margin-bottom:6px}
+.inf .k{font-size:12px;color:var(--m);margin-bottom:6px}.inf .k b{color:var(--tx)}
+.seq{list-style:none;margin:0;padding:0}.seq li{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid #121b23;font-size:13px;opacity:.25;transition:opacity .3s}
+.seq li.on{opacity:1}.seq li b{flex:none;width:22px;height:22px;border-radius:50%;text-align:center;line-height:22px;font-size:11px;color:#0b1016}
+.seq li span{flex:1}.seq li small{color:var(--m)}
+.rp{margin-top:8px;width:100%;padding:9px 0;border-radius:10px;border:1px solid var(--ln);background:none;color:var(--tx);font-size:12px}
+.tip{position:absolute;left:10px;right:10px;top:44px;z-index:9;padding:10px;border-radius:12px;background:#0b1016f5;border:1px solid var(--ln);color:#a9bac4;font-size:12px;display:none}.tip.on{display:block}
+</style></head><body><div class="app">
+<div class="top"><b>CIRCUITI DELLA CABINA</b><span>S01 · esempio · dati finti</span><button class="q" id="q">?</button></div>
+<div class="tip" id="tip">In alto scegli il <b>gruppo</b> (luci, LED, prese 230, prese 115, servizi), poi tocca il <b>pulsante del circuito</b>, per esempio 57. Nel disegno si accende la sua catena: dal quadretto Q ai punti <b>1, 2, 3…</b> nell'ordine in cui il cavo li tocca, con un'animazione. Sotto vedi cosa fa, morsetti, termico e l'elenco dei punti in fila. Con «Tutto» vedi tutti i circuiti insieme, ognuno col suo colore.</div>
+<div class="cat" id="cat"></div>
+<div class="cir" id="cir"></div>
+<div class="pl"><svg id="sv" viewBox="0 0 360 236"></svg></div>
+<div class="inf" id="inf"></div>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+/* gruppi e circuiti (dati finti di una cabina tipo S01) */
+const G=[{id:'tut',n:'Tutto',c:'#d8e6ee'},{id:'luc',n:'Luci',c:'#c8a2ff'},{id:'led',n:'LED',c:'#ffd24a'},{id:'230',n:'Prese 230',c:'#ff5a5a'},{id:'115',n:'Prese 115',c:'#4aa8ff'},{id:'ser',n:'Servizi',c:'#39ff9c'}];
+const Q=[328,40];
+const PT={tl:[40,110,'testata letto'],a:[30,62,'letto SN'],b:[30,176,'letto DX'],sc:[200,206,'scrivania'],sp:[188,48,'specchio bagno'],ba:[226,30,'soffitto bagno'],
+ f1:[90,118,'faretto 1'],f2:[150,118,'faretto 2'],f3:[210,128,'faretto 3'],f4:[270,128,'faretto 4'],ing:[300,96,'ingresso'],po:[318,200,'porta · KeyCard'],fc:[290,24,'fan coil'],
+ bal:[14,120,'balcone'],cor:[338,214,'corridoio']};
+const C={
+ '55':{g:'luc',d:'faretti soffitto',m:'55-56',t:'ID01',r:'KD1',p:['f1','f2','f3','f4']},
+ '37':{g:'luc',d:'luci letto con pulsanti',m:'37-38',t:'ID01',r:'K1',p:['a','b']},
+ '33':{g:'luc',d:'luce bagno',m:'33-34',t:'ID01',r:'K1',p:['ba']},
+ '43':{g:'luc',d:'luce balcone',m:'43-44',t:'I03',r:'K3',p:['bal']},
+ '57':{g:'led',d:'strip led (pulsanti)',m:'57-58',t:'ID01',r:'KD2',p:['tl','sc','sp']},
+ '61':{g:'led',d:'strip led (alimentazione)',m:'61-62',t:'ID01',r:'K1',p:['tl','sc','sp']},
+ '29':{g:'230',d:'prese 230 V cabina',m:'29-30',t:'ID01',r:'K1',p:['b','sc']},
+ '31':{g:'230',d:'presa rasoio bagno',m:'31-32',t:'ID01',r:'K1',p:['sp']},
+ '25':{g:'115',d:'prese 127 V letto',m:'25-26',t:'ID02',r:'K2',p:['a','b']},
+ '27':{g:'115',d:'presa 127 V scrivania',m:'27-28',t:'ID02',r:'K2',p:['sc']},
+ '1':{g:'ser',d:'contatto tessera',m:'1-2',t:'—',r:'KK',p:['po']},
+ '15':{g:'ser',d:'luce emergenza ingresso',m:'15-16',t:'I05',r:'—',p:['ing']},
+ '17':{g:'ser',d:'fan coil',m:'17-18',t:'I06',r:'—',p:['fc']},
+ '21':{g:'ser',d:'presa pulizie corridoio',m:'21-22',t:'I04',r:'—',p:['cor']}};
+const col=k=>G.find(x=>x.id===C[k].g).c;
+let CAT='led',SEL='57',T=0;
+function pianta(){return `<rect x="8" y="8" width="344" height="220" rx="5" class="mu"/><line x1="160" y1="8" x2="160" y2="80" class="mu"/><line x1="160" y1="80" x2="250" y2="80" class="mu"/><line x1="250" y1="8" x2="250" y2="62" class="mu"/>
+ <rect x="16" y="78" width="96" height="82" rx="6" class="ar"/><text x="44" y="124" class="lb">LETTO</text><text x="182" y="72" class="lb">BAGNO</text><rect x="168" y="196" width="84" height="24" rx="4" class="ar"/><text x="178" y="190" class="lb">SCRIVANIA</text>
+ <rect x="270" y="150" width="70" height="40" rx="4" class="ar"/><text x="280" y="174" class="lb">ARMADIO</text><text x="12" y="232" class="lb" style="font-size:8px">← BALCONE</text><text x="300" y="232" class="lb" style="font-size:8px">PORTA →</text>
+ ${Object.entries(PT).map(([k,p])=>`<rect class="fr" x="${p[0]-4}" y="${p[1]-4}" width="8" height="8" rx="2"/>`).join('')}
+ <g class="qd"><rect x="${Q[0]-15}" y="${Q[1]-11}" width="30" height="22" rx="4"/><text x="${Q[0]}" y="${Q[1]+4}" text-anchor="middle">Q</text></g>`;}
+/* catena: dal quadretto ai punti in fila, con curve morbide */
+function strada(k){const pts=[Q,...C[k].p.map(x=>PT[x])];let d=`M${pts[0][0]} ${pts[0][1]}`;for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2-14;d+=` Q ${mx} ${my} ${b[0]} ${b[1]}`;}return d;}
+function disegna(){T++;const t=T;let h=pianta();
+ const lista=CAT==='tut'?Object.keys(C):SEL?[SEL]:[];
+ if(CAT==='tut'){for(const k of lista)h+=`<path class="ln" d="${strada(k)}" stroke="${col(k)}" stroke-width="1.6" opacity=".55"/>`;$('#sv').innerHTML=h;return;}
+ if(!SEL){$('#sv').innerHTML=h;return;}
+ const k=SEL,c=col(k);h+=`<path class="ln" d="${strada(k)}" stroke="${c}" stroke-width="9" opacity=".14"/><path id="an" class="ln" d="${strada(k)}" stroke="${c}" stroke-width="2.6"/><g id="bd"></g>`;
+ $('#sv').innerHTML=h;const an=$('#an'),L=an.getTotalLength();an.style.strokeDasharray=L;an.style.strokeDashoffset=L;
+ /* punti numerati in fila: ogni punto si accende quando il filo ci arriva */
+ /* dove finisce ogni tratto sul percorso (in proporzione) */
+ const tmp=document.createElementNS('http://www.w3.org/2000/svg','path');$('#sv').appendChild(tmp);const parti=strada(k).split(' Q ');const tappe=[];
+ for(let i=1;i<parti.length;i++){tmp.setAttribute('d',parti.slice(0,i+1).join(' Q '));tappe.push(tmp.getTotalLength()/L);}tmp.remove();
+ const dur=650*C[k].p.length,t0=performance.now();$('#inf').querySelectorAll('.seq li').forEach(li=>li.classList.remove('on'));
+ (function f(now){if(t!==T)return;const q=Math.min(1,(now-t0)/dur);an.style.strokeDashoffset=L*(1-q);
+  tappe.forEach((x,i)=>{if(q>=x-.01&&!$('#bd').querySelector(`[data-i="${i}"]`)){const p=PT[C[k].p[i]];$('#bd').insertAdjacentHTML('beforeend',`<g class="bd" data-i="${i}" transform="translate(${p[0]} ${p[1]})"><circle r="0" fill="${c}" stroke="#0b1016"><animate attributeName="r" from="0" to="10" dur=".25s" fill="freeze"/></circle><text y="4" text-anchor="middle" opacity="0">${i+1}<animate attributeName="opacity" from="0" to="1" begin=".15s" dur=".2s" fill="freeze"/></text></g>`);const li=$('#inf').querySelector(`.seq li[data-i="${i}"]`);if(li)li.classList.add('on');}});
+  if(q<1)requestAnimationFrame(f);})(t0);}
+function info(){if(CAT==='tut'){$('#inf').innerHTML=`<h4>TUTTI I CIRCUITI</h4>${G.slice(1).map(g=>`<div class="k"><b style="color:${g.c}">${g.n}</b> · ${Object.keys(C).filter(k=>C[k].g===g.id).join(', ')}</div>`).join('')}`;return;}
+ if(!SEL){$('#inf').innerHTML='<div class="k">Tocca un circuito.</div>';return;}const x=C[SEL],c=col(SEL);
+ $('#inf').innerHTML=`<h4>CAVO ${SEL} · ${G.find(g=>g.id===x.g).n.toUpperCase()}</h4><div class="t" style="color:${c}">${x.d}</div><div class="k">morsetti <b>${x.m}</b> · termico <b>${x.t}</b> · relè <b>${x.r}</b> · ${x.p.length} ${x.p.length===1?'punto':'punti'}</div>
+ <ul class="seq"><li class="on"><b style="background:#4aa8ff">Q</b><span>quadretto</span><small>parte</small></li>${x.p.map((p,i)=>`<li data-i="${i}"><b style="background:${c}">${i+1}</b><span>${PT[p][2]}</span><small>${i===x.p.length-1?'fine':'poi →'}</small></li>`).join('')}</ul><button class="rp" id="rp">↻ rivedi la catena</button>`;}
+function barre(){$('#cat').innerHTML=G.map(g=>`<button data-g="${g.id}" class="${CAT===g.id?'on':''}" style="--c:${g.c}"><i></i>${g.n}</button>`).join('');
+ const ks=CAT==='tut'?[]:Object.keys(C).filter(k=>C[k].g===CAT);$('#cir').innerHTML=ks.map(k=>`<button data-k="${k}" class="${SEL===k?'on':''}" style="--c:${col(k)}">${k}<small>${C[k].d.split(' (')[0]}</small></button>`).join('')||'<span class="k" style="color:var(--m);font-size:12px">tutti i circuiti, ognuno col suo colore</span>';}
+function tutto(){barre();info();disegna();}
+$('#cat').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;CAT=b.dataset.g;const ks=Object.keys(C).filter(k=>C[k].g===CAT);SEL=ks[0]||null;tutto();};
+$('#cir').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;SEL=b.dataset.k;tutto();};
+$('#inf').onclick=e=>{if(e.target.closest('#rp'))disegna();};
+$('#q').onclick=()=>$('#tip').classList.toggle('on');$('#tip').onclick=()=>$('#tip').classList.remove('on');
+tutto();
+</script></body></html>
