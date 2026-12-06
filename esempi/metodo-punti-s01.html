@@ -37,10 +37,10 @@
 .tip{position:absolute;left:10px;right:10px;top:44px;z-index:9;padding:10px;border-radius:12px;background:#0b1016f5;border:1px solid var(--ln);color:#a9bac4;font-size:12px;display:none}.tip.on{display:block}
 </style></head><body><div class="app">
 <div class="top"><b>METODO A PUNTI</b><span>S01 · esempio · dati finti</span><button class="q" id="q">?</button></div>
-<div class="tip" id="tip">Niente tracciati da disegnare. La cabina ha solo <b>punti</b> (A, B, C… dove si montano i frutti), il <b>quadretto</b> (Q) e i <b>faretti</b> del soffitto in catena. Ogni cavo è solo «dal quadretto al punto». <b>Prepara</b>: tocchi un numero di cavo e poi il punto dove arriva. Basta questo. <b>Lavoro</b>: tocchi un punto e vedi cosa ci va, quali cavi, morsetti e termico. Lo segni montato, collegato e provato. <b>Guasto</b>: tocchi il punto che non va e il Capitano dà i controlli uno alla volta. Per i faretti cerca a metà catena.</div>
-<div class="mod" id="mod"><button data-m="prep">1 · prepara</button><button data-m="lav" class="on">2 · lavoro</button><button data-m="gua">3 · guasto</button></div>
+<div class="tip" id="tip">Niente tracciati da disegnare. La cabina ha solo <b>punti</b> (A, B, C… dove si montano i frutti), il <b>quadretto</b> (Q) e i <b>faretti</b> del soffitto in catena. Ogni cavo è solo «dal quadretto al punto». <b>Prepara</b>: tocchi un numero di cavo e poi il punto dove arriva. Basta questo. <b>Lavoro</b>: tocchi un punto e vedi cosa ci va, quali cavi, morsetti e termico. Lo segni montato, collegato e provato. <b>Chiedi</b>: scrivi o tocca una domanda. Il Capitano risponde solo con queste informazioni (punti, cavi, morsetti, termici, catena dei faretti), senza inventare.</div>
+<div class="mod" id="mod"><button data-m="prep">1 · prepara</button><button data-m="lav" class="on">2 · lavoro</button><button data-m="cap">3 · chiedi</button></div>
 <div class="pl"><svg id="sv" viewBox="0 0 360 230"></svg></div>
-<div class="leg"><span><i style="background:var(--led)"></i>provato</span><span><i style="background:var(--or)"></i>da fare</span><span><i style="background:var(--ko)"></i>guasto</span><span><i style="background:#c8a2ff"></i>faretti</span></div>
+<div class="leg"><span><i style="background:var(--led)"></i>provato</span><span><i style="background:var(--or)"></i>da fare</span><span><i style="background:#c8a2ff"></i>faretti</span></div>
 <div class="pan" id="pan"></div>
 </div>
 <script>
@@ -54,7 +54,7 @@ const CV={'25':{d:'prese 127 V',t:'ID02',r:'K2',m:'25-26',c:'#4aa8ff'},'29':{d:'
 const ARR={A:['25','37'],B:['25','29'],C:['29'],D:['1'],E:['39']};/* cosa arriva dove (preparato dal capo) */
 const FAR=[{x:110,y:110},{x:160,y:110},{x:210,y:110},{x:260,y:110}];/* catena faretti: entra il 55 nel primo */
 const ST={A:'ok',B:'da',C:'da',D:'ok',E:'da'},CK={A:[1,1,1],B:[1,1,0],C:[1,0,0],D:[1,1,1],E:[0,0,0]};
-let MOD='lav',SEL='B',CSEL=null,GU=null,FKO=null;
+let MOD='lav',SEL='B',CSEL=null;
 function svg(){let h=`<rect x="8" y="8" width="344" height="214" rx="6" class="mu"/><line x1="150" y1="8" x2="150" y2="82" class="mu"/><line x1="150" y1="82" x2="250" y2="82" class="mu"/><line x1="250" y1="8" x2="250" y2="82" class="mu"/>
  <rect x="20" y="70" width="95" height="90" rx="6" class="ar"/><text x="40" y="119" class="lb">LETTO</text><text x="160" y="76" class="lb">BAGNO</text><rect x="170" y="176" width="80" height="34" rx="4" class="ar"/><text x="176" y="172" class="lb">SCRIVANIA</text>
  <text x="14" y="226" class="lb" style="font-size:8px">BALCONE ←</text><text x="296" y="226" class="lb" style="font-size:8px">→ PORTA</text>`;
@@ -63,9 +63,9 @@ function svg(){let h=`<rect x="8" y="8" width="344" height="214" rx="6" class="m
  for(const p of vis)for(const k of ARR[p]||[]){if(MOD==='prep'&&CSEL&&k!==CSEL)continue;const a=P[p];h+=`<path class="fl on" stroke="${CV[k].c}" d="M${Q.x} ${Q.y} Q ${(Q.x+a.x)/2} ${Math.min(Q.y,a.y)-20} ${a.x} ${a.y}"/>`;}
  /* catena faretti */
  h+=`<path class="cu" d="M${Q.x} ${Q.y} L${FAR[0].x} ${FAR[0].y-26} L${FAR[0].x} ${FAR[0].y}"/>`+FAR.slice(1).map((f,i)=>`<path class="cu" d="M${FAR[i].x} ${FAR[i].y} Q ${(FAR[i].x+f.x)/2} ${f.y-16} ${f.x} ${f.y}"/>`).join('');
- h+=FAR.map((f,i)=>`<g class="fa ${FKO!=null&&MOD==='gua'&&GU==='far'?(i>=FKO?'ko':'ok'):''}" data-f="${i}"><circle cx="${f.x}" cy="${f.y}" r="9"/><text x="${f.x}" y="${f.y+3}" text-anchor="middle">F${i+1}</text></g>`).join('');
+ h+=FAR.map((f,i)=>`<g class="fa" data-f="${i}"><circle cx="${f.x}" cy="${f.y}" r="9"/><text x="${f.x}" y="${f.y+3}" text-anchor="middle">F${i+1}</text></g>`).join('');
  h+=`<g class="qd"><rect x="${Q.x-16}" y="${Q.y-12}" width="32" height="24" rx="4"/><text x="${Q.x}" y="${Q.y+4}" text-anchor="middle">Q</text></g>`;
- for(const [k,a] of Object.entries(P)){const st=MOD==='gua'&&GU===k?'ko':ST[k],dim=MOD==='prep'&&CSEL&&!(ARR[k]||[]).includes(CSEL)?'':'';h+=`<g class="pt ${st} ${SEL===k?'sel':''}" data-p="${k}"><circle cx="${a.x}" cy="${a.y}" r="14"/><text x="${a.x}" y="${a.y+4}" text-anchor="middle">${k}</text></g>`;}
+ for(const [k,a] of Object.entries(P)){const st=ST[k];h+=`<g class="pt ${st} ${SEL===k?'sel':''}" data-p="${k}"><circle cx="${a.x}" cy="${a.y}" r="14"/><text x="${a.x}" y="${a.y+4}" text-anchor="middle">${k}</text></g>`;}
  $('#sv').innerHTML=h;}
 function cvRiga(k){const c=CV[k];return `<div class="cv"><span class="n" style="background:${c.c}">${k}</span><span>${c.d}<br><small>morsetti ${c.m} · termico ${c.t} · relè ${c.r}</small></span></div>`;}
 function pannello(){const p=P[SEL];
@@ -75,23 +75,32 @@ function pannello(){const p=P[SEL];
  if(MOD==='lav'){if(!p){$('#pan').innerHTML='<div class="mut">Tocca un punto.</div>';return;}const c=CK[SEL];
   $('#pan').innerHTML=`<h4>PUNTO ${SEL} · ${p.n.toUpperCase()}</h4><div class="fr">${p.fr.map(f=>`<b>${f}</b>`).join('')}</div>${(ARR[SEL]||[]).map(cvRiga).join('')}
   <div class="ck">${['montato','collegato','provato'].map((t,i)=>`<button data-k="${i}" class="${c[i]?'on':''}">${c[i]?'✓ ':''}${t}</button>`).join('')}</div>`;return;}
- /* guasto */
- if(!GU){$('#pan').innerHTML=`<h4>GUASTO</h4><div class="mut">Tocca il punto che non va (A…E) o un faretto (F1…F4).</div>`;return;}
- if(GU==='far'){$('#pan').innerHTML=`<h4>FARETTI · CATENA DEL 55</h4><div class="st"><small>CAPITANO</small>${FKO==null?'Quale faretto è il primo spento?':`Si spengono da F${FKO+1} in poi: il ponte guasto è tra <b>F${FKO} e F${FKO+1}</b>${FKO===0?' (o l\'arrivo del 55 dal quadretto)':''}. Controlla prima i morsetti del ponte dentro F${FKO||1}. ⚠ da verificare sullo schema`}</div>
-  <div class="mut">Tocca il primo faretto spento sulla pianta.</div>`;return;}
- const ks=ARR[GU]||[],pas=[`Tessera inserita? I cavi del punto ${GU} passano dai relè della tessera.`,...ks.map(k=>`Termico <b>${CV[k].t}</b> (${CV[k].d}): è su?`),...ks.map(k=>`Morsetti <b>${CV[k].m}</b> del cavo ${k} nel quadretto: serrati e giusti?`),`Nel punto ${GU}: i fili sono sui frutti giusti? (${P[GU].fr.join(', ')})`];
- const i=Math.min(GU_I,pas.length-1);$('#pan').innerHTML=`<h4>GUASTO · PUNTO ${GU} · ${P[GU].n.toUpperCase()}</h4>${ks.map(cvRiga).join('')}<div class="st"><small>CAPITANO · PASSO ${i+1} DI ${pas.length}</small>${pas[i]} Ora va?</div><div class="bt"><button class="r" id="no">✗ non va</button><button class="g" id="si">✓ ora va</button></div>`;}
-let GU_I=0;
+ /* chiedi al Capitano: risponde solo con i dati */
+ $('#pan').innerHTML=`<h4>CHIEDI AL CAPITANO</h4><div class="chips" style="font-weight:400">${DOM.map(d=>`<button data-d="${esc(d)}" style="font-weight:500;font-size:12px">${d}</button>`).join('')}</div>
+ <div style="display:flex;gap:6px;margin:6px 0"><input id="inp" placeholder="scrivi una domanda…" style="flex:1;padding:9px 10px;border-radius:10px;border:1px solid var(--ln);background:#0b1016;color:var(--tx);font-size:13px"><button id="inv" style="padding:0 14px;border-radius:10px;border:1px solid #39ff9c88;background:none;color:var(--led)">›</button></div>
+ ${RIS?`<div class="st" style="border-color:#39ff9c55;background:#39ff9c0a"><small style="color:var(--led)">CAPITANO</small>${RIS}</div>`:''}`;}
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const DOM=['cosa arriva al punto B?','dove arriva il 29?','che termico ha la presa 127 del letto?','come sono collegati i faretti?','cosa c\'è in bagno?'];let RIS='';
+function rispondi(q){q=q.toLowerCase();const dov=k=>Object.keys(ARR).filter(p=>ARR[p].includes(k));
+ const num=(q.match(/\b(\d{1,3})\b/)||[])[1],pt=(q.match(/\bpunto ([a-e])\b/)||[])[1];
+ if(/farett|cucito|catena/.test(q))return `I faretti F1 → F4 sono in una catena: il cavo <b>55</b> (${CV['55'].d}, morsetti ${CV['55'].m}, termico ${CV['55'].t}, relè ${CV['55'].r}) entra in F1 e poi i ponti vanno F1→F2→F3→F4.`;
+ if(pt){const k=pt.toUpperCase(),p=P[k];return `Punto <b>${k}</b> (${p.n}): ${p.fr.join(', ')}. ${(ARR[k]||[]).length===1?'Arriva':'Arrivano'} ${(ARR[k]||[]).map(c=>`<b>${c}</b> (${CV[c].d}, morsetti ${CV[c].m}, termico ${CV[c].t})`).join(' e ')||'nessun cavo'}.`;}
+ if(num&&CV[num]){const c=CV[num],d=dov(num);return `Il <b>${num}</b> è ${c.d}: morsetti ${c.m}, termico ${c.t}, relè ${c.r}. Arriva ${d.length?'al punto '+d.map(x=>`<b>${x}</b> (${P[x].n})`).join(' e al punto '):'in nessun punto (da preparare)'}.`;}
+ const luogo=Object.keys(P).find(k=>q.includes(P[k].n.split(' ')[0])||(/bagno/.test(q)&&k==='E')||(/porta/.test(q)&&k==='D')||(/scrivan/.test(q)&&k==='C'));
+ if(/127|115/.test(q)&&/letto/.test(q)){const ks=['A','B'].filter(x=>(ARR[x]||[]).some(c=>/127/.test(CV[c].d)));return `La presa 127 del letto è nei punti ${ks.map(x=>`<b>${x}</b> (${P[x].n})`).join(' e ')}: cavo <b>25</b>, morsetti ${CV['25'].m}, termico <b>${CV['25'].t}</b>, relè ${CV['25'].r} della tessera.`;}
+ if(luogo){const k=luogo,p=P[k];return `Nel ${p.n} c'è il punto <b>${k}</b>: ${p.fr.join(', ')}. Cavi: ${(ARR[k]||[]).map(c=>`<b>${c}</b> (${CV[c].d})`).join(', ')}.`;}
+ return 'Non lo trovo nelle informazioni della cabina. Chiedimi di un punto (A…E), di un cavo (25, 29…) o dei faretti.';}
 function tutto(){svg();pannello();}
 $('#sv').onclick=e=>{const g=e.target.closest('[data-p]'),f=e.target.closest('[data-f]');
- if(f&&MOD==='gua'){GU='far';FKO=+f.dataset.f;SEL=null;return tutto();}
  if(!g)return;const k=g.dataset.p;
  if(MOD==='prep'&&CSEL){const a=ARR[k]=ARR[k]||[];a.includes(CSEL)?a.splice(a.indexOf(CSEL),1):a.push(CSEL);return tutto();}
- SEL=k;if(MOD==='gua'){GU=k;GU_I=0;FKO=null;}tutto();};
+ SEL=k;if(MOD==='cap'){RIS=rispondi('punto '+k.toLowerCase());}tutto();};
 $('#pan').onclick=e=>{const c=e.target.closest('[data-c]');if(c){CSEL=CSEL===c.dataset.c?null:c.dataset.c;return tutto();}
  const b=e.target.closest('[data-k]');if(b){const v=CK[SEL];v[+b.dataset.k]^=1;ST[SEL]=v.every(Boolean)?'ok':'da';return tutto();}
- if(e.target.closest('#no')){GU_I++;return pannello();}if(e.target.closest('#si')){$('#pan').innerHTML=`<h4>RISOLTO</h4><div class="st"><small>CAPITANO</small>Bene: punto ${GU} risolto al passo ${GU_I+1}. Lo segno per la prossima volta.</div>`;ST[GU]='ok';GU=null;svg();}};
-$('#mod').onclick=e=>{const b=e.target.closest('button');if(!b)return;MOD=b.dataset.m;[...$('#mod').children].forEach(x=>x.classList.toggle('on',x===b));CSEL=null;GU=null;FKO=null;if(MOD!=='lav')SEL=null;else SEL='B';tutto();};
+ const d=e.target.closest('[data-d]');if(d){RIS=rispondi(d.dataset.d);$('#pan').querySelector('#inp');return pannello();}
+ if(e.target.closest('#inv')){const v=$('#inp').value.trim();if(v){RIS=rispondi(v);pannello();}}};
+$('#pan').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='inp'){RIS=rispondi(e.target.value);pannello();}});
+$('#mod').onclick=e=>{const b=e.target.closest('button');if(!b)return;MOD=b.dataset.m;[...$('#mod').children].forEach(x=>x.classList.toggle('on',x===b));CSEL=null;RIS='';if(MOD!=='lav')SEL=null;else SEL='B';tutto();};
 $('#q').onclick=()=>$('#tip').classList.toggle('on');$('#tip').onclick=()=>$('#tip').classList.remove('on');
 tutto();
 </script></body></html>
