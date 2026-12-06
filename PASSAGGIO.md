@@ -219,6 +219,24 @@ Gli script hanno i percorsi della vecchia sessione (`/home/claude/...`): vanno a
 
 ## 8. Non verificato / aperto
 
+- **Chat scritta col Capitano lenta** (nota di Hafid, 6/12; aspettare il «vai»).
+  - **Fatto, da Hafid:** quando scrive (senza voce) la risposta tarda e compare «provo il modello di riserva…».
+  - **Dal codice:**
+    - modello principale `GM1='gemini-flash-latest'`, riserva `GM2='gemini-flash-lite-latest'`;
+    - se il primo non risponde in 16 s (8 s al secondo tentativo) si passa alla riserva; tempo massimo `GMAX=45000`;
+    - si chiede `thinkingLevel:'low'`.
+  - **Ipotesi da verificare:**
+    1. Il modello principale è lento o pieno, oppure risponde con errori 429/503.
+    2. Il contesto mandato è grande: costituzione, stato, storia della chat, molte azioni ANIMA. Ogni domanda costa.
+    3. `thinkingConfig` non è accettato da quel modello: il primo tentativo fallisce e si riprova.
+    4. La rete del telefono a bordo.
+  - **Da fare:**
+    - misurare i tempi veri per tentativo, con una riga di diagnosi nelle impostazioni;
+    - accorciare il contesto (storia e azioni solo per il tema della domanda);
+    - più frasi gestite in locale, senza AI;
+    - scegliere il modello in base al tempo misurato;
+    - mostrare la risposta mentre arriva (streaming).
+
 - **In attesa del «vai» (nota di Hafid, 5/12): assegnazioni.**
   1. Avviso A dentro la riga fissata in alto, al posto della scheda grande. Esempi: `esempi/avviso-assegnazione.html` e `esempi/cabine-urgenti.html`.
   2. Cabine urgenti: il capo le segna nella scheda di assegnazione. All'operaio arriva la riga rossa che lampeggia («N urgenti + M cabine»), con le urgenti in cima nel foglio e in «Le mie». Il Capitano le dice per prime. Una urgente fatta torna normale.
