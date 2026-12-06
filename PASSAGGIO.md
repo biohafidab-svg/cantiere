@@ -230,6 +230,8 @@ Gli script hanno i percorsi della vecchia sessione (`/home/claude/...`): vanno a
     2. Il contesto mandato è grande: costituzione, stato, storia della chat, molte azioni ANIMA. Ogni domanda costa.
     3. `thinkingConfig` non è accettato da quel modello: il primo tentativo fallisce e si riprova.
     4. La rete del telefono a bordo.
+  - **Fatto, da Hafid (6/12):** in modalità chiamata (Live, `gemini-3.1-flash-live-preview`) risponde subito. Quindi chiave e rete funzionano, e la causa sta nella strada del testo: modello, contesto o tentativi. L'ipotesi 4 diventa poco probabile.
+  - **Proposta:** usare anche per la chat scritta una sessione Live in modalità testo (WebSocket già aperto, risposta che arriva a pezzi). In alternativa, passare il testo con le stesse istruzioni corte della chiamata. Da provare: confrontare i tempi delle due strade.
   - **Da fare:**
     - misurare i tempi veri per tentativo, con una riga di diagnosi nelle impostazioni;
     - accorciare il contesto (storia e azioni solo per il tema della domanda);
