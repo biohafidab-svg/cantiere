@@ -613,7 +613,7 @@ html.giorno #v8cv .cir button{color:hsl(var(--h),70%,32%);border-color:hsla(var(
 #v8cv .cir button.df{border-style:dashed;opacity:.62;background:none}#v8cv .cir button.df.on{opacity:1;border-color:#ff9f1c;color:#ff9f1c}
 #v8cv .cir .of22{flex:none;align-self:center;font-size:11px;padding:3px 7px;border-radius:8px;border:1px solid rgba(255,159,28,.5);color:#ff9f1c;margin-right:2px}
 #v8cv .vw .b22{position:absolute;left:8px;bottom:62px;z-index:6;min-height:0;height:30px;padding:0 10px;border-radius:9px;border:1px solid rgba(57,255,156,.55);background:#0b1016e6;color:#39ff9c;font-size:12px}
-</style></head><body>
+.v25el{margin-top:6px;font-size:12px}.v25el summary{cursor:pointer;color:var(--m,#8aa)}.v25el div{padding:2px 0}</style></head><body>
 <div id="cant-ui">
 <div id="app">
  <header><canvas id="sfH" class="viva" width="120" height="120"></canvas><div class="tt"><b id="hT">CAPITANO</b><div id="hS"><span class="dot"></span>…</div></div><button id="asp" aria-label="aspetto"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button><button id="mb" aria-label="menu">☰</button></header>
@@ -637,7 +637,7 @@ html.giorno #v8cv .cir button{color:hsl(var(--h),70%,32%);border-color:hsla(var(
    MAPPA DEL CODICE: cerca «===== [» per saltare da una parte all'altra
    ====================================================================== */
 const OWN=window.__CANT_HTML||('<!DOCTYPE html>\n'+document.documentElement.outerHTML); /* copia pulita per «manda app» (la prepara il guscio) */
-const VER='0.25.0';
+const VER='0.25.1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){if(LS.fermo)return;try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
@@ -3190,7 +3190,7 @@ SH.menu=()=>{const me=ME();const d=DNA();const m=d?mie():null;const nMat=Object.
  if(d){const rm=rapMie(),nR=Object.values(rm).reduce((a,x)=>a+x.length,0),nA=capo?rapTutti().filter(([k,r])=>r.stato==='attesa').length:0;
   h+=`<div class="sec">Lavoro</div>${capo&&!DIT()?voce('assA','📋','Assegnazione','chi fa cosa e dove'):''}${voce('rapA','📝','Rapportino',(nR?nR+' da fare':capo?'segna fatte':'niente da fare')+(nA?' · '+nA+' da confermare':''))}${voce('doc','📄','Crea documento','PDF, stili, a chi mandarlo')}${capo?voce('persone','👥','Persone e mansioni',Object.keys(PERS()).length+' persone'):''}`;}
  h+=`<div class="sec">Io</div>${voce('progetti','🔀','Progetti',(()=>{const L=progLista(),a=L.find(p=>p.att);return (a?a.nome:CFG.prog)+(L.length>1?' · altri '+(L.length-1):'');})())}${voce('mansione','👷','La mia mansione',me?(me.mansioni||[]).filter(LAV).map(lavNome).join(', ')||'nessuna':'')}${d&&capo?voce('mie','🚪',uMie(),m.sub):''}${voce('mat','📦','Materiale da ordinare',nMat+' in lista')}${d?voce('mstorico','◷','Storico','le tue '+uPlur().toLowerCase()+' fatte, per giorno'):''}${voce('tasca','🎧','Modalità tasca','telefono in tasca: parli e senti')}`;
- if(d)h+=`<div class="sec">Cantiere</div>${voce('unita','🗂',uPlur()+' con i filtri','scegli, segna fatte'+(isCapo()?', assegna':''))}${voce('grafiche','📊','Grafiche','avanzamento, stati, mappa')}${voce('disegni','📐','Disegni e cavi',Object.keys(LS.get(disK(),{})).length+' disegni')}`;
+ if(d)h+=`<div class="sec">Cantiere</div>${voce('unita','🗂',uPlur()+' con i filtri','scegli, segna fatte'+(isCapo()?', assegna':''))}${voce('grafiche','📊','Grafiche','avanzamento, stati, mappa')}${voce('disegni','📐','Disegni e cavi',window.v25Conta?v25Conta():Object.keys(LS.get(disK(),{})).length+' disegni')}`;
  if(isCapo()){const nP=Object.keys(PERS()).length;const nZ=Object.values(DB.lez||{}).filter(z=>z.stato==='proposta').length,a=DB.agg||{};
   h+=`<div class="sec">Cervello madre</div>${voce('progetto','📦','Progetto',d?`${esc(d.nome)} · ${d.elenco.length} ${uPlur().toLowerCase()}`:'vuoto · importa')}${d?voce('lavori','🔧','Lavori e ordine',d.lavori.length+' lavori')+voce('pezzi','🧾','Dizionario dei pezzi',PEZZI().length+' pezzi · '+DITTE().length+' ditte'):''}${voce('lezioni','🧠','Cose imparate',nZ?nZ+' da approvare':'')}${voce('storico','↩','Storico e annulla','chi, quando, cosa c\'era prima')}${voce('agg','🔄','Aggiornamenti dell\'app',a.prova?'in prova: '+esc(a.prova.ver):a.cur&&a.cur.ver!=='base'?'per tutti: '+esc(a.cur.ver):'versione '+VER)}`;}
  h+=`<div class="sec">Impostazioni</div>${voce('imp','⚙️','Capitano, voce, chiave AI','')}${voce('registro','🧾','Registro per le correzioni',REG.length+' frasi'+(REG.some(x=>x.ko)?' · '+REG.filter(x=>x.ko).length+' 👎':''))}${ADMIN||conAuth()?'':voce('admin','🔑','Amministratore','password')}`;
@@ -3485,7 +3485,7 @@ async function disPdf(file){if(!window.pdfjsLib){await new Promise((ok,ko)=>{con
 SH.disegni=()=>{const I=DISI||LS.get(disK(),{}),L=Object.entries(I).sort((a,b)=>String(a[1].nome).localeCompare(String(b[1].nome),'it',{numeric:true})),foto=JSON.stringify(I);
  return ['📐 Disegni e cavi',`${fileU('x')?'':'<div class="box warn">I disegni stanno sul server: senza server non si possono caricare.</div>'}
   ${isCapo()?`<button class="big" data-dn="img">＋ Aggiungi un disegno (foto o immagine)</button><button class="big2" data-dn="pdf">📕 Prendi le pagine da un PDF <span class="mut">(in prova)</span></button>`:''}
-  <div class="sec" id="disL">${L.length} disegni</div>${L.map(([id,o])=>`<button class="it" data-dv="${id}"><span style="font-size:20px">📐</span><span class="t"><b>${esc(o.nome)}</b><span>${esc(disDove(o)||'tutto il cantiere')}${Object.keys(o.cavi||{}).length?' · '+Object.keys(o.cavi).length+' cavi':''}</span></span></button>`).join('')||'<div class="mut">Ancora nessuno.</div>'}
+  <div class="sec" id="disL">${L.length} disegni a foto</div>${L.map(([id,o])=>`<button class="it" data-dv="${id}"><span style="font-size:20px">📐</span><span class="t"><b>${esc(o.nome)}</b><span>${esc(disDove(o)||'tutto il cantiere')}${Object.keys(o.cavi||{}).length?' · '+Object.keys(o.cavi).length+' cavi':''}</span></span></button>`).join('')||'<div class="mut">Ancora nessuno.</div>'}
   <div class="mut" style="margin-top:8px">In chat: «mostra disegno ${esc(DNA()?uPrimo():'')}», «evidenzia cavo …».</div>`,
   ()=>{disIndice(true).then(J=>{if($('#disL')&&JSON.stringify(J)!==foto)disegnaSheet();});
    $('#shC').onclick=e=>{const v=e.target.closest('[data-dv]'),n=e.target.closest('[data-dn]');if(v){DISV={id:v.dataset.dv,z:1};return apriSheet('disegno');}if(!n)return;
@@ -5164,7 +5164,7 @@ async function v8Importa(fl){if(V8IMP)return toast('Sto già caricando il libret
  catch(er){const m='⚠ Libretto non finito: '+(er.message||er)+' · tocca di nuovo Importa: riparte da dove si è fermato';v8Barra(m,0,1);toast(m);}
  finally{V8IMP=null;try{wl&&wl.release();}catch(e){}}}
 {const o=SH.disegni;SH.disegni=function(){const r=o.apply(this,arguments);if(!Array.isArray(r))return r;const I=CAVI.IDX()||LS.get('cant-lib:'+(CFG?CFG.prog:''),null);
- const blocco=`<div class="box v8lib"><b>Libretto dei disegni</b> <span class="mut">${I&&I.tipi?Object.keys(I.tipi).length+' tipi · '+Object.values(I.tipi).reduce((a,t)=>a+t.piante.length,0)+' tavole':'non ancora caricato'}</span>
+ const blocco=`<div class="box v8lib"><b>Libretto dei disegni</b> <span class="mut">${I&&I.tipi?Object.keys(I.tipi).length+' tipi · '+Object.entries(I.tipi).reduce((a,[k,t])=>a+t.piante.filter(p=>!(window.v25N&&v25N(k,p))).length,0)+' tavole':'non ancora caricato'}</span>${I&&I.tipi&&window.v25Elenco?v25Elenco(I):''}
   <div class="act sm">${I&&I.tipi?'<button class="p" data-v8="apri">Apri il libretto</button>':''}${isCapo()?`<button data-v8="importa">${V8IMP?'Sto caricando…':'Importa libretto'}</button>`:''}</div><div class="mut v8st">${V8IMP?esc(V8IMP.t):''}</div></div>`;
  r[1]=blocco+r[1];const f=r[2];r[2]=()=>{if(f)f();const sc=$('#shC');if(!sc||sc._v8)return;sc._v8=1;/* un solo ascolto, anche se la pagina si ridisegna */
   sc.addEventListener('click',e=>{const b=e.target.closest('[data-v8]');if(!b)return;e.stopPropagation();
@@ -5902,6 +5902,17 @@ window.v25Vis=function(T,t,pi){const P=(t&&t.piante)||[];if(P[pi]&&!v25N(T,P[pi]
 const TXT='PENTHOUSE: usa solo le pagine intere: DK8 pavimento, DK8 soffitto (il titolo dice «CEILING - 3» ma è il soffitto intero), DK8 luci, DK7 pavimento, DK7 luci. Le pagine divise in 3 pezzi non si usano: non proporle. Numeri di pagina: quelli del riquadro del disegno.';
 window.V25TXT=TXT;
 try{const b=ANIMA.blocco('sapere');if(b){const s0=b.stato;b.stato=function(){let r='';try{r=s0?s0.call(this)||'':'';}catch(e){}const ph=/PENTHOUSE/.test(r)||(CAVI.V&&PH(CAVI.V.T));return (ph?TXT+'\n':'')+r;};ANIMA.registra(b);}}catch(e){}
+})();
+
+/* v25b · conteggio dei disegni nel menu: conta il libretto (tipi e tavole), non solo i vecchi disegni a foto; elenco per tipo nella pagina Disegni e cavi. */
+(function(){
+const vis=(k,t)=>(t.piante||[]).filter(p=>!(window.v25N&&v25N(k,p))).length;
+window.v25Conta=function(){let I=null;try{I=(window.CAVI&&CAVI.IDX&&CAVI.IDX())||LS.get('cant-lib:'+(CFG?CFG.prog:''),null);}catch(e){}
+ let old=0;try{old=Object.keys(LS.get(disK(),{})).length;}catch(e){}
+ if(!I||!I.tipi){try{window.CAVI&&CAVI.indice&&CAVI.indice().catch(()=>{});}catch(e){}return old?old+' disegni a foto':'libretto: apri per vedere';}
+ const E=Object.entries(I.tipi),tv=E.reduce((a,[k,t])=>a+vis(k,t),0);return E.length+' tipi · '+tv+' tavole'+(old?' · '+old+' a foto':'');};
+window.v25Elenco=function(I){const E=Object.entries(I.tipi).sort((a,b)=>a[0].localeCompare(b[0]));const d=I.t?new Date(I.t):null;
+ return `<details class="v25el"><summary>▸ elenco per tipo${d&&!isNaN(d)?' · caricato il '+d.toLocaleDateString('it-IT'):''}</summary>${E.map(([k,t])=>`<div><b>${esc(k)}</b> <span class="mut">${vis(k,t)} tavole${(t.piante||[]).some(p=>(p.cavi||0)>0)?' · cavi su '+(t.piante||[]).filter(p=>(p.cavi||0)>0&&!(window.v25N&&v25N(k,p))).length:''}</span></div>`).join('')}</details>`;};
 })();
 </script>
 <script id="cant-boot">

@@ -1,4 +1,4 @@
-/* t55 · v0.25.0: penthouse solo pagine intere (le pagine divise in 3 non si vedono, il Capitano non le usa, sul server restano). Solo dati finti. */
+/* t55 · v0.25.x: penthouse solo pagine intere; conteggio dei disegni nel menu (le pagine divise in 3 non si vedono, il Capitano non le usa, sul server restano). Solo dati finti. */
 const {chromium}=require('playwright');const fs=require('fs');
 const PROG=process.env.PROG||'/home/claude/an/piatt/progetto-C6322.json',APP=process.env.APP||process.cwd()+'/c.html',SH=process.env.SHOT||'';
 (async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:820},hasTouch:true});const errs=[];p.on('pageerror',e=>errs.push(e.message));
@@ -54,6 +54,16 @@ const st=await p.evaluate(()=>{CAVI.V.T='PENTHOUSE';CAVI.V.on=1;const r=ANIMA.bl
 ok(/solo le pagine intere/.test(st),'il Capitano sa di usare solo le pagine intere',st.slice(0,120));
 await p.evaluate(()=>CAVI.apri({tipo:'S01'}));await p.waitForTimeout(300);c=await chips();
 ok(c.length===2,'S01 non cambia: 2 tavole',c);await p.evaluate(()=>CAVI.chiudi());
+
+await p.evaluate(()=>CAVI.indice(true));
+const menu=await p.evaluate(()=>{const r=SH.menu();return Array.isArray(r)?r[1]:String(r);});
+const md=(menu.match(/Disegni e cavi<\/b>[\s\S]{0,200}/)||[''])[0].replace(/<[^>]+>/g,' ').replace(/\s+/g,' ');console.log('menu:',md.slice(0,90));
+ok(/2 tipi · 7 tavole/.test(menu),'il menu conta il libretto (2 tipi · 7 tavole), non «0 disegni»',md);
+await p.evaluate(()=>apriSheet('disegni'));await p.waitForTimeout(300);
+const el=await p.evaluate(()=>{const d=document.querySelector('#shC .v25el');if(!d)return '';d.open=true;return d.textContent;});console.log('elenco:',el);
+ok(/PENTHOUSE\s*5 tavole/.test(el)&&/S01\s*2 tavole/.test(el),'elenco per tipo',el);
+if(SH)await p.screenshot({path:'s25b.png'});
+await p.evaluate(()=>apriSheet());
 if(SH){await p.evaluate(()=>CAVI.apri({tipo:'PENTHOUSE'}));await p.waitForTimeout(300);await p.screenshot({path:SH});}
 ok(!errs.length,'nessun errore',errs);
 console.log(KO?'KO '+KO:'OK t55');await b.close();})();
