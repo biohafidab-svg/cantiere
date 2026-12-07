@@ -73,6 +73,12 @@ ok(await p.evaluate(()=>CAVI.V.on&&CAVI.V.T==='PENTHOUSE'),'il disegno della pen
 const rs=await p.evaluate(()=>anS('mostra_disegno',{cosa:'S01'},''));ok(/del tipo S01/.test(rs),'tipo S01',rs);await p.waitForTimeout(500);await p.evaluate(()=>CAVI.chiudi());
 const rip=await p.evaluate(()=>{CH.length=0;const a=v25Ripresa();push({k:'me',testo:'apri il disegno'});push({k:'cap',testo:'Fatto'});const b=v25Ripresa();CH.forEach(m=>m.t-=10*60000);const c=v25Ripresa();return [a,b,c];});
 ok(JSON.stringify(rip)==='[false,true,false]','saluto solo se la chiamata è nuova (non entro 5 minuti)',rip);
+
+await p.evaluate(()=>CAVI.apri({tipo:'S01'}));await p.waitForTimeout(300);
+await p.evaluate(()=>document.querySelector('#v8cv [data-8="tipo"]').click());await p.waitForTimeout(200);
+const btT=await p.$('#v8cv [data-t="PENTHOUSE"]');if(btT){await p.evaluate(()=>document.querySelector('#v8cv [data-t="PENTHOUSE"]').click());await p.waitForTimeout(500);}
+ok(btT&&!/pavimento 1/.test(await p.evaluate(()=>CAVI.pianta().parte)),'scegliendo PENTHOUSE dal menu non si apre il pavimento 1',btT?await p.evaluate(()=>CAVI.pianta().parte):'nessun bottone');
+await p.evaluate(()=>CAVI.chiudi());
 if(SH){await p.evaluate(()=>CAVI.apri({tipo:'PENTHOUSE'}));await p.waitForTimeout(300);await p.screenshot({path:SH});}
 ok(!errs.length,'nessun errore',errs);
 console.log(KO?'KO '+KO:'OK t55');await b.close();})();

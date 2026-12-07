@@ -637,7 +637,7 @@ html.giorno #v8cv .cir button{color:hsl(var(--h),70%,32%);border-color:hsla(var(
    MAPPA DEL CODICE: cerca «===== [» per saltare da una parte all'altra
    ====================================================================== */
 const OWN=window.__CANT_HTML||('<!DOCTYPE html>\n'+document.documentElement.outerHTML); /* copia pulita per «manda app» (la prepara il guscio) */
-const VER='0.25.2';
+const VER='0.25.3';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){if(LS.fermo)return;try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
@@ -5099,7 +5099,7 @@ function eventi(el){const vw=el.querySelector('.vw'),P=new Map();let ult=0,d0=nu
   if(b.dataset['8']==='stile'){const d=el.querySelector('.dd8');d.innerHTML=Object.entries(STILI8).map(([k,x])=>`<button class="${k===STL?'on':''}" data-st8="${k}">${x.n} <small>${x.i}</small></button>`).join('')+`<button class="${ADAT?'on':''}" data-st8="_ad">si adatta allo zoom</button>`;d.classList.toggle('on');return;}
   if(b.dataset.st8){const d=el.querySelector('.dd8');if(b.dataset.st8==='_ad'){ADAT=!ADAT;LS.set('cant-cvad',ADAT);b.classList.toggle('on',ADAT);ridim();return;}STL=b.dataset.st8;LS.set('cant-cvst',STL);d.classList.remove('on');if(V.C&&!V.TR)evidenzia(V.C);return;}
   if(b.dataset['8']==='tipo'){const d=el.querySelector('.dd8');d.innerHTML=Object.keys(IDX.tipi).map(k=>`<button class="${k===V.T?'on':''}" data-t="${esc(k)}">${esc(k)} <small>${IDX.tipi[k].piante.filter(p=>!(window.v25N&&v25N(k,p))).length}</small></button>`).join('');d.classList.toggle('on');return;}
-  if(b.dataset.t){el.querySelector('.dd8').classList.remove('on');V.T=b.dataset.t;V.pi=0;V.C=null;if(V.TR)trChiudi(true);$v('.ev').innerHTML='';$v('.vw').classList.remove('spento');await tipo(V.T);await disegna();V.GIRO++;return vola(vbPagina());}
+  if(b.dataset.t){el.querySelector('.dd8').classList.remove('on');V.T=b.dataset.t;V.pi=0;V.C=null;if(V.TR)trChiudi(true);$v('.ev').innerHTML='';$v('.vw').classList.remove('spento');await tipo(V.T);if(window.v25Vis)V.pi=v25Vis(V.T,TIPO[V.T],V.pi);await disegna();V.GIRO++;return vola(vbPagina());}
   if(b.dataset.pi!=null){V.pi=+b.dataset.pi;V.C=null;if(V.TR)trChiudi(true);$v('.ev').innerHTML='';$v('.vw').classList.remove('spento');await disegna();V.GIRO++;return vola(vbPagina());}
   if(b.dataset.c)return evidenzia(b.dataset.c);
   if(b.dataset.v){V.VEL=+b.dataset.v;el.querySelectorAll('.vel button').forEach(x=>x.classList.toggle('on',x===b));return;}
