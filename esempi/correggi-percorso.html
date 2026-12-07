@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Esempio · correggere un percorso col Capitano</title>
+<style>
+:root{--bg:#05070a;--p:#0b1016;--ln:#1c2833;--tx:#d8e6ee;--m:#6f8796;--led:#39ff9c;--or:#ff9f1c;--ko:#ff4d5e;--pk:#ff4fa3}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:14px/1.4 system-ui,sans-serif;overflow:hidden}
+.app{display:flex;flex-direction:column;height:100%;max-width:520px;margin:0 auto}
+.top{display:flex;align-items:center;gap:8px;padding:10px 12px 6px}.top b{letter-spacing:.16em;font-size:12px;color:var(--led);text-shadow:0 0 8px #39ff9c66}.top span{color:var(--m);font-size:11px}
+.q{margin-left:auto;width:24px;height:24px;border-radius:50%;border:1px solid var(--ln);background:none;color:var(--m);font-size:11px}
+.vw{position:relative;flex:1;margin:0 10px;border-radius:14px;overflow:hidden;background:#f4f3ee;border:1px solid var(--ln);touch-action:none;min-height:0}
+.vw svg{position:absolute;inset:0;width:100%;height:100%}
+.bn{stroke:#b8c0c4;stroke-width:1;fill:none;vector-effect:non-scaling-stroke}
+.ca{fill:none;stroke-width:1.4;vector-effect:non-scaling-stroke;opacity:.75}
+.lb{font:800 24px system-ui}
+.pr{fill:none;stroke:var(--pk);stroke-width:2.6;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round}
+.pr.auto{stroke-dasharray:6 5;opacity:.9}.pr.prop{stroke:#ff9f1c;stroke-dasharray:7 5}.pr.ok{stroke:var(--pk)}
+.hal{fill:none;stroke-width:9;opacity:.18;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round}
+.chip{position:absolute;left:8px;bottom:8px;padding:5px 9px;border-radius:9px;background:#0b1016e6;color:var(--tx);font-size:11.5px}
+.chip b{color:var(--or)}
+.pan{margin:8px 10px 10px;padding:9px 10px;border-radius:13px;border:1px solid var(--ln);background:var(--p)}
+.cap{font-size:13px;min-height:38px}.cap small{display:block;color:var(--m);font-size:10px;letter-spacing:.14em}
+.r{display:flex;gap:5px;margin-top:7px;flex-wrap:wrap}.r button{flex:1;min-width:30%;padding:9px 0;border-radius:10px;border:1px solid var(--ln);background:none;color:var(--tx);font-size:12px}
+.r .g{border-color:#39ff9c88;color:var(--led)}.r .o{border-color:#ff9f1c88;color:#ffb35c}.r .k{border-color:#ff4d5e77;color:#ff9aa4}.r .on{background:#ff9f1c22;border-color:var(--or);color:var(--or)}
+.voce{display:flex;gap:5px;margin-top:7px}.voce input{flex:1;padding:9px 10px;border-radius:10px;border:1px solid var(--ln);background:#0b1016;color:var(--tx);font-size:13px}.voce button{padding:0 12px;border-radius:10px;border:1px solid #39ff9c88;background:none;color:var(--led)}
+.tip{position:absolute;left:10px;right:10px;top:44px;z-index:9;padding:10px;border-radius:12px;background:#0b1016f5;border:1px solid var(--ln);color:#a9bac4;font-size:12px;display:none}.tip.on{display:block}
+</style></head><body><div class="app">
+<div class="top"><b>CORREGGI PERCORSO</b><span>esempio · dati finti</span><button class="q" id="q">?</button></div>
+<div class="tip" id="tip">L'app ha tracciato il <b>55</b> in automatico e ha sbagliato: segue il 35. Prova così: <b>è sbagliato</b> → il Capitano propone un altro percorso (arancio). Le proposte che passano vicino ai numeri «55» stampati sul disegno vengono prima. <b>✓ giusto</b> salva. Se nessuna va, premi <b>✗ non da qui</b> o <b>● passa di qui</b> e tocca un punto del disegno: lui ricalcola. <b>Togli automatico</b> cancella il tracciato sbagliato in un colpo. Puoi anche scrivere al Capitano («è sbagliato», «togli il 55», «deve andare al fan coil»).</div>
+<div class="vw" id="vw"><svg id="sv" viewBox="25 20 610 990"><g id="bin"></g><g id="cav"></g><g id="lab"></g><g id="mk"></g><g id="pro"></g><g id="seg"></g></svg><div class="chip" id="chip"></div></div>
+<div class="pan">
+ <div class="cap" id="cap"></div>
+ <div class="r"><button class="k" id="sb">è sbagliato</button><button class="g" id="ok">✓ giusto</button><button id="tg">togli automatico</button></div>
+ <div class="r"><button class="o" id="nd">✗ non da qui</button><button class="o" id="pd">● passa di qui</button><button id="rs">↺ da capo</button></div>
+ <div class="voce"><input id="in" placeholder="scrivi al Capitano…"><button id="iv">›</button></div>
+</div></div>
+<script>
+const $=s=>document.querySelector(s);
+/* rete delle linee del disegno (i «binari»): corridoi orizzontali e verticali */
+const XS=[60,180,300,420,540,660,780,900],YS=[80,200,320,440,560];
+const N=[],idx={};XS.forEach(x=>YS.forEach(y=>{idx[x+'|'+y]=N.length;N.push([x,y]);}));
+const E=[];const ed=(a,b)=>E.push([idx[a[0]+'|'+a[1]],idx[b[0]+'|'+b[1]]]);
+XS.forEach((x,i)=>YS.forEach((y,j)=>{if(i<XS.length-1&&!(y===320&&x===420))ed([x,y],[XS[i+1],y]);if(j<YS.length-1&&!(x===660&&y===200))ed([x,y],[x,YS[j+1]]);}));
+const Q=[900,320],ARR=[60,560],FAN={n:'FAN COIL',xy:[180,560]};
+/* cavi veri del disegno (finti): il 55 vero e il 35 vicino */
+const VERO55=[[900,320],[780,320],[780,440],[540,440],[540,560],[300,560],[60,560]],C35=[[900,320],[900,200],[540,200],[540,80],[180,80],[180,320],[60,320],[60,560]];
+const L55=[[840,330],[790,390],[660,430],[548,500],[420,550],[180,552]],L35=[[910,260],[720,190],[540,140],[360,90],[190,200],[110,330],[70,450]];
+/* disegno in verticale per il telefono */
+const gira=p=>{const x=p[0];p[0]=p[1];p[1]=960-x;};N.forEach(gira);[VERO55,C35,L55,L35,[Q],[ARR],[FAN.xy]].forEach(L=>L.forEach(gira));
+let AUTO=C35.slice(),PROP=null,OK=null,ALT=[],AI=0,EV=[],VIA=[],MOD=null,TOLTO=false,DEST=ARR;
+const pl=p=>p.map(q=>q.join(',')).join(' ');
+function base(){$('#bin').innerHTML=E.map(([a,b])=>`<line class="bn" x1="${N[a][0]}" y1="${N[a][1]}" x2="${N[b][0]}" y2="${N[b][1]}"/>`).join('');
+ $('#cav').innerHTML=`<polyline class="ca" points="${pl(VERO55)}" stroke="#b06ad0"/><polyline class="ca" points="${pl(C35)}" stroke="#d24b4b"/>`;
+ $('#lab').innerHTML=L55.map(p=>`<text class="lb" x="${p[0]}" y="${p[1]}" fill="#9a54c0">55</text>`).join('')+L35.map(p=>`<text class="lb" x="${p[0]}" y="${p[1]}" fill="#c0393b">35</text>`).join('')+
+  `<rect x="${FAN.xy[0]-138}" y="${FAN.xy[1]+14}" width="124" height="30" fill="#fff" stroke="#8a969e"/><text x="${FAN.xy[0]-76}" y="${FAN.xy[1]+36}" text-anchor="middle" font-size="19" fill="#55636c" font-weight="700">FAN COIL</text>`;}
+/* percorso più breve sulla rete, con penalità (per avere alternative) e punti da evitare */
+const k2=(a,b)=>a<b?a+'-'+b:b+'-'+a;
+function vicinoA(p){let b=0,bd=1e9;N.forEach((n,i)=>{const d=Math.hypot(n[0]-p[0],n[1]-p[1]);if(d<bd){bd=d;b=i;}});return b;}
+function strada(a,b,pen){const adj=N.map(()=>[]);E.forEach(([u,v])=>{if(EV.some(e=>dseg(e,N[u],N[v])<40))return;const w=Math.hypot(N[u][0]-N[v][0],N[u][1]-N[v][1])*(pen[k2(u,v)]||1);adj[u].push([v,w]);adj[v].push([u,w]);});
+ const D=N.map(()=>1e18),P=N.map(()=>-1),F=new Set();D[a]=0;for(;;){let u=-1,m=1e18;D.forEach((d,i)=>{if(!F.has(i)&&d<m){m=d;u=i;}});if(u<0||u===b)break;F.add(u);for(const [v,w] of adj[u])if(D[u]+w<D[v]){D[v]=D[u]+w;P[v]=u;}}
+ if(D[b]>=1e18)return null;const o=[];for(let u=b;u!==-1;u=P[u])o.push(u);return o.reverse();}
+function percorso(pen){const tappe=[vicinoA(Q),...VIA.map(vicinoA),vicinoA(DEST)];let tot=[];for(let i=0;i<tappe.length-1;i++){const s=strada(tappe[i],tappe[i+1],pen);if(!s)return null;tot=tot.concat(i?s.slice(1):s);}return tot;}
+/* voto: passa vicino ai «55» stampati (+), vicino ai «35» (−), lunghezza */
+function voto(ids){const P=ids.map(i=>N[i]);const vic=(L)=>L.filter(l=>P.some((p,i)=>i&&dseg(l,P[i-1],p)<40)).length;let len=0;for(let i=1;i<P.length;i++)len+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);return {n55:vic(L55),n35:vic(L35),len,s:vic(L55)*-200+vic(L35)*150+len*.2};}
+function dseg(p,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/(dx*dx+dy*dy||1)));return Math.hypot(a[0]+t*dx-p[0],a[1]+t*dy-p[1]);}
+function alternative(){const pen={},trov=[],firme=new Set();for(let it=0;it<10&&trov.length<4;it++){const p=percorso(pen);if(!p)break;const f=p.join(',');if(!firme.has(f)){firme.add(f);trov.push(p);}for(let i=1;i<p.length;i++){const k=k2(p[i-1],p[i]);pen[k]=(pen[k]||1)*3;}}
+ return trov.map(p=>({p,v:voto(p)})).sort((a,b)=>a.v.s-b.v.s);}
+/* disegno */
+function disegna(){let h='';const tr=(p,c)=>`<polyline class="hal" stroke="${c.includes('prop')?'#ff9f1c':'#ff4fa3'}" points="${pl(p)}"/><polyline class="pr ${c}" points="${pl(p)}"/>`;
+ if(OK)h+=tr(OK,'ok');else if(!TOLTO&&AUTO&&!PROP)h+=tr(AUTO,'auto');if(PROP)h+=tr(PROP.p.map(i=>N[i]),'prop');$('#pro').innerHTML=h;
+ $('#mk').innerHTML=`<g><rect x="${Q[0]-14}" y="${Q[1]-11}" width="28" height="22" rx="4" fill="#13202a" stroke="#4aa8ff" stroke-width="2"/><text x="${Q[0]}" y="${Q[1]+5}" text-anchor="middle" fill="#4aa8ff" font-weight="800" font-size="13">Q</text></g>
+  <circle cx="${DEST[0]}" cy="${DEST[1]}" r="9" fill="#fff" stroke="#ff4fa3" stroke-width="3"/>`+EV.map(e=>`<g><circle cx="${e[0]}" cy="${e[1]}" r="22" fill="#ff4d5e22" stroke="#ff4d5e" stroke-width="2"/><text x="${e[0]}" y="${e[1]+6}" text-anchor="middle" fill="#ff4d5e" font-size="18" font-weight="900">✕</text></g>`).join('')+
+  VIA.map(v=>`<circle cx="${v[0]}" cy="${v[1]}" r="11" fill="#ff9f1c" stroke="#fff" stroke-width="2"/>`).join('');
+ const tr0=OK?OK.length-1:PROP?PROP.p.length-1:TOLTO?0:AUTO.length-1;
+ $('#chip').innerHTML=`<b>55</b> · ${OK?'confermato a mano':PROP?`proposta ${AI+1} di ${ALT.length}`:TOLTO?'nessun tracciato':'automatico (da controllare)'} · ${tr0} tratti`;}
+function capitano(t){$('#cap').innerHTML='<small>CAPITANO</small>'+t;}
+function proponi(){ALT=alternative();if(!ALT.length){capitano('Con questi vincoli non trovo strade: togli un ✕ o un punto arancio.');PROP=null;return disegna();}
+ AI=0;PROP=ALT[0];spiega();disegna();}
+function spiega(){const v=PROP.v;capitano(`Proposta ${AI+1} di ${ALT.length}: passa vicino a ${v.n55} ${v.n55==1?'numero':'numeri'} «55»${v.n35?' e a '+v.n35+' «35»':''}. È giusta? Se no premi «è sbagliato» oppure tocca dove non deve passare.`);}
+$('#sb').onclick=()=>{OK=null;if(!PROP||!ALT.length)return proponi();AI=(AI+1)%ALT.length;PROP=ALT[AI];spiega();disegna();};
+$('#ok').onclick=()=>{if(!PROP)return capitano('Prima dimmi «è sbagliato» per avere una proposta, o confermo quello che c\'è.');OK=PROP.p.map(i=>N[i]);PROP=null;TOLTO=false;capitano(`Salvato il 55 come confermato: solo ${OK.length-1} tratti (niente file di puntini: il disegno resta veloce). Non lo tocco più in automatico.`);disegna();};
+$('#tg').onclick=()=>{TOLTO=true;OK=null;PROP=null;capitano('Ho tolto il tracciato automatico del 55. Restano partenza e arrivo: dimmi «è sbagliato» o «rifallo» e ti propongo i percorsi.');disegna();};
+$('#nd').onclick=()=>{MOD=MOD==='ev'?null:'ev';$('#nd').classList.toggle('on',MOD==='ev');$('#pd').classList.remove('on');capitano(MOD?'Tocca sul disegno dove il cavo <b>non</b> deve passare.':'Ok.');};
+$('#pd').onclick=()=>{MOD=MOD==='via'?null:'via';$('#pd').classList.toggle('on',MOD==='via');$('#nd').classList.remove('on');capitano(MOD?'Tocca sul disegno dove il cavo <b>deve</b> passare.':'Ok.');};
+$('#rs').onclick=()=>{AUTO=C35.slice();PROP=null;OK=null;ALT=[];EV=[];VIA=[];MOD=null;TOLTO=false;DEST=ARR;['#nd','#pd'].forEach(s=>$(s).classList.remove('on'));inizio();};
+$('#vw').addEventListener('click',e=>{if(!MOD)return;const sv=$('#sv'),pt=sv.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(sv.getScreenCTM().inverse()),p=[q.x,q.y];if(MOD==='ev')EV.push(p);else VIA.push(p);MOD=null;['#nd','#pd'].forEach(s=>$(s).classList.remove('on'));OK=null;proponi();
+ capitano(($('#cap').textContent.includes('non trovo')?'':'Ricalcolato. ')+$('#cap').innerHTML.replace('<small>CAPITANO</small>',''));});
+/* il Capitano capisce qualche frase */
+function scrivi(){const t=$('#in').value.trim().toLowerCase();$('#in').value='';if(!t)return;
+ if(/sbagliat|non è giust|cambia|altro percorso|rifallo|rifai/.test(t))return $('#sb').click();
+ if(/togli|cancella|elimina/.test(t))return $('#tg').click();
+ if(/giust|va bene|salva|perfett|^s[iì]$/.test(t))return $('#ok').click();
+ if(/fan ?coil/.test(t)){DEST=FAN.xy;OK=null;capitano('Trovata la scritta FAN COIL sul disegno: la uso come arrivo e ricalcolo.');setTimeout(proponi,700);return;}
+ capitano('Prova con: «è sbagliato», «togli il 55», «va bene», «deve andare al fan coil».');}
+$('#iv').onclick=scrivi;$('#in').onkeydown=e=>{if(e.key==='Enter')scrivi();};
+$('#q').onclick=()=>$('#tip').classList.toggle('on');$('#tip').onclick=()=>$('#tip').classList.remove('on');
+function inizio(){capitano('Il 55 è stato tracciato in automatico (tratteggio rosa), ma segue il percorso del 35. Dimmi «è sbagliato» e ti propongo un altro percorso.');disegna();}
+base();inizio();
+</script></body></html>
