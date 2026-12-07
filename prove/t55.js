@@ -64,6 +64,15 @@ const el=await p.evaluate(()=>{const d=document.querySelector('#shC .v25el');if(
 ok(/PENTHOUSE\s*5 tavole/.test(el)&&/S01\s*2 tavole/.test(el),'elenco per tipo',el);
 if(SH)await p.screenshot({path:'s25b.png'});
 await p.evaluate(()=>apriSheet());
+
+await p.evaluate(()=>{CAVI.chiudi();});
+const rd=await p.evaluate(()=>anS('mostra_disegno',{cosa:'il disegno della penthouse'},'apri il disegno della penthouse'));console.log('Live:',rd);
+ok(/^Fatto: apro il disegno della PENTHOUSE/.test(rd),'Live: risposta sicura, niente «se c\'è…altrimenti»',rd);
+await p.waitForTimeout(800);
+ok(await p.evaluate(()=>CAVI.V.on&&CAVI.V.T==='PENTHOUSE'),'il disegno della penthouse è aperto al primo colpo');await p.evaluate(()=>CAVI.chiudi());
+const rs=await p.evaluate(()=>anS('mostra_disegno',{cosa:'S01'},''));ok(/del tipo S01/.test(rs),'tipo S01',rs);await p.waitForTimeout(500);await p.evaluate(()=>CAVI.chiudi());
+const rip=await p.evaluate(()=>{CH.length=0;const a=v25Ripresa();push({k:'me',testo:'apri il disegno'});push({k:'cap',testo:'Fatto'});const b=v25Ripresa();CH.forEach(m=>m.t-=10*60000);const c=v25Ripresa();return [a,b,c];});
+ok(JSON.stringify(rip)==='[false,true,false]','saluto solo se la chiamata è nuova (non entro 5 minuti)',rip);
 if(SH){await p.evaluate(()=>CAVI.apri({tipo:'PENTHOUSE'}));await p.waitForTimeout(300);await p.screenshot({path:SH});}
 ok(!errs.length,'nessun errore',errs);
 console.log(KO?'KO '+KO:'OK t55');await b.close();})();
