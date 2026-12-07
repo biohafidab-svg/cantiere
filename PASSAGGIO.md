@@ -261,6 +261,9 @@ Gli script hanno i percorsi della vecchia sessione (`/home/claude/...`): vanno a
   2. «È sbagliato» → il Capitano propone 3-4 percorsi diversi sulle linee del disegno; con un tocco si dice «non da qui» o «passa di qui» e si ricalcola; «deve andare al fan coil» usa la scritta sul disegno come arrivo.
   3. Tracciamento automatico che usa i numeri stampati lungo i cavi e il colore, per non saltare su un altro cavo.
   - **Lavori iniziati in questa chat:** piano dati (`man:1` sulle linee salvate a mano, file privato `cantiere-etichette` con le posizioni dei numeri e delle scritte delle pagine 192-207, `segui` con penalità per le alternative). Il codice non è ancora scritto.
+  - **Esempio fatto:** `esempi/correggi-percorso.html` (dati finti). Si aspetta il «vai».
+- **Penthouse: togliere le pagine divise in 3 (richiesta di Hafid, 7/12; aspettare il «vai»).** Restano solo le pagine intere della cabina, una per circuito: pavimento intero (195 DK8, 203 DK7), soffitto/ceiling intero (198, 207), luci (199 e l'equivalente DK7). Via le parti 1-3 (192-194, 196-197, 200-202, 204-206).
+  - Conseguenze: le partenze dell'officina oggi sono sulla 192 (pavimento 1) e vanno riportate sulla 195; le linee già salvate sulle parti tolte vanno spostate o perse (finora quasi tutte automatiche); il file `cantiere-etichette` si fa solo sulle pagine che restano.
 
 - **Chat scritta col Capitano lenta** (nota di Hafid, 6/12; aspettare il «vai»).
   - **Fatto, da Hafid:** quando scrive (senza voce) la risposta tarda e compare «provo il modello di riserva…».
