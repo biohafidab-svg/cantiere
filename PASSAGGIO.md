@@ -262,8 +262,11 @@ Gli script hanno i percorsi della vecchia sessione (`/home/claude/...`): vanno a
   3. Tracciamento automatico che usa i numeri stampati lungo i cavi e il colore, per non saltare su un altro cavo.
   - **Lavori iniziati in questa chat:** piano dati (`man:1` sulle linee salvate a mano, file privato `cantiere-etichette` con le posizioni dei numeri e delle scritte delle pagine 192-207, `segui` con penalità per le alternative). Il codice non è ancora scritto.
   - **Esempio fatto:** `esempi/correggi-percorso.html` (dati finti). Si aspetta il «vai».
-- **Penthouse: togliere le pagine divise in 3 (richiesta di Hafid, 7/12; aspettare il «vai»).** Restano solo le pagine intere della cabina, una per circuito: pavimento intero (195 DK8, 203 DK7), soffitto/ceiling intero (198, 207), luci (199 e l'equivalente DK7). Via le parti 1-3 (192-194, 196-197, 200-202, 204-206).
-  - Conseguenze: le partenze dell'officina oggi sono sulla 192 (pavimento 1) e vanno riportate sulla 195; le linee già salvate sulle parti tolte vanno spostate o perse (finora quasi tutte automatiche); il file `cantiere-etichette` si fa solo sulle pagine che restano.
+- **Penthouse: togliere le pagine divise in 3 (richiesta di Hafid, 7/12; aspettare il «vai»).** Numeri del cartiglio (x/213) = pagina PDF − 1. Controllato sul PDF:
+  - DK8 si tengono 194 FLOOR (intera), 197 «CEILING - 3» (è il soffitto intero, nonostante il nome) e 198 LIGHTS (solo gruppi LR/DR/BD…, niente cavi). Si tolgono 191-193 (floor 1-3) e 195-196 (ceiling 1-2).
+  - DK7 si tengono 202 FLOOR (intera) e 206 LIGHTS (intera, con quadro e cavi). Il soffitto ha solo pezzi (203-205, ceiling 1-3) e manca una pagina intera: da decidere con Hafid. Si tolgono 199-201 (floor 1-3).
+  - La 207 (PDF 208) è un dettaglio e non è della penthouse. La vecchia nota «207 soffitto intero DK7» usava il numero PDF: era la DK7 LIGHTS.
+  - Conseguenze: le partenze dell'officina oggi sono sul floor 1 (cartiglio 191) e vanno riportate sul FLOOR intero (194); le linee già salvate sulle parti tolte vanno spostate o perse (finora quasi tutte automatiche); il file `cantiere-etichette` si fa solo sulle pagine che restano.
 
 - **Chat scritta col Capitano lenta** (nota di Hafid, 6/12; aspettare il «vai»).
   - **Fatto, da Hafid:** quando scrive (senza voce) la risposta tarda e compare «provo il modello di riserva…».
