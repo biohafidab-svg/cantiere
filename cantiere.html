@@ -637,7 +637,7 @@ html.giorno #v8cv .cir button{color:hsl(var(--h),70%,32%);border-color:hsla(var(
    MAPPA DEL CODICE: cerca «===== [» per saltare da una parte all'altra
    ====================================================================== */
 const OWN=window.__CANT_HTML||('<!DOCTYPE html>\n'+document.documentElement.outerHTML); /* copia pulita per «manda app» (la prepara il guscio) */
-const VER='0.23.1';
+const VER='0.24.0';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){if(LS.fermo)return;try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
@@ -5833,6 +5833,62 @@ async function v22Of(T){if(T in V22OF)return V22OF[T];try{const r=await fb(fileU
  const I2=JSON.parse(JSON.stringify(I));I2.tipi[T]=nuovo;I2.t=Date.now();
  avanz&&avanz(2,3,'indice');await CAVI.metti('dis/lib/_i',I2);await CAVI.indice(true);avanz&&avanz(3,3,T);
  return {tipi:1,disegni:t.piante.filter(p=>(p.livelli||[]).length).length,linee:0,ripresi:0,penthouse:t.cavi.length};};}
+/* ---------- v0.24: il Capitano non si ripete · sceglie bene tra più cavi · sapere della penthouse ---------- */
+let V24P=null;/* scelta in sospeso: {T,u,L:[cavi],q,t} */
+const v24Fresco=()=>V24P&&Date.now()-V24P.t<180000;
+/* elenco compatto: i cavi con la stessa descrizione insieme */
+function v24Elenco(L){const G=[];for(const c of L){const d=v9It(c.descrizione||'')||'senza descrizione';const g=G.find(x=>x.d===d);g?g.k.push(String(c.cavo)):G.push({d,k:[String(c.cavo)]});}
+ return G.map(g=>(g.k.length>1?g.k.slice(0,-1).join(', ')+' e '+g.k.slice(-1):g.k[0])+' '+g.d).join('; ');}
+function v24Info(T,k){const t=CAVI.TIPO[T];const c=t&&(t.cavi||[]).find(x=>String(x.cavo)===String(k));if(!c)return '';
+ return [v9It(c.descrizione||''),c.morsetti&&c.morsetti.length?'morsetti '+c.morsetti.join('-'):'',c.termico?'termico '+c.termico:'',(c.rele||[]).length?'relè '+c.rele.join(', '):''].filter(Boolean).join(', ');}
+/* cavi.mostra: decide subito se il cavo è uno solo o sono tanti, così non parte una seconda risposta dopo */
+{const b=ANIMA.blocco('cavi');if(b&&b.azioni.mostra){const f0=b.azioni.mostra.fai;
+ b.azioni.mostra.fai=(a,tx)=>{const u=anArr(a.unita).map(String)[0]||null;let T=a.tipo||(u?CAVI.tipoDi(u):null)||(v24Fresco()?V24P.T:null)||(CAVI.V.on?CAVI.V.T:null);
+  if(!T&&/pent|attico/i.test(String(tx||'')+' '+String(a.cavo||'')))T='PENTHOUSE';
+  const t=T&&CAVI.TIPO[T];let k=a.cavo!=null&&a.cavo!==''?String(a.cavo).replace(/^cavo\s*/i,'').trim():null;
+  if(t&&k&&!(t.cavi||[]).some(c=>String(c.cavo)===k)){let L=[];try{L=v9Filtra(GS.cerca(t.cavi||[],k),k+' '+(tx||''),(typeof v20An==='function'?v20An(T):null)||undefined);}catch(e){L=GS.cerca(t.cavi||[],k)||[];}
+   L=(L||[]).map(c=>c.cavo!=null?c:(t.cavi||[]).find(x=>String(x.cavo)===String(c))).filter(Boolean);
+   if(!L.length){V24P=null;return `Nel ${T} non trovo un cavo per «${k}». Dimmi il numero o cosa fa.`;}
+   if(L.length>1){V24P={T,u,L,q:k,t:Date.now()};return `Per «${k}» nel ${T} ci sono ${L.length} cavi: ${v24Elenco(L)}. Quale numero?`;}
+   k=String(L[0].cavo);}
+  V24P=null;const r=f0(Object.assign({},a,{tipo:a.tipo||T,cavo:k}),tx);const inf=k&&T?v24Info(T,k):'';
+  return k&&inf?`Apro il cavo ${k} del ${T}: ${inf}.`:r;};
+ /* «tutto il cavo» non deve riprendere un cavo vecchio se c'è una scelta in sospeso */
+ const t0=b.azioni.tutto&&b.azioni.tutto.fai;if(t0)b.azioni.tutto.fai=(a,tx)=>{if(v24Fresco())return `Prima dimmi quale: ${V24P.L.map(c=>c.cavo).join(', ')}.`;return t0(a,tx);};
+ ANIMA.registra(b);}}
+/* risposta breve alla domanda «quale?»: il numero, «il primo», «sì» */
+{const o=capisciPre;capisciPre=function(l){if(v24Fresco()&&!GSX){const q=String(l||'').toLowerCase().trim().replace(/[.!?]+$/,'');const ks=V24P.L.map(c=>String(c.cavo));
+  const n=(q.match(/\b\d{1,3}(\/\d)?\b/)||[])[0];if(n&&ks.includes(n))return {f:'v24k',k:n};
+  const ord=['primo','secondo','terzo','quarto','quinto','sesto','settimo','ottavo','nono','decimo'].findIndex(w=>q.includes(w));if(ord>=0&&ord<ks.length&&q.split(/\s+/).length<=4)return {f:'v24k',k:ks[ord]};
+  if(/^(s[iì]|ok|okay|vai|va bene|certo|sei|s[iì] grazie|fallo)$/.test(q))return {f:'v24q'};}
+ return o(l);};}
+{const o=eseguiPre;eseguiPre=function(x,testo){if(x&&x.f==='v24k'){const P=V24P;return cap(ANIMA.trova('cavi.mostra','fai').a.fai({tipo:P.T,unita:P.u?[P.u]:[],cavo:x.k},testo));}
+ if(x&&x.f==='v24q')return cap(`Dimmi il numero: ${V24P.L.map(c=>c.cavo).join(', ')}.`);return o(x,testo);};}
+/* mai due risposte uguali di fila; via le domande di cortesia in coda */
+const V24CORT=/\s*(?:Ti serve(?:no)? altr[oei][^?]*|Ti servono altre informazioni[^?]*|Serve altro[^?]*|Vuoi (?:vedere|che|sapere|altro)[^?]*|Posso aiutarti[^?]*|Desideri altro[^?]*)\?\s*$/i;
+let V24U={t:0,s:''};
+{const o=push;push=function(m){try{if(m&&m.k==='cap'&&typeof m.testo==='string'&&m.testo){const via=m.testo.replace(V24CORT,'').trim();if(via&&via!==m.testo.trim()&&via.length>8)m.testo=via;
+   const s=m.testo.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim().toLowerCase();if(s&&s===V24U.s&&Date.now()-V24U.t<60000&&!m.tipo)return;V24U={t:Date.now(),s};}}catch(e){}return o(m);};}
+/* ---------- sapere: testo tecnico per tipo di cabina, sul server in dis/lib/sap/<T> ---------- */
+const V24S={};
+async function v24Sapere(T){if(T in V24S)return V24S[T];try{const r=await fb(fileU('dis/lib/sap/'+CAVI.K(T)));V24S[T]=r.ok?await r.json():null;}catch(e){V24S[T]=null;}return V24S[T];}
+function v24Righe(T,q){const s=V24S[T];if(!s||!s.testo)return [];const R=s.testo.split('\n').filter(r=>r.trim());const STOP=/^(che|cosa|del|della|delle|dei|degli|per|con|nella|nel|nei|una|uno|quale|quali|come|dove|sono|hanno|cavo|cavi|penthouse|attico|mi|dimmi|fammi|vedere|il|lo|la|gli|le)$/;const w=String(q||'').toLowerCase().replace(/[^\w\/àèéìòù ]/g,' ').split(/\s+/).filter(x=>(x.length>2||/^\d/.test(x))&&!STOP.test(x));
+ if(!w.length)return R.slice(0,30);const sc=R.map(r=>{const l=r.toLowerCase();let p=0;for(const x of w){if(/^\d/.test(x)?new RegExp('\\*\\*'+x.replace('/','\\/')+'\\*\\*|\\b'+x.replace('/','\\/')+'\\b').test(l):l.includes(x))p+=/^\d/.test(x)?3:1;}return [p,r];}).filter(x=>x[0]>0).sort((a,b)=>b[0]-a[0]);const top=sc.length?sc[0][0]:0;return sc.filter(x=>x[0]>=Math.max(1,top/2)).slice(0,14).map(x=>x[1]);}
+ANIMA.registra({id:'sapere',ic:'✦',nome:'Sapere tecnico (libretto)',chi:'tutti',serve:'rispondere su come è fatto un tipo di cabina (per ora la PENTHOUSE): termici ACB, relè, domotica Vimar/DALI/ATISA, cosa fa ogni cavo, gruppi di circuiti, varianti DK7/DK8',copre:[],
+ frasi:['che termico ha il fan coil della penthouse','cosa c\'è sul bus DALI','quali cavi vanno alle tende','a cosa serve il K EM'],
+ prove:[[{fai:'sapere.leggi',dati:{tipo:'PENTHOUSE',domanda:'fan coil'}},'*']],
+ stato(){const con=Object.keys(V24S).filter(k=>V24S[k]);if(!con.length)return '';const T=[v24Fresco()&&V24P.T,CAVI.V.on&&CAVI.V.T,GSX&&GSX.T].find(x=>x&&V24S[x])||(con.length===1?con[0]:null);const s=T&&V24S[T];if(!s)return 'Sapere tecnico disponibile per: '+con.join(', ')+'. Per domande tecniche usa sapere.leggi.';
+  return `SAPERE ${T} (dal libretto, le righe con ⚠ sono da confermare). Per i dettagli usa sapere.leggi con le parole della domanda.\n`+s.testo.split('\n## Dove compare')[0].slice(0,3500);},
+ azioni:{leggi:{semplice:1,desc:'cerca nel sapere tecnico del tipo di cabina le righe che servono per rispondere (tipo, domanda = parole o numeri del cavo)',dati:{tipo:1,domanda:1},
+  fai:(a,tx)=>{const T=a.tipo||((/pent|attico/i.test(String(tx||'')+' '+String(a.domanda||'')))?'PENTHOUSE':null)||(CAVI.V.on&&CAVI.V.T)||(GSX&&GSX.T)||Object.keys(V24S).find(k=>V24S[k]);if(!T||!V24S[T])return 'Per questo tipo di cabina non ho ancora il sapere del libretto.';
+   const R=v24Righe(T,a.domanda||tx);return R.length?`Dal libretto (${T}):\n`+R.join('\n').replace(/\*\*/g,''):'Nel sapere del '+T+' non trovo niente su questo.';},dire:f=>f}}});
+/* all'avvio: carico il sapere dei tipi che ce l'hanno */
+setTimeout(async()=>{try{await CAVI.indice();const I=CAVI.IDX();if(I&&I.tipi)for(const T of Object.keys(I.tipi))if(I.tipi[T]&&(I.tipi[T].sap||T==='PENTHOUSE'))await v24Sapere(T);}catch(e){}},3000);
+/* importa: file «cantiere-sapere» */
+{const imp0=CAVI.importa;CAVI.importa=async function(file,avanz){let testa='';try{testa=await file.slice(0,300).text();}catch(e){}if(!/cantiere-sapere/.test(testa))return imp0(file,avanz);
+ const j=JSON.parse(await file.text());const tipi=Object.keys(j.T||{});let n=0;for(const T of tipi){await CAVI.metti('dis/lib/sap/'+CAVI.K(T),j.T[T]);V24S[T]=j.T[T];avanz&&avanz(++n,tipi.length,'sapere '+T);}
+ return {tipi:tipi.length,disegni:0,linee:0,ripresi:0,sapere:1};};}
+
 </script>
 <script id="cant-boot">
 /* GUSCIO: sceglie quale versione far partire (quella del file, o una più nuova firmata e già controllata).

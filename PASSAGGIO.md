@@ -1,4 +1,4 @@
-# Passaggio · piattaforma cantiere con il Capitano · da v0.23.1
+# Passaggio · piattaforma cantiere con il Capitano · da v0.24.0
 
 Documento per ripartire in una nuova chat. Si legge dall'alto in basso.
 Primo messaggio da scrivere nella chat nuova:
@@ -8,7 +8,7 @@ Primo messaggio da scrivere nella chat nuova:
 
 ## 1. Il progetto in breve
 
-- **App:** un solo file, `cantiere.html` (versione 0.23.1).
+- **App:** un solo file, `cantiere.html` (versione 0.24.0).
   - Pubblicata: https://biohafidab-svg.github.io/cantiere/cantiere.html
   - Repo: `biohafidab-svg/cantiere`.
 - **Firebase:** cantiere-capitano (non è quello della SIEM). **Progetto:** C6322, nave 6321.
@@ -124,6 +124,15 @@ Primo messaggio da scrivere nella chat nuova:
 - Prova `t53` (dati finti; con `PH=<file>` prova anche il file vero).
 - v0.23.1: Importa libretto non usa più confirm() del browser (su Android a volte non compariva e non succedeva niente): conferma «Carica / Annulla» dentro la pagina.
 - Strumenti nuovi in `strumenti/`: `etic.py` (scritte ruotate), `cavi2.py` (cavi dalle linee tratteggiate: ogni trattino si unisce solo al più vicino), `luci2.py` (catene dalla pagina luci), `allinea.py` (pagina luci → soffitto: scala 0,886), `tipo_ph.py` (monta il file per l'app).
+
+**v24** (nuovo): il Capitano non si ripete, e ha il sapere tecnico.
+- `cavi.mostra` decide subito, senza aspettare, se la richiesta corrisponde a più cavi. In quel caso dà una sola risposta con l'elenco completo raggruppato per descrizione («5, 7, 9 e 135 alimentazione fan coil 230 V. Quale numero?») e mette la scelta in sospeso (`V24P`, vale 3 minuti). Prima la lista partiva dopo, con `cap`, e si aggiungeva a «Apro il disegno…».
+- Con la scelta in sospeso: «sì / vai / ok» chiede il numero; «il 27» o «il secondo» apre quel cavo (anche senza AI, in `capisciPre`). `cavi.tutto` non riprende un cavo vecchio («Rifaccio il giro del 43»).
+- Aprendo un cavo risponde con i dati: «Apro il cavo 129 del PENTHOUSE: …, morsetti …, termico …».
+- `push`: la stessa risposta del Capitano entro 60 s esce una volta sola; le domande di cortesia in coda («Ti serve altro?», «Vuoi vedere qualche arrivo?», «Ti servono altre informazioni?») vengono tolte.
+- **Sapere tecnico per tipo:** file privato `sapere-C6322.json` (tipo `cantiere-sapere`, va in `dis/lib/sap/<T>`), per ora PENTHOUSE. Contiene: legenda termici ACB01-15 (pag. 185), relè K1-K4 e K EM Finder, domotica Vimar (V0-V7), 62 cavi per gruppo (luci DALI, luci, balcone, emergenza, prese 230, prese 120, tende, fan coil, servizi), cavi mancanti e domande aperte. Blocco ANIMA `sapere`: il riassunto entra nello stato del Capitano; `sapere.leggi` cerca le righe per parole o numero di cavo. Hafid ha detto che il sapere può stare sul server.
+- Prova `t54`.
+- Nota: `t39` dà 3 KO («situazione della nave» senza risposta) anche sulla v0.23.1, prima di queste modifiche. Da guardare.
 
 **Officina**
 - Nella fila dei cavi, i cavi del tipo non tracciati sono tratteggiati, con il contatore «tracciati/totali».
