@@ -40,7 +40,7 @@ await p.evaluate(()=>CAVI.trApri());await p.waitForTimeout(300);
 const co=await p.evaluate(()=>{const T=CAVI.V.TR;T.sel={p:0,i:1};T.pz.push([T.pz[0][1].slice(),[820,200],[880,200]]);T.arr.push([880,200,'presa finta']);return [T.pz.length,T.arr.length];});
 await p.click('#v8cv .sc [data-k="trS"]');await p.waitForTimeout(1200);
 const sv=await p.evaluate(()=>{const L=FSTORE['dis/lib/t/S01/piante/0/livelli'];return L?{linee:L.filter(x=>x.tipo==='linea'&&x.cavo==='57').length,arr:L.filter(x=>x.tipo==='punto'&&x.ruolo==='arrivo'&&x.cavo==='57').map(x=>x.nome||'')}:null;});
-console.log('correzione salvata:',JSON.stringify(sv));ok(sv&&sv.linee===4&&sv.arr.includes('presa finta'),'ramo nuovo salvato sul server');
+console.log('correzione salvata:',JSON.stringify(sv));ok(sv&&sv.linee>=3&&sv.linee<=4&&sv.arr.includes('presa finta'),'ramo nuovo salvato sul server (v0.26: i pezzi che continuano uno nell\'altro diventano una linea)');
 await p.waitForTimeout(3500);if(SH)await p.screenshot({path:SH+'-ramo.png'});
 await p.evaluate(()=>CAVI.chiudi());
 /* cavo non tracciato / cabina senza disegno */

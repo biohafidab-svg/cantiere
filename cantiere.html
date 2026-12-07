@@ -613,7 +613,7 @@ html.giorno #v8cv .cir button{color:hsl(var(--h),70%,32%);border-color:hsla(var(
 #v8cv .cir button.df{border-style:dashed;opacity:.62;background:none}#v8cv .cir button.df.on{opacity:1;border-color:#ff9f1c;color:#ff9f1c}
 #v8cv .cir .of22{flex:none;align-self:center;font-size:11px;padding:3px 7px;border-radius:8px;border:1px solid rgba(255,159,28,.5);color:#ff9f1c;margin-right:2px}
 #v8cv .vw .b22{position:absolute;left:8px;bottom:62px;z-index:6;min-height:0;height:30px;padding:0 10px;border-radius:9px;border:1px solid rgba(57,255,156,.55);background:#0b1016e6;color:#39ff9c;font-size:12px}
-.v25el{margin-top:6px;font-size:12px}.v25el summary{cursor:pointer;color:var(--m,#8aa)}.v25el div{padding:2px 0}</style></head><body>
+.v25el{margin-top:6px;font-size:12px}.v25el summary{cursor:pointer;color:var(--m,#8aa)}.v25el div{padding:2px 0}.t26{flex-wrap:wrap}.t26 .k26{border-color:#ff4d5e77;color:#ff9aa4}.m26{font-size:12px;color:#ffb35c;padding:2px 2px 4px}</style></head><body>
 <div id="cant-ui">
 <div id="app">
  <header><canvas id="sfH" class="viva" width="120" height="120"></canvas><div class="tt"><b id="hT">CAPITANO</b><div id="hS"><span class="dot"></span>…</div></div><button id="asp" aria-label="aspetto"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button><button id="mb" aria-label="menu">☰</button></header>
@@ -637,7 +637,7 @@ html.giorno #v8cv .cir button{color:hsl(var(--h),70%,32%);border-color:hsla(var(
    MAPPA DEL CODICE: cerca «===== [» per saltare da una parte all'altra
    ====================================================================== */
 const OWN=window.__CANT_HTML||('<!DOCTYPE html>\n'+document.documentElement.outerHTML); /* copia pulita per «manda app» (la prepara il guscio) */
-const VER='0.25.3';
+const VER='0.26.0';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){if(LS.fermo)return;try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
@@ -985,6 +985,7 @@ Chiamalo solo «${nm||'collega'}». Le persone nominate nelle lezioni, nelle not
 - Italiano${me&&me.lingua&&me.lingua!=='it'?' (se la persona scrive in un\'altra lingua, rispondi nella sua)':''}, frasi corte e complete. ${CARATT[PREF.carattere]||''}
 - Lunghezza: ${riu?'quella della riunione (sotto).':(LUN[PREF.lun]||LUN.normale)[1]}
 - Comincia subito dal punto: niente «Ecco…», «Certo…», «Ricevuto…». Il nome del progetto è già sullo schermo: non dirlo.
+- Parla come un elettricista esperto al telefono con un collega: naturale e pratico, parole di cantiere. Niente frasi da macchina («Elaboro», «Procedo a», «Sto cercando di…», «se c'è… altrimenti…»). Quello che l'app ha già fatto dillo al passato e in poche parole («Aperto il soffitto del DK8», «Fatto»). Non ripetere una frase che hai appena detto, non risalutare.
 - MAI chiudere con una domanda («procediamo?», «vuoi…?», «ti serve altro?», «ti è chiaro?»). Rispondi e fermati. Fai una domanda SOLO se senza la risposta non puoi fare quello che ti hanno chiesto.
 - Ogni numero col suo significato («36 cabine libere», «il 12% delle cabine è finito del tutto»): mai un numero da solo.
 
@@ -2524,7 +2525,7 @@ function strumento(n,a,testo){const d=DNA();regS(n);
   if(n==='da_montare'){const D=DIT()?DIT().ditta:(a.ditta?dittaDa(a.ditta):null);if(a.ditta&&!D)return 'Ditta non trovata. Ci sono: '+DITTE().join(', ');const x=filtroOk({livello1:a.livello1,livello2:a.livello2});if(x.err)return x.err;
    const L=mdTutte(x.f,D);cap('',{tipo:'mon',ditta:D,f:x.f});if(!L.length)return 'Niente da montare'+(D?' per '+D:'')+'.';const per={};for(const y of L){const k=y.d+' · '+y.p;per[k]=(per[k]||0)+1;}
    return `Elenco in chat: ${L.length} pezzi da montare. ${Object.entries(per).map(([k,v])=>k+': '+v).join('; ')}.`;}
-  if(n==='mostra_disegno'){disChat('mostra disegno '+String((a||{}).cosa||''));return window.v25Dis?v25Dis(a):(window.CAVI&&CAVI.IDX()&&CAVI.IDX().tipi?'Apro il disegno dal libretto.':'Cerco il disegno: se c\'è lo mostro in chat, altrimenti apro l\'elenco dei disegni.');}
+  if(n==='mostra_disegno'){disChat('mostra disegno '+String((a||{}).cosa||''));return window.v25Dis?v25Dis(a):((typeof CAVI!=='undefined')&&CAVI.IDX()&&CAVI.IDX().tipi?'Apro il disegno dal libretto.':'Cerco il disegno: se c\'è lo mostro in chat, altrimenti apro l\'elenco dei disegni.');}
   if(n==='conta')return strConta(a||{},testo);if(n==='elenco_unita')return strElenco(a||{},testo);if(n==='situazione')return strSituazione(a||{});if(n==='vicine')return strVicine(a||{});if(n==='persone')return strPersone(a||{});
   if(n==='presenta'){if(!isCapo())return 'Rifiutato: solo il capo.';return v20Presenta(a||{});}
   if(n==='scheda_assegnazione'){if(!isCapo())return 'Rifiutato: solo il capo.';const az=String(a.azione||'');
@@ -2542,7 +2543,7 @@ function strumento(n,a,testo){const d=DNA();regS(n);
 function dopoCambio(){IDXv=null;stato();if(!CFG||!CFG.me)return;if(VISTI==null)VISTI={};const nuovi=[];
  if(!CFG.pk&&DB.agg&&DB.agg.pk){CFG.pk=DB.agg.pk;salvaCFG();}   /* prima volta: si fida della chiave che trova, poi non la cambia più */
  const giaVisto=k=>{if(VISTI[k])return true;VISTI[k]=1;return false;};const vecchio=t=>PRIMO&&Date.now()-(t||0)>3*864e5;
- for(const [k,m] of Object.entries((DB.msg||{})[CFG.me]||{})){if(!giaVisto('m'+k)&&!vecchio(m.t))nuovi.push({t:m.t,f:()=>m.rit&&m.u?(()=>{const via=new Set(m.u.map(String));for(const q of CH)if(q.card&&q.card.tipo==='mie'){q.card.unita=(q.card.unita||[]).filter(x=>!via.has(String(x)));q.card.sel=(q.card.sel||[]).filter(x=>!via.has(String(x.u||x)));}push({k:'col',da:m.da,testo:m.testo,t:m.t,lin:m.lin||null});})():m.rif?cap(`🔄 <b>${esc(nomeP(m.da).split(' ')[0])}</b> ti chiede di aggiornare l'app alla <b>v${esc(m.ver||'')}</b>.`,{tipo:'rif',ver:m.ver||''}):m.ass&&m.u&&m.lav&&DNA()?mieArriva(m):push({k:'col',da:m.da,testo:m.testo,t:m.t,doc:m.doc||null,lin:m.lin||null})});}
+ for(const [k,m] of Object.entries((DB.msg||{})[CFG.me]||{})){if(!giaVisto('m'+k)&&!vecchio(m.t))nuovi.push({t:m.t,f:()=>m.rit&&m.u?(()=>{const via=new Set(m.u.map(String));for(const q of CH)if(q.card&&q.card.tipo==='mie'){q.card.unita=(q.card.unita||[]).filter(x=>!via.has(String(x)));q.card.sel=(q.card.sel||[]).filter(x=>!via.has(String(x.u||x)));try{if(!q.card.unita.length&&typeof pinTogli==='function')pinTogli(q.id);ridisegna(q);}catch(e){}}try{window.v26Tolte&&v26Tolte(m.u);pinDisegna();salvaCH();}catch(e){}push({k:'col',da:m.da,testo:m.testo,t:m.t,lin:m.lin||null});})():m.rif?cap(`🔄 <b>${esc(nomeP(m.da).split(' ')[0])}</b> ti chiede di aggiornare l'app alla <b>v${esc(m.ver||'')}</b>.`,{tipo:'rif',ver:m.ver||''}):m.ass&&m.u&&m.lav&&DNA()?mieArriva(m):push({k:'col',da:m.da,testo:m.testo,t:m.t,doc:m.doc||null,lin:m.lin||null})});}
  if(!PRIMO)for(const m of CH.filter(m=>m.card&&m.card.tipo==='mie').slice(-4)){const g=JSON.stringify(agConta(m.card.unita||[],m.card.lav));if(m._g!==g){const sy=flow.scrollTop;if(m._g)ridisegna(m);m._g=g;flow.scrollTop=sy;}}
  if(isCapo())for(const [k,r] of rapTutti()){if(r.stato==='attesa'&&r.chi!==CFG.me&&!giaVisto('r'+k))nuovi.push({t:r.t,f:()=>cap(`Rapportino da <b>${esc(nomeP(r.chi))}</b>:`,{tipo:'rap',rid:k,ruolo:'capo'})});}
  for(const [k,r] of rapTutti()){if(r.chi===CFG.me&&r.stato!=='attesa'&&r.okDa!==CFG.me&&!giaVisto('e'+k+r.stato)&&!PRIMO)nuovi.push({t:Date.now(),f:()=>{for(const m of CH)if(m.card&&m.card.rid===k)ridisegna(m);cap(r.stato==='ok'?`✓ ${esc(nomeP(r.okDa))} ha confermato il tuo rapportino.`:`↩ ${esc(nomeP(r.okDa))} ha rimandato indietro il tuo rapportino: ricontrolla.`);}});}
@@ -3856,7 +3857,7 @@ async function chiamaLive(){if(!vsApri('chiamata'))return true;const s=VS;s.min=
 
 /* ===== [SP] v0.9 · BARRA DELLE SPIE (rete, chiamata, riunione, voce, AI): tutto in una riga; toccando si vede o si cambia ===== */
 function spie(){const el=$('#spie');if(!el)return;const ora=Date.now();
- const rt=!radice()?['spento','solo telefono','var(--m)']:ONLINE?['on','rete','#3ddc84']:['ko','senza rete','var(--ko)'];
+ const rt=!radice()?['spento','solo telefono','var(--m)']:ONLINE?['on','rete','#3ddc84']:navigator.onLine!==false?['ko','ricollego…','#ffb02e']:['ko','senza rete','var(--ko)'];
  let h=`<button class="s ${rt[0]}" data-spia="rete"><span class="d" style="--k:${rt[2]}"></span>${rt[1]}</button>`;
  if(VS&&VS.modo==='chiamata'){const sec=Math.floor((ora-VS.t0)/1000);h+=`<button class="s ch" data-spia="ch">${LED.tel}<span id="cbT">${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}</span><span class="mw"><i></i><i></i><i></i><i></i></span></button>`;}
  else{const u=LS.get('cant-ultch',null),ok=u&&ora-u.t<12*36e5;h+=`<button class="s ${ok?'':'spento'}" data-spia="ch">${LED.tel}${ok?u.d:''}</button>`;}
@@ -4946,15 +4947,15 @@ function grafo(pg){if(GRF[pg])return GRF[pg];const B=BIN[pg];if(!B||!B.s||!B.s.l
  return GRF[pg]={nodi,adj};}
 /* il punto delle linee più vicino al tocco: {i:nodo} oppure {a,b,q} su un tratto */
 function aggancia(G,q,maxd){let best=null,bd=maxd;G.adj.forEach((L,a)=>L.forEach(([b])=>{if(b<a)return;const A=G.nodi[a],B=G.nodi[b],dx=B[0]-A[0],dy=B[1]-A[1],l2=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((q[0]-A[0])*dx+(q[1]-A[1])*dy)/l2)),x=A[0]+t*dx,y=A[1]+t*dy,d=Math.hypot(x-q[0],y-q[1]);if(d<bd){bd=d;best={a,b,t,q:[+x.toFixed(1),+y.toFixed(1)]};}}));return best;}
-function segui(pg,da,a,maxd){const G=grafo(pg);if(!G)return null;const s0=aggancia(G,da,maxd),s1=aggancia(G,a,maxd);if(!s0||!s1)return null;
+function segui(pg,da,a,maxd,op){const G=grafo(pg);if(!G)return null;const s0=aggancia(G,da,maxd),s1=aggancia(G,a,maxd);if(!s0||!s1)return null;
  const N=G.nodi.length,S=N,E=N+1,pos=i=>i===S?s0.q:i===E?s1.q:G.nodi[i],ex=i=>{const o=[];for(const [s,id] of [[s0,S],[s1,E]]){if(i===s.a||i===s.b)o.push([id,Math.hypot(pos(i)[0]-s.q[0],pos(i)[1]-s.q[1]),-2]);}return o;};
  const vic=i=>i===S?[[s0.a,Math.hypot(pos(s0.a)[0]-s0.q[0],pos(s0.a)[1]-s0.q[1]),-2],[s0.b,Math.hypot(pos(s0.b)[0]-s0.q[0],pos(s0.b)[1]-s0.q[1]),-2]].concat(s0.a===s1.a&&s0.b===s1.b?[[E,Math.hypot(s1.q[0]-s0.q[0],s1.q[1]-s0.q[1]),-2]]:[]):i===E?[]:G.adj[i].concat(ex(i));
  const c0=(G.adj[s0.a].find(e=>e[0]===s0.b)||[0,0,-1])[2];
  const dist=new Float64Array(N+2).fill(Infinity),prev=new Int32Array(N+2).fill(-1),H=[[0,S]];dist[S]=0;
  const push=x=>{H.push(x);let i=H.length-1;while(i>0){const p=(i-1)>>1;if(H[p][0]<=H[i][0])break;[H[p],H[i]]=[H[i],H[p]];i=p;}};
  const pop=()=>{const t=H[0],l=H.pop();if(H.length){H[0]=l;let i=0;for(;;){const a=2*i+1,b=a+1;let m=i;if(a<H.length&&H[a][0]<H[m][0])m=a;if(b<H.length&&H[b][0]<H[m][0])m=b;if(m===i)break;[H[m],H[i]]=[H[i],H[m]];i=m;}}return t;};
- while(H.length){const [d,u]=pop();if(d>dist[u])continue;if(u===E)break;for(const [v,w,c] of vic(u)){const k=w*(c===-1?2.5:c===-2||c===c0?1:3)+.02,nd=d+k;if(nd<dist[v]){dist[v]=nd;prev[v]=u;push([nd,v]);}}}
- if(!isFinite(dist[E]))return null;const out=[];for(let u=E;u!==-1;u=prev[u])out.push(pos(u).map(v=>+(+v).toFixed(1)));out.reverse();return semplifica(out,.25);}
+ while(H.length){const [d,u]=pop();if(d>dist[u])continue;if(u===E)break;for(const [v,w,c] of vic(u)){let m=1;if(op&&u<N&&v<N){if(op.pen){const kk=u<v?u+'|'+v:v+'|'+u;m=op.pen.get(kk)||1;}if(op.ev&&op.ev.length){const A=G.nodi[u],B=G.nodi[v];if(op.ev.some(e=>distSeg(e,A,B)<e[2]))continue;}if(op.f)m*=op.f(G.nodi[u],G.nodi[v]);}const k=w*(c===-1?2.5:c===-2||c===c0?1:3)*m+.02,nd=d+k;if(nd<dist[v]){dist[v]=nd;prev[v]=u;push([nd,v]);}}}
+ if(!isFinite(dist[E]))return null;if(op){op.nodi=[];for(let u=E;u!==-1;u=prev[u])if(u<N)op.nodi.push(u);op.nodi.reverse();}const out=[];for(let u=E;u!==-1;u=prev[u])out.push(pos(u).map(v=>+(+v).toFixed(1)));out.reverse();return semplifica(out,.25);}
 const angolo=(a,b)=>Math.abs(b[0]-a[0])<sw()*1.5||Math.abs(b[1]-a[1])<sw()*1.5?[b]:[[b[0],a[1]],b];
 
 /* ---------- il visore a tutto schermo ---------- */
@@ -4976,7 +4977,7 @@ let VIVO=0;function vivo(){cancelAnimationFrame(VIVO);const t0=performance.now()
 const pianta=()=>TIPO[V.T]&&(TIPO[V.T].piante||[])[V.pi];
 function info(n){const t=TIPO[V.T]||{};const c=(t.cavi||[]).find(x=>String(x.cavo)===String(n));if(c)return c;const s=(t.segnali||{})[n];return s?{cavo:n,descrizione:s,morsetti:[]}:{};}
 const okCavo=n=>{const p=pianta();return !!(CONF&&CONF[K(V.T+'|'+n+'|'+(p?p.pagina:''))]);};
-function setVB(v){V.VB=v;const s=$v('#v8d');if(s)s.setAttribute('viewBox',v.map(x=>x.toFixed(1)).join(' '));const z=$v('#v8zv');if(z)z.textContent=Math.round(V.BOX.w/v[2]*100)+'%';if(V.TR)disTr(true);ridim();}
+function setVB(v){V.VB=v;const s=$v('#v8d');if(s)s.setAttribute('viewBox',v.map(x=>x.toFixed(1)).join(' '));const z=$v('#v8zv');if(z)z.textContent=Math.round(V.BOX.w/v[2]*100)+'%';if(V.TR)disTr('vb');ridim();}
 const asp=()=>{const e=$v('.vw');if(!e)return 1.6;const r=e.getBoundingClientRect();return r.width/(r.height||1);};
 const vbIntorno=(x,y,z)=>{const w=V.BOX.w/z,h=w/asp();return [x-w/2,y-h/2,w,h];};
 function vbTutto(pts,padF=.035){if(!pts.length)return vbPagina();let x0=Math.min(...pts.map(p=>p[0])),x1=Math.max(...pts.map(p=>p[0])),y0=Math.min(...pts.map(p=>p[1])),y1=Math.max(...pts.map(p=>p[1]));const pad=Math.max(V.BOX.w*padF,(x1-x0)*.08);x0-=pad;x1+=pad;y0-=pad;y1+=pad;let w=x1-x0,h=y1-y0;const a=asp();if(w/h>a)h=w/a;else w=h*a;const cx=(x0+x1)/2,cy=(y0+y1)/2;return [cx-w/2,cy-h/2,w,h];}
@@ -5017,7 +5018,7 @@ async function disegna(){const p=pianta(),el=$('#v8cv');if(!el||!p)return;$v('.t
  catch(e){$v('.vuoto').textContent='⚠ Disegno non scaricato: '+e.message;$v('.vuoto').style.display='flex';}}
 function titolo(n){const c=info(n),p=pianta();$v('.tit').innerHTML=`<b>${esc(n)}</b> <span>· ${esc(c.descrizione||'cavo')}</span><small>${c.morsetti&&c.morsetti.length?'morsetti '+esc(c.morsetti.join('-')):'morsetti —'} · ${esc(V.T)} · ${esc(String(p.parte||'').toLowerCase())}${okCavo(n)?' · ✓ controllato':''}${(c.dubbi||[]).length?' · ⚠ '+esc(c.dubbi[0]):''}</small>`;$v('.tit').classList.add('on');}
 /* il giro: partenza → filo → rami → arrivi */
-async function evidenzia(n,daCap){const p=pianta(),cv=cavoDi(p,n);if(!cv.pz.length){if(isCapo()&&!daCap&&p&&!p.quad){V.C=String(n);trApri(String(n));return true;}toast(`Il ${n} non è tracciato su questa tavola`);return false;}if(V.TR)trChiudi(true);V.C=String(n);V.AI=0;await disegna();$v('.vw').classList.add('spento');const g=++V.GIRO;
+async function evidenzia(n,daCap){const p=pianta(),cv=cavoDi(p,n);cv.pz=unisci(cv.pz,sw()*1.5);if(!cv.pz.length){if(isCapo()&&!daCap&&p&&!p.quad){V.C=String(n);trApri(String(n));return true;}toast(`Il ${n} non è tracciato su questa tavola`);return false;}if(V.TR)trChiudi(true);V.C=String(n);V.AI=0;await disegna();$v('.vw').classList.add('spento');const g=++V.GIRO;
  const W=sw(),O=ordina(cv,W),hl=HL(),pa=PA(),tutto=O.flatMap(x=>x.pts);
  const A=cv.arr.map(a=>{let b=[1e18,0,0];O.forEach((o,i)=>{const [d,l]=proietta(o.pts,a);if(d<b[0])b=[d,i,l];});return {xy:a,pz:b[1],l:b[2],nome:a[2]};}).sort((x,y)=>x.pz-y.pz||x.l-y.l);A.forEach((a,i)=>a.n=i+1);V.ARR=A;
  const lin=(pts,i)=>STILI8[STL].L.map(([c,w,o,bl,da,pu])=>`<polyline class="ly" data-i="${i}" data-w="${W*w}"${da?' data-da="1" data-fermo="1"':''}${pu?' data-pu="1"':''} points="${pts.map(q=>q.join(',')).join(' ')}" fill="none" stroke="${c||hl}" stroke-width="${W*w}" stroke-opacity="${o}"${bl?` style="mix-blend-mode:${bl}"`:''} stroke-linecap="round" stroke-linejoin="round"/>`).join('');
@@ -5042,12 +5043,12 @@ async function fine(O){document.querySelectorAll('#v8cv .ev .ly').forEach(x=>{x.
  if(O&&O.length&&V.on)await vola(vbTutto(O.flatMap(x=>x.pts)),750);return true;}
 async function vaiArrivo(i){if(!V.C||!V.ARR.length)return null;V.AI=(i+V.ARR.length)%V.ARR.length;V.GIRO++;scheda();const a=V.ARR[V.AI];await vola(vbIntorno(a.xy[0],a.xy[1],3.2),600);nota(880,0,.12);return a;}
 /* scheda in fondo */
-function scheda(){const sc=$v('.sc');if(!sc)return;if(V.TR)return schedaTr();if(!V.C){sc.innerHTML=`<div class="t mut">Tocca un cavo o chiedilo al Capitano</div>`;const t=$v('.tit');if(t)t.classList.remove('on');return;}
+function scheda(){const sc=$v('.sc');if(!sc)return;if(V.TR)return schedaTr();if(!V.C){sc.innerHTML=`<div class="t mut">Tocca un cavo o chiedilo al Capitano</div>${v26Tav()}`;const t=$v('.tit');if(t)t.classList.remove('on');return;}
  const c=info(V.C),n=V.ARR.length,a=V.ARR[V.AI];sc.innerHTML=`<div class="t"><b>${esc(V.C)}</b> · ${esc(c.descrizione||'cavo')}${c.morsetti&&c.morsetti.length?' · morsetti '+esc(c.morsetti.join('-')):''}</div><div class="r"><span class="pt"></span><span class="ar">${n?`arrivo <b>${V.AI+1} di ${n}</b>${a&&a.nome?' · '+esc(a.nome):''}`:'nessun arrivo segnato'}</span>
  <button data-k="prima">‹</button><button data-k="dopo">›</button><button data-k="tutto" aria-label="tutto il cavo">${ICT}</button><button data-k="giro" aria-label="rifai il giro">▶</button>${isCapo()?`<button data-k="ok" class="${okCavo(V.C)?'on':''}" aria-label="controllato">✓</button><button data-k="trc" aria-label="correggi">✎</button>`:''}</div>`;}
 /* ---------- correzione con i rami (capo) ---------- */
 function trApri(nuovo){const p=pianta();if(!p)return;if(!V.C&&!nuovo)return toast('Scegli prima un cavo');let n=V.C;
- if(nuovo){n=String(nuovo);V.C=n;}const cv=cavoDi(p,n);V.GIRO++;V.TR={n,pz:cv.pz.map(q=>semplifica(q,sw()*.6).map(z=>[+z[0].toFixed(1),+z[1].toFixed(1)])),arr:cv.arr.map(a=>a.slice()),part:cv.part?cv.part.slice():null,sel:null,nuovo:cv.pz.length?-1:0,storia:[]};if(!cv.pz.length)V.TR.pz=[[]];
+ if(nuovo){n=String(nuovo);V.C=n;}const cv=cavoDi(p,n);V.GIRO++;V.TR={n,pz:unisci(cv.pz,sw()*1.2).map(q=>semplifica(q,sw()*.6).map(z=>[+z[0].toFixed(1),+z[1].toFixed(1)])),arr:cv.arr.map(a=>a.slice()),part:cv.part?cv.part.slice():null,sel:null,nuovo:cv.pz.length?-1:0,storia:[]};if(!cv.pz.length)V.TR.pz=[[]];etichette(V.T);
  if(!V.TR.part){const P=((TIPO[V.T]||{})._part||{})[p.pagina];if(P&&P[n]){V.TR.part=P[n].slice();if(!cv.pz.length)V.TR.pz=[[P[n].slice()]];}}
  $v('.ev').style.opacity=.18;bin(p.pagina).then(B=>{if(!V.TR)return;V.TR.bin=!!(B&&grafo(p.pagina));if(V.TR.auto==null)V.TR.auto=true;disTr();});disTr();if(cv.pz.length)vola(vbTutto(V.TR.pz.flat()),400);else if(V.TR.part)vola(vbIntorno(V.TR.part[0],V.TR.part[1],3),400);toast(cv.pz.length?'Trascina i pallini · tocca la linea per una curva':V.TR.part?'Cavo nuovo: la partenza dal quadro è già segnata (da PDF). Tocca il percorso fino agli arrivi':'Cavo nuovo: tocca il quadro, poi il percorso punto per punto');}
 function trChiudi(zitto){V.TR=null;const e=$v('.ev');if(e)e.style.opacity=1;const t=$v('.trc');if(t)t.innerHTML='';if(!zitto)scheda();}
@@ -5057,24 +5058,105 @@ const isArr=q=>q&&V.TR.arr.some(a=>d2(a,q)<sw()*1.5),isPart=q=>q&&V.TR.part&&d2(
 function schedaTr(){const T=V.TR,sc=$v('.sc'),q=selXY(),ar=isArr(q),pa=isPart(q),a=ar?T.arr.find(x=>d2(x,q)<sw()*1.5):null;
  sc.innerHTML=`<div class="t"><b>✎ ${esc(T.n)}</b> · correggi <span class="mut" style="font-size:12px">· ${T.pz.filter(x=>x.length).length} tratti · ${T.arr.length} arrivi${T.nuovo>=0?' · <b style="color:#ff8ccc">ramo nuovo: tocca dove va</b>':''}</span></div>
  <div class="trc8"><span>scelto: <b>${!q?'niente':pa?'partenza A':ar?'arrivo':'curva'}</b></span>${ar?`<input class="trNome" value="${esc(a[2]||'')}" placeholder="nome dell'arrivo (es. pulsante letto)">`:''}</div>
- <div class="trc8"><button data-k="trR" class="${T.nuovo>=0?'on':''}" ${q?'':'disabled'}>＋ ramo</button><button data-k="trA" ${q?'':'disabled'}>${ar?'○ arrivo':'● arrivo'}</button><button data-k="trP" ${q&&!pa?'':'disabled'}>A partenza</button><button data-k="trD" ${q?'':'disabled'}>✕</button><button data-k="trU" ${T.storia.length?'':'disabled'}>↩</button><button data-k="trG" class="${T.auto!==false?'on':''}" title="${T.bin?'segue le linee del disegno':'ad angolo retto (questo disegno non ha le linee)'}">⌁ ${T.bin?'segui':'90°'}</button><span style="flex:1"></span><button data-k="trX">Annulla</button><button class="p" data-k="trS">Salva</button></div>`;
+ ${v26Riga(T)}<div class="trc8"><button data-k="trR" class="${T.nuovo>=0?'on':''}" ${q?'':'disabled'}>＋ ramo</button><button data-k="trA" ${q?'':'disabled'}>${ar?'○ arrivo':'● arrivo'}</button><button data-k="trP" ${q&&!pa?'':'disabled'}>A partenza</button><button data-k="trD" ${q?'':'disabled'}>✕</button><button data-k="trU" ${T.storia.length?'':'disabled'}>↩</button><button data-k="trG" class="${T.auto!==false?'on':''}" title="${T.bin?'segue le linee del disegno':'ad angolo retto (questo disegno non ha le linee)'}">⌁ ${T.bin?'segui':'90°'}</button><span style="flex:1"></span><button data-k="trX">Annulla</button><button class="p" data-k="trS">Salva</button></div>`;
  const ni=$v('.trNome');if(ni)ni.oninput=()=>{a[2]=ni.value;};}
-function disTr(solo){if(!solo)scheda();const T=V.TR,g=$v('.trc');if(!T||!g)return;const r=$v('.vw').getBoundingClientRect(),s=Math.max(V.VB[2]/r.width,V.VB[3]/r.height);
+function disTr(solo){if(!solo)scheda();const T=V.TR,g=$v('.trc');if(!T||!g)return;const r=$v('.vw').getBoundingClientRect(),s=Math.max(V.VB[2]/r.width,V.VB[3]/r.height);if(solo==='vb'&&T._s&&Math.abs(s/T._s-1)<.2)return;T._s=s;const tutti=T.pz.reduce((a,p)=>a+p.length,0)<=150;
  g.innerHTML=T.pz.map((p,pi)=>`<polyline points="${p.map(q=>q.join(',')).join(' ')}" fill="none" stroke="${T.nuovo===pi?'#ff8ccc':'#ff3fa4'}" stroke-width="${3*s}" stroke-dasharray="${9*s} ${6*s}"/>`).join('')+
   T.pz.map((p,pi)=>p.map((q,i)=>{const sel=T.sel&&T.sel.p===pi&&T.sel.i===i,ar=isArr(q),pa=isPart(q),cap=i===0||i===p.length-1,rr=(ar||pa?10:cap?5.5:4)*s;
    /* v0.19: una curva non è un punto del cavo: quadratino piccolo e trasparente, niente numero */
-   if(!ar&&!pa&&!cap)return `${sel?`<rect x="${q[0]-rr*2}" y="${q[1]-rr*2}" width="${rr*4}" height="${rr*4}" fill="none" stroke="#ff3fa4" stroke-width="${1.5*s}" stroke-opacity=".7"/>`:''}<rect x="${q[0]-rr}" y="${q[1]-rr}" width="${rr*2}" height="${rr*2}" rx="${rr*.3}" fill="#fff" fill-opacity=".35" stroke="#ff3fa4" stroke-opacity=".55" stroke-width="${1.2*s}"/>`;
-   return `${sel?`<circle cx="${q[0]}" cy="${q[1]}" r="${rr+8*s}" fill="none" stroke="#ff3fa4" stroke-width="${2*s}" stroke-opacity=".7"><animate attributeName="r" values="${rr+4*s};${rr+11*s};${rr+4*s}" dur="1.2s" repeatCount="indefinite"/></circle>`:''}<circle cx="${q[0]}" cy="${q[1]}" r="${rr}" fill="${pa?PA():ar?'#ff3fa4':'#fff'}" stroke="${pa?PA():'#ff3fa4'}" stroke-width="${2.2*s}"/>${pa?`<text x="${q[0]}" y="${q[1]+4*s}" font-size="${11*s}" font-weight="800" fill="#fff" text-anchor="middle" font-family="system-ui">A</text>`:''}`;}).join('')).join('');}
-async function trSalva(){const T=V.TR,p=pianta(),n=T.n,pz=T.pz.filter(x=>x.length>1);if(!pz.length)return toast('Serve almeno un tratto');
- const liv=(p.livelli||[]).filter(x=>String(x.cavo)!==String(n)).concat(pz.map(pts=>({tipo:'linea',cavo:n,colore:'g',pts})),T.part?[{tipo:'punto',cavo:n,ruolo:'partenza',xy:T.part}]:[],T.arr.map(a=>({tipo:'punto',cavo:n,ruolo:'arrivo',xy:[a[0],a[1]],nome:a[2]||''})));
- try{await metti(`dis/lib/t/${K(V.T)}/piante/${V.pi}/livelli`,liv);p.livelli=liv;trChiudi(true);toast('Cavo '+n+' salvato');nota(660,0,.16);nota(990,.07,.22);await disegna();evidenzia(n);}catch(e){toast('⚠ Non salvato: '+e.message);}}
+   if(!ar&&!pa&&!cap){if(!tutti&&!(T.sel&&T.sel.p===pi))return '';return `${sel?`<rect x="${q[0]-rr*2}" y="${q[1]-rr*2}" width="${rr*4}" height="${rr*4}" fill="none" stroke="#ff3fa4" stroke-width="${1.5*s}" stroke-opacity=".7"/>`:''}<rect x="${q[0]-rr}" y="${q[1]-rr}" width="${rr*2}" height="${rr*2}" rx="${rr*.3}" fill="#fff" fill-opacity=".35" stroke="#ff3fa4" stroke-opacity=".55" stroke-width="${1.2*s}"/>`;}
+   return `${sel?`<circle cx="${q[0]}" cy="${q[1]}" r="${rr+8*s}" fill="none" stroke="#ff3fa4" stroke-width="${2*s}" stroke-opacity=".7"><animate attributeName="r" values="${rr+4*s};${rr+11*s};${rr+4*s}" dur="1.2s" repeatCount="indefinite"/></circle>`:''}<circle cx="${q[0]}" cy="${q[1]}" r="${rr}" fill="${pa?PA():ar?'#ff3fa4':'#fff'}" stroke="${pa?PA():'#ff3fa4'}" stroke-width="${2.2*s}"/>${pa?`<text x="${q[0]}" y="${q[1]+4*s}" font-size="${11*s}" font-weight="800" fill="#fff" text-anchor="middle" font-family="system-ui">A</text>`:''}`;}).join('')).join('')+v26Segni(s);}
+async function trSalva(){const T=V.TR,p=pianta(),n=T.n,pz=unisci(T.pz.filter(x=>x.length>1),sw()*.8).map(q=>semplifica(q,sw()*.25));if(!pz.length&&!T.tolto)return toast('Serve almeno un tratto');
+ const liv=(p.livelli||[]).filter(x=>String(x.cavo)!==String(n)).concat(pz.map(pts=>({tipo:'linea',cavo:n,colore:'g',man:1,pts})),T.part?[{tipo:'punto',cavo:n,ruolo:'partenza',xy:T.part}]:[],T.arr.map(a=>({tipo:'punto',cavo:n,ruolo:'arrivo',xy:[a[0],a[1]],nome:a[2]||''})));
+ try{await metti(`dis/lib/t/${K(V.T)}/piante/${V.pi}/livelli`,liv);p.livelli=liv;trChiudi(true);toast(pz.length?'Cavo '+n+' salvato':'Cavo '+n+': percorso tolto');nota(660,0,.16);nota(990,.07,.22);await disegna();if(pz.length)evidenzia(n);else{V.C=null;scheda();}}catch(e){toast('⚠ Non salvato: '+e.message);}}
+/* ---------- v0.26: correggere i percorsi col Capitano: togli automatico, «è sbagliato» (altre strade), ✗ non da qui / ● passa di qui, arrivo per nome («fan coil»), numeri dei cavi stampati sul disegno ---------- */
+const ET={};
+async function etichette(T){if(T in ET)return ET[T];ET[T]=null;try{const r=await fb(fileU('dis/lib/et/'+K(T)));ET[T]=r.ok?((await r.json())||null):null;}catch(e){ET[T]=null;}return ET[T];}
+function etPag(p){const E=ET[V.T];if(!E||!E.pag||!p)return null;const e=E.pag[p.pagina];if(!e)return null;if(e._m)return e._m;
+ const b=Object.assign({x:0,y:0,w:e.W||1000,h:e.H||600},p.img||{}),kx=b.w/(e.W||b.w),ky=b.h/(e.H||b.h),m=z=>[b.x+z[0]*kx,b.y+z[1]*ky,String(z[2])];
+ return e._m={n:(e.n||[]).map(m),w:(e.w||[]).map(m)};}
+const nrm26=t=>String(t||'').toUpperCase().replace(/[^A-Z0-9/]/g,'');
+/* pezzi che si toccano in un punto dove passano solo loro due → una linea sola (meno elementi da disegnare, disegno più veloce) */
+function unisci(pz,eps){let L=pz.filter(p=>p&&p.length>1).map(p=>p.slice());const k=q=>Math.round(q[0]/eps)+'|'+Math.round(q[1]/eps);
+ for(let giro=0;giro<12;giro++){const M=new Map();L.forEach((p,i)=>{[[p[0],0],[p[p.length-1],1]].forEach(([e,f])=>{const kk=k(e);if(!M.has(kk))M.set(kk,[]);M.get(kk).push([i,f]);});});
+  const via=new Set();let fatto=false;
+  for(const arr of M.values()){if(arr.length!==2)continue;const [[i,ei],[j,ej]]=arr;if(i===j||via.has(i)||via.has(j))continue;let a=L[i],b=L[j];if(ei===0)a=a.slice().reverse();if(ej===1)b=b.slice().reverse();L[i]=a.concat(b.slice(1));L[j]=null;via.add(i);via.add(j);fatto=true;}
+  L=L.filter(Boolean);if(!fatto)break;}
+ return L;}
+function v26Foglie(pz,eps){const k=q=>Math.round(q[0]/eps)+'|'+Math.round(q[1]/eps),C=new Map(),E=[];pz.filter(p=>p.length>1).forEach(p=>{for(const q of [p[0],p[p.length-1]]){const kk=k(q);C.set(kk,(C.get(kk)||0)+1);E.push(q);}});return E.filter(q=>C.get(k(q))===1);}
+function v26Fini(T){const start=T.part||(T.pz.find(p=>p.length)||[])[0]||null;let tg=T.arr.map(a=>[a[0],a[1]]);if(!tg.length)tg=v26Foglie(T.pz,sw()*2).filter(q=>!start||d2(q,start)>sw()*4);return {start:start?start.slice():null,tg};}
+function v26Voto(pz,n){const E=etPag(pianta()),r=V.BOX.w*.012,P=pz.filter(p=>p.length>1);let len=0;P.forEach(p=>len+=lung(p));
+ const vic=z=>P.some(p=>{for(let i=1;i<p.length;i++)if(distSeg(z,p[i-1],p[i])<r)return true;return false;});
+ let mio=0,altri=0;if(E){const N=nrm26(n);for(const z of E.n){const mine=nrm26(z[2])===N;if(vic(z)){if(mine)mio++;else altri++;}}}
+ return {mio,altri,len,s:-mio*100+altri*4+len/V.BOX.w*60};}
+function v26Simile(A,B){const P=A.flat(),Q=B.filter(p=>p.length>1);if(!P.length||!Q.length)return false;const tol=sw()*3;let fuori=0;
+ for(let i=0;i<P.length;i+=Math.max(1,Math.floor(P.length/40))){const q=P[i];let ok=false;for(const p of Q){for(let j=1;j<p.length;j++)if(distSeg(q,p[j-1],p[j])<tol){ok=true;break;}if(ok)break;}if(!ok)fuori++;}return fuori<=1;}
+function v26Prop(T){const p=pianta(),pg=p.pagina,G=grafo(pg);if(!G)return {err:'Su questo disegno non ho le linee da seguire: correggi a mano coi pallini.'};
+ const F=T.orig&&T.orig.start?T.orig:v26Fini(T),start=T.part||F.start;if(!start)return {err:'Manca la partenza: scegli un punto sul quadro e premi «A partenza».'};
+ const md=V.BOX.w*.03,ev=T.ev||[],firme=new Set(),out=[];
+ /* i numeri del cavo stampati sul disegno: le linee vicino ai suoi numeri costano meno (si segue il cavo giusto, non quello accanto) */
+ const E=etPag(p),N26=nrm26(T.n),rr=V.BOX.w*.012,mie=E?E.n.filter(z=>nrm26(z[2])===N26):[],CC=rr*2,cel=new Map();mie.forEach(z=>{const k=Math.floor(z[0]/CC)+'|'+Math.floor(z[1]/CC);if(!cel.has(k))cel.set(k,[]);cel.get(k).push(z);});
+ const f=mie.length?(A,B)=>{const x0=Math.floor((Math.min(A[0],B[0])-rr)/CC),x1=Math.floor((Math.max(A[0],B[0])+rr)/CC),y0=Math.floor((Math.min(A[1],B[1])-rr)/CC),y1=Math.floor((Math.max(A[1],B[1])+rr)/CC);if((x1-x0+1)*(y1-y0+1)>400)return 1;
+  for(let i=x0;i<=x1;i++)for(let j=y0;j<=y1;j++)for(const z of cel.get(i+'|'+j)||[])if(distSeg(z,A,B)<rr)return .35;return 1;}:null;
+ const percorso=(tg,pen)=>{const pz=[],nodi=[];for(const t of tg){
+   const vias=(T.via||[]).filter(v=>{let bi=0,bd=1e18;tg.forEach((u,i)=>{const d=d2(u,v);if(d<bd){bd=d;bi=i;}});return tg[bi]===t;}).sort((a,b)=>d2(a,start)-d2(b,start));
+   let da=start;if(pz.length){let bd=1e18;const mira=vias[0]||t;for(const pp of pz)for(const q of pp){const d=d2(q,mira);if(d<bd){bd=d;da=q;}}}
+   const pts=[];for(const q of [...vias,t]){const op={pen,ev,f};const r=segui(pg,da,q,md,op);if(!r)return null;pts.push(...(pts.length?r.slice(1):r));nodi.push(...(op.nodi||[]));da=q;}pz.push(pts);}
+  return {pz,nodi};};
+ const tgs=T.destL&&T.destL.length?T.destL.map(d=>[d]):[F.tg];
+ if(!tgs[0].length)return {err:'Non so dove arriva il cavo: segna un arrivo (● arrivo) o dimmi dove deve andare, per esempio «al fan coil».'};
+ for(const tg of tgs){const pen=new Map();for(let it=0;it<(tgs.length>1?2:7)&&out.length<6;it++){const r=percorso(tg,pen);if(!r)break;const f=r.nodi.join(',');
+   for(let i=1;i<r.nodi.length;i++){const a=r.nodi[i-1],b=r.nodi[i],kk=a<b?a+'|'+b:b+'|'+a;pen.set(kk,(pen.get(kk)||1)*2.5);}
+   if(!firme.has(f)){firme.add(f);out.push({pz:r.pz.map(q=>semplifica(q,sw()*.25)),v:v26Voto(r.pz,T.n),dest:tg.length===1&&T.destL?tg[0]:null});}}}
+ if(!out.length)return {err:(T.ev&&T.ev.length)||(T.via&&T.via.length)?'Con questi ✕ e punti non trovo una strada: togline uno con «pulisci».':'Non trovo una strada sulle linee del disegno fino all\'arrivo.'};
+ out.sort((a,b)=>a.v.s-b.v.s);return {L:out};}
+function v26Msg(){const T=V.TR,x=T&&T.prop&&T.prop.L[T.prop.i];if(!x)return '';const v=x.v,E=etPag(pianta());
+ return `Proposta ${T.prop.i+1} di ${T.prop.L.length}`+(E?`: passa vicino a ${v.mio} ${v.mio===1?'numero':'numeri'} «${T.n}»`+(v.altri?` e ${v.altri} di altri cavi`:''):'')+'. Va bene? Salva. Se no «è sbagliato», oppure ✗ dove non deve passare.';}
+function v26Sbagliato(){const T=V.TR;if(!T)return 'Apri prima la correzione del cavo.';
+ if(!T.prop){const prima=T.pz.filter(p=>p.length>1),r=v26Prop(T);if(r.err){disTr();return r.err;}
+  let L=r.L;if(prima.length){const k=L.filter(x=>!v26Simile(x.pz,prima));if(k.length)L=k;}
+  trMemo();T.prop={L,i:-1};}
+ T.prop.i=(T.prop.i+1)%T.prop.L.length;const x=T.prop.L[T.prop.i];T.pz=x.pz.map(p=>p.map(q=>[+(+q[0]).toFixed(1),+(+q[1]).toFixed(1)]));T.nuovo=-1;T.sel=null;T.tolto=false;
+ if(x.dest){const e=T.pz[T.pz.length-1];e&&(T.arr=T.arr.filter(a=>!a.dest).concat([Object.assign([e[e.length-1][0],e[e.length-1][1],T.destNome||''],{dest:1})]));}
+ disTr();vola(vbTutto(T.pz.flat()),400);return v26Msg();}
+function v26Togli(){const T=V.TR;if(!T)return 'Apri prima la correzione del cavo.';if(!T.orig)T.orig=v26Fini(T);trMemo();T.pz=[];T.nuovo=-1;T.sel=null;T.tolto=true;T.prop=null;disTr();
+ return `Tolto il percorso del ${T.n}: partenza e arrivi restano. Dimmi «è sbagliato» e ti propongo le strade, oppure Salva per lasciarlo senza percorso.`;}
+function v26Modo(m){const T=V.TR;if(!T)return;T.modo=T.modo===m?null:m;toast(T.modo==='ev'?'Tocca sul disegno dove il cavo NON deve passare':T.modo==='via'?'Tocca sul disegno dove il cavo DEVE passare':'Ok, niente');disTr();}
+function v26Tocca(q,s){const T=V.TR,m=T.modo;T.modo=null;if(!T.orig)T.orig=v26Fini(T);
+ if(m==='ev')(T.ev=T.ev||[]).push([q[0],q[1],Math.max(12*s,sw()*3)]);else (T.via=T.via||[]).push([q[0],q[1]]);
+ T.prop=null;toast(v26Sbagliato());}
+function v26Pulisci(){const T=V.TR;if(!T)return '';T.ev=[];T.via=[];T.destL=null;T.destNome='';T.prop=null;disTr();return 'Tolti i ✕, i punti e l\'arrivo per nome.';}
+function v26Dest(dove){const T=V.TR;if(!T)return 'Apri prima la correzione del cavo.';const E=etPag(pianta());if(!E)return 'Su questa tavola non ho le scritte del disegno: carica il file delle etichette (Importa libretto).';
+ const q=nrm26(String(dove||'').replace(/^\s*(al|alla|allo|all'|ai|agli|alle|verso|fino a(l|lla)?|il|la|lo|i|le)\s+/i,''));if(q.length<2)return 'Dimmi dove deve arrivare, per esempio «al fan coil».';
+ const C=[];for(const z of E.w)if(nrm26(z[2]).includes(q)&&!C.some(c=>d2(c,z)<sw()*12))C.push([z[0],z[1]]);
+ if(!C.length)return `Non trovo «${dove}» scritto su questa tavola.`;
+ if(!T.orig)T.orig=v26Fini(T);T.destL=C.slice(0,8);T.destNome=String(dove).trim();T.prop=null;const m=v26Sbagliato();
+ return `Trovato «${T.destNome}» in ${C.length} ${C.length===1?'punto':'punti'} del disegno. `+m;}
+let V26BK=null;
+const v26Auto=p=>{const s=new Set();(p&&p.livelli||[]).forEach(x=>{if(x.tipo==='linea'&&!x.man&&!okCavo(x.cavo))s.add(String(x.cavo));});return [...s];};
+async function v26TogliTav(){const p=pianta();if(!p)return 'Apri prima il disegno.';const cv=v26Auto(p);if(!cv.length)return 'Su questa tavola non ci sono percorsi automatici da togliere.';
+ const via=(p.livelli||[]).filter(x=>x.tipo==='linea'&&!x.man&&cv.includes(String(x.cavo))),liv=(p.livelli||[]).filter(x=>!via.includes(x)),ts=Date.now();
+ try{await metti(`dis/lib/tolti/${K(V.T)}/${p.pagina}/${ts}`,via);await metti(`dis/lib/t/${K(V.T)}/piante/${V.pi}/livelli`,liv);}catch(e){return '⚠ Non tolto: '+e.message;}
+ V26BK={T:V.T,pi:V.pi,via};p.livelli=liv;V.C=null;V.TTC=0;if(V.TR)trChiudi(true);await disegna();scheda();
+ return `Tolti i percorsi automatici di ${cv.length} cavi su questa tavola. Restano i cavi con ✓ e quelli salvati a mano da oggi. Se ho sbagliato dimmi «rimetti».`;}
+async function v26Rimetti(){if(!V26BK)return 'Non ho niente da rimettere.';const b=V26BK,t=TIPO[b.T],p=t&&t.piante[b.pi];if(!p)return 'Non trovo la tavola.';const liv=(p.livelli||[]).concat(b.via);
+ try{await metti(`dis/lib/t/${K(b.T)}/piante/${b.pi}/livelli`,liv);}catch(e){return '⚠ Non rimesso: '+e.message;}p.livelli=liv;V26BK=null;if(V.on&&V.T===b.T&&V.pi===b.pi){await disegna();scheda();}return 'Rimessi i percorsi come prima.';}
+function v26Tav(){const p=pianta();if(!p||p.quad||!isCapo())return '';if(V26BK&&V26BK.T===V.T&&V26BK.pi===V.pi)return `<div class="r"><button data-k="trRim">↩ rimetti i percorsi tolti</button></div>`;const n=v26Auto(p).length;if(!n)return '';
+ return V.TTC?`<div class="r" style="flex-wrap:wrap"><span class="mut" style="font-size:12px;flex:1 1 100%">Tolgo i percorsi automatici di ${n} cavi? Restano i cavi con ✓ e quelli salvati a mano da oggi.</span><button data-k="trTTsi" class="p">Sì, togli</button><button data-k="trTTno">No</button></div>`:`<div class="r"><button data-k="trTT">⌫ togli automatici · ${n} cavi</button></div>`;}
+function v26Riga(T){const c=(T.ev||[]).length+(T.via||[]).length+(T.destL?1:0);
+ return `<div class="trc8 t26"><button data-k="trE" class="k26">è sbagliato</button><button data-k="trT">togli</button><button data-k="trN" class="${T.modo==='ev'?'on':''}">✗ non da qui</button><button data-k="trV" class="${T.modo==='via'?'on':''}">● passa di qui</button>${c?`<button data-k="trZ">pulisci ${c}</button>`:''}</div>${T.prop?`<div class="m26">${esc(v26Msg())}</div>`:''}`;}
+function v26Segni(s){const T=V.TR;return (T.ev||[]).map(e=>`<g><circle cx="${e[0]}" cy="${e[1]}" r="${e[2]}" fill="#ff4d5e22" stroke="#ff4d5e" stroke-width="${2*s}"/><path d="M${e[0]-e[2]*.4} ${e[1]-e[2]*.4}L${e[0]+e[2]*.4} ${e[1]+e[2]*.4}M${e[0]+e[2]*.4} ${e[1]-e[2]*.4}L${e[0]-e[2]*.4} ${e[1]+e[2]*.4}" stroke="#ff4d5e" stroke-width="${2.4*s}"/></g>`).join('')+
+ (T.via||[]).map(v=>`<circle cx="${v[0]}" cy="${v[1]}" r="${7*s}" fill="#ff9f1c" stroke="#fff" stroke-width="${2*s}"/>`).join('')+
+ (T.destL||[]).map(d=>`<rect x="${d[0]-9*s}" y="${d[1]-9*s}" width="${18*s}" height="${18*s}" rx="${3*s}" fill="none" stroke="#ff9f1c" stroke-width="${2*s}" stroke-dasharray="${4*s} ${3*s}"/>`).join('');}
+const V26={sbagliato:v26Sbagliato,togli:v26Togli,dest:v26Dest,pulisci:v26Pulisci,togliTav:v26TogliTav,rimetti:v26Rimetti,auto:v26Auto,msg:v26Msg,etPag:p=>etPag(p||pianta()),pronto:async()=>{const p=pianta();if(!p)return false;await bin(p.pagina);await etichette(V.T);return !!grafo(p.pagina);}};
+
 /* ---------- dito ---------- */
 function eventi(el){const vw=el.querySelector('.vw'),P=new Map();let ult=0,d0=null,giu=null;
  const aSvg=(cx,cy)=>{const r=vw.getBoundingClientRect(),s=Math.max(V.VB[2]/r.width,V.VB[3]/r.height),ox=(r.width*s-V.VB[2])/2,oy=(r.height*s-V.VB[3])/2;return [V.VB[0]+(cx-r.left)*s-ox,V.VB[1]+(cy-r.top)*s-oy,s];};
  const vicino=(x,y,s)=>{let b=null,bd=20*s;V.TR.pz.forEach((p,pi)=>p.forEach((q,i)=>{const d=Math.hypot(q[0]-x,q[1]-y);if(d<bd){bd=d;b={p:pi,i};}}));return b;};
  const tratto=(x,y,s)=>{let b=null,bd=12*s;V.TR.pz.forEach((p,pi)=>{for(let i=0;i<p.length-1;i++){const d=distSeg([x,y],p[i],p[i+1]);if(d<bd){bd=d;b={p:pi,i};}}});return b;};
  vw.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;try{vw.setPointerCapture(e.pointerId);}catch(er){}P.set(e.pointerId,[e.clientX,e.clientY]);V.GIRO++;cancelAnimationFrame(V.ANIM);giu={x:e.clientX,y:e.clientY,mosso:false,tr:null};
-  if(V.TR&&P.size===1){const [x,y,s]=aSvg(e.clientX,e.clientY),k=vicino(x,y,s);if(k){trMemo();giu.tr=k;giu.vec=V.TR.pz[k.p][k.i].slice();V.TR.sel=k;disTr();}}
+  if(V.TR&&!V.TR.modo&&P.size===1){const [x,y,s]=aSvg(e.clientX,e.clientY),k=vicino(x,y,s);if(k){trMemo();giu.tr=k;giu.vec=V.TR.pz[k.p][k.i].slice();V.TR.sel=k;disTr();}}
   if(P.size===2){giu=null;const [a,b]=[...P.values()];d0={d:Math.hypot(a[0]-b[0],a[1]-b[1]),vb:V.VB.slice(),c:aSvg((a[0]+b[0])/2,(a[1]+b[1])/2)};}});
  vw.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;const p=P.get(e.pointerId),dx=e.clientX-p[0],dy=e.clientY-p[1];P.set(e.pointerId,[e.clientX,e.clientY]);
   if(giu&&Math.hypot(e.clientX-giu.x,e.clientY-giu.y)>8)giu.mosso=true;
@@ -5084,6 +5166,7 @@ function eventi(el){const vw=el.querySelector('.vw'),P=new Map();let ult=0,d0=nu
   else if(P.size===2&&d0){const [a,b]=[...P.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),k=Math.max(.15,Math.min(8,d0.d/d));let w=Math.max(V.BOX.w/12,Math.min(V.BOX.w*1.6,d0.vb[2]*k)),h=w*d0.vb[3]/d0.vb[2];const [cx,cy]=d0.c;setVB([cx-(cx-d0.vb[0])*w/d0.vb[2],cy-(cy-d0.vb[1])*h/d0.vb[3],w,h]);}});
  const su=e=>{if(!P.has(e.pointerId))return;P.delete(e.pointerId);if(P.size<2)d0=null;const g=giu;giu=null;if(!g)return;const T=V.TR;
   if(T){if(g.tr){if(!g.mosso&&T.storia.length)T.storia.pop();return disTr();}if(g.mosso)return;const [x,y,s]=aSvg(e.clientX,e.clientY),q=[+x.toFixed(1),+y.toFixed(1)];
+   if(T.modo){v26Tocca(q,s);return;}
    const pg=pianta().pagina,via=(da,q)=>{if(T.auto===false)return [q];const r=T.bin?segui(pg,da,q,16*s):null;return r&&r.length>1?r.slice(1):angolo(da,q);};
    if(T.nuovo>=0&&T.auto!==false&&T.bin&&!T.pz[T.nuovo].length){const g=aggancia(grafo(pg),q,16*s);if(g){q[0]=g.q[0];q[1]=g.q[1];}}
    if(T.nuovo>=0&&T.pz[T.nuovo].length){trMemo();const pp=T.pz[T.nuovo];via(pp[pp.length-1],q).forEach(z=>pp.push(z));T.sel={p:T.nuovo,i:pp.length-1};nota(1200,0,.05,.04);return disTr();}
@@ -5107,16 +5190,22 @@ function eventi(el){const vw=el.querySelector('.vw'),P=new Map();let ult=0,d0=nu
   const k=b.dataset.k;if(!k||b.disabled)return;
   if(k==='prima')return vaiArrivo(V.AI-1);if(k==='dopo')return vaiArrivo(V.AI+1);if(k==='tutto'&&V.C){V.GIRO++;return vola(vbTutto(cavoDi(pianta(),V.C).pz.flat()));}if(k==='giro'&&V.C)return evidenzia(V.C);
   if(k==='ok'&&V.C){const kk=K(V.T+'|'+V.C+'|'+pianta().pagina),gia=!!(CONF&&CONF[kk]);try{await metti('dis/lib/conf/'+kk,gia?null:{da:CFG.me,t:Date.now()});CONF=CONF||{};if(gia)delete CONF[kk];else CONF[kk]={da:CFG.me};toast(gia?'Tolto il controllato':'✓ Cavo controllato');scheda();titolo(V.C);disegna();}catch(er){toast('⚠ '+er.message);}return;}
+  if(k==='trTT'){V.TTC=1;return scheda();}if(k==='trTTno'){V.TTC=0;return scheda();}if(k==='trTTsi'){toast('Tolgo…');return toast(await v26TogliTav());}if(k==='trRim')return toast(await v26Rimetti());
   if(k==='trc')return trApri();const T=V.TR;if(!T)return;const q=selXY();
   if(k==='trR'&&q){trMemo();if(T.nuovo>=0){T.nuovo=-1;return disTr();}T.pz.push([q.slice()]);T.nuovo=T.pz.length-1;T.sel={p:T.nuovo,i:0};toast('Ramo nuovo: tocca dove va, punto per punto');return disTr();}
   if(k==='trA'&&q){trMemo();const i=T.arr.findIndex(a=>d2(a,q)<sw()*1.5);if(i>=0)T.arr.splice(i,1);else T.arr.push([q[0],q[1],'']);return disTr();}
   if(k==='trP'&&q){trMemo();T.part=q.slice();return disTr();}
   if(k==='trD'&&q){trMemo();const p=T.pz[T.sel.p];p.splice(T.sel.i,1);T.arr=T.arr.filter(a=>d2(a,q)>=sw()*1.5);if(p.length<1){T.pz.splice(T.sel.p,1);T.nuovo=-1;}T.sel=null;return disTr();}
   if(k==='trG'){T.auto=T.auto===false;toast(T.auto?(T.bin?'Segue le linee del disegno: tocca la partenza, poi ogni arrivo':'Ad angolo retto: tocca i punti'):'Punti liberi, a mano');return disTr();}
-  if(k==='trU'&&T.storia.length){Object.assign(T,JSON.parse(T.storia.pop()));return disTr();}
+  if(k==='trU'&&T.storia.length){Object.assign(T,JSON.parse(T.storia.pop()));T.prop=null;T.tolto=false;return disTr();}
   if(k==='trX'){trChiudi();return V.C&&cavoDi(pianta(),V.C).pz.length?evidenzia(V.C):scheda();}
+  if(k==='trE'){const m=v26Sbagliato();return toast(m);}
+  if(k==='trT'){return toast(v26Togli());}
+  if(k==='trN')return v26Modo('ev');
+  if(k==='trV')return v26Modo('via');
+  if(k==='trZ')return toast(v26Pulisci());
   if(k==='trS')return trSalva();});}
-return {indice,tipo,tipoDi,importa,apri,chiudi,evidenzia,vaiArrivo,trApri,V,info,pianta,cavoDi,conf,IDX:()=>IDX,K,TIPO,bin,grafo,segui,aggancia,BIN,STILI8,disegna,vola,vbIntorno,vbTutto,ridim,setVB,img,metti};
+return {indice,tipo,tipoDi,importa,apri,chiudi,evidenzia,vaiArrivo,trApri,V,info,pianta,cavoDi,conf,IDX:()=>IDX,K,TIPO,bin,grafo,segui,aggancia,BIN,STILI8,disegna,vola,vbIntorno,vbTutto,ridim,setVB,img,metti,ET,etichette,unisci,v26:V26};
 })();
 /* ---------- nella chat: scheda «cavo» con ⛶ e fissa ---------- */
 {const o=carta0;carta0=function(m){const c=m.card||{};if(c.tipo!=='cv')return o(m);
@@ -5160,7 +5249,7 @@ function v8Barra(t,pct,fine){let b=$('#v8imp');if(!b){b=document.createElement('
 async function v8Importa(fl){if(V8IMP)return toast('Sto già caricando il libretto');let wl=null;try{wl=navigator.wakeLock&&await navigator.wakeLock.request('screen');}catch(e){}
  V8IMP={t:'Leggo il file…'};v8Barra('Libretto · leggo il file…',2);
  try{const x=await CAVI.importa(fl,(n,t,c)=>{V8IMP.t=`Carico ${n} di ${t} · ${c}`;v8Barra('Libretto · '+V8IMP.t,n/t*100);const st=$('#shC .v8st');if(st)st.textContent=V8IMP.t;});
-  const m=x.penthouse?`✓ Penthouse aggiornata: ${x.penthouse} cavi, ${x.disegni} tavole con i cavi`:`✓ Libretto caricato: ${x.tipi} tipi, ${x.disegni} disegni${x.linee?', linee di '+x.linee+' tavole':''}${x.ripresi?' · ripreso da dove si era fermato':''}`;v8Barra(m,100,1);toast(m);const st=$('#shC .v8st');if(st)st.textContent=m;if(PILA[PILA.length-1]==='disegni'&&$('#sheet').style.display!=='none')disegnaSheet();}
+  const m=x.etichette?`✓ Etichette caricate: ${x.etichette} tavole, ${x.partenze} partenze dal quadro`:x.penthouse?`✓ Penthouse aggiornata: ${x.penthouse} cavi, ${x.disegni} tavole con i cavi`:`✓ Libretto caricato: ${x.tipi} tipi, ${x.disegni} disegni${x.linee?', linee di '+x.linee+' tavole':''}${x.ripresi?' · ripreso da dove si era fermato':''}`;v8Barra(m,100,1);toast(m);const st=$('#shC .v8st');if(st)st.textContent=m;if(PILA[PILA.length-1]==='disegni'&&$('#sheet').style.display!=='none')disegnaSheet();}
  catch(er){const m='⚠ Libretto non finito: '+(er.message||er)+' · tocca di nuovo Importa: riparte da dove si è fermato';v8Barra(m,0,1);toast(m);}
  finally{V8IMP=null;try{wl&&wl.release();}catch(e){}}}
 {const o=SH.disegni;SH.disegni=function(){const r=o.apply(this,arguments);if(!Array.isArray(r))return r;const I=CAVI.IDX()||LS.get('cant-lib:'+(CFG?CFG.prog:''),null);
@@ -5870,7 +5959,7 @@ function v24Info(T,k){const t=CAVI.TIPO[T];const c=t&&(t.cavi||[]).find(x=>Strin
 const V24CORT=/\s*(?:Ti serve(?:no)? altr[oei][^?]*|Ti servono altre informazioni[^?]*|Serve altro[^?]*|Vuoi (?:vedere|che|sapere|altro)[^?]*|Posso aiutarti[^?]*|Desideri altro[^?]*)\?\s*$/i;
 let V24U={t:0,s:''};
 {const o=push;push=function(m){try{if(m&&m.k==='cap'&&typeof m.testo==='string'&&m.testo){const via=m.testo.replace(V24CORT,'').trim();if(via&&via!==m.testo.trim()&&via.length>8)m.testo=via;
-   const s=m.testo.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim().toLowerCase();if(s&&s===V24U.s&&Date.now()-V24U.t<60000&&!m.tipo)return;V24U={t:Date.now(),s};}}catch(e){}return o(m);};}
+   const s=m.testo.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim().toLowerCase();if(s&&s===V24U.s&&Date.now()-V24U.t<60000&&!m.tipo){let nuova=false;for(let i=CH.length-1;i>=0;i--){const x=CH[i];if(x.k==='me'){nuova=(x.t||0)>=V24U.t;break;}if(x.k==='cap')break;}if(!nuova)return;}V24U={t:Date.now(),s};}}catch(e){}return o(m);};}
 /* ---------- sapere: testo tecnico per tipo di cabina, sul server in dis/lib/sap/<T> ---------- */
 const V24S={};
 async function v24Sapere(T){if(T in V24S)return V24S[T];try{const r=await fb(fileU('dis/lib/sap/'+CAVI.K(T)));V24S[T]=r.ok?await r.json():null;}catch(e){V24S[T]=null;}return V24S[T];}
@@ -5907,9 +5996,9 @@ try{const b=ANIMA.blocco('sapere');if(b){const s0=b.stato;b.stato=function(){let
 /* v25b · conteggio dei disegni nel menu: conta il libretto (tipi e tavole), non solo i vecchi disegni a foto; elenco per tipo nella pagina Disegni e cavi. */
 (function(){
 const vis=(k,t)=>(t.piante||[]).filter(p=>!(window.v25N&&v25N(k,p))).length;
-window.v25Conta=function(){let I=null;try{I=(window.CAVI&&CAVI.IDX&&CAVI.IDX())||LS.get('cant-lib:'+(CFG?CFG.prog:''),null);}catch(e){}
+window.v25Conta=function(){let I=null;try{I=((typeof CAVI!=='undefined')&&CAVI.IDX&&CAVI.IDX())||LS.get('cant-lib:'+(CFG?CFG.prog:''),null);}catch(e){}
  let old=0;try{old=Object.keys(LS.get(disK(),{})).length;}catch(e){}
- if(!I||!I.tipi){try{window.CAVI&&CAVI.indice&&CAVI.indice().catch(()=>{});}catch(e){}return old?old+' disegni a foto':'libretto: apri per vedere';}
+ if(!I||!I.tipi){try{(typeof CAVI!=='undefined')&&CAVI.indice&&CAVI.indice().catch(()=>{});}catch(e){}return old?old+' disegni a foto':'libretto: apri per vedere';}
  const E=Object.entries(I.tipi),tv=E.reduce((a,[k,t])=>a+vis(k,t),0);return E.length+' tipi · '+tv+' tavole'+(old?' · '+old+' a foto':'');};
 window.v25Elenco=function(I){const E=Object.entries(I.tipi).sort((a,b)=>a[0].localeCompare(b[0]));const d=I.t?new Date(I.t):null;
  return `<details class="v25el"><summary>▸ elenco per tipo${d&&!isNaN(d)?' · caricato il '+d.toLocaleDateString('it-IT'):''}</summary>${E.map(([k,t])=>`<div><b>${esc(k)}</b> <span class="mut">${vis(k,t)} tavole${(t.piante||[]).some(p=>(p.cavi||0)>0)?' · cavi su '+(t.piante||[]).filter(p=>(p.cavi||0)>0&&!(window.v25N&&v25N(k,p))).length:''}</span></div>`).join('')}</details>`;};
@@ -5925,6 +6014,54 @@ window.v25Dis=function(a){const c=String((a||{}).cosa||'').trim(),I=lib();
  return 'Fatto: apro il disegno '+(T?(T==='PENTHOUSE'?'della PENTHOUSE':'del tipo '+T):u?'della cabina '+u:'dal libretto')+'. Non chiedere conferma: è già aperto sullo schermo.';};
 window.v25Ripresa=function(){try{const L=CH.filter(m=>(m.k==='me'||m.k==='cap')&&m.testo);const u=L[L.length-1];return !!(u&&Date.now()-(u.t||0)<5*60000&&L.length>1);}catch(e){return false;}};
 })();
+
+/* v26 · file «cantiere-etichette» (numeri dei cavi e scritte del disegno, partenze dal quadro) → dis/lib/et/<T> e dis/lib/of/<T>. File privato del capo. */
+{const imp0=CAVI.importa;CAVI.importa=async function(file,avanz){let testa='';try{testa=await file.slice(0,300).text();}catch(e){}if(!/cantiere-etichette/.test(testa))return imp0(file,avanz);
+ let j;try{j=JSON.parse(await file.text());}catch(e){throw new Error('file etichette rovinato (non è JSON)');}
+ const T=String(j.T||'PENTHOUSE');if(!j.pag||typeof j.pag!=='object')throw new Error('file etichette senza pagine');
+ const I=await CAVI.indice(true);if(!I||!I.tipi||!I.tipi[T])throw new Error('prima carica il libretto dei disegni');
+ avanz&&avanz(1,3,'etichette '+T);const pag={};for(const [k,e] of Object.entries(j.pag))pag[k]={W:e.W,H:e.H,n:e.n||[],w:e.w||[]};
+ await CAVI.metti('dis/lib/et/'+CAVI.K(T),{pag,fonte:String(j.fonte||''),data:new Date().toISOString().slice(0,10)});delete CAVI.ET[T];
+ avanz&&avanz(2,3,'partenze dal quadro');const t=await CAVI.tipo(T),of=Object.assign({},(await v22Of(T))||{});let np=0;
+ for(const [k,e] of Object.entries(j.pag)){if(!e.part||!Object.keys(e.part).length)continue;const p=(t.piante||[]).find(q=>String(q.pagina)===String(k));if(!p)continue;
+  const b=Object.assign({x:0,y:0,w:e.W,h:e.H},p.img||{}),kx=b.w/e.W,ky=b.h/e.H;of[k]=Object.fromEntries(Object.entries(e.part).map(([c,q])=>[c,[+(b.x+q[0]*kx).toFixed(1),+(b.y+q[1]*ky).toFixed(1)]]));np+=Object.keys(e.part).length;}
+ if(np){await CAVI.metti('dis/lib/of/'+CAVI.K(T),of);delete V22OF[T];delete CAVI.TIPO[T];}
+ avanz&&avanz(3,3,'fatto');return {tipi:1,disegni:Object.keys(pag).length,linee:0,ripresi:0,etichette:Object.keys(pag).length,partenze:np};};}
+
+/* v26 · il Capitano corregge i percorsi a voce: «è sbagliato», «togli il percorso», «deve andare al fan coil», «salva», «togli i percorsi automatici della tavola», «rimetti» */
+function v26Dopo(p,cb){p.then(r=>{if(r)cb(r);}).catch(e=>cb('⚠ '+(e.message||e)));}
+function v26Apri(cavo){const V=CAVI.V;if(!V.on)return 'Apri prima il disegno del cavo.';if(!isCapo())return 'Correggere i percorsi è una cosa del capo.';
+ const n=cavo!=null&&cavo!==''?String(cavo).replace(/^cavo\s*/i,''):null;if(V.TR&&(!n||n===V.TR.n))return '';const c=n||V.C;if(!c)return 'Quale cavo? Dimmi il numero.';CAVI.trApri(c);return '';}
+function v26Fai(cavo,f){const e=v26Apri(cavo);if(e)return e;const V=CAVI.V,p=CAVI.pianta(),pg=p&&p.pagina;
+ if(CAVI.BIN[pg]!==undefined&&CAVI.V26_ET_OK)return f();
+ v26Dopo(CAVI.v26.pronto().then(()=>{CAVI.V26_ET_OK=1;return f();}),r=>{toast(r);cap(r);});return 'Un attimo, guardo le linee del disegno del '+(V.TR?V.TR.n:cavo||V.C)+'.';}
+ANIMA.registra({id:'percorso',ic:'✎',nome:'Correggere i percorsi',chi:'capo',serve:'correggere il percorso di un cavo sul disegno: è sbagliato (altre strade), togli il percorso automatico, deve andare a un punto scritto sul disegno (fan coil, mail box…), salva; togliere i percorsi automatici di tutta la tavola e rimetterli',copre:[],
+ frasi:['il percorso è sbagliato','è sbagliato, cambia strada','togli il percorso automatico del 7','deve andare al fan coil','va bene salva','togli tutti i percorsi automatici della tavola','rimetti i percorsi'],
+ stato(){const V=CAVI.V;if(!V.on||!V.TR)return '';const m=CAVI.v26.msg();return `In correzione il cavo ${V.TR.n} (${V.TR.pz.filter(p=>p.length>1).length} tratti).${m?' '+m:''} Per un'altra strada usa percorso.sbagliato; per arrivare a una scritta del disegno percorso.arriva.`;},
+ azioni:{
+  sbagliato:{semplice:1,desc:'il percorso del cavo è sbagliato: propone un\'altra strada sulle linee del disegno (ogni volta la successiva); cavo = numero se non è quello aperto',dati:{cavo:0},fai:a=>v26Fai(a.cavo,()=>CAVI.v26.sbagliato()),dire:f=>f},
+  togli:{semplice:1,desc:'toglie il percorso automatico del cavo (partenza e arrivi restano) per rifarlo',dati:{cavo:0},fai:a=>v26Fai(a.cavo,()=>CAVI.v26.togli()),dire:f=>f},
+  arriva:{semplice:1,desc:'il cavo deve arrivare a una cosa scritta sul disegno (dove = fan coil, mail box, motor…): cerca la scritta e propone la strada',dati:{dove:1,cavo:0},fai:a=>v26Fai(a.cavo,()=>CAVI.v26.dest(a.dove)),dire:f=>f},
+  salva:{semplice:1,desc:'salva il percorso in correzione',fai:()=>{const V=CAVI.V;if(!V.TR)return 'Non c\'è un percorso in correzione.';const b=document.querySelector('#v8cv [data-k="trS"]');if(b)b.click();return 'Salvo il percorso del '+V.TR.n+'.';},dire:f=>f},
+  tavola:{semplice:1,desc:'toglie i percorsi automatici di TUTTI i cavi della tavola aperta (restano i cavi con ✓ e quelli salvati a mano). Chiedi prima conferma alla persona, poi chiama con conferma = sì',dati:{conferma:0},fai:a=>{const V=CAVI.V;if(!V.on)return 'Apri prima il disegno.';if(!isCapo())return 'È una cosa del capo.';const n=CAVI.v26.auto(CAVI.pianta()).length;if(!n)return 'Su questa tavola non ci sono percorsi automatici.';
+    if(!/^(s[iì]|true|1|ok|conferm)/i.test(String(a.conferma||'')))return `Su questa tavola ci sono ${n} cavi col percorso automatico. Li tolgo tutti? Restano quelli con ✓ e quelli salvati a mano.`;v26Dopo(CAVI.v26.togliTav(),r=>{toast(r);cap(r);});return `Tolgo i percorsi automatici di ${n} cavi.`;},dire:f=>f},
+  rimetti:{semplice:1,desc:'rimette i percorsi tolti dalla tavola',fai:()=>{v26Dopo(CAVI.v26.rimetti(),r=>{toast(r);cap(r);});return 'Rimetto i percorsi.';},dire:f=>f}},
+ prove:[[{fai:'percorso.sbagliato',dati:{}},'*'],[{fai:'percorso.rimetti',dati:{}},'*']]});
+/* in chat scritta, quando c'è un cavo aperto: frasi brevi senza passare dal modello */
+{const o=capisciPre;capisciPre=function(l){const V=(typeof CAVI!=='undefined')&&CAVI.V;if(V&&V.on&&(V.TR||V.C)&&isCapo()){const q=String(l||'').toLowerCase().replace(/[.!?]+$/,'').trim();
+  if(/^(e |è )?(sbagliat[oa]|non (e|è) giust[oa]|cambia (strada|percorso)|altr[oa] (strada|percorso)|rifallo|rifai)( il percorso| la strada)?$|^(il )?percorso (e |è )?sbagliato$/.test(q))return {f:'v26',a:'sbagliato'};
+  if(/^(togli|cancella|elimina)( il)?( percorso)?( automatico)?$/.test(q))return {f:'v26',a:'togli'};
+  const m=q.match(/^(?:deve )?(?:andare|arrivare|va|arriva|porta)\s+(?:fino\s+)?(?:al|alla|allo|all'|ai|agli|alle|a)\s+(.{2,30})$/);if(m)return {f:'v26',a:'arriva',dove:m[1]};}
+ return o(l);};}
+{const o=eseguiPre;eseguiPre=function(x,testo){if(x&&x.f==='v26'){const az=ANIMA.trova('percorso.'+x.a,'fai');return cap(az.a.fai({dove:x.dove},testo));}return o(x,testo);};}
+
+/* v26 · assegnazioni: le cabine tolte all'operaio spariscono subito dalla scheda «le mie» e dalla riga fissata (sopra); l'operaio non può mandare il rapportino di una cabina che il capo gli ha tolto (il capo sì; la cabina di un collega resta col suo giro «vuoi farla tu?») */
+window.v26Tolte=function(u){try{const T=LS.get('cant-tolte',{});(u||[]).forEach(x=>T[String(x)]=Date.now());LS.set('cant-tolte',T);}catch(e){}};
+{const o=mieArriva;mieArriva=function(x){try{const T=LS.get('cant-tolte',{});let c=0;(x.u||[]).forEach(n=>{if(T[String(n)]){delete T[String(n)];c++;}});if(c)LS.set('cant-tolte',T);}catch(e){}return o.apply(this,arguments);};}
+{const o=mandaRap;mandaRap=function(m){const c=m&&m.card;if(c&&!isCapo()&&Array.isArray(c.righe)){const T=LS.get('cant-tolte',{});
+  const no=[...new Set(c.righe.filter(x=>!ass(x.u,c.lav)&&T[String(x.u)]).map(x=>String(x.u)))];
+  if(no.length){c.righe=c.righe.filter(x=>!no.includes(String(x.u)));toast(`⚠ ${no.join(', ')}: ${no.length>1?'il capo te le ha tolte':'il capo te l\'ha tolta'}, fuori dal rapportino`);if(!c.righe.length){try{ridisegna(m);}catch(e){}return cap(`Il rapportino non è partito: ${no.join(', ')} ${no.length>1?'il capo te le ha tolte':'il capo te l\'ha tolta'}.`);}}}
+ return o.apply(this,arguments);};}
 </script>
 <script id="cant-boot">
 /* GUSCIO: sceglie quale versione far partire (quella del file, o una più nuova firmata e già controllata).

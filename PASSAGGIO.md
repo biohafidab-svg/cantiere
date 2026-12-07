@@ -132,7 +132,26 @@ Primo messaggio da scrivere nella chat nuova:
 - `push`: la stessa risposta del Capitano entro 60 s esce una volta sola; le domande di cortesia in coda («Ti serve altro?», «Vuoi vedere qualche arrivo?», «Ti servono altre informazioni?») vengono tolte.
 - **Sapere tecnico per tipo:** file privato `sapere-C6322.json` (tipo `cantiere-sapere`, va in `dis/lib/sap/<T>`), per ora PENTHOUSE. Contiene: legenda termici ACB01-15 (pag. 185), relè K1-K4 e K EM Finder, domotica Vimar (V0-V7), 62 cavi per gruppo (luci DALI, luci, balcone, emergenza, prese 230, prese 120, tende, fan coil, servizi), cavi mancanti e domande aperte. Blocco ANIMA `sapere`: il riassunto entra nello stato del Capitano; `sapere.leggi` cerca le righe per parole o numero di cavo. Hafid ha detto che il sapere può stare sul server.
 - Prova `t54`.
-- Nota: `t39` dà 3 KO («situazione della nave» senza risposta) anche sulla v0.23.1, prima di queste modifiche. Da guardare.
+- Nota: i 3 KO di `t39` erano il filtro dei doppioni: risolto nella v0.26.
+
+**v25-v26** (7/12)
+- v0.25: penthouse solo pagine intere (`v25N`, `v25Marca`, `v25Vis`; i pezzi restano sul server). v0.25.1: il menu conta il libretto («N tipi · M tavole») e c'è l'elenco per tipo. v0.25.2: «apri il disegno» carica prima l'indice (prima la prima richiesta andava a vuoto), risposta in chiamata «Fatto: apro…», niente nuovo saluto se la chiamata riparte entro 5 minuti. v0.25.3: scegliendo un tipo dal menu ▾ si apre una pagina intera.
+- **v0.26.0 · correggere i percorsi col Capitano** (codice nella chiusura di `CAVI`, dopo `trSalva`; esportato come `CAVI.v26`):
+  - `segui(pg,da,a,maxd,op)`: `op.pen` (Map «u|v» → moltiplicatore, per le alternative), `op.ev` (punti da evitare `[x,y,r]`), `op.f(A,B)` (costo ×0,35 vicino ai numeri del cavo stampati sul disegno), `op.nodi` (nodi usati).
+  - Bottoni nella correzione: «è sbagliato» (proposte, la prima è quella con più numeri del cavo vicino; ogni tocco la successiva; ↩ torna a prima), «togli» (percorso vuoto, partenza e arrivi restano; Salva lo salva vuoto), «✗ non da qui» / «● passa di qui» + tocco (ricalcola), «pulisci».
+  - Arrivo per nome: «deve andare al fan coil» cerca la scritta tra le etichette della tavola (anche in chat scritta, `capisciPre` → `f:'v26'`).
+  - Tavola: senza cavo scelto, «⌫ togli automatici · N cavi» con conferma; restano i cavi ✓ e le linee `man:1`. Copia sul server in `dis/lib/tolti/<T>/<pagina>/<ts>`, «↩ rimetti» (anche a voce).
+  - Salvataggio: le linee salvate a mano hanno `man:1`, i pezzi in fila vengono uniti (`unisci`) e semplificati.
+  - Velocità: spostando il disegno in correzione i pallini non vengono ridisegnati (si rifanno solo se lo zoom cambia più del 20%); i quadratini delle curve solo sul tratto scelto quando i punti sono più di 150; `evidenzia` unisce i pezzi (meno linee da animare).
+  - Blocco ANIMA `percorso` (capo): `sbagliato`, `togli`, `arriva`, `salva`, `tavola` (chiede conferma), `rimetti`.
+  - File privato `etichette-C6322.json` (tipo `cantiere-etichette`, strumento `strumenti/estrai_etichette.py`): numeri e scritte (anche girate, verso di lettura dalla matrice del carattere) delle pagine PDF 195, 198, 199, 203, 207, più le partenze dal bordo del PD*215XT. Import → `dis/lib/et/<T>` e partenze aggiunte a `dis/lib/of/<T>` (riportate nelle coordinate della pianta).
+- Controllo generale v0.26: risolti
+  - la risposta uguale entro 60 s spariva anche quando la persona aveva chiesto di nuovo (era la causa dei 3 KO di `t39`, ora 33/33);
+  - `window.CAVI` è sempre undefined (`CAVI` è `const`): usato `typeof CAVI`;
+  - cabine tolte all'operaio: la scheda «le mie» e la riga fissata si ridisegnano; il rapportino non parte per una cabina che il capo gli ha tolto (`cant-tolte` in LS; la cabina di un collega segue il suo giro «vuoi farla tu?»);
+  - spia: «ricollego…» (arancio) quando il telefono ha rete ma il server non è ancora collegato, «senza rete» solo senza rete;
+  - Capitano: regola in «COME PARLI» per parlare da collega elettricista, al passato per quello che è già fatto, senza risalutare.
+- Prove: `t55` (pagine intere, menu, chiamata), `t56` (correggere i percorsi), `t57` (tutte le pagine del menu senza errori), `t58` (cabine tolte). `t47` aggiornata (i pezzi in fila diventano una linea).
 
 **Officina**
 - Nella fila dei cavi, i cavi del tipo non tracciati sono tratteggiati, con il contatore «tracciati/totali».
@@ -152,6 +171,7 @@ Gli script hanno i percorsi della vecchia sessione (`/home/claude/...`): vanno a
 | `quad.py` | legge una pagina quadretto: termici, relè (ingresso/uscita/bobina), morsetti, sigle dei fili ruotate, catene sigla → relè → termico |
 | `build.py` | crea `quadretti-C6322.json` (dati e immagini a 160 dpi in grigio) |
 | `sint.js` | controllo sintassi degli script dentro `cantiere.html` |
+| `estrai_etichette.py` | numeri dei cavi e scritte (anche girate) + partenze dal quadro → `etichette-C6322.json` (privato) |
 
 **File privati da allegare nella chat nuova** (non sono su GitHub)
 - `b.pdf`: il booklet della nave 6321, 207 pagine.
@@ -247,6 +267,7 @@ Gli script hanno i percorsi della vecchia sessione (`/home/claude/...`): vanno a
 
 ## 8. Non verificato / aperto
 
+- **FATTO in v0.26.0 (vedi sezione 4): correzione veloce, togli, è sbagliato, ✗/●, arrivo per nome, etichette.** Note di prima:
 - **Correzione cavi lenta (nota di Hafid, 7/12, con screenshot).** PENTHOUSE, cavo 55 in correzione: «801 tratti · 39 arrivi». Sul disegno ci sono migliaia di pallini e quadratini uno vicino all'altro e cerchi enormi; lo spostamento e lo zoom diventano molto lenti.
   - **Ipotesi:** un elemento SVG per ogni pallino o maniglia di ogni tratto, ridisegnati a ogni movimento (`ridim` + `disTr`). In più i tracciati automatici della v23 sono spezzati in tantissimi tratti piccoli.
   - **Da fare:**
@@ -260,7 +281,6 @@ Gli script hanno i percorsi della vecchia sessione (`/home/claude/...`): vanno a
   1. Togliere i tracciati automatici con un tocco, per cavo o per tavola, anche a voce; quelli fatti o confermati a mano restano.
   2. «È sbagliato» → il Capitano propone 3-4 percorsi diversi sulle linee del disegno; con un tocco si dice «non da qui» o «passa di qui» e si ricalcola; «deve andare al fan coil» usa la scritta sul disegno come arrivo.
   3. Tracciamento automatico che usa i numeri stampati lungo i cavi e il colore, per non saltare su un altro cavo.
-  - **Lavori iniziati in questa chat:** piano dati (`man:1` sulle linee salvate a mano, file privato `cantiere-etichette` con le posizioni dei numeri e delle scritte delle pagine 192-207, `segui` con penalità per le alternative). Il codice non è ancora scritto.
   - **Esempio fatto:** `esempi/correggi-percorso.html` (dati finti). Si aspetta il «vai».
 - **Penthouse: solo pagine intere — FATTO in v0.25.0 (7/12).** Modulo `v25`: `v25N(T,p)` riconosce i pezzi (parte/titolo con PAVIMENTO/FLOOR 1-3, SOFFITTO/CEILING 1-2, e ogni soffitto DK7); `v25Marca` sposta le loro linee in `_liv` solo in memoria (sul server restano); `v25Vis` porta su una pagina intera; tavole nascoste nei bottoni; stato del Capitano con la regola. Sapere aggiornato (numeri di pagina del riquadro, pagine da usare). Prova t55. Note di prima: Numeri del cartiglio (x/213) = pagina PDF − 1. Controllato sul PDF:
   - DK8 si tengono 194 FLOOR (intera), 197 «CEILING - 3» (è il soffitto intero, nonostante il nome) e 198 LIGHTS (solo gruppi LR/DR/BD…, niente cavi). Si tolgono 191-193 (floor 1-3) e 195-196 (ceiling 1-2).
@@ -292,8 +312,8 @@ Gli script hanno i percorsi della vecchia sessione (`/home/claude/...`): vanno a
   1. Avviso A dentro la riga fissata in alto, al posto della scheda grande. Esempi: `esempi/avviso-assegnazione.html` e `esempi/cabine-urgenti.html`.
   2. Cabine urgenti: il capo le segna nella scheda di assegnazione. All'operaio arriva la riga rossa che lampeggia («N urgenti + M cabine»), con le urgenti in cima nel foglio e in «Le mie». Il Capitano le dice per prime. Una urgente fatta torna normale.
   3. **Bug da correggere** (letto nel codice, non provato):
-     - togliendo le cabine, il messaggio `rit` aggiorna `card.unita` di «mie» ma non ridisegna la scheda né la riga fissata;
-     - `mandaRap` non controlla se le cabine sono ancora assegnate a chi lo manda: va fermato per l'operaio, il capo può sempre.
+     - FATTO v0.26: togliendo le cabine, il messaggio `rit` aggiorna `card.unita` di «mie» ma non ridisegna la scheda né la riga fissata;
+     - FATTO v0.26 (solo per le cabine tolte dal capo): `mandaRap` non controlla se le cabine sono ancora assegnate a chi lo manda: va fermato per l'operaio, il capo può sempre.
 
 - **Accessi: rimandato a quando l'app sarà pronta al 100%** (decisione di Hafid, 5/12). Oggi l'amministratore è solo lui.
   - **Fatto, 5/12:** Hafid ha usato la riserva sul PC. Il telefono ha perso l'accesso, poi anche il PC alla chiusura (dati del browser persi). Usare una riserva cancella **tutti** i codici `amm/rec`, e il messaggio «ne è stato fatto uno più nuovo» è sbagliato. È rientrato.
