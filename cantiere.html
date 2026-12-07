@@ -637,7 +637,7 @@ html.giorno #v8cv .cir button{color:hsl(var(--h),70%,32%);border-color:hsla(var(
    MAPPA DEL CODICE: cerca «===== [» per saltare da una parte all'altra
    ====================================================================== */
 const OWN=window.__CANT_HTML||('<!DOCTYPE html>\n'+document.documentElement.outerHTML); /* copia pulita per «manda app» (la prepara il guscio) */
-const VER='0.24.0';
+const VER='0.25.0';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){if(LS.fermo)return;try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
@@ -4888,7 +4888,7 @@ let IDX=null;const TIPO={},IMG={};
 const lsK=()=>'cant-lib:'+(CFG?CFG.prog:'');
 async function indice(forza){if(IDX&&!forza)return IDX;IDX=LS.get(lsK(),null);if(!fileU('x')||navigator.onLine===false)return IDX;
  try{const r=await fb(fileU('dis/lib/_i'));if(r.ok){IDX=(await r.json())||null;LS.set(lsK(),IDX);}}catch(e){}return IDX;}
-async function tipo(T){if(TIPO[T]){if(!TIPO[T]._q&&window.v21Inj)try{await v21Inj(T,TIPO[T]);}catch(e){}return TIPO[T];}const r=await fb(fileU('dis/lib/t/'+K(T)));if(!r.ok)throw new Error('server '+r.status);const v=await r.json();if(!v)throw new Error('tipo '+T+' non trovato');TIPO[T]=v;try{if(window.v21Inj)await v21Inj(T,v);}catch(e){}return v;}
+async function tipo(T){if(TIPO[T]){try{window.v25Marca&&v25Marca(T,TIPO[T]);}catch(e){}if(!TIPO[T]._q&&window.v21Inj)try{await v21Inj(T,TIPO[T]);}catch(e){}return TIPO[T];}const r=await fb(fileU('dis/lib/t/'+K(T)));if(!r.ok)throw new Error('server '+r.status);const v=await r.json();if(!v)throw new Error('tipo '+T+' non trovato');TIPO[T]=v;try{window.v25Marca&&v25Marca(T,v);}catch(e){}try{if(window.v21Inj)await v21Inj(T,v);}catch(e){}return v;}
 async function img(p){if(IMG[p])return IMG[p];const r=await fb(fileU('dis/lib/img/'+p));if(!r.ok)throw new Error('server '+r.status);const v=await r.json();IMG[p]=v;return v;}
 async function metti(path,v){if(!isCapo())throw new Error('lo fa solo il capo');const r=await fb(fileU(path),{...JH,method:'PUT',body:JSON.stringify(v)});if(!r.ok)throw new Error('il server ha detto '+r.status);}
 /* la cabina → il tipo del libretto (S01F-01 → S01F, SS01I-L-01 → SS01I, S01I-01 → S01) */
@@ -4996,15 +4996,16 @@ function guscio(){let el=$('#v8cv');if(el)return el;el=document.createElement('d
 async function apri(o){o=o||{};await indice();if(!IDX||!IDX.tipi)return toast('Il libretto non è ancora caricato (Disegni e cavi → Importa libretto)');
  let T=o.tipo;if(!T&&o.u)T=tipoDi(o.u);if(!T||!IDX.tipi[T])T=(o.u&&tipoDi(o.u))||Object.keys(IDX.tipi)[0];
  const el=guscio();el.className='on';document.body.classList.add('v8on');V.on=1;try{history.pushState({v8:1},'');}catch(e){}
- if(V.T!==T){V.T=T;V.pi=0;V.C=null;}if(o.pi!=null)V.pi=o.pi;if(o.cavo==null&&o.parte){const i=(IDX.tipi[T].piante||[]).findIndex(p=>new RegExp(o.parte,'i').test(p.parte||p.titolo||''));if(i>=0)V.pi=i;}
+ if(V.T!==T){V.T=T;V.pi=0;V.C=null;}if(o.pi!=null)V.pi=o.pi;if(o.cavo==null&&o.parte){const i=(IDX.tipi[T].piante||[]).findIndex(p=>!(window.v25N&&v25N(T,p))&&new RegExp(o.parte,'i').test(p.parte||p.titolo||''));if(i>=0)V.pi=i;}
  $v('.vuoto').textContent='Carico il disegno…';$v('.vuoto').style.display='flex';
  try{await tipo(T);await conf();}catch(e){$v('.vuoto').textContent='⚠ '+e.message;return;}
+ if(window.v25Vis)V.pi=v25Vis(T,TIPO[T],V.pi);
  if(o.cavo!=null){const i=TIPO[T].piante.findIndex(p=>(p.livelli||[]).some(x=>x.tipo==='linea'&&String(x.cavo)===String(o.cavo)));if(i>=0&&!(TIPO[T].piante[V.pi].livelli||[]).some(x=>x.tipo==='linea'&&String(x.cavo)===String(o.cavo)))V.pi=i;}
  await disegna();setVB(vbPagina());if(o.cavo!=null)return evidenzia(String(o.cavo));return true;}
 function chiudi(){V.on=0;V.GIRO++;cancelAnimationFrame(V.ANIM);const el=$('#v8cv');if(el)el.className='';document.body.classList.remove('v8on');}
 window.addEventListener('popstate',()=>{if(V.on)chiudi();});
 async function disegna(){const p=pianta(),el=$('#v8cv');if(!el||!p)return;$v('.tn').textContent=V.T;
- $v('.livs').innerHTML=TIPO[V.T].piante.map((q,i)=>`<button class="ch ${i===V.pi?'on':''}" data-pi="${i}">${esc(String(q.parte||('tavola '+(i+1))).toUpperCase())}</button>`).join('');
+ $v('.livs').innerHTML=TIPO[V.T].piante.map((q,i)=>window.v25N&&v25N(V.T,q)?'':`<button class="ch ${i===V.pi?'on':''}" data-pi="${i}">${esc(String(q.parte||('tavola '+(i+1))).toUpperCase())}</button>`).join('');
  V.BOX=Object.assign({x:0,y:0,w:1000,h:600},p.img||{});
  const K2=[...new Set((p.livelli||[]).filter(x=>x.tipo==='linea').map(x=>String(x.cavo)))].sort((a,b)=>(parseInt(a.replace(/\D/g,''))||0)-(parseInt(b.replace(/\D/g,''))||0));
  /* officina: anche i cavi del tipo non ancora tracciati (tratteggiati), per tracciarli a mano */
@@ -5097,7 +5098,7 @@ function eventi(el){const vw=el.querySelector('.vw'),P=new Map();let ult=0,d0=nu
   if(b.dataset['8']==='riduci'){try{history.back();}catch(er){}return chiudi();}
   if(b.dataset['8']==='stile'){const d=el.querySelector('.dd8');d.innerHTML=Object.entries(STILI8).map(([k,x])=>`<button class="${k===STL?'on':''}" data-st8="${k}">${x.n} <small>${x.i}</small></button>`).join('')+`<button class="${ADAT?'on':''}" data-st8="_ad">si adatta allo zoom</button>`;d.classList.toggle('on');return;}
   if(b.dataset.st8){const d=el.querySelector('.dd8');if(b.dataset.st8==='_ad'){ADAT=!ADAT;LS.set('cant-cvad',ADAT);b.classList.toggle('on',ADAT);ridim();return;}STL=b.dataset.st8;LS.set('cant-cvst',STL);d.classList.remove('on');if(V.C&&!V.TR)evidenzia(V.C);return;}
-  if(b.dataset['8']==='tipo'){const d=el.querySelector('.dd8');d.innerHTML=Object.keys(IDX.tipi).map(k=>`<button class="${k===V.T?'on':''}" data-t="${esc(k)}">${esc(k)} <small>${IDX.tipi[k].piante.length}</small></button>`).join('');d.classList.toggle('on');return;}
+  if(b.dataset['8']==='tipo'){const d=el.querySelector('.dd8');d.innerHTML=Object.keys(IDX.tipi).map(k=>`<button class="${k===V.T?'on':''}" data-t="${esc(k)}">${esc(k)} <small>${IDX.tipi[k].piante.filter(p=>!(window.v25N&&v25N(k,p))).length}</small></button>`).join('');d.classList.toggle('on');return;}
   if(b.dataset.t){el.querySelector('.dd8').classList.remove('on');V.T=b.dataset.t;V.pi=0;V.C=null;if(V.TR)trChiudi(true);$v('.ev').innerHTML='';$v('.vw').classList.remove('spento');await tipo(V.T);await disegna();V.GIRO++;return vola(vbPagina());}
   if(b.dataset.pi!=null){V.pi=+b.dataset.pi;V.C=null;if(V.TR)trChiudi(true);$v('.ev').innerHTML='';$v('.vw').classList.remove('spento');await disegna();V.GIRO++;return vola(vbPagina());}
   if(b.dataset.c)return evidenzia(b.dataset.c);
@@ -5131,7 +5132,8 @@ async function v8Mostra(o){await CAVI.indice();const I=CAVI.IDX();if(!I||!I.tipi
  if(o.cavo!=null&&!/^\d+[a-z]?$/i.test(String(o.cavo).trim())){const L=v9Cerca(t,String(o.cavo));if(!L.length)return `Nel ${T} non trovo un cavo per «${o.cavo}». Dimmi il numero o cosa fa (es. specchio, comodino, fan coil).`;
   if(L.length>1)return `Per «${o.cavo}» nel ${T} ci sono ${L.length} cavi: ${L.slice(0,6).map(c=>c.cavo+' ('+v9It(c.descrizione)+')').join(', ')}. Quale?`;o.cavo=String(L[0].cavo);}
  if(o.cavo!=null){pi=t.piante.findIndex(p=>(p.livelli||[]).some(x=>x.tipo==='linea'&&String(x.cavo)===String(o.cavo)));if(pi<0){const c=(t.cavi||[]).find(x=>String(x.cavo)===String(o.cavo));return c?`Il ${o.cavo} (${c.descrizione}) c'è nello schema ma non è tracciato sui disegni del ${T}.`:`Nel ${T} non c'è il cavo ${o.cavo}. Ci sono: ${[...new Set(t.piante.flatMap(p=>(p.livelli||[]).filter(x=>x.tipo==='linea').map(x=>String(x.cavo))))].slice(0,40).join(', ')}.`;}}
- else if(o.parte){pi=Math.max(0,t.piante.findIndex(p=>new RegExp(o.parte,'i').test(p.parte||p.titolo||'')));}
+ else if(o.parte){pi=Math.max(0,t.piante.findIndex(p=>!(window.v25N&&v25N(T,p))&&new RegExp(o.parte,'i').test(p.parte||p.titolo||'')));}
+ if(window.v25Vis)pi=v25Vis(T,t,pi);
  const p=t.piante[pi],c=o.cavo!=null?CAVI.info.call(null,o.cavo):null;CAVI.V.T=T;const inf=o.cavo!=null?((t.cavi||[]).find(x=>String(x.cavo)===String(o.cavo))||{descrizione:(t.segnali||{})[o.cavo]||'cavo'}):null;
  const narr=o.cavo!=null?(p.livelli||[]).filter(x=>x.tipo==='punto'&&x.ruolo==='arrivo'&&String(x.cavo)===String(o.cavo)).length:0;
  cap('',{tipo:'cv',T,u:o.u||null,cavo:o.cavo!=null?String(o.cavo):null,pi,parte:p.parte||'',desc:inf?inf.descrizione:'disegno '+(p.parte||''),narr});
@@ -5433,7 +5435,7 @@ async function v9Risolto(R,h){const T=R.T,es=await v9Esiti(T),e=es[h.key]||{n:0,
 }
 /* il disegno con il punto: i cavi colorati per tipo e il cerchio sul posto */
 const V9COL={'230':'#e02020','127':'#1e88e5','0-10V':'#8e44ad','pulsanti':'#ff8a00','contatto':'#00897b','alim':'#6d4c41'};
-async function v9Punto(T,mk,tit){mk=mk||{};const t=await CAVI.tipo(T);let pi=mk.pi;if(pi==null){pi=Math.max(0,(t.piante||[]).findIndex(p=>(p.livelli||[]).some(x=>x.tipo==='linea'&&(mk.cavi||[]).includes(String(x.cavo)))));}
+async function v9Punto(T,mk,tit){mk=mk||{};const t=await CAVI.tipo(T);let pi=mk.pi;if(pi==null){pi=Math.max(0,(t.piante||[]).findIndex(p=>(p.livelli||[]).some(x=>x.tipo==='linea'&&(mk.cavi||[]).includes(String(x.cavo)))));}if(window.v25Vis)pi=v25Vis(T,t,pi);
  await CAVI.apri({tipo:T,pi});const V=CAVI.V;V.C=null;V.GIRO++;const p=CAVI.pianta(),ev=document.querySelector('#v8cv .ev');if(!ev||!p)return;
  const W=V.BOX.w/420,cv=k=>(t.cavi||[]).find(c=>String(c.cavo)===String(k))||{};let h='',pts=[];
  for(const k of mk.cavi||[]){const c=CAVI.cavoDi(p,k);c.pz.forEach(q=>{pts.push(...q);h+=`<polyline class="ly" data-w="${W*.9}" points="${q.map(z=>z.join(',')).join(' ')}" fill="none" stroke="${V9COL[GS.classe(cv(k))]}" stroke-width="${W*.9}" stroke-linecap="round" stroke-linejoin="round"/>`;});
@@ -5493,7 +5495,7 @@ SH.mandags=function(){const I=CAVI.IDX()||{};const tipi=Object.keys(I.tipi||{});
 async function v9File(tipi,nome,chiave,av){av=av||(()=>{});const D={v:VER,nave:(DNA()||{}).nome||'',creato:Date.now(),nome,chiave,tipi:{},img:{},cab:{},cons:[],esiti:{},nomi:{}};
  const cons=await v9Cons();D.cons=cons.filter(c=>!c.T||tipi.includes(c.T)).map(c=>({id:c.id,T:c.T||null,cavo:c.cavo||null,sint:c.sint||null,testo:c.testo}));
  let n=0;for(const T of tipi){av('Preparo '+T+'…');const t=await CAVI.tipo(T);D.tipi[T]=JSON.parse(JSON.stringify(t));D.esiti[T]=await v9Esiti(T);D.nomi[T]=await v9Nomi(T);
-  for(const p of t.piante||[]){if(D.img[p.pagina])continue;av(`Disegni ${T}: pagina ${p.pagina} (${++n})`);try{D.img[p.pagina]=await CAVI.img(p.pagina);}catch(e){}}}
+  for(const p of t.piante||[]){if(D.img[p.pagina]||(window.v25N&&v25N(T,p)))continue;av(`Disegni ${T}: pagina ${p.pagina} (${++n})`);try{D.img[p.pagina]=await CAVI.img(p.pagina);}catch(e){}}}
  for(const r of (DNA()||{elenco:[]}).elenco){const T=CAVI.tipoDi(r[0]);if(T&&tipi.includes(T))D.cab[r[0]]=T;}
  let js=JSON.stringify(D).replace(/</g,'\\u003c');
  const html=V9TPL.replace('/*TITOLO*/',()=>esc('Cerca guasti'+(nome?' · '+nome:''))).replace('/*MOTORE*/',()=>GSM.toString()).replace('/*DATI*/null',()=>js);
@@ -5568,7 +5570,7 @@ function GSAPP(D,GS){
   ${(D.cons||[]).filter(c=>!c.T||c.T===S.T).length?`<div class="bx"><b>Consigli del capo</b>${D.cons.filter(c=>!c.T||c.T===S.T).map(c=>`<div class="mut" style="padding:3px 0">• ${esc(c.testo)}</div>`).join('')}</div>`:''}</div>
   <div class="vw" id="vw"><div class="hd"><b id="vt"></b><button class="b" data-g="vx">✕</button></div><div class="in" id="vin"><svg id="sv"></svg><div class="zb"><button data-z="-">−</button><button data-z="+">＋</button></div></div><div class="mut" style="color:#ccc;padding-top:6px">rosso 230 V · blu 127 V · arancio pulsanti · viola 0-10 V</div></div>`;}
  let Z=1,X=0,Y=0;
- function vista(mk,tit){const t=D.tipi[S.T];let pi=mk.pi;if(pi==null)pi=Math.max(0,(t.piante||[]).findIndex(p=>(p.livelli||[]).some(x=>x.tipo==='linea'&&(mk.cavi||[]).includes(String(x.cavo)))));
+ function vista(mk,tit){const t=D.tipi[S.T];let pi=mk.pi;if(pi==null)pi=Math.max(0,(t.piante||[]).findIndex(p=>(p.livelli||[]).some(x=>x.tipo==='linea'&&(mk.cavi||[]).includes(String(x.cavo)))));if(window.v25Vis)pi=v25Vis(S.T,t,pi);
   const p=t.piante[pi],im=p.img||{x:0,y:0,w:1000,h:600},I=D.img[p.pagina]||{},W=im.w/420;S.pi=pi;S.mk=mk;let h=I.b?`<image href="data:${I.m||'image/jpeg'};base64,${I.b}" x="${im.x}" y="${im.y}" width="${im.w}" height="${im.h}" opacity=".5"/>`:'';
   for(const k of mk.cavi||[]){const c=cv(S.T,k),col=COL[GS.classe(c)];(p.livelli||[]).forEach(l=>{if(String(l.cavo)!==String(k))return;if(l.tipo==='linea')h+=`<polyline points="${l.pts.map(q=>q.join(',')).join(' ')}" fill="none" stroke="${col}" stroke-width="${W*.9}" stroke-linejoin="round" stroke-linecap="round"/>`;else h+=`<circle cx="${l.xy[0]}" cy="${l.xy[1]}" r="${W*1.6}" fill="#fff" stroke="${l.ruolo==='partenza'?'#1f6fe5':col}" stroke-width="${W*.6}"/>`;});}
   if(mk.xy)h+=`<circle cx="${mk.xy[0]}" cy="${mk.xy[1]}" r="${W*7}" fill="none" stroke="#ff4d5e" stroke-width="${W*.9}"><animate attributeName="r" values="${W*5};${W*10};${W*5}" dur="1.4s" repeatCount="indefinite"/></circle>`;
@@ -5889,6 +5891,18 @@ setTimeout(async()=>{try{await CAVI.indice();const I=CAVI.IDX();if(I&&I.tipi)for
  const j=JSON.parse(await file.text());const tipi=Object.keys(j.T||{});let n=0;for(const T of tipi){await CAVI.metti('dis/lib/sap/'+CAVI.K(T),j.T[T]);V24S[T]=j.T[T];avanz&&avanz(++n,tipi.length,'sapere '+T);}
  return {tipi:tipi.length,disegni:0,linee:0,ripresi:0,sapere:1};};}
 
+
+/* v25 · penthouse: solo le pagine intere (DK8 pavimento, soffitto, luci; DK7 pavimento, luci). Le pagine divise in 3 pezzi restano sul server ma non si vedono e il Capitano non le usa. */
+(function(){
+const PH=T=>/PENTHOUSE/i.test(String(T||''));
+window.v25N=function(T,p){if(!PH(T)||!p)return false;const s=((p.parte||'')+' '+(p.titolo||'')).toUpperCase();
+ return /(PAVIMENTO|FLOOR)\s*-?\s*[123]\b/.test(s)||/(SOFFITTO|CEILING)\s*-?\s*[12]\b/.test(s)||(/DK\s*7/.test(s)&&/SOFFITTO|CEILING/.test(s));};
+window.v25Marca=function(T,t){if(!PH(T)||!t)return;(t.piante||[]).forEach(p=>{if(v25N(T,p)&&!p.nasc){p.nasc=1;p._liv=p.livelli;p.livelli=[];}});};
+window.v25Vis=function(T,t,pi){const P=(t&&t.piante)||[];if(P[pi]&&!v25N(T,P[pi]))return pi;const i=P.findIndex(p=>!v25N(T,p));return i<0?(pi||0):i;};
+const TXT='PENTHOUSE: usa solo le pagine intere: DK8 pavimento, DK8 soffitto (il titolo dice «CEILING - 3» ma è il soffitto intero), DK8 luci, DK7 pavimento, DK7 luci. Le pagine divise in 3 pezzi non si usano: non proporle. Numeri di pagina: quelli del riquadro del disegno.';
+window.V25TXT=TXT;
+try{const b=ANIMA.blocco('sapere');if(b){const s0=b.stato;b.stato=function(){let r='';try{r=s0?s0.call(this)||'':'';}catch(e){}const ph=/PENTHOUSE/.test(r)||(CAVI.V&&PH(CAVI.V.T));return (ph?TXT+'\n':'')+r;};ANIMA.registra(b);}}catch(e){}
+})();
 </script>
 <script id="cant-boot">
 /* GUSCIO: sceglie quale versione far partire (quella del file, o una più nuova firmata e già controllata).
