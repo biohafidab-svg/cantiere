@@ -247,6 +247,21 @@ Gli script hanno i percorsi della vecchia sessione (`/home/claude/...`): vanno a
 
 ## 8. Non verificato / aperto
 
+- **Correzione cavi lenta (nota di Hafid, 7/12, con screenshot).** PENTHOUSE, cavo 55 in correzione: «801 tratti · 39 arrivi». Sul disegno ci sono migliaia di pallini e quadratini uno vicino all'altro e cerchi enormi; lo spostamento e lo zoom diventano molto lenti.
+  - **Ipotesi:** un elemento SVG per ogni pallino o maniglia di ogni tratto, ridisegnati a ogni movimento (`ridim` + `disTr`). In più i tracciati automatici della v23 sono spezzati in tantissimi tratti piccoli.
+  - **Da fare:**
+    1. semplificare i tratti (unire quelli in fila, Douglas-Peucker) quando si apre la correzione;
+    2. maniglie solo sul tratto scelto, o solo su quelli dentro lo schermo allo zoom attuale;
+    3. linea disegnata come un solo `path`;
+    4. arrivi vicini raggruppati;
+    5. grandezza dei cerchi con un limite.
+  - Va fatto insieme ai 3 punti chiesti il 7/12 (vedi sotto).
+- **Chiesto da Hafid il 7/12: «fai tutti i 3 insieme».**
+  1. Togliere i tracciati automatici con un tocco, per cavo o per tavola, anche a voce; quelli fatti o confermati a mano restano.
+  2. «È sbagliato» → il Capitano propone 3-4 percorsi diversi sulle linee del disegno; con un tocco si dice «non da qui» o «passa di qui» e si ricalcola; «deve andare al fan coil» usa la scritta sul disegno come arrivo.
+  3. Tracciamento automatico che usa i numeri stampati lungo i cavi e il colore, per non saltare su un altro cavo.
+  - **Lavori iniziati in questa chat:** piano dati (`man:1` sulle linee salvate a mano, file privato `cantiere-etichette` con le posizioni dei numeri e delle scritte delle pagine 192-207, `segui` con penalità per le alternative). Il codice non è ancora scritto.
+
 - **Chat scritta col Capitano lenta** (nota di Hafid, 6/12; aspettare il «vai»).
   - **Fatto, da Hafid:** quando scrive (senza voce) la risposta tarda e compare «provo il modello di riserva…».
   - **Dal codice:**
