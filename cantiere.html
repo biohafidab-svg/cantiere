@@ -637,7 +637,7 @@ html.giorno #v8cv .cir button{color:hsl(var(--h),70%,32%);border-color:hsla(var(
    MAPPA DEL CODICE: cerca «===== [» per saltare da una parte all'altra
    ====================================================================== */
 const OWN=window.__CANT_HTML||('<!DOCTYPE html>\n'+document.documentElement.outerHTML); /* copia pulita per «manda app» (la prepara il guscio) */
-const VER='0.27.0';
+const VER='0.27.1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){if(LS.fermo)return;try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
@@ -1074,8 +1074,8 @@ function salvaS(){try{LS.set(kStoria(),tagliaS(STORIA,16).map(x=>({role:x.role,p
 async function chiediAI(testo){const k=chiave();const n0c=CH.length;const wait=cap('<span class="mut">● ● ●</span>'),gen=AIX;AIW=wait;sfera('pensa');
  STORIA=tagliaS(STORIA,12);const n0=STORIA.length;STORIA.push({role:'user',parts:[{text:testo}]});
  ANIMA.giro=[];let rifatto=0,bozzaI=-1;const sch0=anSchermo();
- const esci=fin=>{togli(wait);sfera('riposo');salvaS();if(fin){regR(fin);cap(colora(esc(fin).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>')));leggi(fin);}guardiaMostra(testo,CH.slice(n0c));};
- try{for(let giro=0;giro<6;giro++){
+ const tA=Date.now();let giri=0;const esci=fin=>{try{const ms=Date.now()-tA;nlog('ai-tempo',`${(ms/1000).toFixed(1)} s · ${giri} ${giri===1?'giro':'giri'} · ${(GULT&&GULT.m)||'?'}`);const X=LS.get('cant-ai-tempi',[]);X.push({t:Date.now(),ms,giri,m:GULT&&GULT.m});LS.set('cant-ai-tempi',X.slice(-30));}catch(e){}togli(wait);sfera('riposo');salvaS();if(fin){regR(fin);cap(colora(esc(fin).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>')));leggi(fin);}guardiaMostra(testo,CH.slice(n0c));};
+ try{for(let giro=0;giro<6;giro++){giri=giro+1;
    const j=await gemini({systemInstruction:{parts:[{text:costituzione(testo)}]},contents:STORIA,tools:[{functionDeclarations:anDecl()}],generationConfig:{temperature:0.2,thinkingConfig:{thinkingLevel:'low'}}},{max:GMAX,su:(m,p)=>{wait.testo=`<span class="mut">● ● ● ${p?'Google è pieno: riprovo ('+p+' di 3)…':'provo il modello di riserva…'}</span>`;if(gen===AIX)ridisegna(wait);}});
    if(gen!==AIX){STORIA=STORIA.slice(0,n0);return;}
    const parts=(j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[];STORIA.push({role:'model',parts});
@@ -1779,25 +1779,28 @@ function gUso(){const d=new Date().toLocaleDateString('sv');let u=LS.get('cant-u
 function gConta(m,esito){const u=gUso();u.n++;u.m[m]=(u.m[m]||0)+1;if(esito==='ok')u.ok++;if(esito==='q')u.q++;u.ult=esito;LS.set('cant-uso',u);try{spie();}catch(e){}}
 function gEsaurito(m,tx){let sec=0;const a=String(tx||'').match(/retry(?:Delay"?\s*:\s*"|\s+in\s+)(\d+(?:\.\d+)?)s/i);if(a)sec=Math.ceil(+a[1]);
  if(!sec)sec=/per\s*day|PerDay|daily/i.test(tx)?6*3600:15*60;GQ[m]=Date.now()+Math.min(sec,24*3600)*1000;LS.set('cant-gq',GQ);}
+/* v0.27 · velocità: tempi di risposta per modello; se il principale è lento (mediana > 8 s o fermo per tempo negli ultimi 15 min) si parte dalla riserva */
+function gTempo(m,ms,ok,scaduto){const T=LS.get('cant-gt',{});const x=T[m]=T[m]||{v:[],sc:0};if(ok)x.v=[...x.v,ms].slice(-5);if(scaduto)x.sc=Date.now();LS.set('cant-gt',T);}
+function gLento(m){const x=(LS.get('cant-gt',{}))[m];if(!x)return false;if(x.sc&&Date.now()-x.sc<15*60000)return true;const v=[...x.v].sort((a,b)=>a-b);return v.length>=3&&v[Math.floor(v.length/2)]>8000;}
 function gLista(o){if(o.solo)return [o.solo];let ok=LS.get('cant-gok','');/* v0.9.1: un modello «lite» si ricorda al massimo 1 ora, poi si riprova quello buono (lezione SIEM) */if(/lite/i.test(ok)&&Date.now()-(+LS.get('cant-gok-t',0))>36e5)ok='';const M1=PREF.modello||GM1,M2=PREF.modello2||GM2;
  let L=[M1,ok,...(M2==='no'?[]:[M2,...GSERIE,...LS.get('cant-modelli',[])])];L=L.filter((x,i)=>x&&L.indexOf(x)===i);
- const ora=Date.now(),liberi=L.filter(m=>!(GQ[m]>ora));return liberi.length?liberi:L;}
+ const ora=Date.now();let liberi=L.filter(m=>!(GQ[m]>ora));if(liberi.length>1&&!o.solo&&gLento(liberi[0])&&!gLento(liberi[1]))liberi=[liberi[1],liberi[0],...liberi.slice(2)];return liberi.length?liberi:L;}
 function gCorpo(body,m){const g=Object.assign({},body.generationConfig||{}),vuole=!!g.thinkingConfig;delete g.thinkingConfig;
- if(vuole&&GPENS[m]!==0){if(/gemini-2\.5/.test(m))g.thinkingConfig={thinkingBudget:0};else if(!/gemini-(1|2\.0)/.test(m))g.thinkingConfig={thinkingLevel:'low'};}
+ if(vuole&&GPENS[m]!==0){if(/gemini-2\.5/.test(m))g.thinkingConfig={thinkingBudget:0};else if(!/gemini-(1|2\.0)/.test(m))g.thinkingConfig={thinkingLevel:GPENS[m]==='low'?'low':'minimal'};}
  if(g.maxOutputTokens==null)g.maxOutputTokens=body.tools?1200:900;
  return JSON.stringify(Object.assign({},body,{generationConfig:g}));}
 async function gemini(body,o){o=o||{};const k=chiave();if(!k)throw new Error('Manca la chiave AI: mettila in ☰ → Impostazioni.');
  if(navigator.onLine===false)throw Object.assign(new Error('Sei senza rete: la AI non può rispondere.'),{ai:{st:0},rete:1});
  const M=gLista(o);let ult=null,quota=0,letta=!!o.solo;const fine=o.max?Date.now()+o.max:0,tardi=()=>Object.assign(new Error('Google non ha risposto in '+Math.round(o.max/1000)+' secondi.'),{ai:ult,tempo:1});
  /* v0.13.5: un modello che non risponde in 16 s (8 s il secondo tentativo) lascia il posto al modello di riserva, invece di finire tutto il tempo */
- const chiedi=async(m,cap)=>{const ac=window.AbortController?new AbortController():null,lim=Math.min(fine?fine-Date.now():1e9,cap||1e9),t=ac&&lim<1e9?setTimeout(()=>ac.abort(),Math.max(50,lim)):0;try{return await fetch(gUrl(m,k),{method:'POST',headers:{'Content-Type':'application/json'},body:gCorpo(body,m),signal:ac?ac.signal:undefined});}finally{clearTimeout(t);}};
+ const chiedi=async(m,cap)=>{const ac=window.AbortController?new AbortController():null,lim=Math.min(fine?fine-Date.now():1e9,cap||1e9),t=ac&&lim<1e9?setTimeout(()=>ac.abort(),Math.max(50,lim)):0,t0=Date.now();try{const r=await fetch(gUrl(m,k),{method:'POST',headers:{'Content-Type':'application/json'},body:gCorpo(body,m),signal:ac?ac.signal:undefined});gTempo(m,Date.now()-t0,r.ok);return r;}catch(e){gTempo(m,Date.now()-t0,false,1);throw e;}finally{clearTimeout(t);}};
  for(let i=0;i<M.length;i++){const m=M[i];if(i)o.su&&o.su(m,0);
   for(let p=0;p<2;p++){if(p){o.su&&o.su(m,p);await pausa(1500*GTEMPO);}
    if(fine&&Date.now()>=fine)throw tardi();
-   let r;try{r=await chiedi(m,fine?(i===0&&p===0?16000:9000):0);}catch(e){ult={st:0,m,lento:1};if(fine&&Date.now()>=fine)throw tardi();break;}
+   let r;try{r=await chiedi(m,fine?(i===0&&p===0?11000:9000):0);}catch(e){ult={st:0,m,lento:1};if(fine&&Date.now()>=fine)throw tardi();break;}
    if(r.ok){GULT={m,t:Date.now(),riserva:i>0};if(GQ[m]){delete GQ[m];LS.set('cant-gq',GQ);}if(!o.solo&&LS.get('cant-gok','')!==m){LS.set('cant-gok',m);LS.set('cant-gok-t',Date.now());}gConta(m,'ok');return await r.json();}
    ult={st:r.status,tx:(await r.text()).slice(0,2000),m};
-   if(r.status===400&&GPENS[m]!==0&&/thinking/i.test(ult.tx)){GPENS[m]=0;LS.set('cant-pens',GPENS);p--;continue;}
+   if(r.status===400&&GPENS[m]!==0&&/thinking/i.test(ult.tx)){GPENS[m]=GPENS[m]==null?'low':0;LS.set('cant-pens',GPENS);p--;continue;}
    if(r.status===429){gConta(m,'q');gEsaurito(m,ult.tx);quota++;break;}
    gConta(m,'err');
    if(r.status===404)break;
@@ -6119,10 +6122,17 @@ const CPT_NUM={uno:1,due:2,tre:3,quattro:4,cinque:5,primo:1,secondo:2,terzo:3,qu
 TAPPE.metti('capisco','collega',function(l){const q=String(l||'').toLowerCase().replace(/[.!?,]+$/,'').trim();
  if(CPT.attesa&&Date.now()-CPT.attesa.t<3*60000){if(/^(s[iì]|ok|okay|vai|certo|fammelo vedere|fammela vedere|mostra(melo|mela)?|dai|va bene|s[iì] grazie)$/.test(q))return {f:'cptSi'};if(/^(no|no grazie|lascia (stare|perdere)|non serve)$/.test(q))return {f:'cptNo'};}
  const m=q.match(/^(?:(?:apri(?:mi)?|fammi vedere|mostra(?:mi)?|vai (?:al|sul)|portami (?:al|sul))\s+)?(?:il\s+|al\s+)?(?:quadretto|quadro)\s+(?:numero\s+|n\.?\s*)?([1-9]|uno|due|tre|quattro|cinque|primo|secondo|terzo|quarto|quinto)$/);
- if(m)return {f:'cptQ',n:+m[1]||CPT_NUM[m[1]]};return null;},{ord:5});
+ if(m)return {f:'cptQ',n:+m[1]||CPT_NUM[m[1]]};
+ /* frasi brevi e sicure sui disegni: subito, senza AI */
+ const mc=q.match(/^(?:evidenzia(?:mi)?|mostra(?:mi)?|accendi|fammi vedere|segui|dov.?e|dove (?:e|va|passa|arriva))\s+(?:il\s+|lo\s+)?(?:cavo\s+)?(\d{1,3}(?:\/\d)?[a-z]?)$/);if(mc&&cptTipo())return {f:'cptCavo',k:mc[1]};
+ const mt=q.match(/^(?:apri(?:mi)?\s+|mostra(?:mi)?\s+|vai\s+(?:al|sul|alla|nella)\s+)?(?:il\s+|la\s+|lo\s+)?(?:disegn[oi]\s+(?:della\s+|del\s+|di\s+)?)?([a-z][a-z0-9]{1,11})$/);if(mt){const T=v27TipoNome(mt[1]);if(T)return {f:'cptTipo',T};}
+ return null;},{ord:5});
+function v27TipoNome(w){w=String(w||'').toUpperCase();if(w==='ATTICO')w='PENTHOUSE';let I=null;try{I=(CAVI.IDX&&CAVI.IDX())||LS.get('cant-lib:'+(CFG?CFG.prog:''),null);}catch(e){}return I&&I.tipi&&I.tipi[w]?w:null;}
 TAPPE.metti('esegui','collega',function(x,testo){
  if(x.f==='cptSi'){const a=CPT.attesa;CPT.attesa=null;let r='';try{r=a.fai();}catch(e){r='⚠ '+e.message;}r=r&&typeof r==='object'?(r.dire||r.fatti||''):r;return cap(String(r||cptOk()));}
  if(x.f==='cptNo'){CPT.attesa=null;return cap('Va bene.');}
+ if(x.f==='cptCavo'){const T=cptTipo(),az=ANIMA.trova('cavi.mostra','fai');if(!T||!az)return TAPPE.NO;const r=az.a.fai({tipo:T,cavo:x.k},testo);return cap(String(r&&typeof r==='object'?(r.dire||r.fatti):r));}
+ if(x.f==='cptTipo'){CAVI.apri({tipo:x.T});return cap(`Aperto il disegno del ${x.T}.`);}
  if(x.f==='cptQ'){const T=cptTipo()||(/pent|attico/i.test(testo)?'PENTHOUSE':null);if(!T)return cap('Il quadretto di quale tipo di cabina?');return cap(v27Quadretto(T,x.n));}
  return TAPPE.NO;},{ord:5});
 /* quadretto 1, 2, 3… di un tipo */

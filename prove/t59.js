@@ -73,5 +73,16 @@ const sc=await p.evaluate(()=>{DB.pers.op1={nome:'Noor Test',ruolo:'op',mansioni
 await p.evaluate(()=>{LS.set('cant-gem','AIzaFINTA');gemini=async()=>({candidates:[{content:{parts:[{text:'Il termico è **ACB10**. Ti serve altro?'}]}}]});});
 await p.evaluate(()=>{$('#t').value='che termico ha la presa del bagno della suite grande';manda();});await p.waitForTimeout(1200);u=await ult();
 ok(/termico è <b>ACB10<\/b>\.$/.test(u),'anche la risposta della AI: niente asterischi né «ti serve altro?»',u);
+
+/* velocità: frasi brevi capite dall'app, modello lento scavalcato, tempo nel registro */
+await p.evaluate(()=>{CAVI.chiudi();CAVI.V.T='S01';});
+await p.evaluate(()=>{$('#t').value='evidenzia il 27';manda();});await p.waitForTimeout(900);
+ok(await p.evaluate(()=>CAVI.V.on&&CAVI.V.C==='27'),'«evidenzia il 27» senza AI',await ult());
+await p.evaluate(()=>{CAVI.chiudi();$('#t').value='penthouse';manda();});await p.waitForTimeout(900);
+ok(await p.evaluate(()=>CAVI.V.on&&CAVI.V.T==='PENTHOUSE'),'«penthouse» apre il disegno senza AI',await ult());await p.evaluate(()=>CAVI.chiudi());
+const gl=await p.evaluate(()=>{LS.set('cant-gt',{});const a=gLista({}).slice(0,2);gTempo(GM1,12000,true);gTempo(GM1,11000,true);gTempo(GM1,13000,true);const b=gLista({}).slice(0,2);LS.set('cant-gt',{});return [a,b];});
+ok(gl[0][0]!==gl[1][0]&&gl[1][1]===gl[0][0],'modello principale lento: si parte dalla riserva',JSON.stringify(gl));
+const tc=await p.evaluate(()=>JSON.parse(gCorpo({generationConfig:{thinkingConfig:{}}},'gemini-flash-latest')).generationConfig.thinkingConfig);ok(tc&&tc.thinkingLevel==='minimal','pensiero al minimo nella chat',JSON.stringify(tc));
+ok(await p.evaluate(()=>NLOG.some(x=>x.k==='ai-tempo')),'tempo della risposta nel registro');
 ok(!errs.length,'nessun errore',errs);
 console.log(KO?'KO '+KO:'TUTTO OK');await b.close();})();
