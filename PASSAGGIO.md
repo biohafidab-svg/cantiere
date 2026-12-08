@@ -288,6 +288,11 @@ Gli script hanno i percorsi della vecchia sessione (`/home/claude/...`): vanno a
   - La 207 (PDF 208) è un dettaglio e non è della penthouse. La vecchia nota «207 soffitto intero DK7» usava il numero PDF: era la DK7 LIGHTS.
   - Conseguenze: le partenze dell'officina oggi sono sul floor 1 (cartiglio 191) e vanno riportate sul FLOOR intero (194); le linee già salvate sulle parti tolte vanno spostate o perse (finora quasi tutte automatiche); il file `cantiere-etichette` si fa solo sulle pagine che restano.
 
+- **Note di Hafid, 8/12 (aspettare il «vai»).** Esempio privato fatto: `penthouse-unita (privato).html` (generatore `gen.py` + `tpl.html`, cartella privata `ph3`, mai su GitHub).
+  1. **Pagina luci:** ha sigle sue (LR, DR, BD, BA, SR, SP, OS, VE, WL…) e il Capitano non ne sa niente. La legenda è nelle tabelle di programmazione (cartiglio 208-209 per DK8, 210-213 per DK7), che sono immagini: DK8 letta a vista nell'esempio; DK7 ancora da leggere. Sul disegno ma non in tabella: VE1, VE2, SP98, BD7, BD9, WL-L, WL-R, LR15 (in tabella LR14 due volte). Le righe sotto (pulsantiere → quale sigla accendono) non sono ancora lette.
+  2. **Quadro:** il Capitano non sa su quale quadretto (1, 2 o 3) sta un cavo/morsetto. Il dato c'è (`V21Q`/quadretti: `cavi[c].pag`, PDF 183-185 = quadretto 1-3, cartiglio 182-184) ma non arriva nelle sue risposte né in «mostra nel quadretto».
+  3. **Una pagina per ponte:** DK8 = pavimento + soffitto + luci sovrapposti e allineati sui muri (allinea.py: soffitto ×1,0 +102/−18; luci ×0,884 +238,5/+258; DK7 luci ×0,972 +52,5/+19,5), con strati accendi/spegni e modo «in fila». **Quadro** = i 3 quadretti in una pagina (uno sotto l'altro per il telefono).
+  - Nell'esempio: tocca una sigla → cos'è (tipo, stanza, DALI/acceso-spento); «cavo 27» → quadretto, termico, relè e dove compare il numero sui disegni. Sulla pagina luci DK8 i numeri sono l'ordine del cucito, non cavi: esclusi.
 - **Chat scritta col Capitano lenta** (nota di Hafid, 6/12; aspettare il «vai»).
   - **Fatto, da Hafid:** quando scrive (senza voce) la risposta tarda e compare «provo il modello di riserva…».
   - **Dal codice:**
