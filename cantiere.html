@@ -613,7 +613,7 @@ html.giorno #v8cv .cir button{color:hsl(var(--h),70%,32%);border-color:hsla(var(
 #v8cv .cir button.df{border-style:dashed;opacity:.62;background:none}#v8cv .cir button.df.on{opacity:1;border-color:#ff9f1c;color:#ff9f1c}
 #v8cv .cir .of22{flex:none;align-self:center;font-size:11px;padding:3px 7px;border-radius:8px;border:1px solid rgba(255,159,28,.5);color:#ff9f1c;margin-right:2px}
 #v8cv .vw .b22{position:absolute;left:8px;bottom:62px;z-index:6;min-height:0;height:30px;padding:0 10px;border-radius:9px;border:1px solid rgba(57,255,156,.55);background:#0b1016e6;color:#39ff9c;font-size:12px}
-.v25el{margin-top:6px;font-size:12px}.v25el summary{cursor:pointer;color:var(--m,#8aa)}.v25el div{padding:2px 0}.t26{flex-wrap:wrap}.t26 .k26{border-color:#ff4d5e77;color:#ff9aa4}.m26{font-size:12px;color:#ffb35c;padding:2px 2px 4px}</style></head><body>
+.v25el{margin-top:6px;font-size:12px}.v25el summary{cursor:pointer;color:var(--m,#8aa)}.v25el div{padding:2px 0}.t26{flex-wrap:wrap}.t26 .k26{border-color:#ff4d5e77;color:#ff9aa4}.m26{font-size:12px;color:#ffb35c;padding:2px 2px 4px}.fl27{border-style:dashed!important;color:#ffb35c!important}.fila27{position:fixed;z-index:2147483000;background:#0b1016;border-radius:14px;display:flex;flex-direction:column;overflow:hidden}.f27h{display:flex;align-items:center;gap:8px;padding:8px 10px;color:#d8e6ee;font-size:12px}.f27h b{letter-spacing:.12em}.f27h span{color:#6f8796;flex:1}.f27h button{width:34px;height:34px;border-radius:10px;border:1px solid #1c2833;background:none;color:#d8e6ee}.f27h button.on{border-color:#ff9f1c;color:#ff9f1c}.f27b{flex:1;overflow-y:auto;padding:0 8px 8px}.f27c{background:#f4f3ee;border-radius:10px;margin-bottom:10px;overflow:hidden}.f27t{background:#0b1016;color:#ffb35c;font-size:11px;letter-spacing:.12em;padding:4px 2px}.f27c img{display:block;width:100%;min-height:120px}.f27s{width:100%;height:100%;background:#f4f3ee;border-radius:10px}</style></head><body>
 <div id="cant-ui">
 <div id="app">
  <header><canvas id="sfH" class="viva" width="120" height="120"></canvas><div class="tt"><b id="hT">CAPITANO</b><div id="hS"><span class="dot"></span>…</div></div><button id="asp" aria-label="aspetto"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button><button id="mb" aria-label="menu">☰</button></header>
@@ -637,7 +637,7 @@ html.giorno #v8cv .cir button{color:hsl(var(--h),70%,32%);border-color:hsla(var(
    MAPPA DEL CODICE: cerca «===== [» per saltare da una parte all'altra
    ====================================================================== */
 const OWN=window.__CANT_HTML||('<!DOCTYPE html>\n'+document.documentElement.outerHTML); /* copia pulita per «manda app» (la prepara il guscio) */
-const VER='0.27.1';
+const VER='0.27.2';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){if(LS.fermo)return;try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
@@ -5018,10 +5018,10 @@ async function apri(o){o=o||{};await indice();if(!IDX||!IDX.tipi)return toast('I
  if(window.v25Vis)V.pi=v25Vis(T,TIPO[T],V.pi);
  if(o.cavo!=null){const i=TIPO[T].piante.findIndex(p=>(p.livelli||[]).some(x=>x.tipo==='linea'&&String(x.cavo)===String(o.cavo)));if(i>=0&&!(TIPO[T].piante[V.pi].livelli||[]).some(x=>x.tipo==='linea'&&String(x.cavo)===String(o.cavo)))V.pi=i;}
  await disegna();setVB(vbPagina());if(o.cavo!=null)return evidenzia(String(o.cavo));return true;}
-function chiudi(){V.on=0;V.GIRO++;cancelAnimationFrame(V.ANIM);const el=$('#v8cv');if(el)el.className='';document.body.classList.remove('v8on');}
+function chiudi(){try{window.d27Chiudi&&d27Chiudi();}catch(e){}V.on=0;V.GIRO++;cancelAnimationFrame(V.ANIM);const el=$('#v8cv');if(el)el.className='';document.body.classList.remove('v8on');}
 window.addEventListener('popstate',()=>{if(V.on)chiudi();});
 async function disegna(){const p=pianta(),el=$('#v8cv');if(!el||!p)return;$v('.tn').textContent=V.T;
- $v('.livs').innerHTML=TIPO[V.T].piante.map((q,i)=>window.v25N&&v25N(V.T,q)?'':`<button class="ch ${i===V.pi?'on':''}" data-pi="${i}">${esc(String(q.parte||('tavola '+(i+1))).toUpperCase())}</button>`).join('');
+ $v('.livs').innerHTML=(window.d27Chips?d27Chips(V.T):'')+TIPO[V.T].piante.map((q,i)=>window.v25N&&v25N(V.T,q)?'':`<button class="ch ${i===V.pi?'on':''}" data-pi="${i}">${esc(String(q.parte||('tavola '+(i+1))).toUpperCase())}</button>`).join('');
  V.BOX=Object.assign({x:0,y:0,w:1000,h:600},p.img||{});
  const K2=[...new Set((p.livelli||[]).filter(x=>x.tipo==='linea').map(x=>String(x.cavo)))].sort((a,b)=>(parseInt(a.replace(/\D/g,''))||0)-(parseInt(b.replace(/\D/g,''))||0));
  /* officina: anche i cavi del tipo non ancora tracciati (tratteggiati), per tracciarli a mano */
@@ -5198,7 +5198,8 @@ function eventi(el){const vw=el.querySelector('.vw'),P=new Map();let ult=0,d0=nu
   if(b.dataset.st8){const d=el.querySelector('.dd8');if(b.dataset.st8==='_ad'){ADAT=!ADAT;LS.set('cant-cvad',ADAT);b.classList.toggle('on',ADAT);ridim();return;}STL=b.dataset.st8;LS.set('cant-cvst',STL);d.classList.remove('on');if(V.C&&!V.TR)evidenzia(V.C);return;}
   if(b.dataset['8']==='tipo'){const d=el.querySelector('.dd8');d.innerHTML=Object.keys(IDX.tipi).map(k=>`<button class="${k===V.T?'on':''}" data-t="${esc(k)}">${esc(k)} <small>${IDX.tipi[k].piante.filter(p=>!(window.v25N&&v25N(k,p))).length}</small></button>`).join('');d.classList.toggle('on');return;}
   if(b.dataset.t){el.querySelector('.dd8').classList.remove('on');V.T=b.dataset.t;V.pi=0;V.C=null;if(V.TR)trChiudi(true);$v('.ev').innerHTML='';$v('.vw').classList.remove('spento');await tipo(V.T);if(window.v25Vis)V.pi=v25Vis(V.T,TIPO[V.T],V.pi);await disegna();V.GIRO++;return vola(vbPagina());}
-  if(b.dataset.pi!=null){V.pi=+b.dataset.pi;V.C=null;if(V.TR)trChiudi(true);$v('.ev').innerHTML='';$v('.vw').classList.remove('spento');await disegna();V.GIRO++;return vola(vbPagina());}
+  if(b.dataset.fila)return d27Fila(V.T,b.dataset.fila);
+   if(b.dataset.pi!=null){V.pi=+b.dataset.pi;V.C=null;if(V.TR)trChiudi(true);$v('.ev').innerHTML='';$v('.vw').classList.remove('spento');await disegna();V.GIRO++;return vola(vbPagina());}
   if(b.dataset.c)return evidenzia(b.dataset.c);
   if(b.dataset.v){V.VEL=+b.dataset.v;el.querySelectorAll('.vel button').forEach(x=>x.classList.toggle('on',x===b));return;}
   if(b.dataset.z){const k=b.dataset.z==='+'?1.5:1/1.5,cx=V.VB[0]+V.VB[2]/2,cy=V.VB[1]+V.VB[3]/2,w=Math.max(V.BOX.w/12,Math.min(V.BOX.w*1.6,V.VB[2]/k)),h=w*V.VB[3]/V.VB[2];return vola([cx-w/2,cy-h/2,w,h],250);}
@@ -5268,7 +5269,7 @@ async function v8Importa(fl){if(V8IMP)return toast('Sto già caricando il libret
  catch(er){const m='⚠ Libretto non finito: '+(er.message||er)+' · tocca di nuovo Importa: riparte da dove si è fermato';v8Barra(m,0,1);toast(m);}
  finally{V8IMP=null;try{wl&&wl.release();}catch(e){}}}
 {const o=SH.disegni;SH.disegni=function(){const r=o.apply(this,arguments);if(!Array.isArray(r))return r;const I=CAVI.IDX()||LS.get('cant-lib:'+(CFG?CFG.prog:''),null);
- const blocco=`<div class="box v8lib"><b>Libretto dei disegni</b> <span class="mut">${I&&I.tipi?Object.keys(I.tipi).length+' tipi · '+Object.entries(I.tipi).reduce((a,[k,t])=>a+t.piante.filter(p=>!(window.v25N&&v25N(k,p))).length,0)+' tavole':'non ancora caricato'}</span>${I&&I.tipi&&window.v25Elenco?v25Elenco(I):''}
+ const blocco=`<div class="box v8lib"><b>Libretto dei disegni</b> <span class="mut">${I&&I.tipi?Object.keys(I.tipi).length+' tipi · '+Object.entries(I.tipi).reduce((a,[k,t])=>a+t.piante.filter(p=>!(window.v25N&&v25N(k,p))).length,0)+' tavole':'non ancora caricato'}</span>${I&&I.tipi&&window.v25Elenco?v25Elenco(I):''}${isCapo()?`<div style="margin-top:6px"><button class="mini" id="sovr27" onclick="PREF.sovr27=!PREF.sovr27;salvaPREF();this.textContent=(PREF.sovr27?'◫ disegni sovrapposti: acceso':'◫ disegni sovrapposti: spento')">${PREF.sovr27?'◫ disegni sovrapposti: acceso':'◫ disegni sovrapposti: spento'}</button></div>`:''}
   <div class="act sm">${I&&I.tipi?'<button class="p" data-v8="apri">Apri il libretto</button>':''}${isCapo()?`<button data-v8="importa">${V8IMP?'Sto caricando…':'Importa libretto'}</button>`:''}</div><div class="mut v8st">${V8IMP?esc(V8IMP.t):''}</div></div>`;
  r[1]=blocco+r[1];const f=r[2];r[2]=()=>{if(f)f();const sc=$('#shC');if(!sc||sc._v8)return;sc._v8=1;/* un solo ascolto, anche se la pagina si ridisegna */
   sc.addEventListener('click',e=>{const b=e.target.closest('[data-v8]');if(!b)return;e.stopPropagation();
@@ -6035,7 +6036,7 @@ window.v25Ripresa=function(){try{const L=CH.filter(m=>(m.k==='me'||m.k==='cap')&
  let j;try{j=JSON.parse(await file.text());}catch(e){throw new Error('file etichette rovinato (non è JSON)');}
  const T=String(j.T||'PENTHOUSE');if(!j.pag||typeof j.pag!=='object')throw new Error('file etichette senza pagine');
  const I=await CAVI.indice(true);if(!I||!I.tipi||!I.tipi[T])throw new Error('prima carica il libretto dei disegni');
- avanz&&avanz(1,3,'etichette '+T);const pag={};for(const [k,e] of Object.entries(j.pag))pag[k]={W:e.W,H:e.H,n:e.n||[],w:e.w||[]};
+ avanz&&avanz(1,3,'etichette '+T);const pag={};for(const [k,e] of Object.entries(j.pag))pag[k]={W:e.W,H:e.H,n:e.n||[],w:e.w||[],sig:e.sig||[],al:e.al||null};
  await CAVI.metti('dis/lib/et/'+CAVI.K(T),{pag,fonte:String(j.fonte||''),data:new Date().toISOString().slice(0,10)});delete CAVI.ET[T];
  avanz&&avanz(2,3,'partenze dal quadro');const t=await CAVI.tipo(T),of=Object.assign({},(await v22Of(T))||{});let np=0;
  for(const [k,e] of Object.entries(j.pag)){if(!e.part||!Object.keys(e.part).length)continue;const p=(t.piante||[]).find(q=>String(q.pagina)===String(k));if(!p)continue;
@@ -6140,6 +6141,68 @@ function v27Quadretto(T,n){const t=CAVI.TIPO[T];if(!t||!t._qpi){(async()=>{try{c
  const P=Object.keys(t._qpi).map(Number).sort((a,b)=>a-b);if(!P.length)return 'Il quadretto del '+T+' non è caricato.';if(n<1||n>P.length)return `Il ${T} ha ${P.length} ${P.length===1?'quadretto':'quadretti'}.`;
  v21Quad(T,{pi:t._qpi[P[n-1]],quad:{},z:1.05,xy:[V21W/2,V21H/2]},'quadretto '+n+' di '+P.length);return `Quadretto ${n} del ${T}.`;}
 function v27QuadN(t,pag){const P=Object.keys(t._qpi||{}).map(Number).sort((a,b)=>a-b);const i=P.indexOf(+pag);return i<0?null:{n:i+1,tot:P.length};}
+
+/* ===== v0.27 · DISEGNI PER PONTE: le tavole in fila in una pagina (DK8, DK7, QUADRO); un tocco apre un disegno solo.
+  Sovrapposti: solo se il capo lo accende (Disegni e cavi → «disegni sovrapposti»), mai il Capitano da solo.
+  Il Capitano naviga: «sul soffitto», «apri le luci del DK7», «quadretto 2», «torna al ponte», «cos'è LR12», «e sul soffitto?» (stesso punto). ===== */
+function d27Gruppo(p){if(p.quad)return 'QUADRO';const m=String(p.parte||p.titolo||'').match(/DK\s*(\d+)/i);return m?'DK'+m[1]:'TAVOLE';}
+function d27Gruppi(T){const t=CAVI.TIPO[T];const G={};((t&&t.piante)||[]).forEach((p,i)=>{if(window.v25N&&v25N(T,p))return;const g=d27Gruppo(p);(G[g]=G[g]||[]).push(i);});return G;}
+function d27Chips(T){const G=d27Gruppi(T),k=Object.keys(G).filter(g=>G[g].length>1);if(!k.length)return '';return k.map(g=>`<button class="ch fl27" data-fila="${esc(g)}">▦ ${esc(g==='TAVOLE'?'tutte':g.toLowerCase()==='quadro'?'quadro':g)}</button>`).join('');}
+function d27Et(T,p){const E=CAVI.ET&&CAVI.ET[T];if(!E||!E.pag||!p)return null;const e=E.pag[p.pagina];if(!e)return null;const b=Object.assign({x:0,y:0,w:e.W||1000,h:e.H||600},p.img||{}),kx=b.w/(e.W||b.w),ky=b.h/(e.H||b.h);
+ return {e,a:(x,y)=>[b.x+x*kx,b.y+y*ky],da:(X,Y)=>[(X-b.x)/kx,(Y-b.y)/ky]};}
+async function d27Src(p){try{const v=await CAVI.img(p.pagina);return v&&v.b?`data:${v.m||'image/jpeg'};base64,${v.b}`:'';}catch(e){return '';}}
+function d27Chiudi(){const o=document.getElementById('fila27');if(o)o.remove();}
+async function d27Fila(T,g,sovr){d27Chiudi();try{await CAVI.etichette(T);}catch(e){}const V=CAVI.V,vw=document.querySelector('#v8cv .vw');if(!vw)return;const G=d27Gruppi(T),L=G[g]||[];if(!L.length)return;const t=CAVI.TIPO[T];
+ const r=vw.getBoundingClientRect(),o=document.createElement('div');o.id='fila27';o.className='fila27';Object.assign(o.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});
+ const puoS=isCapo()&&PREF.sovr27&&g!=='QUADRO'&&L.some(i=>{const E=d27Et(T,t.piante[i]);return E&&E.e.al;});
+ o.innerHTML=`<div class="f27h"><b>${esc(g==='TAVOLE'?T:g)}</b><span>${L.length} disegni · tocca quello che ti serve</span>${puoS?`<button data-f27="s" class="${sovr?'on':''}">◫</button>`:''}<button data-f27="x">✕</button></div><div class="f27b">${sovr?'<svg class="f27s"></svg>':L.map(i=>`<div class="f27c" data-pi="${i}"><div class="f27t">${esc(String(t.piante[i].parte||'tavola').toUpperCase())}</div><img alt=""></div>`).join('')}</div>`;
+ (document.getElementById('v8cv')||document.body).appendChild(o);V.FILA={T,g};
+ o.addEventListener('click',e=>{const b=e.target.closest('[data-f27]');if(b){if(b.dataset.f27==='x')return d27Chiudi();return d27Fila(T,g,!sovr);}const c=e.target.closest('.f27c');if(c){d27Chiudi();CAVI.apri({tipo:T,pi:+c.dataset.pi});}});
+ if(!sovr){const im=[...o.querySelectorAll('.f27c img')];for(let k=0;k<L.length;k++){const s=await d27Src(t.piante[L[k]]);if(im[k])im[k].src=s;}return;}
+ /* sovrapposti: allineati sui muri con i dati delle etichette (al = scala e spostamento rispetto al pavimento) */
+ await CAVI.etichette(T);const sv=o.querySelector('.f27s');let bx=null,h='';
+ for(const i of L){const p=t.piante[i],E=d27Et(T,p),al=E&&E.e.al||{sc:1,dx:0,dy:0},s=await d27Src(p),W=(E&&E.e.W)||2384,H=(E&&E.e.H)||1684;
+  h+=`<g transform="translate(${al.dx} ${al.dy}) scale(${al.sc})"><image href="${s}" width="${W}" height="${H}" style="mix-blend-mode:multiply"/></g>`;if(!bx)bx=[0,0,W,H];}
+ sv.setAttribute('viewBox',bx.join(' '));sv.innerHTML=h;}
+/* da un disegno all'altro dello stesso ponte, nello stesso punto */
+function d27Punto(T,pa,pb,x,y){const A=d27Et(T,pa),B=d27Et(T,pb);if(!A||!B||!A.e.al||!B.e.al)return null;const [u,v]=A.da(x,y),X=u*A.e.al.sc+A.e.al.dx,Y=v*A.e.al.sc+A.e.al.dy;return B.a((X-B.e.al.dx)/B.e.al.sc,(Y-B.e.al.dy)/B.e.al.sc);}
+const D27P={pavimento:/pavimento|floor/i,soffitto:/soffitto|ceiling/i,luci:/luci|lights/i};
+async function d27Vai(T,piano,ponte){const t=await CAVI.tipo(T);try{await v21Inj(T,t);}catch(e){}await CAVI.etichette(T);const V=CAVI.V;
+ if(piano==='quadro'){const G=d27Gruppi(T);if(!G.QUADRO)return `Il quadro del ${T} non è caricato.`;if(!V.on)await CAVI.apri({tipo:T,pi:G.QUADRO[0]});d27Fila(T,'QUADRO');return `Ecco il quadro: ${G.QUADRO.length} quadretti, tocca quello che ti serve.`;}
+ const cur=V.on&&V.T===T?CAVI.pianta():null,g0=ponte?'DK'+String(ponte).replace(/\D/g,''):cur?d27Gruppo(cur):null;
+ const L=(t.piante||[]).map((p,i)=>[p,i]).filter(([p])=>!(window.v25N&&v25N(T,p))&&!p.quad&&D27P[piano]&&D27P[piano].test(String(p.parte||'')+' '+String(p.titolo||''))&&(!g0||d27Gruppo(p)===g0));
+ if(!L.length)return `Nel ${T}${g0?' '+g0:''} non c'è il disegno ${piano}.`;const [pb,ib]=L[0];
+ let vb=null;if(cur&&V.VB&&cur!==pb){const c=d27Punto(T,cur,pb,V.VB[0]+V.VB[2]/2,V.VB[1]+V.VB[3]/2);if(c)vb=[c[0]-V.VB[2]/2,c[1]-V.VB[3]/2,V.VB[2],V.VB[3]];}
+ d27Chiudi();await CAVI.apri({tipo:T,pi:ib});if(vb)setTimeout(()=>CAVI.vola(vb,350),250);
+ return `${piano[0].toUpperCase()+piano.slice(1)} ${d27Gruppo(pb)}${vb?', stesso punto':''}.`;}
+/* sigle delle luci: cosa sono (dal sapere) e dove sono (dalle etichette) */
+function d27Leg(T,g){const S=V24S[T],tx=S&&S.testo||'';const m=tx.match(new RegExp('^- \\*\\*'+g.replace(/[-]/g,'\\-')+'\\*\\* · (.+)$','mi'));return m?m[1].replace(/\*\*/g,''):null;}
+async function d27Sigla(T,g,mostra){await v24Sapere(T);await CAVI.etichette(T);const t=await CAVI.tipo(T);const leg=d27Leg(T,g);
+ let pos=null,ip=-1;(t.piante||[]).forEach((p,i)=>{if(pos||(window.v25N&&v25N(T,p)))return;const E=d27Et(T,p);if(!E||!E.e.sig)return;const z=E.e.sig.filter(s=>String(s[2]).toUpperCase()===g);if(z.length){pos=z.map(s=>E.a(s[0],s[1]));ip=i;}});
+ if(mostra&&pos){d27Chiudi();await CAVI.apri({tipo:T,pi:ip});setTimeout(()=>{const ev=document.querySelector('#v8cv .ev');if(ev){ev.innerHTML=pos.map(q=>`<circle class="sg27" cx="${q[0]}" cy="${q[1]}" r="34" fill="#ff3fa422" stroke="#ff3fa4" stroke-width="6"/>`).join('');ev.style.opacity=1;}const q=pos[0];CAVI.vola([q[0]-420,q[1]-300,840,600],350);},300);}
+ if(leg)return `${g}: ${leg}.`+(mostra&&pos?' Te l\'ho segnata sul disegno delle luci.':'');
+ if(pos)return `${g} è sul disegno delle luci ma non è nelle tabelle di programmazione: da chiedere.`+(mostra?' Te l\'ho segnata.':'');
+ return `Non trovo ${g} né sul disegno né nelle tabelle.`;}
+window.v27Sigla=(g,m)=>{const T=cptTipo()||'PENTHOUSE';d27Sigla(T,g,m).then(r=>{if(m)cap(r);});return m?'Te la segno sul disegno delle luci.':'';};
+function d27Dopo(p){p.then(r=>{if(r)cap(r);}).catch(e=>cap('⚠ '+(e.message||e)));}
+TAPPE.metti('capisco','disegni',function(l){const q=String(l||'').toLowerCase().replace(/[.!,]+$/,'').trim();
+ let m=q.match(/^(?:e\s+)?(?:(?:apri(?:mi)?|mostra(?:mi)?|fammi vedere|vai|portami)\s+)?(?:(?:sul|sulla|nel|nella|al|alla|il|la|le|lo)\s+)?(pavimento|soffitto|luci|luce|quadro)(?:\s+(?:del|di|ponte|dk)\s*(?:ponte\s+)?(?:dk\s*)?(\d{1,2}))?\s*\??$/);
+ if(m)return {f:'d27vai',piano:m[1]==='luce'?'luci':m[1],ponte:m[2]||null};
+ if(/^(torna al ponte|tutti i disegni|tutte le tavole|disegni in fila|il ponte|torna a tutti)$/.test(q))return {f:'d27fila'};
+ m=q.match(/^(?:(?:cos.?e|che cos.?e|cosa (?:e|fa)|dov.?e|mostra(?:mi)?|e)\s+)?(?:la\s+|il\s+|lo\s+)?(lr|dr|bd|ba|sr|sp|sl|os|ve|wl)[- ]?(\d{1,3}|x{1,2}|[lr])\s*\??$/);
+ if(m)return {f:'d27sig',g:(m[1]+(m[1]==='wl'?'-':'')+m[2]).toUpperCase(),mostra:/^(dov|mostra)/.test(q)};
+ return null;},{ord:6});
+TAPPE.metti('esegui','disegni',function(x,testo){
+ const T=cptTipo()||(x.f==='d27sig'?'PENTHOUSE':null);
+ if(x.f==='d27vai'){if(!T)return cap('Di quale tipo di cabina?');d27Dopo(d27Vai(T,x.piano,x.ponte));return null;}
+ if(x.f==='d27fila'){const V=CAVI.V;if(!V.on||!T)return cap('Apri prima un disegno.');const p=CAVI.pianta();d27Fila(T,p?d27Gruppo(p):'TAVOLE');return cap(cptOk());}
+ if(x.f==='d27sig'){const F=CPT.focus,ins=F&&F.k==='sig:'+x.g&&F.n>=2;d27Dopo(d27Sigla(T,x.g,x.mostra||ins));return null;}
+ return TAPPE.NO;},{ord:6});
+/* il Capitano con l'AI: le stesse cose come azioni */
+{const b=ANIMA.blocco('disegni');if(b){b.azioni.vai={semplice:1,desc:'apre UN disegno del tipo: piano = pavimento/soffitto/luci/quadro, ponte = 8 o 7 per la penthouse; se un disegno è già aperto va nello stesso punto',dati:{tipo:0,piano:1,ponte:0},fai:a=>{const T=a.tipo||cptTipo();if(!T)return 'Di quale tipo?';d27Dopo(d27Vai(T,String(a.piano||'').toLowerCase(),a.ponte));return 'Lo apro.';}};
+ b.azioni.fila={semplice:1,desc:'mostra tutti i disegni del ponte in fila (una pagina), da toccare uno alla volta',dati:{tipo:0,ponte:0},fai:a=>{const T=a.tipo||cptTipo();if(!T)return 'Di quale tipo?';(async()=>{await CAVI.apri({tipo:T});d27Fila(T,a.ponte?'DK'+String(a.ponte).replace(/\D/g,''):d27Gruppo(CAVI.pianta()));})();return 'Ecco i disegni in fila.';}};
+ b.azioni.sigla={semplice:1,desc:'cosa è una sigla del disegno luci (LR12, DR4, BA4…) e dove sta; mostra = sì per segnarla sul disegno',dati:{sigla:1,mostra:0},fai:a=>{const T=cptTipo()||'PENTHOUSE';d27Dopo(d27Sigla(T,String(a.sigla||'').toUpperCase().replace(/\s/g,''),!!a.mostra));return 'Guardo la sigla.';}};
+ b.prove=[...(b.prove||[]),[{fai:'disegni.vai',dati:{piano:'soffitto'}},'*']];ANIMA.registra(b);}}
 </script>
 <script id="cant-boot">
 /* GUSCIO: sceglie quale versione far partire (quella del file, o una più nuova firmata e già controllata).

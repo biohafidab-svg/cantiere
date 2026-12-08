@@ -32,7 +32,7 @@ const LIB={tipo:'cantiere-libretto',fonte:'finto',aspetto:{},tipi:{
   PZ(207,'DK7 luci','CABIN PENTHOUSE DK7 LIGHTS')]}},
  img:Object.fromEntries([1,2,192,195,196,198,199,201,203,205,207].map(n=>['img:'+n,{m:'image/png',b:PNG}])),binari:{}};
 await p.evaluate(async j=>{const f=new File([JSON.stringify(j)],'lib.json',{type:'application/json'});await CAVI.importa(f,()=>{});},LIB);
-const chips=()=>p.evaluate(()=>[...document.querySelectorAll('#v8cv .livs .ch')].map(b=>b.textContent+(b.classList.contains('on')?'*':'')));
+const chips=()=>p.evaluate(()=>[...document.querySelectorAll('#v8cv .livs .ch:not(.fl27)')].map(b=>b.textContent+(b.classList.contains('on')?'*':'')));
 await p.evaluate(()=>CAVI.apri({tipo:'PENTHOUSE'}));await p.waitForTimeout(300);
 let c=await chips();console.log('tavole',c.join(' | '));
 ok(c.length===5,'5 tavole intere visibili',c.length);
