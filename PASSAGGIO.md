@@ -293,6 +293,11 @@ Gli script hanno i percorsi della vecchia sessione (`/home/claude/...`): vanno a
   2. **Quadro:** il Capitano non sa su quale quadretto (1, 2 o 3) sta un cavo/morsetto. Il dato c'è (`V21Q`/quadretti: `cavi[c].pag`, PDF 183-185 = quadretto 1-3, cartiglio 182-184) ma non arriva nelle sue risposte né in «mostra nel quadretto».
   3. **Una pagina per ponte:** DK8 = pavimento + soffitto + luci sovrapposti e allineati sui muri (allinea.py: soffitto ×1,0 +102/−18; luci ×0,884 +238,5/+258; DK7 luci ×0,972 +52,5/+19,5), con strati accendi/spegni e modo «in fila». **Quadro** = i 3 quadretti in una pagina (uno sotto l'altro per il telefono).
   - Nell'esempio: tocca una sigla → cos'è (tipo, stanza, DALI/acceso-spento); «cavo 27» → quadretto, termico, relè e dove compare il numero sui disegni. Sulla pagina luci DK8 i numeri sono l'ordine del cucito, non cavi: esclusi.
+- **Richiesta di Hafid, 8/12 01:13: rifare il Capitano «da collega umano» (aspettare il «vai» sul piano proposto).**
+  - Disegni: tutti e due i modi (sovrapposti e in fila); il Capitano deve saper navigare tra i disegni (ponte unico con strati, quadro unico con 3 quadretti).
+  - Niente domande ripetute («Vuoi fare un controllo?», «Vuoi vedere un arrivo?», «Serve altro?»). Proporre «vuoi vederlo nel quadro/disegno?» solo se la persona insiste sulla stessa cosa. Conferme brevi e varie («Fatto», «Ok», «Eccolo»). Chiamare i colleghi per nome in base a mansione e persone.
+  - Visto sul telefono: «quadretto due» → «Quadretto aperto. Vuoi fare un controllo?» senza aprire il 2; «apri quadro numero due» senza risposta.
+  - Dal codice: le domande non sono nelle stringhe dell'app (vengono dal modello); `push`, `capisciPre`, `eseguiPre` hanno 3 involucri ciascuno; 25 blocchi ANIMA; vecchio strumento `mostra_disegno` ancora vivo; in chiamata il testo detto non si può filtrare dopo.
 - **Chat scritta col Capitano lenta** (nota di Hafid, 6/12; aspettare il «vai»).
   - **Fatto, da Hafid:** quando scrive (senza voce) la risposta tarda e compare «provo il modello di riserva…».
   - **Dal codice:**
