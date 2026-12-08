@@ -637,7 +637,7 @@ html.giorno #v8cv .cir button{color:hsl(var(--h),70%,32%);border-color:hsla(var(
    MAPPA DEL CODICE: cerca «===== [» per saltare da una parte all'altra
    ====================================================================== */
 const OWN=window.__CANT_HTML||('<!DOCTYPE html>\n'+document.documentElement.outerHTML); /* copia pulita per «manda app» (la prepara il guscio) */
-const VER='0.27.4';
+const VER='0.27.5';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){if(LS.fermo)return;try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
@@ -4892,7 +4892,8 @@ async function indice(forza){if(IDX&&!forza)return IDX;IDX=LS.get(lsK(),null);if
  try{const r=await fb(fileU('dis/lib/_i'));if(r.ok){IDX=(await r.json())||null;LS.set(lsK(),IDX);}}catch(e){}return IDX;}
 async function tipo(T){if(TIPO[T]){try{window.v25Marca&&v25Marca(T,TIPO[T]);}catch(e){}if(!TIPO[T]._q&&window.v21Inj)try{await v21Inj(T,TIPO[T]);}catch(e){}return TIPO[T];}const r=await fb(fileU('dis/lib/t/'+K(T)));if(!r.ok)throw new Error('server '+r.status);const v=await r.json();if(!v)throw new Error('tipo '+T+' non trovato');TIPO[T]=v;try{window.v25Marca&&v25Marca(T,v);}catch(e){}try{if(window.v21Inj)await v21Inj(T,v);}catch(e){}return v;}
 async function img(p){if(IMG[p])return IMG[p];const r=await fb(fileU('dis/lib/img/'+p));if(!r.ok)throw new Error('server '+r.status);const v=await r.json();IMG[p]=v;return v;}
-async function metti(path,v){if(!isCapo())throw new Error('lo fa solo il capo');const r=await fb(fileU(path),{...JH,method:'PUT',body:JSON.stringify(v)});if(!r.ok)throw new Error('il server ha detto '+r.status);}
+function chiaviOk(v,d){if(!v||typeof v!=='object'||d>40)return null;for(const [k,x] of Object.entries(v)){if(/[.#$\[\]\/]/.test(k)||!k.length)return k;const b=chiaviOk(x,(d||0)+1);if(b!=null)return b;}return null;}
+async function metti(path,v){if(!isCapo())throw new Error('lo fa solo il capo');const kb=chiaviOk(v,0);if(kb!=null)throw new Error(`nome non valido per il server «${kb}» in ${path}`);const r=await fb(fileU(path),{...JH,method:'PUT',body:JSON.stringify(v)});if(!r.ok){let t='';try{t=(await r.text()).slice(0,80);}catch(e){}throw new Error('il server ha detto '+r.status+' ('+path.split('/').slice(-2).join('/')+')'+(t?' '+t:''));}}
 /* la cabina → il tipo del libretto (S01F-01 → S01F, SS01I-L-01 → SS01I, S01I-01 → S01) */
 function tipoDi(u){const r=U(String(u));if(!r||!IDX)return null;const T=IDX.tipi||{},v=String(r[5]||'').split('-');for(let i=v.length;i>0;i--){const k=v.slice(0,i).join('-');if(T[k])return k;}return T[r[3]]?r[3]:null;}
 /* ---------- importa il libretto (capo) ---------- */
@@ -5050,7 +5051,7 @@ function scheda(){const sc=$v('.sc');if(!sc)return;if(V.TR)return schedaTr();if(
 /* ---------- correzione con i rami (capo) ---------- */
 function trApri(nuovo){const p=pianta();if(!p)return;if(!V.C&&!nuovo)return toast('Scegli prima un cavo');let n=V.C;
  if(nuovo){n=String(nuovo);V.C=n;}const cv=cavoDi(p,n);V.GIRO++;V.TR={n,pz:unisci(cv.pz,sw()*1.2).map(q=>semplifica(q,sw()*.6).map(z=>[+z[0].toFixed(1),+z[1].toFixed(1)])),arr:cv.arr.map(a=>a.slice()),part:cv.part?cv.part.slice():null,sel:null,nuovo:cv.pz.length?-1:0,storia:[]};if(!cv.pz.length)V.TR.pz=[[]];etichette(V.T);
- if(!V.TR.part){const P=((TIPO[V.T]||{})._part||{})[p.pagina];if(P&&P[n]){V.TR.part=P[n].slice();if(!cv.pz.length)V.TR.pz=[[P[n].slice()]];}}
+ if(!V.TR.part){const P=((TIPO[V.T]||{})._part||{})[p.pagina],q=P&&(P[n]||P[K(n)]);if(q){V.TR.part=q.slice();if(!cv.pz.length)V.TR.pz=[[q.slice()]];}}
  $v('.ev').style.opacity=.18;bin(p.pagina).then(B=>{if(!V.TR)return;V.TR.bin=!!(B&&grafo(p.pagina));if(V.TR.auto==null)V.TR.auto=true;disTr();});disTr();if(cv.pz.length)vola(vbTutto(V.TR.pz.flat()),400);else if(V.TR.part)vola(vbIntorno(V.TR.part[0],V.TR.part[1],3),400);toast(cv.pz.length?'Trascina i pallini · tocca la linea per una curva':V.TR.part?'Cavo nuovo: la partenza dal quadro è già segnata (da PDF). Tocca il percorso fino agli arrivi':'Cavo nuovo: tocca il quadro, poi il percorso punto per punto');}
 function trChiudi(zitto){V.TR=null;const e=$v('.ev');if(e)e.style.opacity=1;const t=$v('.trc');if(t)t.innerHTML='';if(!zitto)scheda();}
 function trMemo(){const T=V.TR;T.storia.push(JSON.stringify({pz:T.pz,arr:T.arr,part:T.part,sel:T.sel,nuovo:T.nuovo}));if(T.storia.length>80)T.storia.shift();}
@@ -5252,7 +5253,7 @@ async function v8Importa(fl){if(V8IMP)return toast('Sto già caricando il libret
  V8IMP={t:'Leggo il file…'};v8Barra('Libretto · leggo il file…',2);
  try{const x=await CAVI.importa(fl,(n,t,c)=>{V8IMP.t=`Carico ${n} di ${t} · ${c}`;v8Barra('Libretto · '+V8IMP.t,n/t*100);const st=$('#shC .v8st');if(st)st.textContent=V8IMP.t;});
   const m=x.pacchetto?`✓ Pacchetto caricato: ${(x.parti||[]).map(t=>String(t).replace('cantiere-','')).join(', ')}`:x.cervello?`🧠 Cervello caricato${x.solo?' su questo telefono':' per tutti'}: ${x.sin} sinonimi, ${x.regole} regole${x.solo?'':`, ${x.risposte} risposte, ${x.sapere} sapere`}`:x.etichette?`✓ Etichette caricate: ${x.etichette} tavole, ${x.partenze} partenze dal quadro`:x.penthouse?`✓ Penthouse aggiornata: ${x.penthouse} cavi, ${x.disegni} tavole con i cavi`:`✓ Libretto caricato: ${x.tipi} tipi, ${x.disegni} disegni${x.linee?', linee di '+x.linee+' tavole':''}${x.ripresi?' · ripreso da dove si era fermato':''}`;v8Barra(m,100,1);toast(m);const st=$('#shC .v8st');if(st)st.textContent=m;if(PILA[PILA.length-1]==='disegni'&&$('#sheet').style.display!=='none')disegnaSheet();}
- catch(er){const m='⚠ Libretto non finito: '+(er.message||er)+' · tocca di nuovo Importa: riparte da dove si è fermato';v8Barra(m,0,1);toast(m);}
+ catch(er){const m='⚠ Caricamento non finito: '+(er.message||er)+' · tocca di nuovo Importa con lo stesso file: riparte da dove si è fermato';v8Barra(m,0,1);toast(m);}
  finally{V8IMP=null;try{wl&&wl.release();}catch(e){}}}
 {const o=SH.disegni;SH.disegni=function(){const r=o.apply(this,arguments);if(!Array.isArray(r))return r;const I=CAVI.IDX()||LS.get('cant-lib:'+(CFG?CFG.prog:''),null);
  const blocco=`<div class="box v8lib"><b>Libretto dei disegni</b> <span class="mut">${I&&I.tipi?Object.keys(I.tipi).length+' tipi · '+Object.entries(I.tipi).reduce((a,[k,t])=>a+t.piante.filter(p=>!(window.v25N&&v25N(k,p))).length,0)+' tavole':'non ancora caricato'}</span>${I&&I.tipi&&window.v25Elenco?v25Elenco(I):''}<div style="margin-top:6px"><button class="mini" onclick="apriSheet('caricato')">📋 cosa c'è caricato</button></div>${isCapo()?`<div style="margin-top:6px"><button class="mini" id="sovr27" onclick="PREF.sovr27=!PREF.sovr27;salvaPREF();this.textContent=(PREF.sovr27?'◫ disegni sovrapposti: acceso':'◫ disegni sovrapposti: spento')">${PREF.sovr27?'◫ disegni sovrapposti: acceso':'◫ disegni sovrapposti: spento'}</button></div>`:''}
@@ -6020,7 +6021,7 @@ window.v25Ripresa=function(){try{const L=CH.filter(m=>(m.k==='me'||m.k==='cap')&
  await CAVI.metti('dis/lib/et/'+CAVI.K(T),{pag,fonte:String(j.fonte||''),data:new Date().toISOString().slice(0,10)});delete CAVI.ET[T];
  avanz&&avanz(2,3,'partenze dal quadro');const t=await CAVI.tipo(T),of=Object.assign({},(await v22Of(T))||{});let np=0;
  for(const [k,e] of Object.entries(j.pag)){if(!e.part||!Object.keys(e.part).length)continue;const p=(t.piante||[]).find(q=>String(q.pagina)===String(k));if(!p)continue;
-  const b=Object.assign({x:0,y:0,w:e.W,h:e.H},p.img||{}),kx=b.w/e.W,ky=b.h/e.H;of[k]=Object.fromEntries(Object.entries(e.part).map(([c,q])=>[c,[+(b.x+q[0]*kx).toFixed(1),+(b.y+q[1]*ky).toFixed(1)]]));np+=Object.keys(e.part).length;}
+  const b=Object.assign({x:0,y:0,w:e.W,h:e.H},p.img||{}),kx=b.w/e.W,ky=b.h/e.H;of[k]=Object.fromEntries(Object.entries(e.part).map(([c,q])=>[CAVI.K(c),[+(b.x+q[0]*kx).toFixed(1),+(b.y+q[1]*ky).toFixed(1)]]));np+=Object.keys(e.part).length;}
  if(np){await CAVI.metti('dis/lib/of/'+CAVI.K(T),of);delete V22OF[T];delete CAVI.TIPO[T];}
  avanz&&avanz(3,3,'fatto');return {tipi:1,disegni:Object.keys(pag).length,linee:0,ripresi:0,etichette:Object.keys(pag).length,partenze:np};});}
 
