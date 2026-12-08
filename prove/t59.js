@@ -39,8 +39,8 @@ const QF={tipo:'cantiere-quadretti',versione:1,q:{S01:{pag:[9,10],var:{9:'',10:'
  img:{'img:9':{m:'image/png',b:PNG},'img:10':{m:'image/png',b:PNG}}};
 await p.evaluate(async j=>{const f=new File([JSON.stringify(j)],'quadretti.json',{type:'application/json'});return await CAVI.importa(f,()=>{});},QF);
 const t0=await p.evaluate(()=>TAPPE.nomi());console.log('tappe:',JSON.stringify(t0));
-ok(t0.uscita.join()==='focus,faiTesto,voce,chiaro,doppioni','tappe di uscita in ordine, una per nome',t0.uscita);
-ok(t0.capisco[0]==='collega'&&t0.capisco.includes('percorso')&&t0.capisco.includes('scelta-cavo'),'tappe «capisco»',t0.capisco);
+ok(t0.uscita.join()==='focus,voce,faiTesto,chiaro,doppioni','tappe di uscita in ordine, una per nome',t0.uscita);
+ok(t0.capisco.includes('collega')&&t0.capisco.includes('percorso')&&t0.capisco.includes('scelta-cavo'),'tappe «capisco»',t0.capisco);
 const src=await p.evaluate(()=>[...document.scripts].map(s=>s.textContent).join('\n'));ok(!/const o=(push|capisciPre|eseguiPre);\1=/.test(src),'niente più involucri su push, capisciPre, eseguiPre');
 await p.evaluate(()=>{CH=[];disegnaTutto();});
 const ult=()=>p.evaluate(()=>CH.filter(m=>m.k==='cap').slice(-1)[0].testo);

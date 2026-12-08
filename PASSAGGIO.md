@@ -153,6 +153,19 @@ Primo messaggio da scrivere nella chat nuova:
   - Capitano: regola in «COME PARLI» per parlare da collega elettricista, al passato per quello che è già fatto, senza risalutare.
 - Prove: `t55` (pagine intere, menu, chiamata), `t56` (correggere i percorsi), `t57` (tutte le pagine del menu senza errori), `t58` (cabine tolte). `t47` aggiornata (i pezzi in fila diventano una linea).
 
+**v27** (8/12, notte) · Capitano rifatto «da collega», disegni per ponte, cervello sul server
+- **TAPPE** (registro unico, definito prima di `push`): liste `uscita`, `capisco`, `esegui`, `importa`. Ogni pezzo ha un nome; una versione nuova fa `TAPPE.metti(lista, stesso nome, fn)` e SOSTITUISCE quella vecchia. Niente più `{const o=push;push=…}`: tolti gli involucri su `push`, `capisciPre`, `eseguiPre`, `CAVI.importa`. `TAPPE.nomi()` mostra cosa c'è.
+  - uscita: `focus` (di cosa si parla) → `voce` (via le domande per offrire, via gli asterischi, conferme che cambiano `cptOk`, proposta solo se si insiste `cptProposta`) → `faiTesto` → `chiaro` → `doppioni`.
+  - capisco/esegui: `cervello` (risposte pronte) → `collega` (sì/no alla proposta, «quadretto 2», «nel quadretto», «evidenzia il 27», «penthouse») → `disegni` (pavimento/soffitto/luci/quadro, torna al ponte, sigle) → `percorso` → `scelta-cavo` → `riunione-gsx`.
+  - importa: un solo dispatcher legge `"tipo"`/`"formato"` dalla testa del file; `cantiere-pacchetto` = più file in uno (indice sulla prima riga, parti lette a pezzi, ripresa); ogni caricamento si scrive in `dis/lib/carichi`.
+- **Velocità chat scritta**: `gTempo`/`gLento` (mediana > 8 s o fermo per tempo → si parte dalla riserva per 15 min), primo tentativo 11 s, `thinkingLevel:'minimal'` (se rifiutato → low → niente), tempo di ogni risposta nel registro (`nlog('ai-tempo')`, `cant-ai-tempi`).
+- **Disegni per ponte**: bottoni ▦ DK8 / ▦ DK7 / ▦ quadro (`d27Fila`): disegni in fila, un tocco = un disegno solo. Sovrapposti solo con `PREF.sovr27` (capo, bottone in Disegni e cavi). Navigazione `d27Vai` (stesso punto con `al` delle etichette), sigle `d27Sigla` (legenda dal sapere, posizioni da `sig` delle etichette). Azioni ANIMA `disegni.vai`, `disegni.fila`, `disegni.sigla`; quadretto con `numero`; il cavo dice «Quadretto 2 del …».
+- **Cervello sul server** (`dis/cervello`, prima: `dis/cervello_prima`): formato `cantiere-cervello` v2 con sin, regole, frasi, parla, ok, risposte, sapere per tipo. Il capo lo carica (Anima ⬆ o Importa libretto) e vale per tutti; `cervPrima()` torna indietro. Pagina «📋 Cosa c'è caricato» (`SH.caricato`).
+- Etichette v2: `al` (allineamento sul pavimento) e `sig` (sigle luci). Sapere penthouse con le sigle DK8 (tabelle 208-209). Reset B toglie anche bin, q, of, sap, et, tolti, carichi.
+- Pulizia: tolte 7 funzioni mai usate (agGriglia, agLeg, agSub, v21Cerca, v7Comb, v9Testo, whVuoto), `V24CORT`, `V24U`, la vecchia tappa «cortesia».
+- Strumento `strumenti/pacchetto_disegni.py`: il libretto NON va nel pacchetto (ricaricarlo riscrive tavole e percorsi corretti).
+- Prove: t59 (voce, quadretto, insistenza, velocità), t60 (disegni per ponte), t61 (importa, pacchetto, caricato, cervello), t62 (frasi vere di Hafid).
+
 **Officina**
 - Nella fila dei cavi, i cavi del tipo non tracciati sono tratteggiati, con il contatore «tracciati/totali».
 - Con un tocco su un cavo tratteggiato parte il tracciamento a mano (`trApri`), con «segui» sulle linee del disegno.
@@ -293,7 +306,7 @@ Gli script hanno i percorsi della vecchia sessione (`/home/claude/...`): vanno a
   2. **Quadro:** il Capitano non sa su quale quadretto (1, 2 o 3) sta un cavo/morsetto. Il dato c'è (`V21Q`/quadretti: `cavi[c].pag`, PDF 183-185 = quadretto 1-3, cartiglio 182-184) ma non arriva nelle sue risposte né in «mostra nel quadretto».
   3. **Una pagina per ponte:** DK8 = pavimento + soffitto + luci sovrapposti e allineati sui muri (allinea.py: soffitto ×1,0 +102/−18; luci ×0,884 +238,5/+258; DK7 luci ×0,972 +52,5/+19,5), con strati accendi/spegni e modo «in fila». **Quadro** = i 3 quadretti in una pagina (uno sotto l'altro per il telefono).
   - Nell'esempio: tocca una sigla → cos'è (tipo, stanza, DALI/acceso-spento); «cavo 27» → quadretto, termico, relè e dove compare il numero sui disegni. Sulla pagina luci DK8 i numeri sono l'ordine del cucito, non cavi: esclusi.
-- **Richiesta di Hafid, 8/12 01:13: rifare il Capitano «da collega umano» (aspettare il «vai» sul piano proposto).**
+- **FATTO in v0.27 (vedi sezione 4). Richiesta di Hafid, 8/12 01:13: rifare il Capitano «da collega umano».**
   - Disegni: tutti e due i modi (sovrapposti e in fila); il Capitano deve saper navigare tra i disegni (ponte unico con strati, quadro unico con 3 quadretti).
   - Niente domande ripetute («Vuoi fare un controllo?», «Vuoi vedere un arrivo?», «Serve altro?»). Proporre «vuoi vederlo nel quadro/disegno?» solo se la persona insiste sulla stessa cosa. Conferme brevi e varie («Fatto», «Ok», «Eccolo»). Chiamare i colleghi per nome in base a mansione e persone.
   - Visto sul telefono: «quadretto due» → «Quadretto aperto. Vuoi fare un controllo?» senza aprire il 2; «apri quadro numero due» senza risposta.

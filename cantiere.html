@@ -637,7 +637,7 @@ html.giorno #v8cv .cir button{color:hsl(var(--h),70%,32%);border-color:hsla(var(
    MAPPA DEL CODICE: cerca «===== [» per saltare da una parte all'altra
    ====================================================================== */
 const OWN=window.__CANT_HTML||('<!DOCTYPE html>\n'+document.documentElement.outerHTML); /* copia pulita per «manda app» (la prepara il guscio) */
-const VER='0.27.2';
+const VER='0.27.4';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){if(LS.fermo)return;try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
@@ -998,7 +998,7 @@ Chiamalo solo «${nm||'collega'}». Le persone nominate nelle lezioni, nelle not
 - Rispondi e fermati. NON offrire altro con una domanda: mai «vuoi…?», «ti serve…?», «serve altro?», «vuoi fare un controllo?», «vuoi vedere un arrivo?», «ti serve una foto?». Una domanda solo se senza la risposta non puoi fare la cosa chiesta («quale dei due?», «confermo?»). Le proposte («te lo faccio vedere nel quadretto?») le aggiunge l'app quando serve.
 - Se una cosa la fa un collega, chiamalo per nome (CHI FA COSA, nella scheda del progetto). Mai inventare nomi.
 - Testo semplice: niente asterischi, niente elenchi puntati.
-- Esempi. «apri il quadretto 2» → «Eccolo, quadretto 2.» · «evidenzia il 27» → «Acceso il 27.» · «di chi è la stesura?» → il nome dalla scheda («È di <nome>.»).
+- Esempi. «apri il quadretto 2» → «Eccolo, quadretto 2.» · «evidenzia il 27» → «Acceso il 27.» · «di chi è la stesura?» → il nome dalla scheda («È di <nome>.»).${typeof cervParla==='function'?cervParla():''}
 - Ogni numero col suo significato («36 cabine libere», «il 12% delle cabine è finito del tutto»): mai un numero da solo.
 
 # VERITÀ
@@ -1047,7 +1047,7 @@ QUADRO (numeri dell'app): ${quadroRiu()}
 `:''}
 # CONTESTO
 ADESSO: ${new Date().toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'Europe/Rome'})}, ore ${new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Rome'})} (ora italiana). Non dire l'ora se non te la chiedono.
-${scheda(testo)}${(()=>{const R=cervGet().regole;return R.length?`\nREGOLE DI ${esc(nm||'chi parla').toUpperCase()}: ${R.join(' · ')}`:'';})()}
+${scheda(testo)}${(()=>{const R=[...cervGet().regole,...(((typeof cervSrv==='function'&&cervSrv())||{}).regole||[])];return R.length?`\nREGOLE DI ${esc(nm||'chi parla').toUpperCase()}: ${R.join(' · ')}`:'';})()}
 
 # SCHERMO ADESSO (dati letti adesso dall'app)
 ${anSchermo()}`;}
@@ -2071,23 +2071,12 @@ function agConta(unita,l){const o={ft:0,at:0,mc:0,pr:0,bl:0};for(const n of unit
 function agZone(unita){const d=DNA(),Z=new Map();for(const n of unita){const r=U(n);const k=r?r[1]+'|'+r[2]:'?|?';if(!Z.has(k))Z.set(k,{l1:r?r[1]:'',l2:r?r[2]:'',u:[]});Z.get(k).u.push(String(n));}
  return [...Z.values()].sort((a,b)=>natur(a.l1,b.l1)||natur(a.l2,b.l2));}
 function agDove(z){const d=DNA(),a=d.livelli[0]||{},b=d.livelli[1]||{};return `${a.breve||a.nome||''} ${z.l1}${b.nome&&z.l2!==''&&z.l2!=null?' · '+(b.breve||b.nome)+' '+z.l2:''}`.trim();}
-function agGriglia(unita,l,o){o=o||{};const d=DNA(),cp=agColP(l),la=d.lati&&Object.keys(d.lati).length===2?Object.keys(d.lati).sort((x,y)=>(/^(sn|sx|s|sin|l|port)/i.test(y)||/sinist|left|babordo/i.test(d.lati[y]))-(/^(sn|sx|s|sin|l|port)/i.test(x)||/sinist|left|babordo/i.test(d.lati[x]))):null;
- const cella=n=>{const k=agStato(n,l),r=U(n),col=k==='ft'||k==='at'?'var(--sp)':k==='mc'?'var(--ko)':k==='pr'?cp:'rgba(127,127,127,.5)';
-  const att=o.act?`data-a="${o.act}" data-v="${esc(n)}" data-id="${o.id}"`:`data-cab="${esc(n)}"`,pr=o.pick&&o.pick.includes(n);
-  return `<button class="c ${k==='ft'||k==='at'?'ft':k==='bl'?'bl':''} ${pr?'g':''}" style="--c:${col}" ${att}>${k==='ft'?'✓ ':k==='at'?'⏳ ':k==='mc'?'! ':''}${esc(n)} <small>${esc(k==='mc'?String((st(n,l)||{}).nota||'manca').slice(0,14):r&&r[3]||'')}</small></button>`;};
- return agZone(unita).map((z,i)=>{const sx=[],dx=[];for(const n of z.u.sort(natur)){const r=U(n);const dest=la?(r&&r[4]===la[1]?dx:sx):(+String(n).replace(/\D+/g,'').slice(-1)%2===0?dx:sx);dest.push(n);}
-  const lab=la?[d.lati[la[0]],d.lati[la[1]]]:['sinistra · dispari','destra · pari'];const h=Math.max(sx.length,dx.length);let g='';
-  for(let j=0;j<h;j++)g+=(sx[j]?cella(sx[j]):'<div></div>')+'<div></div>'+(dx[j]?cella(dx[j]):'<div></div>');
-  return `<div class="zt">${esc(agDove(z))}</div><div class="cl"><div class="lt">${esc(i?String(lab[0]).split(' ')[0]:lab[0])}</div><div></div><div class="lt">${esc(i?String(lab[1]).split(' ')[0]:lab[1])}</div>${g}</div>`;}).join('');}
 /* v0.11.2 · la cabina vola nella casella (persona o rapportino); al suo posto resta la copia trasparente */
 function agVola(mid,v,versoDst){try{if(fermo())return;const el=flow.querySelector(`[data-m="${mid}"]`);if(!el)return;const c=el.querySelector(`.ag .c[data-v="${CSS.escape(v)}"]`),d=el.querySelector('.ag .dst')||el.querySelector('.whp button.on');if(!c||!d)return;
  const a=(versoDst?c:d).getBoundingClientRect(),b=(versoDst?d:c).getBoundingClientRect(),f=document.createElement('div');f.className='agfly';f.textContent=v;
  const x0=versoDst?a.left:a.right-110,y0=versoDst?a.top:a.top+a.height/2-16,x1=versoDst?b.right-110:b.left,y1=versoDst?b.top+b.height/2-16:b.top;
  f.style.left=x0+'px';f.style.top=y0+'px';document.body.appendChild(f);requestAnimationFrame(()=>{f.style.transform=`translate(${x1-x0}px,${y1-y0}px) scale(${versoDst?.65:1})`;f.style.opacity=versoDst?'.5':'1';});
  setTimeout(()=>{f.remove();if(versoDst){d.classList.add('hit');setTimeout(()=>d.classList.remove('hit'),260);}},330);}catch(e){}}
-function agLeg(l){return `<div class="lg"><span><i style="--c:var(--gr);background:color-mix(in srgb,var(--gr) 30%,transparent)"></i>${gU('fatta','fatto')}</span><span><i style="--c:${agColP(l)}"></i>${gU('pronta','pronto')}</span><span><i style="--c:rgba(127,127,127,.6)"></i>aspetta un altro lavoro</span></div>`;}
-function agSub(unita,l){const o=agConta(unita,l),lv=LAV(l)||{},p=[];if(o.ft+o.at)p.push(`<span style="color:var(--gr)">${o.ft+o.at} ${gU('fatte','fatti')}</span>`);if(o.pr)p.push(`<span style="color:${agColP(l)}">${o.pr} ${gU('pronte','pronti')}</span>`);
- if(o.bl)p.push(`<span>${o.bl} dopo ${esc((lv.dopo||[]).map(lavNome).join(' + ')||'un altro lavoro')}</span>`);if(o.mc)p.push(`<span style="color:var(--ko)">${o.mc} da finire</span>`);return p.join('');}
 /* da dove partire: la zona con più pronte (e senza niente bloccato, se c'è) */
 function agParti(unita,l){let best=null;for(const z of agZone(unita)){const q=z.u.filter(n=>agStato(n,l)==='pr').length;if(q&&(!best||q>best.q))best={z,q,tutte:q===z.u.length};}return best;}
 function mieSel(c){c.sel=(c.sel||[]).map(x=>typeof x==='string'?{u:x,s:'fatta',nota:''}:x);return c.sel;}
@@ -2226,8 +2215,6 @@ function whsHTML(m){const c=m.card,W=whConti(c);
 /* in fondo: a chi (persone della mansione) e l'avviso se non è la sua */
 function whBasso(m){const c=m.card,nome=esc(nomeP(c.pid).split(' ')[0]),mia=(((PERS()[c.pid]||{}).mansioni)||[]).includes(c.lav);
  return `${whpHTML(m)}${mia||!c.lav?'':`<div class="wwarn">⚠ ${nome} non ha la mansione ${esc(lavNome(c.lav).toLowerCase())}${isCapo()?` · <button class="chip" data-a="assAddM" data-id="${m.id}">＋ aggiungi</button>`:''}</div>`}`;}
-function whVuoto(m,man){const c=m.card,P=whConti(c).filter(w=>w.n&&w.id!==c.lav).sort((a,b)=>b.mia-a.mia||b.n-a.n).slice(0,4);
- return `<div class="mut" style="margin-top:6px">${esc(lavNome(c.lav))}: ${man?'niente da finire qui':'niente di libero qui'} ✓${P.length?' Prova:':''}</div>${P.length?`<div class="chs" style="margin-top:4px">${P.map(w=>`<button class="chip" data-a="assLav" data-v="${w.id}" data-id="${m.id}">${esc(w.nome)} · ${w.n}</button>`).join('')}</div>`:''}`;}
 function assLavSet(m,v,pre,giro){const c=m.card;if(!v||v===c.lav)return;m._wFrom=giro?c.lav:'';c.lav=v;c.np=null;c.nz=null;
  if(!(((PERS()[c.pid]||{}).mansioni)||[]).includes(v)){const P=whPers(v);if(P.length){c.pid=P[0].id;c.pplus=0;}}gioSet(c.pid,v);c.giorno=1;c.alt=(((PERS()[c.pid]||{}).mansioni)||[]).filter(x=>x!==v);rifaiAss(m,pre||'',1);m._wFrom='';}
 let WHT=null,WHG=0,WHD=0,WHsc=0;
@@ -4057,10 +4044,10 @@ function cervPulisci(j){const C={sin:[],regole:[],frasi:{},stesse:{}};if(!j||typ
  for(const x of (Array.isArray(j.regole)?j.regole:[]).slice(0,50)){const a=cervTesto(x);if(a)C.regole.push(a);}
  for(const [k,v] of Object.entries(j.frasi&&typeof j.frasi==='object'?j.frasi:{})){if(!ANIMA.blocco(k)||!Array.isArray(v))continue;C.frasi[k]=v.map(cervTesto).filter(Boolean).slice(0,30);}
  for(const [k,v] of Object.entries(j.stesse&&typeof j.stesse==='object'?j.stesse:{})){const a=cervTesto(k);if(a&&(v===1||v===-1))C.stesse[a]=v;}return C;}
-function cervFile(){const C=cervGet();return {formato:'cantiere-cervello',versione:1,fatto:new Date().toISOString(),app:VER,nota:'Solo frasi, sinonimi e regole. Niente codice, niente chiavi.',sin:C.sin,regole:C.regole,frasi:C.frasi,stesse:C.stesse};}
+function cervFile(){const C=cervGet(),S=(typeof cervSrv==='function'&&cervSrv())||{},u=(a,b)=>[...(a||[]),...(b||[]).filter(x=>!(a||[]).some(y=>JSON.stringify(y)===JSON.stringify(x)))];return {formato:'cantiere-cervello',versione:2,fatto:new Date().toISOString(),app:VER,nota:'Solo frasi, sinonimi, regole, modo di parlare, conferme, risposte pronte e sapere. Niente codice, niente chiavi.',sin:u(S.sin,C.sin),regole:u(S.regole,C.regole),frasi:Object.assign({},S.frasi||{},C.frasi),stesse:Object.assign({},S.stesse||{},C.stesse),parla:S.parla||[],ok:S.ok||[],risposte:S.risposte||[],sapere:S.sapere||{}};}
 function cervCarica(txt){let j;try{j=JSON.parse(txt);}catch(e){throw new Error('Il file non è valido');}if(!j||j.formato!=='cantiere-cervello')throw new Error('Non è un file cervello');const C=cervPulisci(j);if(!C)throw new Error('File vuoto');LS.set('cant-cerv',C);return C;}
 /* sinonimi: la frase dell'utente diventa quella che l'app conosce già (prima del lettore locale) */
-function anSin(t){const S=cervGet().sin;if(!S.length)return t;const q=norm(t).replace(/[.!?]+$/,'').trim();for(const [a,b] of S)if(norm(a)===q)return b;let r=t;
+function anSin(t){const S=[...cervGet().sin,...(((typeof cervSrv==='function'&&cervSrv())||{}).sin||[])];if(!S.length)return t;const q=norm(t).replace(/[.!?]+$/,'').trim();for(const [a,b] of S)if(norm(a)===q)return b;let r=t;
  for(const [a,b] of S){const re=new RegExp('(^|\\s)'+a.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?=\\s|$|[.,!?])','i');if(norm(a).split(' ').length>1&&re.test(r))r=r.replace(re,'$1'+b);}return r;}
 
 /* ===== I BLOCCHI: tutto quello che l'app sa fare oggi ===== */
@@ -4196,7 +4183,7 @@ SH.anima=()=>{const role=ANIMA.ruolo(),senza=ANIMA.senza(),C=cervGet(),St=anStes
   ${C.regole.map((s,i)=>`<div class="anr anu"><span>📏 ${esc(s)}</span><button class="chip" data-anrx="${i}">✕</button></div>`).join('')}
   <div class="anrow"><input id="anS1" placeholder="quando dico…"><input id="anS2" placeholder="intendo…"><button class="chip" data-ank="sin">＋</button></div>
   <div class="anrow"><input id="anR1" placeholder="una regola tua"><button class="chip" data-ank="reg">＋</button></div>
-  <div class="anrow"><button class="chip" data-ank="giu">⬇ scarica</button><button class="chip" data-ank="su">⬆ carica</button></div>`,'Il cervello è tuo e sta su questo telefono: solo frasi, sinonimi e regole, mai codice e mai chiavi. Lo scarichi e lo ricarichi su un altro telefono.')}
+  <div class="anrow"><button class="chip" data-ank="giu">⬇ scarica</button><button class="chip" data-ank="su">⬆ carica</button></div>`,'Solo frasi, sinonimi, regole, modo di parlare, risposte pronte e sapere: mai codice e mai chiavi. Il capo lo carica una volta sul server e vale per tutti (il cervello di prima resta per tornare indietro); quello che aggiungi qui sotto resta su questo telefono.')}
  ${anSez('b','Banco di prova',nP+nKo+33,`<div class="anr">${nP} prove dei blocchi · ${nKo} frasi 👎 del registro · 33 frasi del corpus · casi «zona 4 sul ponte 10» e «dove ci sono più cabine» · Gemini finto che inventa</div>`,'Prima di pubblicare una versione nuova girano tutte: il controllore deve fermare sempre il Gemini finto e le prove di prima devono restare a zero errori.')}`;
  return ['🧠 Anima · '+role,`<div class="anima">${h}</div>`,()=>{$('#shC').onclick=e=>{const q=e.target.closest('[data-anq]');if(q){e.preventDefault();ANAP['q'+q.dataset.anq]=!ANAP['q'+q.dataset.anq];return disegnaSheet();}
    const s=e.target.closest('summary');if(s){const d=s.parentElement;if(d.dataset.ans){e.preventDefault();ANAP[d.dataset.ans]=!d.open;return disegnaSheet();}return;}
@@ -4208,7 +4195,7 @@ SH.anima=()=>{const role=ANIMA.ruolo(),senza=ANIMA.senza(),C=cervGet(),St=anStes
    if(a==='sin'){const x=cervTesto($('#anS1').value),y=cervTesto($('#anS2').value);if(!x||!y)return toast('Scrivi le due frasi (niente simboli strani)');C.sin=C.sin.filter(s=>norm(s[0])!==norm(x));C.sin.push([x,y]);LS.set('cant-cerv',C);ANAP.c=1;return disegnaSheet();}
    if(a==='reg'){const x=cervTesto($('#anR1').value);if(!x)return toast('Scrivi la regola (niente simboli strani)');C.regole.push(x);LS.set('cant-cerv',C);ANAP.c=1;return disegnaSheet();}
    if(a==='giu')return scarica('cantiere-cervello-'+oggi()+'.json',JSON.stringify(cervFile(),null,1),'application/json');
-   if(a==='su'){const f=$('#fIn');f.value='';f.accept='.json,application/json';f.onchange=async()=>{const fl=f.files[0];if(!fl)return;try{const C2=cervCarica(await fl.text());toast('🧠 Cervello caricato: '+C2.sin.length+' sinonimi, '+C2.regole.length+' regole');}catch(err){toast('⚠ '+(err.message||err));}disegnaSheet();};f.click();}};}];};
+   if(a==='su'){const f=$('#fIn');f.value='';f.accept='.json,application/json';f.onchange=async()=>{const fl=f.files[0];if(!fl)return;try{const r=await cervSu(await fl.text());toast(r.solo?'🧠 Cervello sul telefono: '+r.sin+' sinonimi, '+r.regole+' regole':'🧠 Cervello caricato per tutti: '+r.sin+' sinonimi, '+r.regole+' regole, '+r.risposte+' risposte, '+r.sapere+' sapere');}catch(err){toast('⚠ '+(err.message||err));}disegnaSheet();};f.click();}};}];};
 
 /* ===== BANCO DI PROVA (lo usa la prova t42 prima di pubblicare) ===== */
 const ANCORPUS=['situazione nave','situazione della nave','com\'è la nave','situazione generale','situazione nave modalità riunione','fine riunione','mostra il cablaggio','come va l\'avanzamento','avanzamento DK 8','apri scheda assegnazione','passa a collaudo','a Leo','ponte 8','zona 2','prendi tutta la zona 3','togli tutto','assegnazione a tutto schermo','riduci','annulla','manda lavoro a Noor','6070 fatta','6071 manca presa','cosa mi manca?','pdf solo statistiche','pdf compatto','modalità riunione','come va il DK 8?','zona 3 del DK 7','e il cablaggio?','cosa manca al DK 10?','6','avanti','fine riunione'];
@@ -4750,7 +4737,6 @@ function v7SalvaCome(nome,tutti){nome=String(nome||'').trim().slice(0,24);if(!no
  const i=V7C.findIndex(c=>norm(c.nome)===norm(nome));if(i>=0)V7C[i].f=f;else V7C.push({id:uid('cb'),nome,f});v7SalvaC();return V7C.find(c=>norm(c.nome)===norm(nome));}
 function v7Cancella(c){if(c.sq){if(!isCapo())return toast('La cancella solo il capo');fai(`Tolta la combinazione per tutti «${c.nome}»`,{[`cfg/comb/${c.id}`]:null},{k:'cfg'});if(DB.cfg&&DB.cfg.comb)delete DB.cfg.comb[c.id];}else{V7C=V7C.filter(x=>x.id!==c.id);v7SalvaC();}v7Suono('togli');toast(`Cancellata «${c.nome}»`);}
 function v7PortaC(c){const voluti={};for(const k of V7K())voluti[k]=(c.f||{})[k]||[];V6D.comb=c.nome;return v7Porta(voluti);}
-async function v7Comb(c){if(!c)return 0;if(!V6D.on)v6PdfApri();const voluti={};for(const k of V7K())voluti[k]=(c.f||{})[k]||[];const n=await v7Applica(voluti);V6D.comb=c.nome;return n;}
 /* subito i valori giusti (il Capitano risponde con i numeri veri), poi i rulli girano per farlo vedere */
 function v7Porta(voluti){if(!V6D.on)v6PdfApri();if(!V6D.ruote){V6D.ruote=1;V6D.chiuso=0;v6PdfDisegna();}const cambi={};for(const k of V7K()){if(!(k in voluti))continue;const vuole=(voluti[k]||[]).map(String).filter(x=>x!=='');const ha=v6Val(k).map(String).filter(x=>x!=='');if(vuole.slice().sort().join()===ha.slice().sort().join())continue;cambi[k]=vuole;}
  for(const k in cambi){const vs=cambi[k].length?cambi[k]:(V6FORMA.includes(k)?[String(V7R[k]?V7R[k].o[0][0]:'')]:['']);v7Fissa(k,vs);}v7Applica(cambi,true,true);return Object.keys(cambi).length;}
@@ -5221,7 +5207,7 @@ function eventi(el){const vw=el.querySelector('.vw'),P=new Map();let ult=0,d0=nu
   if(k==='trV')return v26Modo('via');
   if(k==='trZ')return toast(v26Pulisci());
   if(k==='trS')return trSalva();});}
-return {indice,tipo,tipoDi,importa,apri,chiudi,evidenzia,vaiArrivo,trApri,V,info,pianta,cavoDi,conf,IDX:()=>IDX,K,TIPO,bin,grafo,segui,aggancia,BIN,STILI8,disegna,vola,vbIntorno,vbTutto,ridim,setVB,img,metti,ET,etichette,unisci,v26:V26};
+return {indice,tipo,tipoDi,importa,apri,chiudi,evidenzia,vaiArrivo,trApri,V,info,pianta,cavoDi,conf,IDX:()=>IDX,K,TIPO,bin,grafo,segui,aggancia,BIN,STILI8,disegna,vola,vbIntorno,vbTutto,ridim,setVB,img,metti,leggi:async path=>{const r=await fb(fileU(path));return r.ok?await r.json():null;},ET,etichette,unisci,v26:V26};
 })();
 /* ---------- nella chat: scheda «cavo» con ⛶ e fissa ---------- */
 {const o=carta0;carta0=function(m){const c=m.card||{};if(c.tipo!=='cv')return o(m);
@@ -5265,11 +5251,11 @@ function v8Barra(t,pct,fine){let b=$('#v8imp');if(!b){b=document.createElement('
 async function v8Importa(fl){if(V8IMP)return toast('Sto già caricando il libretto');let wl=null;try{wl=navigator.wakeLock&&await navigator.wakeLock.request('screen');}catch(e){}
  V8IMP={t:'Leggo il file…'};v8Barra('Libretto · leggo il file…',2);
  try{const x=await CAVI.importa(fl,(n,t,c)=>{V8IMP.t=`Carico ${n} di ${t} · ${c}`;v8Barra('Libretto · '+V8IMP.t,n/t*100);const st=$('#shC .v8st');if(st)st.textContent=V8IMP.t;});
-  const m=x.etichette?`✓ Etichette caricate: ${x.etichette} tavole, ${x.partenze} partenze dal quadro`:x.penthouse?`✓ Penthouse aggiornata: ${x.penthouse} cavi, ${x.disegni} tavole con i cavi`:`✓ Libretto caricato: ${x.tipi} tipi, ${x.disegni} disegni${x.linee?', linee di '+x.linee+' tavole':''}${x.ripresi?' · ripreso da dove si era fermato':''}`;v8Barra(m,100,1);toast(m);const st=$('#shC .v8st');if(st)st.textContent=m;if(PILA[PILA.length-1]==='disegni'&&$('#sheet').style.display!=='none')disegnaSheet();}
+  const m=x.pacchetto?`✓ Pacchetto caricato: ${(x.parti||[]).map(t=>String(t).replace('cantiere-','')).join(', ')}`:x.cervello?`🧠 Cervello caricato${x.solo?' su questo telefono':' per tutti'}: ${x.sin} sinonimi, ${x.regole} regole${x.solo?'':`, ${x.risposte} risposte, ${x.sapere} sapere`}`:x.etichette?`✓ Etichette caricate: ${x.etichette} tavole, ${x.partenze} partenze dal quadro`:x.penthouse?`✓ Penthouse aggiornata: ${x.penthouse} cavi, ${x.disegni} tavole con i cavi`:`✓ Libretto caricato: ${x.tipi} tipi, ${x.disegni} disegni${x.linee?', linee di '+x.linee+' tavole':''}${x.ripresi?' · ripreso da dove si era fermato':''}`;v8Barra(m,100,1);toast(m);const st=$('#shC .v8st');if(st)st.textContent=m;if(PILA[PILA.length-1]==='disegni'&&$('#sheet').style.display!=='none')disegnaSheet();}
  catch(er){const m='⚠ Libretto non finito: '+(er.message||er)+' · tocca di nuovo Importa: riparte da dove si è fermato';v8Barra(m,0,1);toast(m);}
  finally{V8IMP=null;try{wl&&wl.release();}catch(e){}}}
 {const o=SH.disegni;SH.disegni=function(){const r=o.apply(this,arguments);if(!Array.isArray(r))return r;const I=CAVI.IDX()||LS.get('cant-lib:'+(CFG?CFG.prog:''),null);
- const blocco=`<div class="box v8lib"><b>Libretto dei disegni</b> <span class="mut">${I&&I.tipi?Object.keys(I.tipi).length+' tipi · '+Object.entries(I.tipi).reduce((a,[k,t])=>a+t.piante.filter(p=>!(window.v25N&&v25N(k,p))).length,0)+' tavole':'non ancora caricato'}</span>${I&&I.tipi&&window.v25Elenco?v25Elenco(I):''}${isCapo()?`<div style="margin-top:6px"><button class="mini" id="sovr27" onclick="PREF.sovr27=!PREF.sovr27;salvaPREF();this.textContent=(PREF.sovr27?'◫ disegni sovrapposti: acceso':'◫ disegni sovrapposti: spento')">${PREF.sovr27?'◫ disegni sovrapposti: acceso':'◫ disegni sovrapposti: spento'}</button></div>`:''}
+ const blocco=`<div class="box v8lib"><b>Libretto dei disegni</b> <span class="mut">${I&&I.tipi?Object.keys(I.tipi).length+' tipi · '+Object.entries(I.tipi).reduce((a,[k,t])=>a+t.piante.filter(p=>!(window.v25N&&v25N(k,p))).length,0)+' tavole':'non ancora caricato'}</span>${I&&I.tipi&&window.v25Elenco?v25Elenco(I):''}<div style="margin-top:6px"><button class="mini" onclick="apriSheet('caricato')">📋 cosa c'è caricato</button></div>${isCapo()?`<div style="margin-top:6px"><button class="mini" id="sovr27" onclick="PREF.sovr27=!PREF.sovr27;salvaPREF();this.textContent=(PREF.sovr27?'◫ disegni sovrapposti: acceso':'◫ disegni sovrapposti: spento')">${PREF.sovr27?'◫ disegni sovrapposti: acceso':'◫ disegni sovrapposti: spento'}</button></div>`:''}
   <div class="act sm">${I&&I.tipi?'<button class="p" data-v8="apri">Apri il libretto</button>':''}${isCapo()?`<button data-v8="importa">${V8IMP?'Sto caricando…':'Importa libretto'}</button>`:''}</div><div class="mut v8st">${V8IMP?esc(V8IMP.t):''}</div></div>`;
  r[1]=blocco+r[1];const f=r[2];r[2]=()=>{if(f)f();const sc=$('#shC');if(!sc||sc._v8)return;sc._v8=1;/* un solo ascolto, anche se la pagina si ridisegna */
   sc.addEventListener('click',e=>{const b=e.target.closest('[data-v8]');if(!b)return;e.stopPropagation();
@@ -5341,7 +5327,7 @@ async function v8Reset(liv,tieni){if(!isCapo())throw new Error('solo il capo');c
  for(const id of Object.keys(PERS()))if(id!==CFG.me&&!tieni.includes(id))upd['pers/'+id]=null;
  upd['cfg/reset']=Date.now();if(liv==='B')upd['dna']=null;
  fai(liv==='B'?'Reset: progetto tolto, si riparte con una nave nuova':'Reset: lavoro cancellato, il progetto resta',upd,{k:'cfg'});
- if(liv==='B'){for(const p of ['dis/lib/_i','dis/lib/t','dis/lib/img','dis/lib/conf'])try{await fb(fileU(p),{...JH,method:'PUT',body:'null'});}catch(e){}LS.set('cant-lib:'+CFG.prog,null);}
+ if(liv==='B'){for(const p of ['dis/lib/_i','dis/lib/t','dis/lib/img','dis/lib/conf','dis/lib/bin','dis/lib/q','dis/lib/of','dis/lib/sap','dis/lib/et','dis/lib/tolti','dis/lib/carichi'])try{await fb(fileU(p),{...JH,method:'PUT',body:'null'});}catch(e){}LS.set('cant-lib:'+CFG.prog,null);}
  CH=[];salvaCH();disegnaTutto();LS.set('cant-reset-visto:'+CFG.prog,Date.now());return Object.keys(upd).length;}
 /* sui telefoni degli altri: quando arriva il reset, si pulisce la chat del telefono */
 setInterval(()=>{try{const t=(DB.cfg||{}).reset,k='cant-reset-visto:'+(CFG?CFG.prog:'');if(t&&t>(LS.get(k,0)||0)){LS.set(k,t);CH=[];salvaCH();disegnaTutto();cap('Il capo ha azzerato il lavoro: si riparte da zero.');}}catch(e){}},5000);
@@ -5522,7 +5508,6 @@ function v9Filtra(L,testo,A){if(L.length<2)return L;const q=String(testo||'').to
  if(tg){const L2=L.filter(c=>GS.classe(c)===tg);if(L2.length)L=L2;}
  const lu=['letto','specchio','ingresso','armadio','balcone','bagno','scrivania','fan coil'].find(w=>q.includes(w));if(lu&&A){const P=A.tav.flatMap(t=>t.punti).filter(x=>x.nome.startsWith(lu)),L3=L.filter(c=>P.some(x=>x.cavi.includes(String(c.cavo))));if(L3.length)L=L3;}
  return L;}
-function v9Testo(R){if(R.err)return R.err;if(R.chiedi)return R.testo;const h=R.H.slice(0,3);return `${R.u?'Cabina '+R.u+' · ':''}${R.T} · cavo ${R.k} (${GS.it(R.c.descrizione)||'senza descrizione'}${R.c.morsetti&&R.c.morsetti.length?', morsetti '+R.c.morsetti.join('-'):''}${R.c.termico?', termico '+R.c.termico:''}) · ${GS.SINT[R.sint]}. Controlli in ordine: ${h.map((x,i)=>(i+1)+') '+x.t+' ['+x.liv+'] '+x.s).join(' ')} ⚠ da verificare sullo schema, mai lavori sotto tensione.`;}
 
 /* ---------- scheda in chat ---------- */
 const V9I={liv:{alta:'a',media:'m',bassa:'b'}};
@@ -5847,7 +5832,6 @@ async function v21Inj(T,t){if(!t||t._q)return t;if(!t._part){const o=await v22Of
  return t;}
 /* dove sta un pezzo sulla pagina del quadretto */
 function v21Pos(t,pag,cosa,n){const C=(t._qc||{})[pag]||{};const L=cosa==='T'?C.T:cosa==='R'?C.R:C.M;const x=(L||[]).find(z=>String(cosa==='M'?z.c:z.n)===String(n));return x?x.xy:null;}
-function v21Cerca(t,cosa,n,pref){const pp=Object.keys(t._qc||{});const o=[pref,...pp.filter(p=>String(p)!==String(pref))];for(const p of o){if(p==null)continue;const xy=v21Pos(t,p,cosa,n);if(xy)return {pag:+p,xy};}return null;}
 const v21Desc=(t,n)=>{const l=(t._qleg||[]).find(x=>x[0]===n);return l?l[1]:'';};
 /* la striscia sotto il disegno: termico → relè → morsetti */
 function v21Strip(t,k){const c=(t.cavi||[]).find(x=>String(x.cavo)===String(k));if(!c||!c.quad)return '';const tes=new Set(c.releTes||[]);
@@ -5889,8 +5873,7 @@ v9Punto=async function(T,mk,tit){mk=mk||{};const t=await CAVI.tipo(T);await v21I
 document.addEventListener('click',e=>{const s=e.target.closest('[data-q21],[data-q21d]');if(!s)return;const T=CAVI.V.T,t=CAVI.TIPO[T];if(!t)return;const k=s.dataset.q21||s.dataset.q21d,c=(t.cavi||[]).find(x=>String(x.cavo)===String(k));if(!c)return;
  if(s.dataset.q21&&c.quad)v21Quad(T,{pi:t._qpi[c.quad.pag],xy:c.quad.xy,z:3.2,quad:{cavo:String(k),mors:[String(k)],term:c.termico,rele:c.rele,tes:c.releTes}},'cavo '+k);else v9Punto(T,{cavi:[String(k)]},'cavo '+k);});
 /* importa: il file dei quadretti si riconosce dall'inizio, il resto va all'importa di sempre */
-const v21Imp0=CAVI.importa;
-CAVI.importa=async function(file,avanz){let testa='';try{testa=await file.slice(0,400).text();}catch(e){}if(!/cantiere-quadretti/.test(testa))return v21Imp0(file,avanz);
+TAPPE.metti('importa','cantiere-quadretti',async function(file,avanz){
  let j;try{j=JSON.parse(await file.text());}catch(e){throw new Error('il file dei quadretti non si legge');}if(!j.q)throw new Error('non è un file dei quadretti');
  await CAVI.indice();const I=CAVI.IDX();if(!I||!I.tipi)throw new Error('prima carica il libretto dei disegni, poi i quadretti');
  const tipi=Object.keys(j.q).filter(T=>I.tipi[T]),pag=new Set();tipi.forEach(T=>j.q[T].pag.forEach(n=>pag.add(n)));
@@ -5899,7 +5882,7 @@ CAVI.importa=async function(file,avanz){let testa='';try{testa=await file.slice(
  let n=0;const coda=lav.slice();async function op(){for(;;){const x=coda.shift();if(!x)return;if(!fatti.has(x[0])){await CAVI.metti(x[0],x[1]);fatti.add(x[0]);LS.set(RK,{sig,f:[...fatti]});}avanz&&avanz(++n,lav.length,x[2]);}}
  await Promise.all([op(),op(),op()]);LS.set(RK,null);
  for(const T of tipi){delete V21Q[T];delete CAVI.TIPO[T];try{await CAVI.tipo(T);}catch(e){}}
- return {tipi:tipi.length,disegni:pag.size,linee:0,ripresi:salta,quadretti:1};};
+ return {tipi:tipi.length,disegni:pag.size,linee:0,ripresi:salta,quadretti:1};});
 /* il Capitano: «aprimi il quadretto», «dove sono i morsetti del 25» */
 {const b=ANIMA.blocco('guasti');if(b){
  b.azioni.quadretto={semplice:1,desc:'apre il QUADRETTO vero (pagina del libretto) del tipo o della cabina e, se c\'è il cavo, accende i suoi morsetti, il termico e i relè con il percorso',dati:{unita:1,tipo:1,cavo:1,numero:0},
@@ -5924,14 +5907,14 @@ function v22Back(){const vw=document.querySelector('#v8cv .vw');if(!vw)return;le
 /* officina: dati di aiuto per tracciare (partenze dal quadro lette dal PDF), file «cantiere-officina» → dis/lib/of/<T> */
 const V22OF={};
 async function v22Of(T){if(T in V22OF)return V22OF[T];try{const r=await fb(fileU('dis/lib/of/'+CAVI.K(T)));V22OF[T]=r.ok?await r.json():null;}catch(e){V22OF[T]=null;}return V22OF[T];}
-{const imp0=CAVI.importa;CAVI.importa=async function(file,avanz){let testa='';try{testa=await file.slice(0,300).text();}catch(e){}if(!/cantiere-officina/.test(testa))return imp0(file,avanz);
+{TAPPE.metti('importa','cantiere-officina',async function(file,avanz){
  const j=JSON.parse(await file.text());await CAVI.indice();const I=CAVI.IDX();if(!I||!I.tipi)throw new Error('prima carica il libretto dei disegni');
  const tipi=Object.keys(j.part||{}).filter(T=>I.tipi[T]);let n=0;for(const T of tipi){await CAVI.metti('dis/lib/of/'+CAVI.K(T),j.part[T]);delete V22OF[T];delete CAVI.TIPO[T];avanz&&avanz(++n,tipi.length,'officina '+T);}
- return {tipi:tipi.length,disegni:0,linee:0,ripresi:0,officina:1};};}
+ return {tipi:tipi.length,disegni:0,linee:0,ripresi:0,officina:1};});}
 
 
 /* v23 · penthouse dai PDF: file «cantiere-penthouse» (tipo completo: cavi tracciati sulle pagine intere, termici ACB, catene del cucito) → dis/lib/t/<T> + indice. Non tocca gli altri tipi. */
-{const imp0=CAVI.importa;CAVI.importa=async function(file,avanz){let testa='';try{testa=await file.slice(0,300).text();}catch(e){}if(!/cantiere-penthouse/.test(testa))return imp0(file,avanz);
+{TAPPE.metti('importa','cantiere-penthouse',async function(file,avanz){
  let j;try{j=JSON.parse(await file.text());}catch(e){throw new Error('file penthouse rovinato (non è JSON)');}
  const T=String(j.T||'PENTHOUSE'),t=j.t;if(!t||!Array.isArray(t.piante)||!Array.isArray(t.cavi))throw new Error('file penthouse senza tavole o cavi');
  const I=await CAVI.indice(true);if(!I||!I.tipi||!I.tipi[T])throw new Error('prima carica il libretto dei disegni');
@@ -5939,7 +5922,7 @@ async function v22Of(T){if(T in V22OF)return V22OF[T];try{const r=await fb(fileU
  const nuovo={piante:t.piante.map((p,n)=>({n,pagina:p.pagina,parte:p.parte||'',titolo:p.titolo||'',cavi:[...new Set((p.livelli||[]).filter(x=>x.tipo==='linea').map(x=>String(x.cavo)))].length})),nota:t.nota||''};
  const I2=JSON.parse(JSON.stringify(I));I2.tipi[T]=nuovo;I2.t=Date.now();
  avanz&&avanz(2,3,'indice');await CAVI.metti('dis/lib/_i',I2);await CAVI.indice(true);avanz&&avanz(3,3,T);
- return {tipi:1,disegni:t.piante.filter(p=>(p.livelli||[]).length).length,linee:0,ripresi:0,penthouse:t.cavi.length};};}
+ return {tipi:1,disegni:t.piante.filter(p=>(p.livelli||[]).length).length,linee:0,ripresi:0,penthouse:t.cavi.length};});}
 /* ---------- v0.24: il Capitano non si ripete · sceglie bene tra più cavi · sapere della penthouse ---------- */
 let V24P=null;/* scelta in sospeso: {T,u,L:[cavi],q,t} */
 const v24Fresco=()=>V24P&&Date.now()-V24P.t<180000;
@@ -5972,10 +5955,7 @@ TAPPE.metti('capisco','scelta-cavo',function(l){if(v24Fresco()&&!GSX){const q=St
 TAPPE.metti('esegui','scelta-cavo',function(x,testo){if(x&&x.f==='v24k'){const P=V24P;return cap(ANIMA.trova('cavi.mostra','fai').a.fai({tipo:P.T,unita:P.u?[P.u]:[],cavo:x.k},testo));}
  if(x&&x.f==='v24q')return cap(`Dimmi il numero: ${V24P.L.map(c=>c.cavo).join(', ')}.`);return TAPPE.NO;},{ord:20});
 /* mai due risposte uguali di fila; via le domande di cortesia in coda */
-const V24CORT=/\s*(?:Ti serve(?:no)? altr[oei][^?]*|Ti servono altre informazioni[^?]*|Serve altro[^?]*|Vuoi (?:vedere|che|sapere|altro)[^?]*|Posso aiutarti[^?]*|Desideri altro[^?]*)\?\s*$/i;
-let V24U={t:0,s:''};
-TAPPE.metti('uscita','cortesia',function(m){try{if(m&&m.k==='cap'&&typeof m.testo==='string'&&m.testo){const via=m.testo.replace(V24CORT,'').trim();if(via&&via!==m.testo.trim()&&via.length>8)m.testo=via;
-   const s=m.testo.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim().toLowerCase();if(s&&s===V24U.s&&Date.now()-V24U.t<60000&&!m.tipo){let nuova=false;for(let i=CH.length-1;i>=0;i--){const x=CH[i];if(x.k==='me'){nuova=(x.t||0)>=V24U.t;break;}if(x.k==='cap')break;}if(!nuova)return false;}V24U={t:Date.now(),s};}}catch(e){}return true;},{ord:40});
+
 /* ---------- sapere: testo tecnico per tipo di cabina, sul server in dis/lib/sap/<T> ---------- */
 const V24S={};
 async function v24Sapere(T){if(T in V24S)return V24S[T];try{const r=await fb(fileU('dis/lib/sap/'+CAVI.K(T)));V24S[T]=r.ok?await r.json():null;}catch(e){V24S[T]=null;}return V24S[T];}
@@ -5992,9 +5972,9 @@ ANIMA.registra({id:'sapere',ic:'✦',nome:'Sapere tecnico (libretto)',chi:'tutti
 /* all'avvio: carico il sapere dei tipi che ce l'hanno */
 setTimeout(async()=>{try{await CAVI.indice();const I=CAVI.IDX();if(I&&I.tipi)for(const T of Object.keys(I.tipi))if(I.tipi[T]&&(I.tipi[T].sap||T==='PENTHOUSE'))await v24Sapere(T);}catch(e){}},3000);
 /* importa: file «cantiere-sapere» */
-{const imp0=CAVI.importa;CAVI.importa=async function(file,avanz){let testa='';try{testa=await file.slice(0,300).text();}catch(e){}if(!/cantiere-sapere/.test(testa))return imp0(file,avanz);
+{TAPPE.metti('importa','cantiere-sapere',async function(file,avanz){
  const j=JSON.parse(await file.text());const tipi=Object.keys(j.T||{});let n=0;for(const T of tipi){await CAVI.metti('dis/lib/sap/'+CAVI.K(T),j.T[T]);V24S[T]=j.T[T];avanz&&avanz(++n,tipi.length,'sapere '+T);}
- return {tipi:tipi.length,disegni:0,linee:0,ripresi:0,sapere:1};};}
+ return {tipi:tipi.length,disegni:0,linee:0,ripresi:0,sapere:1};});}
 
 
 /* v25 · penthouse: solo le pagine intere (DK8 pavimento, soffitto, luci; DK7 pavimento, luci). Le pagine divise in 3 pezzi restano sul server ma non si vedono e il Capitano non le usa. */
@@ -6032,7 +6012,7 @@ window.v25Ripresa=function(){try{const L=CH.filter(m=>(m.k==='me'||m.k==='cap')&
 })();
 
 /* v26 · file «cantiere-etichette» (numeri dei cavi e scritte del disegno, partenze dal quadro) → dis/lib/et/<T> e dis/lib/of/<T>. File privato del capo. */
-{const imp0=CAVI.importa;CAVI.importa=async function(file,avanz){let testa='';try{testa=await file.slice(0,300).text();}catch(e){}if(!/cantiere-etichette/.test(testa))return imp0(file,avanz);
+{TAPPE.metti('importa','cantiere-etichette',async function(file,avanz){
  let j;try{j=JSON.parse(await file.text());}catch(e){throw new Error('file etichette rovinato (non è JSON)');}
  const T=String(j.T||'PENTHOUSE');if(!j.pag||typeof j.pag!=='object')throw new Error('file etichette senza pagine');
  const I=await CAVI.indice(true);if(!I||!I.tipi||!I.tipi[T])throw new Error('prima carica il libretto dei disegni');
@@ -6042,7 +6022,7 @@ window.v25Ripresa=function(){try{const L=CH.filter(m=>(m.k==='me'||m.k==='cap')&
  for(const [k,e] of Object.entries(j.pag)){if(!e.part||!Object.keys(e.part).length)continue;const p=(t.piante||[]).find(q=>String(q.pagina)===String(k));if(!p)continue;
   const b=Object.assign({x:0,y:0,w:e.W,h:e.H},p.img||{}),kx=b.w/e.W,ky=b.h/e.H;of[k]=Object.fromEntries(Object.entries(e.part).map(([c,q])=>[c,[+(b.x+q[0]*kx).toFixed(1),+(b.y+q[1]*ky).toFixed(1)]]));np+=Object.keys(e.part).length;}
  if(np){await CAVI.metti('dis/lib/of/'+CAVI.K(T),of);delete V22OF[T];delete CAVI.TIPO[T];}
- avanz&&avanz(3,3,'fatto');return {tipi:1,disegni:Object.keys(pag).length,linee:0,ripresi:0,etichette:Object.keys(pag).length,partenze:np};};}
+ avanz&&avanz(3,3,'fatto');return {tipi:1,disegni:Object.keys(pag).length,linee:0,ripresi:0,etichette:Object.keys(pag).length,partenze:np};});}
 
 /* v26 · il Capitano corregge i percorsi a voce: «è sbagliato», «togli il percorso», «deve andare al fan coil», «salva», «togli i percorsi automatici della tavola», «rimetti» */
 function v26Dopo(p,cb){p.then(r=>{if(r)cb(r);}).catch(e=>cb('⚠ '+(e.message||e)));}
@@ -6086,7 +6066,7 @@ window.v26Tolte=function(u){try{const T=LS.get('cant-tolte',{});(u||[]).forEach(
   - «quadretto 2», «apri quadro numero due»: capito dall'app, subito. */
 const CPT={focus:null,attesa:null,ultOk:'',offerti:{}};
 const CPT_OK=['Fatto.','Ok.','Eccolo.','Ecco qua.','Fatto, guarda.','Ci sono.','Va bene.','Eccolo lì.'];
-function cptOk(){const L=CPT_OK.filter(x=>x!==CPT.ultOk);const x=L[Math.floor(Math.random()*L.length)];CPT.ultOk=x;return x;}
+function cptOk(){const S=typeof cervSrv==='function'&&cervSrv(),B=S&&S.ok&&S.ok.length?S.ok:CPT_OK,L0=B.filter(x=>x!==CPT.ultOk),L=L0.length?L0:B;const x=L[Math.floor(Math.random()*L.length)];CPT.ultOk=x;return x;}
 const CPT_OFFRE=/\b(vuoi|volete|ti serve|ti servono|serve altro|desideri|posso aiutarti|posso fare|hai bisogno|ti interessa|ti mostro|devo|facciamo|procediamo|ti [eè] chiaro|va bene cos[iì]|altro|qualcos.altro|fammi sapere|vediamo)\b/i;
 const CPT_SERVE=/\b(quale|quali|chi|dove|di che|confermo|conferma|confermi|numero|ripeti|che cabina|che tipo)\b/i;
 function cptSenzaOfferte(t){let s=String(t||'').trim();for(let g=0;g<3;g++){const m=s.match(/^([\s\S]*?)([^.!?]*\?)\s*$/);if(!m)break;const q=m[2].replace(/<[^>]+>/g,' ');if(!CPT_OFFRE.test(q)||CPT_SERVE.test(q))break;s=m[1].trim();}return s;}
@@ -6100,7 +6080,6 @@ function cptProposta(){const f=CPT.focus;if(!f||f.n<2||CPT.offerti[f.k])return n
   const az=ANIMA.trova('cavi.mostra','fai');if(az)return {d:'Te lo accendo sul disegno?',fai:()=>az.a.fai({tipo:T,cavo:c.cavo},'')};}
  if(f.k.startsWith('sig:')&&window.v27Sigla){const g=f.k.slice(4);return {d:'Te la mostro sul disegno delle luci?',fai:()=>v27Sigla(g,1)};}
  return null;}
-TAPPE.togli('uscita','cortesia');
 /* di cosa si parla: lo stesso messaggio (anche quello che cresce in chiamata) conta una volta sola */
 function cptVedi(m){if(!m||typeof m.testo!=='string'||!m.testo.trim())return;const k=cptChiave(m.testo),t=Date.now(),F=CPT.focus;
  if(F&&F.m===m){if(k&&k!==F.k)CPT.focus={k,n:F.prima&&F.prima.k===k?F.prima.n+1:1,t,m,prima:F.prima};return;}
@@ -6114,7 +6093,7 @@ TAPPE.metti('uscita','voce',function(m){if(m.k!=='cap'||typeof m.testo!=='string
  if(!s.replace(/<[^>]+>/g,'').trim())s=cptOk();
  else if(/^(fatto|ok|okay|aperto|eccolo|ecco|fatto!)[.!]?$/i.test(s.replace(/<[^>]+>/g,'').trim())&&!m.card)s=cptOk();
  if(!/\?\s*$/.test(s)){const p=cptProposta();if(p){CPT.offerti[CPT.focus.k]=1;CPT.attesa={fai:p.fai,t:Date.now()};s=s.replace(/\s*$/,'')+' '+p.d;}}
- m.testo=s;return true;},{ord:30});
+ m.testo=s;return true;},{ord:8});
 {let U={t:0,s:''};TAPPE.metti('uscita','doppioni',function(m){if(m.k!=='cap'||typeof m.testo!=='string'||!m.testo||m.tipo)return true;
  const s=m.testo.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim().toLowerCase();if(/^● ● ●/.test(s))return true;
  if(s&&s===U.s&&Date.now()-U.t<60000){let nuova=false;for(let i=CH.length-1;i>=0;i--){const x=CH[i];if(x.k==='me'){nuova=(x.t||0)>=U.t;break;}if(x.k==='cap')break;}if(!nuova)return false;}U={t:Date.now(),s};return true;},{ord:95});}
@@ -6124,9 +6103,10 @@ TAPPE.metti('capisco','collega',function(l){const q=String(l||'').toLowerCase().
  if(CPT.attesa&&Date.now()-CPT.attesa.t<3*60000){if(/^(s[iì]|ok|okay|vai|certo|fammelo vedere|fammela vedere|mostra(melo|mela)?|dai|va bene|s[iì] grazie)$/.test(q))return {f:'cptSi'};if(/^(no|no grazie|lascia (stare|perdere)|non serve)$/.test(q))return {f:'cptNo'};}
  const m=q.match(/^(?:(?:apri(?:mi)?|fammi vedere|mostra(?:mi)?|vai (?:al|sul)|portami (?:al|sul))\s+)?(?:il\s+|al\s+)?(?:quadretto|quadro)\s+(?:numero\s+|n\.?\s*)?([1-9]|uno|due|tre|quattro|cinque|primo|secondo|terzo|quarto|quinto)$/);
  if(m)return {f:'cptQ',n:+m[1]||CPT_NUM[m[1]]};
+ if(/^(?:e\s+)?(?:(?:apri(?:lo)?|mostra(?:lo|melo)?|fammelo vedere)\s+)?(?:nel|sul|il)\s+(?:quadretto|quadro)\??$/.test(q)&&CPT.focus&&CPT.focus.k.startsWith('cavo:'))return {f:'cptQc',k:CPT.focus.k.slice(5)};
  /* frasi brevi e sicure sui disegni: subito, senza AI */
  const mc=q.match(/^(?:evidenzia(?:mi)?|mostra(?:mi)?|accendi|fammi vedere|segui|dov.?e|dove (?:e|va|passa|arriva))\s+(?:il\s+|lo\s+)?(?:cavo\s+)?(\d{1,3}(?:\/\d)?[a-z]?)$/);if(mc&&cptTipo())return {f:'cptCavo',k:mc[1]};
- const mt=q.match(/^(?:apri(?:mi)?\s+|mostra(?:mi)?\s+|vai\s+(?:al|sul|alla|nella)\s+)?(?:il\s+|la\s+|lo\s+)?(?:disegn[oi]\s+(?:della\s+|del\s+|di\s+)?)?([a-z][a-z0-9]{1,11})$/);if(mt){const T=v27TipoNome(mt[1]);if(T)return {f:'cptTipo',T};}
+ const mt=q.match(/^(?:apri(?:mi)?\s+|apre\s+|apra\s+|mostra(?:mi)?\s+|vai\s+(?:al|sul|alla|nella)\s+)?(?:il\s+|la\s+|lo\s+)?(?:disegn[oi]\s+(?:della\s+|del\s+|di\s+)?)?([a-z][a-z0-9]{1,11})$/);if(mt){const T=v27TipoNome(mt[1]);if(T)return {f:'cptTipo',T};}
  return null;},{ord:5});
 function v27TipoNome(w){w=String(w||'').toUpperCase();if(w==='ATTICO')w='PENTHOUSE';let I=null;try{I=(CAVI.IDX&&CAVI.IDX())||LS.get('cant-lib:'+(CFG?CFG.prog:''),null);}catch(e){}return I&&I.tipi&&I.tipi[w]?w:null;}
 TAPPE.metti('esegui','collega',function(x,testo){
@@ -6134,6 +6114,7 @@ TAPPE.metti('esegui','collega',function(x,testo){
  if(x.f==='cptNo'){CPT.attesa=null;return cap('Va bene.');}
  if(x.f==='cptCavo'){const T=cptTipo(),az=ANIMA.trova('cavi.mostra','fai');if(!T||!az)return TAPPE.NO;const r=az.a.fai({tipo:T,cavo:x.k},testo);return cap(String(r&&typeof r==='object'?(r.dire||r.fatti):r));}
  if(x.f==='cptTipo'){CAVI.apri({tipo:x.T});return cap(`Aperto il disegno del ${x.T}.`);}
+ if(x.f==='cptQc'){const T=cptTipo();if(!T)return cap('Il quadretto di quale tipo di cabina?');const t=CAVI.TIPO[T];if(!t||!t._qpi){(async()=>{try{const tt=await CAVI.tipo(T);await v21Inj(T,tt);cap(v21ApriSync(T,x.k));}catch(e){cap('⚠ '+e.message);}})();return cap('Apro il quadretto.');}return cap(v21ApriSync(T,x.k));}
  if(x.f==='cptQ'){const T=cptTipo()||(/pent|attico/i.test(testo)?'PENTHOUSE':null);if(!T)return cap('Il quadretto di quale tipo di cabina?');return cap(v27Quadretto(T,x.n));}
  return TAPPE.NO;},{ord:5});
 /* quadretto 1, 2, 3… di un tipo */
@@ -6169,7 +6150,7 @@ function d27Punto(T,pa,pb,x,y){const A=d27Et(T,pa),B=d27Et(T,pb);if(!A||!B||!A.e
 const D27P={pavimento:/pavimento|floor/i,soffitto:/soffitto|ceiling/i,luci:/luci|lights/i};
 async function d27Vai(T,piano,ponte){const t=await CAVI.tipo(T);try{await v21Inj(T,t);}catch(e){}await CAVI.etichette(T);const V=CAVI.V;
  if(piano==='quadro'){const G=d27Gruppi(T);if(!G.QUADRO)return `Il quadro del ${T} non è caricato.`;if(!V.on)await CAVI.apri({tipo:T,pi:G.QUADRO[0]});d27Fila(T,'QUADRO');return `Ecco il quadro: ${G.QUADRO.length} quadretti, tocca quello che ti serve.`;}
- const cur=V.on&&V.T===T?CAVI.pianta():null,g0=ponte?'DK'+String(ponte).replace(/\D/g,''):cur?d27Gruppo(cur):null;
+ const cur=V.on&&V.T===T?CAVI.pianta():null,ha=g=>(t.piante||[]).some(p=>!p.quad&&!(window.v25N&&v25N(T,p))&&d27Gruppo(p)===g&&D27P[piano]&&D27P[piano].test(String(p.parte||'')+' '+String(p.titolo||''))),gc=cur?d27Gruppo(cur):null,g0=ponte?'DK'+String(ponte).replace(/\D/g,''):gc&&ha(gc)?gc:null;
  const L=(t.piante||[]).map((p,i)=>[p,i]).filter(([p])=>!(window.v25N&&v25N(T,p))&&!p.quad&&D27P[piano]&&D27P[piano].test(String(p.parte||'')+' '+String(p.titolo||''))&&(!g0||d27Gruppo(p)===g0));
  if(!L.length)return `Nel ${T}${g0?' '+g0:''} non c'è il disegno ${piano}.`;const [pb,ib]=L[0];
  let vb=null;if(cur&&V.VB&&cur!==pb){const c=d27Punto(T,cur,pb,V.VB[0]+V.VB[2]/2,V.VB[1]+V.VB[3]/2);if(c)vb=[c[0]-V.VB[2]/2,c[1]-V.VB[3]/2,V.VB[2],V.VB[3]];}
@@ -6203,6 +6184,58 @@ TAPPE.metti('esegui','disegni',function(x,testo){
  b.azioni.fila={semplice:1,desc:'mostra tutti i disegni del ponte in fila (una pagina), da toccare uno alla volta',dati:{tipo:0,ponte:0},fai:a=>{const T=a.tipo||cptTipo();if(!T)return 'Di quale tipo?';(async()=>{await CAVI.apri({tipo:T});d27Fila(T,a.ponte?'DK'+String(a.ponte).replace(/\D/g,''):d27Gruppo(CAVI.pianta()));})();return 'Ecco i disegni in fila.';}};
  b.azioni.sigla={semplice:1,desc:'cosa è una sigla del disegno luci (LR12, DR4, BA4…) e dove sta; mostra = sì per segnarla sul disegno',dati:{sigla:1,mostra:0},fai:a=>{const T=cptTipo()||'PENTHOUSE';d27Dopo(d27Sigla(T,String(a.sigla||'').toUpperCase().replace(/\s/g,''),!!a.mostra));return 'Guardo la sigla.';}};
  b.prove=[...(b.prove||[]),[{fai:'disegni.vai',dati:{piano:'soffitto'}},'*']];ANIMA.registra(b);}}
+
+/* ===== v0.27 · UN SOLO «IMPORTA»: riconosce il file dall'inizio e lo passa alla tappa con quel nome (cantiere-quadretti, -officina, -penthouse, -sapere, -etichette, -cervello, -pacchetto); il resto è il libretto.
+  Ogni caricamento riuscito si scrive in dis/lib/carichi (pagina «Cosa c'è caricato»). ===== */
+{const base=CAVI.importa;CAVI.importa=async function(file,avanz){let testa='';try{testa=await file.slice(0,400).text();}catch(e){}
+ const dich=(testa.match(/"(?:tipo|formato)"\s*:\s*"(cantiere-[a-z]+)"/)||[])[1],t=TAPPE.lista('importa').find(x=>dich?x.nome===dich:testa.includes(x.nome)),nome=t?t.nome:'cantiere-libretto';
+ const r=t?await t.fn(file,avanz):await base(file,avanz);
+ if(nome!=='cantiere-pacchetto'){try{if(isCapo()){const C=(await CAVI.leggi('dis/lib/carichi'))||{};const ri=Object.fromEntries(Object.entries(r||{}).filter(([k,v])=>typeof v!=='object'));C[nome]={data:new Date().toISOString(),da:(ME()||{}).nome||'',file:String(file.name||''),r:ri};await CAVI.metti('dis/lib/carichi',C);}}catch(e){}}
+ return r;};}
+/* pacchetto: più file in uno. Prima riga = indice {tipo:'cantiere-pacchetto',parti:[{tipo,nome,da,a}]} (byte dopo la prima riga); le parti si leggono a pezzi, senza aprire tutto il file. Se si interrompe, riparte dalle parti non fatte. */
+TAPPE.metti('importa','cantiere-pacchetto',async function(file,avanz){const testa=await file.slice(0,65536).text(),nl=testa.indexOf('\n');if(nl<0)throw new Error('pacchetto rovinato (manca l\'indice)');
+ const H=JSON.parse(testa.slice(0,nl)),base=new Blob([testa.slice(0,nl+1)]).size,P=H.parti||[],kk='cant-pac:'+(H.id||file.size),fatti=LS.get(kk,{});const out={pacchetto:1,parti:[],tipi:0,disegni:0,linee:0,ripresi:0};
+ for(let i=0;i<P.length;i++){const x=P[i];if(fatti[i]){out.parti.push(x.tipo+' (già fatto)');continue;}avanz&&avanz(i,P.length,x.nome||x.tipo);
+  const f=new File([file.slice(base+x.da,base+x.a)],(x.nome||x.tipo)+'.json',{type:'application/json'});const r=await CAVI.importa(f,null);fatti[i]=1;LS.set(kk,fatti);out.parti.push(x.tipo);}
+ LS.set(kk,{});avanz&&avanz(P.length,P.length,'fatto');return out;});
+
+/* ===== v0.27 · CERVELLO SUL SERVER: il capo carica il file cervello e vale per tutti (frasi, sinonimi, regole, come parla, conferme, risposte pronte, sapere per tipo). Il cervello di prima resta per tornare indietro. Niente codice, niente chiavi. ===== */
+function cervPulisci2(j){const C=cervPulisci(j)||{sin:[],regole:[],frasi:{},stesse:{}};
+ C.parla=(Array.isArray(j.parla)?j.parla:[]).map(cervTesto).filter(Boolean).slice(0,30);
+ C.ok=(Array.isArray(j.ok)?j.ok:[]).map(cervTesto).filter(x=>x&&x.length<=30).slice(0,20);
+ C.risposte=(Array.isArray(j.risposte)?j.risposte:[]).map(x=>[cervTesto(x&&x[0]),cervTesto(x&&x[1])]).filter(x=>x[0]&&x[1]).slice(0,300);
+ C.sapere={};for(const [T,v] of Object.entries(j.sapere&&typeof j.sapere==='object'?j.sapere:{})){const t=typeof v==='string'?v:(v&&v.testo);if(t&&t.length<300000)C.sapere[String(T).toUpperCase()]=String(t);}
+ return C;}
+const cervSrv=()=>LS.get('cant-cerv-srv',null);
+async function cervScarica(){try{const j=await CAVI.leggi('dis/cervello');if(j){const C=cervPulisci2(j);C.data=j.data||'';C.da=j.da||'';LS.set('cant-cerv-srv',C);}else LS.set('cant-cerv-srv',null);}catch(e){}return cervSrv();}
+async function cervSu(txt){let j;try{j=JSON.parse(txt);}catch(e){throw new Error('Il file non è valido');}if(!j||(j.formato||j.tipo)!=='cantiere-cervello')throw new Error('Non è un file cervello');
+ if(!isCapo()){const C=cervCarica(txt);return {sin:C.sin.length,regole:C.regole.length,solo:'telefono'};}
+ const C=cervPulisci2(j);const prima=await CAVI.leggi('dis/cervello');if(prima)await CAVI.metti('dis/cervello_prima',prima);
+ const file={formato:'cantiere-cervello',versione:2,data:new Date().toISOString(),da:(ME()||{}).nome||'',sin:C.sin,regole:C.regole,frasi:C.frasi,stesse:C.stesse,parla:C.parla,ok:C.ok,risposte:C.risposte,sapere:C.sapere};
+ await CAVI.metti('dis/cervello',file);for(const [T,t] of Object.entries(C.sapere)){const v={testo:t,data:file.data.slice(0,10)};await CAVI.metti('dis/lib/sap/'+CAVI.K(T),v);V24S[T]=v;}
+ await cervScarica();return {sin:C.sin.length,regole:C.regole.length,parla:C.parla.length,risposte:C.risposte.length,sapere:Object.keys(C.sapere).length,solo:''};}
+async function cervPrima(){const p=await CAVI.leggi('dis/cervello_prima');if(!p)return 'Non c\'è un cervello di prima.';const ora=await CAVI.leggi('dis/cervello');await CAVI.metti('dis/cervello',p);if(ora)await CAVI.metti('dis/cervello_prima',ora);await cervScarica();return 'Rimesso il cervello di prima.';}
+TAPPE.metti('importa','cantiere-cervello',async function(file){const r=await cervSu(await file.text());return Object.assign({tipi:0,disegni:0,linee:0,ripresi:0,cervello:1},r);});
+/* risposte pronte del cervello: subito, senza AI */
+TAPPE.metti('capisco','cervello',function(l){const C=cervSrv();if(!C||!C.risposte||!C.risposte.length)return null;const q=norm(String(l||'')).replace(/[.!?]+$/,'').trim();const x=C.risposte.find(r=>norm(r[0])===q);return x?{f:'cervR',r:x[1]}:null;},{ord:3});
+TAPPE.metti('esegui','cervello',function(x){if(x.f!=='cervR')return TAPPE.NO;return cap(esc(x.r));},{ord:3});
+function cervParla(){const C=cervSrv();return C&&C.parla&&C.parla.length?'\n'+C.parla.map(x=>'- '+x).join('\n'):'';}
+setTimeout(()=>{try{if(radice&&radice())cervScarica();}catch(e){}},2500);
+
+/* ===== v0.27 · COSA C'È CARICATO: libretto, quadretti, partenze, penthouse, etichette, sapere, cervello, con le date ===== */
+ANIMA.registra({id:'caricato',ic:'📋',nome:'Cosa c\'è caricato',chi:'tutti',serve:'vedere quali file dei disegni sono caricati sul server (libretto, quadretti, partenze, penthouse, etichette, sapere, cervello) e quando',copre:['caricato'],frasi:['cosa c\'è caricato','quali disegni ho caricato'],
+ azioni:{apri:{semplice:1,desc:'apre la pagina «Cosa c\'è caricato»',fai:()=>{apriSheet('caricato');return 'Ecco cosa c\'è caricato.';},dire:f=>f}},prove:[[{fai:'caricato.apri',dati:{}},'*']]});
+const CAR27={'cantiere-libretto':'Libretto dei disegni','cantiere-quadretti':'Quadretti (quadri delle cabine)','cantiere-officina':'Partenze dal quadro','cantiere-penthouse':'Penthouse (tavole e cavi)','cantiere-etichette':'Etichette (numeri dei cavi, sigle, allineamento)','cantiere-sapere':'Sapere tecnico','cantiere-cervello':'Cervello del Capitano'};
+SH.caricato=()=>{setTimeout(async()=>{const el=document.getElementById('car27');if(!el)return;let C={},I=null,S=null;try{C=(await CAVI.leggi('dis/lib/carichi'))||{};}catch(e){}try{I=await CAVI.indice();}catch(e){}try{S=await cervScarica();}catch(e){}
+  const d=x=>{const t=new Date(x);return isNaN(t)?'':t.toLocaleDateString('it-IT')+' '+t.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'});};
+  const R=Object.entries(CAR27).map(([k,n])=>{const c=C[k];let info='';
+   if(k==='cantiere-libretto'&&I&&I.tipi)info=Object.keys(I.tipi).length+' tipi · '+Object.entries(I.tipi).reduce((a,[T,t])=>a+t.piante.filter(p=>!(window.v25N&&v25N(T,p))).length,0)+' tavole';
+   else if(k==='cantiere-cervello'&&S)info=[S.sin.length+' sinonimi',S.regole.length+' regole',(S.risposte||[]).length+' risposte',Object.keys(S.sapere||{}).length+' sapere'].join(' · ');
+   else if(c&&c.r)info=Object.entries(c.r).filter(([a,v])=>v&&!/^(linee|ripresi)$/.test(a)).map(([a,v])=>v===1||v===true?a:v+' '+a).join(' · ');
+   const quando=c?d(c.data):(k==='cantiere-cervello'&&S&&S.data?d(S.data):(k==='cantiere-libretto'&&I&&I.t?d(I.t):''));const ok=!!(c||(k==='cantiere-libretto'&&I&&I.tipi)||(k==='cantiere-cervello'&&S));
+   return `<div class="rr" style="align-items:flex-start"><span><b>${ok?'●':'○'} ${esc(n)}</b><br><span class="mut" style="font-size:12px">${ok?esc([quando,info].filter(Boolean).join(' · ')):'non caricato'}${c&&c.file?' · '+esc(c.file):''}</span></span></div>`;}).join('');
+  el.innerHTML=R+`<div class="mut" style="margin-top:8px;font-size:12px">L'operaio non carica niente: legge tutto dal server con il link dell'app.</div>`+(isCapo()?`<div style="margin-top:8px"><button class="mini" onclick="cervPrima().then(t=>{toast(t);apriSheet('caricato');})">↩ cervello di prima</button></div>`:'');},30);
+ return ['📋 Cosa c\'è caricato',`<div id="car27"><span class="mut">Guardo sul server…</span></div>`,()=>{}];};
 </script>
 <script id="cant-boot">
 /* GUSCIO: sceglie quale versione far partire (quella del file, o una più nuova firmata e già controllata).
