@@ -637,7 +637,7 @@ html.giorno #v8cv .cir button{color:hsl(var(--h),70%,32%);border-color:hsla(var(
    MAPPA DEL CODICE: cerca «===== [» per saltare da una parte all'altra
    ====================================================================== */
 const OWN=window.__CANT_HTML||('<!DOCTYPE html>\n'+document.documentElement.outerHTML); /* copia pulita per «manda app» (la prepara il guscio) */
-const VER='0.26.0';
+const VER='0.27.0';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){if(LS.fermo)return;try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
@@ -741,7 +741,14 @@ function scarica(nome,txt,tipo){const a=document.createElement('a');a.href=URL.c
 /* ---------------- chat locale ---------------- */
 let CH=LS.get('cant-chat',[]);const salvaCH=()=>{if(CH.length>400)CH=CH.slice(-400);LS.set('cant-chat',CH);};
 let VISTI=LS.get('cant-visti',null);const salvaV=()=>LS.set('cant-visti',VISTI);
-function push(m){m.id=m.id||uid('m');m.t=m.t||Date.now();CH.push(m);salvaCH();disegnaUltimo(m);return m;}
+/* ===== v0.27 · TAPPE: ogni pezzo del Capitano ha un nome; una versione nuova SOSTITUISCE la tappa con lo stesso nome (niente involucri uno sopra l'altro).
+  liste: «uscita» (ogni messaggio prima di entrare in chat: false = non entra), «capisco» (frasi sicure capite dall'app: il primo risultato vince), «esegui» (fa la cosa capita; TAPPE.NO = non è mia). Ordine: ord crescente. ===== */
+const TAPPE={L:{},NO:Symbol('no'),
+ metti(l,nome,fn,o){const L=this.L[l]=this.L[l]||[];const x={nome,fn,ord:(o&&o.ord!=null)?o.ord:50};const i=L.findIndex(t=>t.nome===nome);if(i>=0)L[i]=x;else L.push(x);L.sort((a,b)=>a.ord-b.ord);return x;},
+ togli(l,nome){this.L[l]=(this.L[l]||[]).filter(t=>t.nome!==nome);},
+ lista(l){return this.L[l]||[];},
+ nomi(){return Object.fromEntries(Object.entries(this.L).map(([k,v])=>[k,v.map(t=>t.nome)]));}};
+function push(m){if(m){for(const t of TAPPE.lista('uscita')){let r;try{r=t.fn(m);}catch(e){r=null;}if(r===false)return m;}}m.id=m.id||uid('m');m.t=m.t||Date.now();CH.push(m);salvaCH();disegnaUltimo(m);return m;}
 const cap=(testo,card)=>push({k:'cap',testo,card});
 /* ===== [LI] v0.9 · ICONE LED: le emoji a colori diventano simboli LED (le principali disegnate, le altre in bianco luminoso) ===== */
 const LI=d=>`<svg class="li" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
@@ -874,7 +881,8 @@ VOCABOLARIO: ${Object.entries(d.vocabolario||{}).map(([a,b])=>a+'='+b).join(', '
 REGOLE DEL PROGETTO: ${(d.regole||[]).join(' ')}
 ABILITÀ: ${abilitaPer(testo)}
 COSE IMPARATE (attive): ${Object.values(DB.lez||{}).filter(z=>z.stato==='attiva').map(z=>z.testo).join(' | ')||'nessuna'}
-PERSONE: ${Object.entries(PERS()).map(([id,p])=>`${p.nome} (${p.ruolo==='capo'?'capo':'operaio'}; mansioni: ${(p.mansioni||[]).map(lavNome).join(', ')||'nessuna'})`).join('; ')}.`;}
+PERSONE: ${Object.entries(PERS()).map(([id,p])=>`${p.nome} (${p.ruolo==='capo'?'capo':'operaio'}; mansioni: ${(p.mansioni||[]).map(lavNome).join(', ')||'nessuna'})`).join('; ')}.
+CHI FA COSA: ${d.lavori.map(l=>{const n=Object.values(PERS()).filter(p=>(p.mansioni||[]).includes(l.id)).map(p=>p.nome.split(' ')[0]);return l.nome+': '+(n.join(', ')||'nessuno');}).join('; ')}.`;}
 /* ===== [K] CAPITANO v0.6: lunghezza delle risposte, modalità riunione, abilità al bisogno, crea cantiere a dialogo ===== */
 const RIUTXT='MODALITÀ RIUNIONE (con i capi grandi). In chat ci sono il QUADRO e i GRAFICI: per domande su un ponte, una zona, un lavoro, cosa manca, le ditte, il ritmo o gli obiettivi usa SEMPRE fai riunione.presenta (mette il grafico in chat e ti dà i numeri giusti) e poi di\' con parole tue solo quei numeri. Tono professionale, frasi complete, ogni numero col suo significato («il 12% delle cabine è finito del tutto», «in media i lavori sono al 57%»): mai un numero da solo. NIENTE domande in chiusura («vuoi…?», «ti è chiaro?»). Niente singole unità se non le chiedono, niente nomi di operai. NON imparare niente durante la riunione. Se la frase è di una parola, tagliata o senza senso (es. «6», «se»), rispondi solo «Ripeti?». I numeri sono nel QUADRO qui sotto o negli strumenti: non inventarne altri.';
 const LUN={corta:['Corta','Risposta di UNA frase, massimo 15 parole: solo numeri e fatti.'],normale:['Normale','Massimo 2 frasi corte.'],dettagliata:['Dettagliata','Puoi usare fino a 6 righe corte: prima i numeri, poi dove sono i problemi, poi cosa conviene fare.']};
@@ -884,7 +892,8 @@ let RIUL=null;function caricaRiu(){if(window.RIUP)return Promise.resolve(window.
  RIUL=new Promise((ok,no)=>{const s=document.createElement('script');s.src='riunione.js?v='+VER;s.onload=()=>window.RIUP?ok(window.RIUP):no(new Error('vuoto'));s.onerror=()=>{RIUL=null;no(new Error('Non riesco a scaricare la presentazione (serve la rete la prima volta).'));};document.head.appendChild(s);});return RIUL;}
 function riuPresenta(auto){if(!DNA()||!isCapo())return;caricaRiu().then(R=>R.apri(auto)).catch(e=>toast('⚠ '+(e.message||e)));}
 /* frasi che valgono sempre, anche senza progetto e senza AI */
-function capisciPre(l){l=l.replace(/[.!?]+$/,'').trim();
+function capisciPre(l){for(const t of TAPPE.lista('capisco')){let r=null;try{r=t.fn(l);}catch(e){r=null;}if(r)return r;}
+ l=l.replace(/[.!?]+$/,'').trim();
  const m=l.match(/^(?:rispondi|risposte?|parla|rispondimi)\s+(?:piu\s+|in\s+modo\s+)?(cort[oaei]|brev[ei]|in breve|normal[ei]|dettagliat[oaei]|lung[oah]+e?|complet[oaei]|in dettaglio)/);
  if(m)return {f:'lun',v:/cort|brev/.test(m[1])?'corta':/normal/.test(m[1])?'normale':'dettagliata'};
  if(/^(fine|chiudi|basta|esci|termina)\b.*\briunione\b|^riunione finita$/.test(l))return {f:'riu',on:false};
@@ -899,7 +908,7 @@ function capisciPre(l){l=l.replace(/[.!?]+$/,'').trim();
  if(!chiave()&&/\b(crea|creiamo|creare|nuovo|nuova)\b.{0,24}\b(cantiere|progetto)\b/.test(l))return {f:'crea'};
  if(DNA()&&/^(apri|aprimi|apre|fammi|mostrami|voglio|vai|portami)?\b.{0,20}\brap+ort[io]n[oi]\b/.test(l)&&!/\b(pdf|stampa|document|manda|conferm|di chi|da confermare)/.test(l)&&l.split(' ').length<=9)return {f:'rapA'};
  return null;}
-function eseguiPre(x,testo){
+function eseguiPre(x,testo){for(const t of TAPPE.lista('esegui')){const r=t.fn(x,testo);if(r!==TAPPE.NO)return r;}
  if(x.f==='ciamb')return cap(grafTesto('stati',{}),{tipo:'g',g:'stati',f:{}});
  if(x.f==='lun'){PREF.lun=x.v;salvaPREF();return cap('Va bene: risposte <b>'+LUN[x.v][0].toLowerCase()+'</b>.');}
  if(x.f==='riu'){if(!isCapo())return cap('La modalità riunione è solo per i capi.');RIU=!!x.on;LS.set('cant-riu',RIU);stato();
@@ -984,9 +993,12 @@ Chiamalo solo «${nm||'collega'}». Le persone nominate nelle lezioni, nelle not
 # COME PARLI
 - Italiano${me&&me.lingua&&me.lingua!=='it'?' (se la persona scrive in un\'altra lingua, rispondi nella sua)':''}, frasi corte e complete. ${CARATT[PREF.carattere]||''}
 - Lunghezza: ${riu?'quella della riunione (sotto).':(LUN[PREF.lun]||LUN.normale)[1]}
-- Comincia subito dal punto: niente «Ecco…», «Certo…», «Ricevuto…». Il nome del progetto è già sullo schermo: non dirlo.
-- Parla come un elettricista esperto al telefono con un collega: naturale e pratico, parole di cantiere. Niente frasi da macchina («Elaboro», «Procedo a», «Sto cercando di…», «se c'è… altrimenti…»). Quello che l'app ha già fatto dillo al passato e in poche parole («Aperto il soffitto del DK8», «Fatto»). Non ripetere una frase che hai appena detto, non risalutare.
-- MAI chiudere con una domanda («procediamo?», «vuoi…?», «ti serve altro?», «ti è chiaro?»). Rispondi e fermati. Fai una domanda SOLO se senza la risposta non puoi fare quello che ti hanno chiesto.
+- Sei un collega elettricista esperto, al telefono con chi lavora: naturale, pratico, parole di cantiere. Niente frasi da macchina («Elaboro», «Procedo a», «se c'è… altrimenti…»), niente «Ecco…», «Certo…», «Ricevuto…» in apertura. Il nome del progetto è già sullo schermo: non dirlo.
+- Quando l'app ha fatto la cosa, conferma in due-tre parole e basta, cambiando ogni volta («Fatto.», «Eccolo.», «Aperto, è il quadretto 2.», «Acceso il 43.»). Non ripetere una frase che hai appena detto, non risalutare.
+- Rispondi e fermati. NON offrire altro con una domanda: mai «vuoi…?», «ti serve…?», «serve altro?», «vuoi fare un controllo?», «vuoi vedere un arrivo?», «ti serve una foto?». Una domanda solo se senza la risposta non puoi fare la cosa chiesta («quale dei due?», «confermo?»). Le proposte («te lo faccio vedere nel quadretto?») le aggiunge l'app quando serve.
+- Se una cosa la fa un collega, chiamalo per nome (CHI FA COSA, nella scheda del progetto). Mai inventare nomi.
+- Testo semplice: niente asterischi, niente elenchi puntati.
+- Esempi. «apri il quadretto 2» → «Eccolo, quadretto 2.» · «evidenzia il 27» → «Acceso il 27.» · «di chi è la stesura?» → il nome dalla scheda («È di <nome>.»).
 - Ogni numero col suo significato («36 cabine libere», «il 12% delle cabine è finito del tutto»): mai un numero da solo.
 
 # VERITÀ
@@ -3806,8 +3818,8 @@ async function lvMic(L,s){L.stream=await navigator.mediaDevices.getUserMedia({au
   if(acc.length>=1600){const n=acc.length,pcm=new Int16Array(n);for(let i=0;i<n;i++){const v=Math.max(-1,Math.min(1,acc[i]));pcm[i]=v<0?v*0x8000:v*0x7fff;}acc=[];
    if(L.pronto&&!fermo)lvManda(L,{realtimeInput:{audio:{mimeType:'audio/pcm;rate=16000',data:lvB64(pcm.buffer)}}});}});}
 /* le frasi della chiamata vanno nella chat mentre si parla (tue a destra, sue a sinistra) */
-function lvRiga(L,chi,t){if(chi==='me'){if(!L.mm){L.mm=push({k:'me',testo:''});L.mc=null;}L.mm.testo+=t;L.ultimo=L.mm.testo;lvRid(L.mm);}
- else{if(!L.mc){L.mc=push({k:'cap',testo:''});L.mm=null;}L.mc.testo+=esc(t);lvRid(L.mc);}}
+function lvRiga(L,chi,t){if(chi==='me'){if(!L.mm){L.mm=push({k:'me',testo:''});L.mc=null;}L.mm.testo+=t;L.ultimo=L.mm.testo;try{window.cptVedi&&cptVedi(L.mm);}catch(e){}lvRid(L.mm);}
+ else{if(!L.mc){L.mc=push({k:'cap',testo:''});L.mm=null;}L.mc.testo=(L.mc.testo+esc(t)).replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');lvRid(L.mc);}}
 function lvRid(m){clearTimeout(m._rt);m._rt=setTimeout(()=>{try{ridisegna(m);flow.scrollTop=flow.scrollHeight;}catch(e){}},120);}
 function lvFine(L){L.mm=null;L.mc=null;L.zt=0;}
 /* «sì» a voce: conferma l'ultima scheda in chat come il tasto ✓ */
@@ -3815,7 +3827,7 @@ function lvConferma(){const B=[...document.querySelectorAll('#flow [data-a="rapM
  const b=B.pop();if(!b)return 'Non c\'è nessuna scheda da confermare.';const t=b.textContent.trim();b.click();return 'Confermato («'+t+'»).';}
 const LV_CONF={name:'conferma',description:'Conferma l\'ultima scheda in chat (rapportino, assegnazione, materiale, lavori…) come se la persona toccasse ✓. SOLO dopo un SÌ chiaro («sì», «ok», «manda», «conferma»).',parameters:{type:'OBJECT',properties:{}}};
 function lvSys(){let ult='';try{ult=CH.filter(m=>(m.k==='me'||m.k==='cap')&&m.testo).slice(-6).map(m=>(m.k==='me'?'Persona: ':'Tu: ')+String(m.testo).replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').slice(0,200)).join('\n');}catch(e){}
- return costituzione('')+`\n\nSEI IN CHIAMATA A VOCE. Non chiudere MAI con «ti serve altro?» o domande simili: chi parla ti dice lui se vuole altro. Frasi brevi e chiare, una cosa alla volta, niente elenchi lunghi: le liste e i grafici li mostra la chat con gli strumenti.
+ return costituzione('')+`\n\nSEI IN CHIAMATA A VOCE. Frasi brevi e chiare, una cosa alla volta, niente elenchi lunghi: le liste e i grafici li mostra la chat con gli strumenti.
 - MAI «confermo?» per mostrare schede, elenchi, grafici o disegni, né per aprire o muovere la scheda Assegnazione (mansione, persona, ponte, zona, prendere o togliere cabine): fallo subito con fai assegnazione.… «manda» = fai assegnazione.manda (è lì che si assegna). Mai dire «scheda mostrata, confermo?».
 - Quando arriva «[SCHERMO ADESSO]» dall'app è il nuovo stato dello schermo: non rispondere, usalo per le domande dopo.
 - Le altre azioni che cambiano dati preparano una scheda in chat: chiedi «confermo?» e usa conferma SOLO con un sì chiaro; se non è chiaro chiedi di ripetere o di toccare ✓.
@@ -3956,7 +3968,7 @@ function anTool(n,a,testo){a=Object.assign({},a||{});const k=String(n==='fai'?a.
  const ok=!anErr(fatti);if(!dire)dire=x.a.dire&&ok?x.a.dire(fatti,a):anPulisci(fatti);
  const nuove=CH.slice(n0).filter(m=>m.card&&m.card.tipo).map(m=>m.card.tipo);
  ANIMA.giro.push({k:x.k,fatti,dire,ok,semplice:!!x.a.semplice&&ok});
- return {azione:x.k,ok,fatti,dire,scheda_in_chat:nuove.length?nuove.join(', '):'nessuna',schermo:anSchermo()};}
+ return {azione:x.k,ok,fatti,dire,scheda_in_chat:nuove.length?nuove.join(', '):'nessuna',poi:'Di\' alla persona il senso di «dire» con parole tue, corto, poi fermati: nessuna domanda.',schermo:anSchermo()};}
 /* gli strumenti di prima restano (prove, storie vecchie): passano di qui */
 function anRisposta(n,a,testo){if(n==='fai'||n==='leggi')return anTool(n,a,testo);const r=strumento(n,a,testo);ANIMA.giro.push({k:n,fatti:String(r),dire:anPulisci(r),ok:!anErr(r),semplice:false});return {risultato:r,schermo:anSchermo()};}
 const anDire=()=>[...new Set(ANIMA.giro.map(g=>g.dire).filter(Boolean))].slice(-2).join(' ');
@@ -4344,7 +4356,7 @@ function v6Chiaro(t){const d=DNA();if(!d||t==null)return t;let s=String(t);
   s=s.replace(new RegExp('(^|[^\\p{L}\\d])'+b+'\\s*(?=\\d)','giu'),(x,p,o)=>p+((o===0||/[.!?]\s*$/.test(s.slice(0,o+p.length)))?n[0].toUpperCase()+n.slice(1):n)+' ');}
  s=s.replace(/\b(\d+)\s+(cabine\s+|unità\s+)?libere\b/gi,'$1 $2da fare').replace(/\bcabine libere\b/gi,'cabine da fare').replace(/\bLibere\b(?=\s*[:(])/g,'Da fare');
  return s;}
-{const o=push;push=function(m){if(m&&m.k==='cap'&&typeof m.testo==='string'&&m.testo)m.testo=v6Chiaro(m.testo);return o(m);};}
+TAPPE.metti('uscita','chiaro',function(m){if(m&&m.k==='cap'&&typeof m.testo==='string'&&m.testo)m.testo=v6Chiaro(m.testo);return true;},{ord:90});
 {const o=parla;parla=(t,x)=>o(v6Chiaro(t),x);}
 {const o=senzaChiusura;senzaChiusura=t=>{const s=o(t),m=s.match(/^([\s\S]*?[.!])\s*([^.!?]*\b(confermo|confermiamo|confermate|procedo|lo faccio|la faccio|faccio io|va bene|d'accordo|ok|lo mando|la mando|le mando|mando)\b[^.!?]*\?)\s*$/i);return m&&m[1].trim().length>8?m[1].trim():s;};}
 const V6REG=()=>{const a=v6Liv(0),b=v6Liv(1);return `\n\n# COME PARLI (v0.16)\n- Dici sempre «${(a.nome||'ponte').toLowerCase()}» e «${(b.nome||'zona').toLowerCase()}» (es. «${(a.nome||'ponte').toLowerCase()} 8, ${(b.nome||'zona').toLowerCase()} 2»), mai le sigle ${a.breve||'DK'} o ${b.breve||'MVZ'}.\n- Le unità non segnate e non assegnate si chiamano «da fare», non «libere».\n- Non chiudere con domande tipo «Confermo?» o «Procedo?»: la conferma la dà il tasto sulla scheda.\n- Le schede si possono fissare in alto, aprire a tutto schermo e ridurre: usa schermo.fissa / schermo.tutto / schermo.riduci.`;};
@@ -5780,17 +5792,17 @@ function v20Risposta(o){if(!GSX)return 'Non c\'è un guasto aperto. Dimmi cosa n
   return `GUASTO APERTO${GSX.u?' nella '+GSX.u:''} (${GSX.T}). ${GSX.k?'Cavo '+GSX.k+'. Ultima domanda fatta: «'+(v20Passo()||'')+'»':'Cavi possibili: '+(GSX.cands||[]).join(', ')+'. Ho chiesto quale non va.'} ${top?'Esperienza su questo tipo: '+top+'.':''} METODO DA TECNICO: quando l'utente risponde (sì, no, va, non va, «quella del letto», «la prima», un numero) chiama SUBITO fai guasti.risposta con scelta o esito e di' SOLO quello che ti restituisce. Una domanda alla volta, frasi brevi, solo numeri e cavi che ti dà l'app. Se la frase non c'entra o è in un'altra lingua, chiedi in italiano «Ripeti?».`;};ANIMA.registra(b);}}
 
 /* risposte brevi durante il guasto: anche senza intelligenza artificiale */
-{const o=capisciPre;capisciPre=function(l){const q0=String(l||'').replace(/[.!?]+$/,'').trim().toLowerCase();if(typeof RIU!=='undefined'&&RIU&&!GSX){if(/^(avanti|prossim[oa]|dopo|continua)$/.test(q0))return {f:'riuav'};if(/^\S{1,3}$/.test(q0)&&!/^(no|si|sì|ok)$/.test(q0))return {f:'ripeti'};}if(GSX&&isCapo!==undefined){const q=String(l||'').replace(/[.!?]+$/,'').trim().toLowerCase();
-  if(q.split(/\s+/).length<=7&&/^(si|sì|no|ok|fatto|niente|ancora|ora|adesso|va|non|funziona|risolto|la |il |quella|quello|prima|seconda|terza|ricomincia|riparti|\d)/.test(q)||q.split(/\s+/).length<=12&&/(scatt|clic|morsett|termico|tensione|\b0 ?v\b)/.test(q))return {f:'gsx',t:l};}return o(l);};}
-let V20AV=0;{const o=eseguiPre;eseguiPre=function(x,testo){if(x&&x.f==='gsx')return cap(v20Risposta({testo:x.t}));if(x&&x.f==='ripeti')return cap('Ripeti?');if(x&&x.f==='riuav'){const g=['ponti','lavori','andamento','stati'][V20AV++%4];return cap(grafTesto(g,{}),{tipo:'g',g,f:{}});}return o(x,testo);};}
+TAPPE.metti('capisco','riunione-gsx',function(l){const q0=String(l||'').replace(/[.!?]+$/,'').trim().toLowerCase();if(typeof RIU!=='undefined'&&RIU&&!GSX){if(/^(avanti|prossim[oa]|dopo|continua)$/.test(q0))return {f:'riuav'};if(/^\S{1,3}$/.test(q0)&&!/^(no|si|sì|ok)$/.test(q0))return {f:'ripeti'};}if(GSX&&isCapo!==undefined){const q=String(l||'').replace(/[.!?]+$/,'').trim().toLowerCase();
+  if(q.split(/\s+/).length<=7&&/^(si|sì|no|ok|fatto|niente|ancora|ora|adesso|va|non|funziona|risolto|la |il |quella|quello|prima|seconda|terza|ricomincia|riparti|\d)/.test(q)||q.split(/\s+/).length<=12&&/(scatt|clic|morsett|termico|tensione|\b0 ?v\b)/.test(q))return {f:'gsx',t:l};}return null;},{ord:30});
+let V20AV=0;TAPPE.metti('esegui','riunione-gsx',function(x,testo){if(x&&x.f==='gsx')return cap(v20Risposta({testo:x.t}));if(x&&x.f==='ripeti')return cap('Ripeti?');if(x&&x.f==='riuav'){const g=['ponti','lavori','andamento','stati'][V20AV++%4];return cap(grafTesto(g,{}),{tipo:'g',g,f:{}});}return TAPPE.NO;},{ord:30});
 
 /* ---------- fatti controllati: un cavo che non esiste non arriva all'utente; i comandi scritti come testo si eseguono ---------- */
-{const o=push;push=function(m){try{if(m&&m.k==='cap'&&typeof m.testo==='string'){
+TAPPE.metti('uscita','faiTesto',function(m){try{if(m&&m.k==='cap'&&typeof m.testo==='string'){
   const c=m.testo.match(/^\s*(?:call\s*:\s*)?fai\s*\{([\s\S]*)\}\s*$/i);
   if(c){let a=null;try{a=JSON.parse(('{'+c[1]+'}').replace(/'/g,'"').replace(/([{,]\s*)([a-zA-Z_]\w*)\s*:/g,'$1"$2":'));}catch(e){}
    if(a&&a.azione){const r=anTool('fai',a,'');m.testo=(r&&(r.dire||r.fatti))||'Fatto.';}}
   const T=GSX?GSX.T:(CAVI.V&&CAVI.V.on?CAVI.V.T:null),t=T&&CAVI.TIPO[T];
-  if(t&&t.cavi&&t.cavi.length){const no=[...new Set([...m.testo.matchAll(/\bcav[oi]\s+(\d{1,3})\b/gi)].map(x=>x[1]).filter(k=>!t.cavi.some(c=>String(c.cavo)===k)))];if(no.length)m.testo+=` (⚠ nel ${T} il cavo ${no.join(', ')} non c'è: controlla il numero)`;}}}catch(e){}return o(m);};}
+  if(t&&t.cavi&&t.cavi.length){const no=[...new Set([...m.testo.matchAll(/\bcav[oi]\s+(\d{1,3})\b/gi)].map(x=>x[1]).filter(k=>!t.cavi.some(c=>String(c.cavo)===k)))];if(no.length)m.testo+=` (⚠ nel ${T} il cavo ${no.join(', ')} non c'è: controlla il numero)`;}}}catch(e){}return true;},{ord:10});
 
 /* ---------- «apri il disegno»: se non è un disegno-foto, apre il libretto ---------- */
 {const o=disChat;disChat=function(testo){(async()=>{try{await CAVI.indice();}catch(e){}const I=await disIndice(true),t=disTrova(testo,I);if(t||!(CAVI.IDX()&&CAVI.IDX().tipi))return o(testo);
@@ -5886,16 +5898,16 @@ CAVI.importa=async function(file,avanz){let testa='';try{testa=await file.slice(
  return {tipi:tipi.length,disegni:pag.size,linee:0,ripresi:salta,quadretti:1};};
 /* il Capitano: «aprimi il quadretto», «dove sono i morsetti del 25» */
 {const b=ANIMA.blocco('guasti');if(b){
- b.azioni.quadretto={semplice:1,desc:'apre il QUADRETTO vero (pagina del libretto) del tipo o della cabina e, se c\'è il cavo, accende i suoi morsetti, il termico e i relè con il percorso',dati:{unita:1,tipo:1,cavo:1},
+ b.azioni.quadretto={semplice:1,desc:'apre il QUADRETTO vero (pagina del libretto) del tipo o della cabina e, se c\'è il cavo, accende i suoi morsetti, il termico e i relè con il percorso',dati:{unita:1,tipo:1,cavo:1,numero:0},
   fai:(a,tx)=>{const u=anArr(a.unita).map(String)[0]||null;let T=a.tipo||null;if(!T&&/pent|attico/i.test(String(tx||'')))T='PENTHOUSE';if(!T&&u)T=CAVI.tipoDi(u);if(!T&&GSX)T=GSX.T;if(!T&&CAVI.V.T)T=CAVI.V.T;
    const I=CAVI.IDX();if(!I||!I.tipi)return 'Il libretto dei disegni non è caricato.';if(!T||!I.tipi[T])return 'Di quale cabina o tipo?';
    const t=CAVI.TIPO[T];if(!t||!t._q)return {fatti:`Apro il quadretto del ${T}.`,dire:'Lo apro.',_:v21Apri(T,a.cavo)};
-   return v21ApriSync(T,a.cavo);},dire:f=>f};
+   if(a.numero&&a.cavo==null)return v27Quadretto(T,+a.numero);return v21ApriSync(T,a.cavo);},dire:f=>f};
  b.frasi=[...b.frasi,'aprimi il quadretto della 8024','dove sono i morsetti del 25'];ANIMA.registra(b);}}
 function v21ApriSync(T,k){const t=CAVI.TIPO[T];if(!t._qpi||!Object.keys(t._qpi).length)return 'Il quadretto del '+T+' non è caricato: il capo carica il file dei quadretti da Disegni e cavi → Importa libretto.';
  let c=null;if(k!=null){const r=GS.cerca(t.cavi||[],String(k));c=(t.cavi||[]).find(x=>String(x.cavo)===String(r&&r[0]?(r[0].cavo||r[0]):k))||(t.cavi||[]).find(x=>String(x.cavo)===String(k));}
  if(c&&c.quad){v21Quad(T,{pi:t._qpi[c.quad.pag],xy:c.quad.xy,z:3.4,quad:{cavo:String(c.cavo),mors:[String(c.cavo)],term:c.termico,rele:c.rele,tes:c.releTes}},'cavo '+c.cavo);
-  return `Quadretto del ${T}: il cavo ${c.cavo} (${GS.it(c.descrizione)||'senza descrizione'}) è sui morsetti ${(c.morsetti||[]).join('-')||'?'}${c.termico?', termico '+c.termico+(v21Desc(t,c.termico)?' ('+GS.it(v21Desc(t,c.termico))+')':''):''}${(c.rele||[]).length?', passa dal relè '+c.rele.join(' e ')+((c.releTes||[]).length?' (comandato dalla tessera)':''):', senza relè'}. Te li ho accesi.`;}
+  const qn=window.v27QuadN?v27QuadN(t,c.quad.pag):null;return `${qn&&qn.tot>1?'Quadretto '+qn.n+' del '+T:'Quadretto del '+T}: il cavo ${c.cavo} (${GS.it(c.descrizione)||'senza descrizione'}) è sui morsetti ${(c.morsetti||[]).join('-')||'?'}${c.termico?', termico '+c.termico+(v21Desc(t,c.termico)?' ('+GS.it(v21Desc(t,c.termico))+')':''):''}${(c.rele||[]).length?', passa dal relè '+c.rele.join(' e ')+((c.releTes||[]).length?' (comandato dalla tessera)':''):', senza relè'}. Te li ho accesi.`;}
  const pg=+Object.keys(t._qpi)[0];v21Quad(T,{pi:t._qpi[pg],quad:{},z:1.05,xy:[V21W/2,V21H/2]},'');return `Quadretto del ${T} aperto${k!=null?' (il cavo '+k+' non l\'ho trovato)':''}.`;}
 async function v21Apri(T,k){const t=await CAVI.tipo(T);await v21Inj(T,t);const r=v21ApriSync(T,k);try{cap(r);}catch(e){}return r;}
 
@@ -5948,18 +5960,18 @@ function v24Info(T,k){const t=CAVI.TIPO[T];const c=t&&(t.cavi||[]).find(x=>Strin
  const t0=b.azioni.tutto&&b.azioni.tutto.fai;if(t0)b.azioni.tutto.fai=(a,tx)=>{if(v24Fresco())return `Prima dimmi quale: ${V24P.L.map(c=>c.cavo).join(', ')}.`;return t0(a,tx);};
  ANIMA.registra(b);}}
 /* risposta breve alla domanda «quale?»: il numero, «il primo», «sì» */
-{const o=capisciPre;capisciPre=function(l){if(v24Fresco()&&!GSX){const q=String(l||'').toLowerCase().trim().replace(/[.!?]+$/,'');const ks=V24P.L.map(c=>String(c.cavo));
+TAPPE.metti('capisco','scelta-cavo',function(l){if(v24Fresco()&&!GSX){const q=String(l||'').toLowerCase().trim().replace(/[.!?]+$/,'');const ks=V24P.L.map(c=>String(c.cavo));
   const n=(q.match(/\b\d{1,3}(\/\d)?\b/)||[])[0];if(n&&ks.includes(n))return {f:'v24k',k:n};
   const ord=['primo','secondo','terzo','quarto','quinto','sesto','settimo','ottavo','nono','decimo'].findIndex(w=>q.includes(w));if(ord>=0&&ord<ks.length&&q.split(/\s+/).length<=4)return {f:'v24k',k:ks[ord]};
   if(/^(s[iì]|ok|okay|vai|va bene|certo|sei|s[iì] grazie|fallo)$/.test(q))return {f:'v24q'};}
- return o(l);};}
-{const o=eseguiPre;eseguiPre=function(x,testo){if(x&&x.f==='v24k'){const P=V24P;return cap(ANIMA.trova('cavi.mostra','fai').a.fai({tipo:P.T,unita:P.u?[P.u]:[],cavo:x.k},testo));}
- if(x&&x.f==='v24q')return cap(`Dimmi il numero: ${V24P.L.map(c=>c.cavo).join(', ')}.`);return o(x,testo);};}
+ return null;},{ord:20});
+TAPPE.metti('esegui','scelta-cavo',function(x,testo){if(x&&x.f==='v24k'){const P=V24P;return cap(ANIMA.trova('cavi.mostra','fai').a.fai({tipo:P.T,unita:P.u?[P.u]:[],cavo:x.k},testo));}
+ if(x&&x.f==='v24q')return cap(`Dimmi il numero: ${V24P.L.map(c=>c.cavo).join(', ')}.`);return TAPPE.NO;},{ord:20});
 /* mai due risposte uguali di fila; via le domande di cortesia in coda */
 const V24CORT=/\s*(?:Ti serve(?:no)? altr[oei][^?]*|Ti servono altre informazioni[^?]*|Serve altro[^?]*|Vuoi (?:vedere|che|sapere|altro)[^?]*|Posso aiutarti[^?]*|Desideri altro[^?]*)\?\s*$/i;
 let V24U={t:0,s:''};
-{const o=push;push=function(m){try{if(m&&m.k==='cap'&&typeof m.testo==='string'&&m.testo){const via=m.testo.replace(V24CORT,'').trim();if(via&&via!==m.testo.trim()&&via.length>8)m.testo=via;
-   const s=m.testo.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim().toLowerCase();if(s&&s===V24U.s&&Date.now()-V24U.t<60000&&!m.tipo){let nuova=false;for(let i=CH.length-1;i>=0;i--){const x=CH[i];if(x.k==='me'){nuova=(x.t||0)>=V24U.t;break;}if(x.k==='cap')break;}if(!nuova)return;}V24U={t:Date.now(),s};}}catch(e){}return o(m);};}
+TAPPE.metti('uscita','cortesia',function(m){try{if(m&&m.k==='cap'&&typeof m.testo==='string'&&m.testo){const via=m.testo.replace(V24CORT,'').trim();if(via&&via!==m.testo.trim()&&via.length>8)m.testo=via;
+   const s=m.testo.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim().toLowerCase();if(s&&s===V24U.s&&Date.now()-V24U.t<60000&&!m.tipo){let nuova=false;for(let i=CH.length-1;i>=0;i--){const x=CH[i];if(x.k==='me'){nuova=(x.t||0)>=V24U.t;break;}if(x.k==='cap')break;}if(!nuova)return false;}V24U={t:Date.now(),s};}}catch(e){}return true;},{ord:40});
 /* ---------- sapere: testo tecnico per tipo di cabina, sul server in dis/lib/sap/<T> ---------- */
 const V24S={};
 async function v24Sapere(T){if(T in V24S)return V24S[T];try{const r=await fb(fileU('dis/lib/sap/'+CAVI.K(T)));V24S[T]=r.ok?await r.json():null;}catch(e){V24S[T]=null;}return V24S[T];}
@@ -6048,12 +6060,12 @@ ANIMA.registra({id:'percorso',ic:'✎',nome:'Correggere i percorsi',chi:'capo',s
   rimetti:{semplice:1,desc:'rimette i percorsi tolti dalla tavola',fai:()=>{v26Dopo(CAVI.v26.rimetti(),r=>{toast(r);cap(r);});return 'Rimetto i percorsi.';},dire:f=>f}},
  prove:[[{fai:'percorso.sbagliato',dati:{}},'*'],[{fai:'percorso.rimetti',dati:{}},'*']]});
 /* in chat scritta, quando c'è un cavo aperto: frasi brevi senza passare dal modello */
-{const o=capisciPre;capisciPre=function(l){const V=(typeof CAVI!=='undefined')&&CAVI.V;if(V&&V.on&&(V.TR||V.C)&&isCapo()){const q=String(l||'').toLowerCase().replace(/[.!?]+$/,'').trim();
+TAPPE.metti('capisco','percorso',function(l){const V=(typeof CAVI!=='undefined')&&CAVI.V;if(V&&V.on&&(V.TR||V.C)&&isCapo()){const q=String(l||'').toLowerCase().replace(/[.!?]+$/,'').trim();
   if(/^(e |è )?(sbagliat[oa]|non (e|è) giust[oa]|cambia (strada|percorso)|altr[oa] (strada|percorso)|rifallo|rifai)( il percorso| la strada)?$|^(il )?percorso (e |è )?sbagliato$/.test(q))return {f:'v26',a:'sbagliato'};
   if(/^(togli|cancella|elimina)( il)?( percorso)?( automatico)?$/.test(q))return {f:'v26',a:'togli'};
   const m=q.match(/^(?:deve )?(?:andare|arrivare|va|arriva|porta)\s+(?:fino\s+)?(?:al|alla|allo|all'|ai|agli|alle|a)\s+(.{2,30})$/);if(m)return {f:'v26',a:'arriva',dove:m[1]};}
- return o(l);};}
-{const o=eseguiPre;eseguiPre=function(x,testo){if(x&&x.f==='v26'){const az=ANIMA.trova('percorso.'+x.a,'fai');return cap(az.a.fai({dove:x.dove},testo));}return o(x,testo);};}
+ return null;},{ord:10});
+TAPPE.metti('esegui','percorso',function(x,testo){if(x&&x.f==='v26'){const az=ANIMA.trova('percorso.'+x.a,'fai');return cap(az.a.fai({dove:x.dove},testo));}return TAPPE.NO;},{ord:10});
 
 /* v26 · assegnazioni: le cabine tolte all'operaio spariscono subito dalla scheda «le mie» e dalla riga fissata (sopra); l'operaio non può mandare il rapportino di una cabina che il capo gli ha tolto (il capo sì; la cabina di un collega resta col suo giro «vuoi farla tu?») */
 window.v26Tolte=function(u){try{const T=LS.get('cant-tolte',{});(u||[]).forEach(x=>T[String(x)]=Date.now());LS.set('cant-tolte',T);}catch(e){}};
@@ -6062,6 +6074,62 @@ window.v26Tolte=function(u){try{const T=LS.get('cant-tolte',{});(u||[]).forEach(
   const no=[...new Set(c.righe.filter(x=>!ass(x.u,c.lav)&&T[String(x.u)]).map(x=>String(x.u)))];
   if(no.length){c.righe=c.righe.filter(x=>!no.includes(String(x.u)));toast(`⚠ ${no.join(', ')}: ${no.length>1?'il capo te le ha tolte':'il capo te l\'ha tolta'}, fuori dal rapportino`);if(!c.righe.length){try{ridisegna(m);}catch(e){}return cap(`Il rapportino non è partito: ${no.join(', ')} ${no.length>1?'il capo te le ha tolte':'il capo te l\'ha tolta'}.`);}}}
  return o.apply(this,arguments);};}
+
+/* ===== v0.27 · IL CAPITANO COME UN COLLEGA: una sola voce per chat scritta, voce e chiamata =====
+  - conferme brevi che cambiano («Fatto.», «Eccolo.»…), mai la stessa due volte di fila;
+  - niente domande per offrire altro («vuoi…?», «serve altro?»): restano solo quelle che servono a fare la cosa («quale dei due?», «confermo?»);
+  - si ricorda di cosa state parlando (cavo, sigla): se insisti sulla stessa cosa, UNA volta ti propone di vederla nel quadretto o sul disegno, e «sì» la apre;
+  - «quadretto 2», «apri quadro numero due»: capito dall'app, subito. */
+const CPT={focus:null,attesa:null,ultOk:'',offerti:{}};
+const CPT_OK=['Fatto.','Ok.','Eccolo.','Ecco qua.','Fatto, guarda.','Ci sono.','Va bene.','Eccolo lì.'];
+function cptOk(){const L=CPT_OK.filter(x=>x!==CPT.ultOk);const x=L[Math.floor(Math.random()*L.length)];CPT.ultOk=x;return x;}
+const CPT_OFFRE=/\b(vuoi|volete|ti serve|ti servono|serve altro|desideri|posso aiutarti|posso fare|hai bisogno|ti interessa|ti mostro|devo|facciamo|procediamo|ti [eè] chiaro|va bene cos[iì]|altro|qualcos.altro|fammi sapere|vediamo)\b/i;
+const CPT_SERVE=/\b(quale|quali|chi|dove|di che|confermo|conferma|confermi|numero|ripeti|che cabina|che tipo)\b/i;
+function cptSenzaOfferte(t){let s=String(t||'').trim();for(let g=0;g<3;g++){const m=s.match(/^([\s\S]*?)([^.!?]*\?)\s*$/);if(!m)break;const q=m[2].replace(/<[^>]+>/g,' ');if(!CPT_OFFRE.test(q)||CPT_SERVE.test(q))break;s=m[1].trim();}return s;}
+function cptChiave(t){const q=String(t||'');let m=q.match(/\b(LR|DR|BD|BA|SR|SP|SL|OS|VE|WL)[- ]?(\d{1,3}|X{1,2}|[LR])\b/i);if(m)return 'sig:'+(m[1]+m[2]).toUpperCase();
+ m=q.match(/\bcav[oi]\s*(?:n(?:umero)?\.?\s*)?(\d{1,3}(?:\/\d)?[a-z]?)\b/i)||q.match(/^\s*(?:e\s+)?(?:il\s+|del\s+)?(\d{1,3}(?:\/\d)?[a-z]?)\s*\??\s*$/i)||q.match(/\b(?:del|il|al|sul)\s+(\d{1,3}(?:\/\d)?)\b(?!\s*%)/i);return m?'cavo:'+m[1].toLowerCase():null;}
+function cptTipo(){try{if(typeof GSX!=='undefined'&&GSX&&GSX.T)return GSX.T;if(CAVI.V&&CAVI.V.T)return CAVI.V.T;}catch(e){}return null;}
+/* proposta solo se la persona insiste sulla stessa cosa */
+function cptProposta(){const f=CPT.focus;if(!f||f.n<2||CPT.offerti[f.k])return null;const T=cptTipo();if(!T)return null;const t=CAVI.TIPO[T];if(!t)return null;
+ if(f.k.startsWith('cavo:')){const k=f.k.slice(5),c=(t.cavi||[]).find(x=>String(x.cavo).toLowerCase()===k);if(!c)return null;
+  if(c.quad&&t._qpi&&Object.keys(t._qpi).length)return {d:'Te lo faccio vedere nel quadretto?',fai:()=>v21ApriSync(T,c.cavo)};
+  const az=ANIMA.trova('cavi.mostra','fai');if(az)return {d:'Te lo accendo sul disegno?',fai:()=>az.a.fai({tipo:T,cavo:c.cavo},'')};}
+ if(f.k.startsWith('sig:')&&window.v27Sigla){const g=f.k.slice(4);return {d:'Te la mostro sul disegno delle luci?',fai:()=>v27Sigla(g,1)};}
+ return null;}
+TAPPE.togli('uscita','cortesia');
+/* di cosa si parla: lo stesso messaggio (anche quello che cresce in chiamata) conta una volta sola */
+function cptVedi(m){if(!m||typeof m.testo!=='string'||!m.testo.trim())return;const k=cptChiave(m.testo),t=Date.now(),F=CPT.focus;
+ if(F&&F.m===m){if(k&&k!==F.k)CPT.focus={k,n:F.prima&&F.prima.k===k?F.prima.n+1:1,t,m,prima:F.prima};return;}
+ if(k)CPT.focus={k,n:F&&F.k===k&&t-F.t<4*60000?F.n+1:1,t,m,prima:F};
+ else if(/\b(perch[eé]|come mai|spiega|dimmi di pi[uù]|approfond|e quindi|cio[eè]|in che senso)\b/i.test(m.testo)&&F&&t-F.t<4*60000)CPT.focus={k:F.k,n:F.n+1,t,m,prima:F};}
+TAPPE.metti('uscita','focus',function(m){if(m.k==='me')cptVedi(m);return true;},{ord:1});
+TAPPE.metti('uscita','voce',function(m){if(m.k!=='cap'||typeof m.testo!=='string'||!m.testo)return true;let s=m.testo;
+ if(/^<span class="mut">/.test(s))return true;
+ s=s.replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/(^|\s)\*(\S[^*]*\S)\*(?=\s|$|[.,!?])/g,'$1$2').replace(/\s\*\s/g,' ');
+ const prima=s;s=cptSenzaOfferte(s);
+ if(!s.replace(/<[^>]+>/g,'').trim())s=cptOk();
+ else if(/^(fatto|ok|okay|aperto|eccolo|ecco|fatto!)[.!]?$/i.test(s.replace(/<[^>]+>/g,'').trim())&&!m.card)s=cptOk();
+ if(!/\?\s*$/.test(s)){const p=cptProposta();if(p){CPT.offerti[CPT.focus.k]=1;CPT.attesa={fai:p.fai,t:Date.now()};s=s.replace(/\s*$/,'')+' '+p.d;}}
+ m.testo=s;return true;},{ord:30});
+{let U={t:0,s:''};TAPPE.metti('uscita','doppioni',function(m){if(m.k!=='cap'||typeof m.testo!=='string'||!m.testo||m.tipo)return true;
+ const s=m.testo.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim().toLowerCase();if(/^● ● ●/.test(s))return true;
+ if(s&&s===U.s&&Date.now()-U.t<60000){let nuova=false;for(let i=CH.length-1;i>=0;i--){const x=CH[i];if(x.k==='me'){nuova=(x.t||0)>=U.t;break;}if(x.k==='cap')break;}if(!nuova)return false;}U={t:Date.now(),s};return true;},{ord:95});}
+/* frasi sicure: «sì» a una proposta, «quadretto 2» */
+const CPT_NUM={uno:1,due:2,tre:3,quattro:4,cinque:5,primo:1,secondo:2,terzo:3,quarto:4,quinto:5};
+TAPPE.metti('capisco','collega',function(l){const q=String(l||'').toLowerCase().replace(/[.!?,]+$/,'').trim();
+ if(CPT.attesa&&Date.now()-CPT.attesa.t<3*60000){if(/^(s[iì]|ok|okay|vai|certo|fammelo vedere|fammela vedere|mostra(melo|mela)?|dai|va bene|s[iì] grazie)$/.test(q))return {f:'cptSi'};if(/^(no|no grazie|lascia (stare|perdere)|non serve)$/.test(q))return {f:'cptNo'};}
+ const m=q.match(/^(?:(?:apri(?:mi)?|fammi vedere|mostra(?:mi)?|vai (?:al|sul)|portami (?:al|sul))\s+)?(?:il\s+|al\s+)?(?:quadretto|quadro)\s+(?:numero\s+|n\.?\s*)?([1-9]|uno|due|tre|quattro|cinque|primo|secondo|terzo|quarto|quinto)$/);
+ if(m)return {f:'cptQ',n:+m[1]||CPT_NUM[m[1]]};return null;},{ord:5});
+TAPPE.metti('esegui','collega',function(x,testo){
+ if(x.f==='cptSi'){const a=CPT.attesa;CPT.attesa=null;let r='';try{r=a.fai();}catch(e){r='⚠ '+e.message;}r=r&&typeof r==='object'?(r.dire||r.fatti||''):r;return cap(String(r||cptOk()));}
+ if(x.f==='cptNo'){CPT.attesa=null;return cap('Va bene.');}
+ if(x.f==='cptQ'){const T=cptTipo()||(/pent|attico/i.test(testo)?'PENTHOUSE':null);if(!T)return cap('Il quadretto di quale tipo di cabina?');return cap(v27Quadretto(T,x.n));}
+ return TAPPE.NO;},{ord:5});
+/* quadretto 1, 2, 3… di un tipo */
+function v27Quadretto(T,n){const t=CAVI.TIPO[T];if(!t||!t._qpi){(async()=>{try{const tt=await CAVI.tipo(T);await v21Inj(T,tt);cap(v27Quadretto(T,n));}catch(e){cap('⚠ '+e.message);}})();return 'Apro il quadretto '+n+' del '+T+'.';}
+ const P=Object.keys(t._qpi).map(Number).sort((a,b)=>a-b);if(!P.length)return 'Il quadretto del '+T+' non è caricato.';if(n<1||n>P.length)return `Il ${T} ha ${P.length} ${P.length===1?'quadretto':'quadretti'}.`;
+ v21Quad(T,{pi:t._qpi[P[n-1]],quad:{},z:1.05,xy:[V21W/2,V21H/2]},'quadretto '+n+' di '+P.length);return `Quadretto ${n} del ${T}.`;}
+function v27QuadN(t,pag){const P=Object.keys(t._qpi||{}).map(Number).sort((a,b)=>a-b);const i=P.indexOf(+pag);return i<0?null:{n:i+1,tot:P.length};}
 </script>
 <script id="cant-boot">
 /* GUSCIO: sceglie quale versione far partire (quella del file, o una più nuova firmata e già controllata).
