@@ -311,6 +311,10 @@ Gli script hanno i percorsi della vecchia sessione (`/home/claude/...`): vanno a
   - Niente domande ripetute («Vuoi fare un controllo?», «Vuoi vedere un arrivo?», «Serve altro?»). Proporre «vuoi vederlo nel quadro/disegno?» solo se la persona insiste sulla stessa cosa. Conferme brevi e varie («Fatto», «Ok», «Eccolo»). Chiamare i colleghi per nome in base a mansione e persone.
   - Visto sul telefono: «quadretto due» → «Quadretto aperto. Vuoi fare un controllo?» senza aprire il 2; «apri quadro numero due» senza risposta.
   - Dal codice: le domande non sono nelle stringhe dell'app (vengono dal modello); `push`, `capisciPre`, `eseguiPre` hanno 3 involucri ciascuno; 25 blocchi ANIMA; vecchio strumento `mostra_disegno` ancora vivo; in chiamata il testo detto non si può filtrare dopo.
+- **Nota di Hafid, 9/12 07:22 (aspettare il «vai»): il Capitano non è preciso nell'aprire i disegni.** A volte dice «aperto» ma, quando evidenzia un cavo, sul disegno non si vede niente.
+  - Dal codice (ipotesi, da verificare): `apri()` ha 4 attese (indice, tipo, conf, disegna) e nessun gettone. Se arrivano due aperture una sull'altra (l'AI che chiama `disegni.mostra` e `cavi.mostra` nello stesso giro, la frase capita dall'app più l'AI, la chiamata che ripete), quella partita prima può finire dopo. Allora rimette la pagina intera (`setVB(vbPagina())`) o un'altra tavola sopra quella col cavo acceso.
+  - Altra causa possibile: un cavo che ha linee solo sulle pagine tolte (pezzi della penthouse) o nessuna linea. `apri` resta sulla pagina scelta, `evidenzia` non trova niente da accendere, ma il Capitano dice comunque «apro il cavo».
+  - Proposta: un gettone per ogni apertura (vince l'ultima, le altre si fermano); una risposta che dice la verità («il 43 su questa tavola non è tracciato: è sul soffitto» oppure «non è tracciato»); il Capitano non dice «aperto» prima che il disegno sia davvero aperto; una prova con due aperture una sull'altra.
 - **Chat scritta col Capitano lenta** (nota di Hafid, 6/12; aspettare il «vai»).
   - **Fatto, da Hafid:** quando scrive (senza voce) la risposta tarda e compare «provo il modello di riserva…».
   - **Dal codice:**
