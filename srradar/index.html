@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#020a07">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>SR Radar</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#020a07;--pn:#05140d;--ln:#0f3a24;--ok:#22e57a;--ok2:#0f8a48;--y:#f5c542;--e:#ff4d5e;--t:#c9f5dc;--d:#5f9c7c;--g:#8a9bb0;--font:"DejaVu Sans Mono",ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--t);font:13px/1.4 var(--font)}
+body{padding:8px 10px calc(24px + env(safe-area-inset-bottom))}
+button{font:inherit;color:inherit;cursor:pointer}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;align-items:center;gap:8px;padding:6px 2px 8px;border-bottom:1px solid var(--ln)}
+.top h1{font-size:14px;letter-spacing:2px;margin:0;color:var(--ok);text-shadow:0 0 6px #22e57a66;flex:1}
+.led{display:inline-block;width:9px;height:9px;border-radius:50%;background:#1b2b22;flex:none}
+.led.g{background:var(--ok);box-shadow:0 0 6px var(--ok)}.led.y{background:var(--y);box-shadow:0 0 6px var(--y)}.led.r{background:var(--e);box-shadow:0 0 6px var(--e)}
+.led.pulse{animation:pl 1s infinite alternate}@keyframes pl{to{opacity:.35}}
+.hb{border:1px solid var(--ok2);background:#061a10;color:var(--ok);border-radius:6px;padding:5px 9px;font-size:12px;letter-spacing:1px}
+.hb:active{background:#0b2a18}
+.qm{border:1px solid #2a6a8a;background:transparent;color:#6cc4ff;border-radius:50%;width:18px;height:18px;padding:0;font-size:11px;line-height:16px;vertical-align:middle}
+.help{margin:6px 0;padding:7px 9px;border:1px dashed #2a6a8a;border-radius:6px;background:#04121a;color:#a9dcff;font-size:11.5px;line-height:1.5}
+details.sec{margin:8px 0;border-bottom:1px solid var(--ln);padding-bottom:6px}
+details.sec>summary{list-style:none;color:var(--ok);letter-spacing:1.5px;font-size:12px;padding:4px 0;display:flex;align-items:center;gap:6px}
+details>summary::-webkit-details-marker{display:none}
+details.sec>summary:before,details.cd>summary .ar:before{content:"▸";color:var(--ok2);display:inline-block;transition:transform .15s}
+details.sec[open]>summary:before,details.cd[open]>summary .ar:before{transform:rotate(90deg)}
+.row{display:flex;flex-wrap:wrap;gap:5px;margin:5px 0;align-items:center}
+.ch{border:1px solid #1f4a33;background:#071610;color:var(--d);border-radius:12px;padding:4px 9px;font-size:11.5px}
+.ch.on{border-color:var(--ok);color:#dfffee;background:#0b2a18;box-shadow:0 0 5px #22e57a55}
+.lab{font-size:10.5px;color:var(--d);letter-spacing:1px;margin-top:6px}
+.fav{display:inline-flex;align-items:center;gap:4px;border:1px solid #1f4a33;border-radius:12px;padding:3px 4px 3px 9px;font-size:12px;background:#071610}
+.fav button{border:0;background:transparent;color:var(--e);padding:0 4px;font-size:13px}
+.addf{display:flex;gap:6px;margin:6px 0}
+.addf input{flex:1;min-width:0;background:#030f09;border:1px solid var(--ok2);border-radius:6px;color:var(--t);font:inherit;padding:6px 8px;text-transform:uppercase}
+.st{font-size:10.5px;color:var(--d);margin:4px 2px}
+details.cd{margin:7px 0;border:1px solid var(--ln);border-radius:8px;background:linear-gradient(180deg,#05150d,#020a07)}
+details.cd>summary{list-style:none;display:grid;grid-template-columns:12px 1fr auto;gap:8px;align-items:center;padding:8px 9px}
+.cd .sym{font-weight:700;font-size:14px;color:#eafff2}
+.cd .px{font-size:11.5px;color:var(--d)}
+.up{color:var(--ok)}.dn{color:var(--e)}
+.sg{font-size:11px;font-weight:700;letter-spacing:.5px;padding:3px 7px;border-radius:5px;border:1px solid;white-space:nowrap;text-align:center}
+.sg.g{color:var(--ok);border-color:var(--ok);background:#0b2a18;box-shadow:0 0 6px #22e57a44}
+.sg.y{color:var(--y);border-color:#8a6d12;background:#1d1804}
+.sg.r{color:var(--e);border-color:#8a1f2a;background:#22070b;box-shadow:0 0 6px #ff4d5e33}
+.sg .dt{display:block;font-size:9px;letter-spacing:2px;margin-top:1px}
+.bd{padding:0 9px 9px}
+.why{font-size:11.5px;color:#d8efe2;margin:2px 0 6px;padding:5px 7px;border-left:2px solid var(--ok2);background:#04110b}
+.plan{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:6px 0}
+.plan div{border:1px solid #1f4a33;border-radius:6px;padding:4px;text-align:center;font-size:10px;color:var(--d)}
+.plan b{display:block;font-size:12px;color:#eafff2}
+.lv{display:grid;grid-template-columns:22px 1fr 52px;gap:6px;align-items:center;padding:4px 0;border-bottom:1px dashed #0f2a1c;font-size:11.5px}
+.lv .k{font-weight:700;font-size:11px}
+.lv .k.r{color:var(--e)}.lv .k.s{color:var(--ok)}.lv .k.o{color:var(--g)}
+.lv .bar{height:5px;border-radius:3px;background:#0d2219;overflow:hidden;margin-top:3px}.lv .bar i{display:block;height:100%}
+.lv .ds{text-align:right;font-size:11px}
+.lv.old{opacity:.75}
+.now{display:flex;align-items:center;gap:6px;padding:5px 0;font-size:11.5px;color:#eafff2}
+.now:after{content:"";flex:1;height:1px;background:var(--ok2)}
+.sm{font-size:10.5px;color:var(--d)}
+svg.ch2{width:100%;height:120px;display:block;margin:4px 0}
+.err{color:var(--e);font-size:11.5px;padding:6px 0}
+.foot{margin-top:14px;font-size:10px;color:var(--d);text-align:center;line-height:1.5}
+</style>
+</head>
+<body>
+<div class="top"><span class="led" id="gled"></span><h1>S/R RADAR</h1><button class="hb" id="bref" type="button">↻</button></div>
+
+<details class="sec" id="s_imp"><summary>IMPOSTAZIONI <button class="qm" type="button" data-q="h_imp">?</button></summary>
+<div class="help" id="h_imp" hidden>TIMEFRAME: su quali candele cercare supporti e resistenze (più lungo = livelli più importanti e più lontani). MEMORIA LUNGA: oltre ai livelli delle ultime 200 candele mostra in grigio fino a 2 livelli più vecchi per lato (ultime 500). FILTRO BTC: se BTC perde più del 3% in 24 ore, la ZONA DI ACQUISTO sulle altre crypto diventa ATTENDI. AGGIORNA: ogni quanti minuti ricaricare mentre l'app è aperta.</div>
+<div class="lab">TIMEFRAME</div><div class="row" id="r_tf"></div>
+<div class="lab">OPZIONI</div><div class="row"><button type="button" class="ch" id="o_mem">🧠 memoria lunga</button><button type="button" class="ch" id="o_btc">₿ filtro BTC</button></div>
+<div class="lab">AGGIORNA OGNI</div><div class="row" id="r_auto"></div>
+</details>
+
+<details class="sec" id="s_fav"><summary>⭐ PREFERITI <span class="sm" id="nfav"></span> <button class="qm" type="button" data-q="h_fav">?</button></summary>
+<div class="help" id="h_fav" hidden>Scrivi il nome della crypto come su Binance (es. SOL, JUP, PEPE) e tocca ＋. Si confronta con USDT. Tocca × per toglierla. Le crypto che non sono su Binance non si possono aggiungere. I preferiti restano salvati su questo telefono.</div>
+<div class="addf"><input id="i_add" placeholder="es. SOL" maxlength="14" autocomplete="off" autocapitalize="characters"><button class="hb" id="b_add" type="button">＋</button></div>
+<div class="row" id="r_fav"></div>
+</details>
+
+<div class="st" id="stato"></div>
+<div id="lista"></div>
+
+<details class="sec" id="s_reg"><summary>COME LEGGERE I SEGNALI <button class="qm" type="button" data-q="h_reg">?</button></summary>
+<div class="help" id="h_reg">🟢 ZONA DI ACQUISTO: prezzo entro 1 ATR sopra un supporto con solidità ≥ 60 e rottura &lt; 35%, e la prima resistenza abbastanza lontana da guadagnare almeno il doppio del rischio (stop sotto il supporto). Mostra entrata, stop, obiettivo e rapporto guadagno/rischio.<br>🟡 ATTENDI: nessuna delle due condizioni; la riga sotto dice il perché.<br>🔴 ZONA DI VENDITA / EVITA: prezzo a meno di 0,6 ATR da una resistenza solida (≥ 55) che probabilmente tiene, oppure un supporto rotto nelle ultime 3 candele, oppure nessun supporto sotto con la media veloce sotto la lenta.<br>FORZA ●●● / ●● / ●: in base a solidità del livello, probabilità di rottura e guadagno/rischio.<br>SOLIDITÀ 0–100: quante volte il livello ha tenuto, quanto è affidabile, quanto ha fatto rimbalzare, quanto è recente e il volume. ROTTURA %: stima che il prezzo lo attraversi, dalla tendenza e dalla distanza. È lo stesso calcolo dei bot di aioiii.<br>Sono segnali tecnici sul passato: non sanno se un livello terrà. In una prova sul passato (12 crypto della top100) comprare sui supporti ha perso in media, costi compresi. Non è un consiglio finanziario.</div>
+</details>
+<div class="foot">Dati: Binance (pubblici, nessuna chiave). Segnale tecnico, non è un consiglio finanziario.</div>
+
+<script>
+/* ===== motore estratto da aioiii (modello-bot/codice/src/motore.js), invariato ===== */
+// ESTRATTO DAL SIMULATORE v8l (funzioni pure, righe 250-356 e 365-431). NON modificare: stesso comportamento del simulatore.
+const mean = a => a.length ? a.reduce((s, x) => s + x, 0) / a.length : 0;
+function ema(v, p) { const k = 2 / (p + 1), o = new Array(v.length); let e = v[0]; for (let i = 0; i < v.length; i++) { e = i === 0 ? v[0] : v[i] * k + e * (1 - k); o[i] = e; } return o; }
+function rsi(v, p) {
+  const o = new Array(v.length).fill(50); if (v.length <= p) return o;
+  let g = 0, l = 0; for (let i = 1; i <= p; i++) { const d = v[i] - v[i - 1]; if (d >= 0) g += d; else l -= d; }
+  g /= p; l /= p; o[p] = l === 0 ? 100 : 100 - 100 / (1 + g / l);
+  for (let i = p + 1; i < v.length; i++) { const d = v[i] - v[i - 1]; g = (g * (p - 1) + (d > 0 ? d : 0)) / p; l = (l * (p - 1) + (d < 0 ? -d : 0)) / p; o[i] = l === 0 ? 100 : 100 - 100 / (1 + g / l); }
+  return o;
+}
+function atr(c, p) {
+  const o = new Array(c.length).fill(0); if (c.length <= p) return o;
+  const tr = c.map((x, i) => i === 0 ? x.h - x.l : Math.max(x.h - x.l, Math.abs(x.h - c[i - 1].c), Math.abs(x.l - c[i - 1].c)));
+  let a = mean(tr.slice(1, p + 1)); o[p] = a;
+  for (let i = p + 1; i < c.length; i++) { a = (a * (p - 1) + tr[i]) / p; o[i] = a; }
+  return o;
+}
+function analyze(c) {
+  const n = c.length; if (n < 60) return null;
+  const cl = c.map(x => x.c), hi = c.map(x => x.h), lo = c.map(x => x.l), op = c.map(x => x.o), vo = c.map(x => x.v);
+  const e20 = ema(cl, 20), e50 = ema(cl, 50), r = rsi(cl, 14), a = atr(c, 14), i = n - 1;
+  const va = mean(vo.slice(i - 20, i));
+  if (!(a[i] > 0)) return null;
+  return {i, n, cl, hi, lo, op, vo, e20, e50, r, a, close: cl[i], atr: a[i], volRatio: va > 0 ? vo[i] / va : 0, t: c[i].t};
+}
+const SR_CACHE = new WeakMap();
+function srZones(A, lookback) {
+  const e = A.i, n = e + 1, hi = A.hi, lo = A.lo, cl = A.cl, vo = A.vo, atr = A.atr;
+  lookback = lookback || 200; if (!(atr > 0) || n < 60) return null;
+  let cm = SR_CACHE.get(hi); if (!cm) SR_CACHE.set(hi, cm = new Map()); const ck = e + '|' + lookback; if (cm.has(ck)) return cm.get(ck);
+  const from = Math.max(4, n - Math.min(n, lookback)), lb = 4, piv = [];
+  for (let i = from; i < n - lb; i++) {
+    let isH = true, isL = true;
+    for (let j = 1; j <= lb && (isH || isL); j++) {
+      if (hi[i] <= hi[i - j] || hi[i] <= hi[i + j]) isH = false;
+      if (lo[i] >= lo[i - j] || lo[i] >= lo[i + j]) isL = false;
+    }
+    if (isH) piv.push({i, p: hi[i]}); if (isL) piv.push({i, p: lo[i]});
+  }
+  piv.sort((a, b) => a.p - b.p);
+  const raw = []; let cur = null;
+  for (const x of piv) {
+    if (cur && x.p - cur.hi <= 0.5 * atr && x.p - cur.lo <= 1.2 * atr) { cur.pts.push(x); cur.hi = x.p; }
+    else { cur = {pts: [x], lo: x.p, hi: x.p}; raw.push(cur); }
+  }
+  const hasVol = vo.slice(Math.max(0, n - 50), n).some(v => v > 0), span = Math.min(n, lookback);
+  const zones = raw.map(z => {
+    const c = z.pts.reduce((a, x) => a + x.p, 0) / z.pts.length, w = Math.max(0.3 * atr, (z.hi - z.lo) / 2), zlo = c - w, zhi = c + w, z0 = Math.min(...z.pts.map(x => x.i));
+    let held = 0, broken = 0, bounceSum = 0, bounceN = 0, lastHeld = -1, volSum = 0, volN = 0, inEp = false, s0 = 0, touches = 0;
+    const closeEp = (s, en, x) => {
+      if (s < 1) return;
+      const prev = cl[s - 1], side = prev > zhi ? 'sup' : prev < zlo ? 'res' : null; if (!side) return; touches++;
+      const ok = side === 'sup' ? cl[x] > zhi : cl[x] < zlo;
+      if (ok) { held++; lastHeld = en; let ext = c; for (let k = x; k < Math.min(n, x + 9); k++) ext = side === 'sup' ? Math.max(ext, hi[k]) : Math.min(ext, lo[k]); bounceSum += Math.min(3, Math.abs(ext - c) / atr); bounceN++; }
+      else broken++;
+      if (hasVol) { let base = 0, bn = 0; for (let k = Math.max(0, s - 20); k < s; k++) { base += vo[k]; bn++; } let ev = 0, en2 = 0; for (let k = s; k <= en; k++) { ev += vo[k]; en2++; } if (bn && base > 0 && en2) { volSum += (ev / en2) / (base / bn); volN++; } }
+    };
+    for (let i = z0; i < n; i++) { const ov = lo[i] <= zhi && hi[i] >= zlo; if (ov && !inEp) { inEp = true; s0 = i; } else if (!ov && inEp) { closeEp(s0, i - 1, i); inEp = false; } }
+    const rel = (held + 1) / (held + broken + 2), avgBounce = bounceN ? bounceSum / bounceN : 0, recency = lastHeld >= 0 ? Math.exp(-(n - 1 - lastHeld) / (0.25 * span)) : 0;
+    const volScore = volN ? Math.min(1, Math.max(0, (volSum / volN - 0.8) / 1.2)) * 10 : 5;
+    let sol = Math.min(held, 6) / 6 * 30 + rel * 30 + Math.min(avgBounce / 2, 1) * 15 + recency * 15 + volScore;
+    sol *= 0.35 + 0.65 * held / Math.max(1, held + broken); if (broken > held) sol *= 0.7;
+    return {c, lo: zlo, hi: zhi, touches, held, broken, rel, solidity: Math.max(0, Math.min(100, Math.round(sol)))};
+  });
+  if (cm.size > 600) cm.clear(); cm.set(ck, zones); return zones;
+}
+/* probabilità di rottura (%): senza ADX/SuperTrend usa EMA20/EMA50 e pendenza EMA50 (≥0,5 ATR in 5 candele ≈ trend forte) */
+function srBreakProb(side, z, A, price) {
+  const e = A.i, atr = A.atr; let p = Math.min(0.9, Math.max(0.1, 1 - z.rel)), lg = Math.log(p / (1 - p));
+  const up = A.e20[e] > A.e50[e], dn = A.e20[e] < A.e50[e], sl = e >= 5 ? Math.abs(A.e50[e] - A.e50[e - 5]) / atr : 0, toward = side === 'sup' ? dn : up;
+  if (toward) lg += sl >= 0.5 ? 0.7 : 0.35; else if (up || dn) lg -= 0.3;
+  const dist = Math.abs(price - z.c) / atr; if (dist < 0.5) lg += 0.4; else if (dist > 2) lg -= 0.3;
+  const o = A.op[e], c = A.cl[e], push = side === 'sup' ? c < o : c > o; if (push && Math.abs(c - o) > 0.6 * atr) lg += 0.4;
+  if (z.touches >= 4) lg += Math.min(0.4, (z.touches - 3) * 0.1);
+  return Math.round(Math.min(0.95, Math.max(0.05, 1 / (1 + Math.exp(-lg)))) * 100);
+}
+
+/* ===== app ===== */
+(function(){
+'use strict';
+var $=function(i){return document.getElementById(i)};
+function h(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+var TFS=['15m','30m','1h','2h','4h','1d'],AUTO=[0,2,5,15],HOSTS=['https://data-api.binance.vision','https://api.binance.com'];
+var CFG={tf:'4h',mem:false,btc:true,auto:5,fav:['BTC','ETH','SOL','JUP'],open:{}};
+function ld(){try{var x=JSON.parse(localStorage.getItem('srr_cfg')||'null');if(x&&typeof x==='object'){if(TFS.indexOf(x.tf)>=0)CFG.tf=x.tf;CFG.mem=x.mem===true;CFG.btc=x.btc!==false;if(AUTO.indexOf(x.auto)>=0)CFG.auto=x.auto;if(Array.isArray(x.fav))CFG.fav=x.fav.filter(function(s){return /^[A-Z0-9]{1,14}$/.test(s)}).slice(0,30);if(x.open&&typeof x.open==='object')CFG.open=x.open}}catch(e){}}
+function sv(){try{localStorage.setItem('srr_cfg',JSON.stringify(CFG))}catch(e){}}
+ld();
+var RIS={},BTC24=null,BUSY=false,ULT=0,TIM=null;
+function fp(v){if(v==null||!isFinite(v))return '—';var a=Math.abs(v);return a>=1000?v.toFixed(1):a>=100?v.toFixed(2):a>=1?v.toFixed(3):a>=0.01?v.toFixed(5):v.toPrecision(3)}
+function pc(v,d){return v==null||!isFinite(v)?'—':(v>0?'+':'')+v.toFixed(d==null?2:d)+'%'}
+async function get(path){var err=null;for(var i=0;i<HOSTS.length;i++){try{var r=await fetch(HOSTS[i]+path,{cache:'no-store'});if(r.status===400){var j=null;try{j=await r.json()}catch(x){}var e=new Error((j&&j.msg)||'richiesta non valida');e.nonc=true;throw e}if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}catch(e){if(e.nonc)throw e;err=e}}throw err||new Error('rete')}
+function eta(ms){if(ms==null)return 'oltre la storia';var g=ms/864e5;return g<2?Math.round(g*24)+' ore fa':g<60?Math.round(g)+' giorni fa':g<730?Math.round(g/30)+' mesi fa':(g/365).toFixed(1)+' anni fa'}
+/* --- calcolo per una crypto --- */
+function calcola(sym,raw,tic){
+  var K=raw.map(function(k){return {t:+k[0],o:+k[1],h:+k[2],l:+k[3],c:+k[4],v:+k[5],ct:+k[6]}});
+  var now=Date.now(),chiuse=K.filter(function(k){return k.ct<now}),px=K.length?K[K.length-1].c:null;
+  if(chiuse.length<60||!px)return {sym:sym,err:'poche candele per calcolare i livelli'};
+  var A=analyze(chiuse);if(!A)return {sym:sym,err:'dati non validi'};
+  var ok=function(q){return q.touches>=2&&q.solidity>=40};
+  var z2=srZones(A,200)||[],pool=z2.filter(ok);
+  var tocco=function(q){for(var k=chiuse.length-1;k>=0;k--)if(chiuse[k].l<=q.hi&&chiuse[k].h>=q.lo)return now-chiuse[k].ct;return null};
+  var mk=function(q,side,old){return {c:q.c,lo:q.lo,hi:q.hi,sol:q.solidity,tocchi:q.touches,rel:q.rel,rott:srBreakProb(side,q,A,px),dist:(q.c/px-1)*100,datr:(side==='sup'?px-q.c:q.c-px)/A.atr,side:side,old:!!old,eta:old?tocco(q):null}};
+  var sup=pool.filter(function(q){return q.c<=px}).sort(function(a,b){return b.c-a.c}).slice(0,3).map(function(q){return mk(q,'sup')});
+  var res=pool.filter(function(q){return q.c>px}).sort(function(a,b){return a.c-b.c}).slice(0,3).map(function(q){return mk(q,'res')});
+  if(CFG.mem&&chiuse.length>210){var z5=srZones(A,500)||[],vec=z5.filter(function(q){return ok(q)&&!pool.some(function(r){return q.c>=r.lo&&q.c<=r.hi})&&!sup.concat(res).some(function(r){return Math.abs(r.c-q.c)<=A.atr*0.5})});
+    sup=sup.concat(vec.filter(function(q){return q.c<=px}).sort(function(a,b){return b.c-a.c}).slice(0,2).map(function(q){return mk(q,'sup',true)}));
+    res=res.concat(vec.filter(function(q){return q.c>px}).sort(function(a,b){return a.c-b.c}).slice(0,2).map(function(q){return mk(q,'res',true)}))}
+  sup.sort(function(a,b){return b.c-a.c});res.sort(function(a,b){return a.c-b.c});
+  // supporto rotto: una zona sopra il prezzo che una delle ultime 3 candele chiuse aveva chiuso sopra
+  var rotto=null,e=A.i;pool.forEach(function(q){if(q.c>px&&q.c-px<=2*A.atr){for(var k=Math.max(0,e-3);k<e-0;k++){if(A.cl[k]>q.hi&&A.cl[e]<q.lo){if(!rotto||q.solidity>rotto.solidity)rotto=q;break}}}});
+  var r={sym:sym,px:px,atr:A.atr,atrPct:A.atr/px*100,ch24:tic?+tic.priceChangePercent:null,sup:sup,res:res,K:chiuse.slice(-80),up:A.e20[e]>A.e50[e],t:now};
+  r.sg=segnale(r,rotto);return r;
+}
+function dots(n){return n>=3?'●●●':n===2?'●●':'●'}
+function segnale(r,rotto){
+  var S=r.sup[0],R=r.res[0],px=r.px,atr=r.atr,o={};
+  if(rotto){var f=rotto.solidity>=75?3:rotto.solidity>=60?2:1;return {c:'r',t:'ZONA DI VENDITA',f:f,why:'supporto '+fp(rotto.c)+' (solidità '+rotto.solidity+') rotto nelle ultime candele: ora può fare da resistenza'}}
+  if(R&&R.datr<=0.6&&R.sol>=55&&R.rott<50){var f2=R.sol>=75&&R.rott<30?3:R.sol>=65?2:1;return {c:'r',t:'ZONA DI VENDITA',f:f2,why:'a '+pc(R.dist)+' dalla resistenza '+fp(R.c)+' · solidità '+R.sol+' · rottura '+R.rott+'%: probabile che respinga il prezzo'}}
+  if(!S&&!r.up)return {c:'r',t:'EVITA',f:1,why:'nessun supporto solido sotto il prezzo e tendenza in calo (media veloce sotto la lenta)'};
+  if(!S)return {c:'y',t:'ATTENDI',why:'nessun supporto solido sotto il prezzo: manca un punto dove mettere lo stop'};
+  var vicino=S.datr<=1,stop=S.lo-0.5*atr,ent=px,rischio=(ent-stop)/ent*100,tgt=R?R.lo:null,gain=tgt?(tgt-ent)/ent*100:null,rr=gain!=null&&rischio>0?gain/rischio:null;
+  var plan={ent:ent,stop:stop,tgt:tgt,rischio:rischio,gain:gain,rr:rr};
+  if(!vicino)return {c:'y',t:'ATTENDI',why:'lontano dal supporto '+fp(S.c)+' ('+pc(S.dist)+', '+S.datr.toFixed(1)+' ATR): conviene aspettare che si avvicini',plan:null};
+  if(S.sol<60)return {c:'y',t:'ATTENDI',why:'vicino al supporto '+fp(S.c)+' ma è debole (solidità '+S.sol+' < 60)'};
+  if(S.rott>=35)return {c:'y',t:'ATTENDI',why:'vicino al supporto '+fp(S.c)+' ma la probabilità di rottura è alta ('+S.rott+'%)'};
+  if(rr!=null&&rr<2)return {c:'y',t:'ATTENDI',why:'supporto buono ma la resistenza '+fp(R.c)+' è vicina: guadagno/rischio 1 : '+rr.toFixed(1)+' (serve almeno 1 : 2)',plan:plan};
+  var f3=S.sol>=75&&S.rott<25&&(rr==null||rr>=3)?3:S.sol>=65&&(rr==null||rr>=2.5)?2:1;
+  var sg={c:'g',t:'ZONA DI ACQUISTO',f:f3,why:'supporto '+fp(S.c)+' · solidità '+S.sol+' · '+pc(S.dist)+' · rischio '+rischio.toFixed(1)+'%'+(gain!=null?' per un possibile '+pc(gain,1):' · nessuna resistenza sopra'),plan:plan};
+  if(CFG.btc&&r.sym!=='BTC'&&BTC24!=null&&BTC24<=-3)return {c:'y',t:'ATTENDI',why:'sarebbe ZONA DI ACQUISTO, ma BTC è in calo ('+pc(BTC24,1)+' in 24 h)',plan:plan};
+  return sg;
+}
+/* --- disegno --- */
+function grafico(r){
+  var K=r.K,W=360,H=120,pad=2,lv=r.sup.concat(r.res),lo=Infinity,hi=-Infinity;K.forEach(function(k){lo=Math.min(lo,k.l);hi=Math.max(hi,k.h)});
+  var rg=hi-lo||1;lv.forEach(function(q){if(q.c>lo-rg*0.6&&q.c<hi+rg*0.6){lo=Math.min(lo,q.lo);hi=Math.max(hi,q.hi)}});rg=hi-lo||1;
+  var Y=function(v){return pad+(hi-v)/rg*(H-2*pad)},X=function(i){return 2+i*(W-50)/K.length},bw=Math.max(1,(W-50)/K.length*0.6),s='';
+  lv.forEach(function(q){if(q.c<lo||q.c>hi)return;var col=q.old?'#8a9bb0':q.side==='sup'?'#22e57a':'#ff4d5e';s+='<rect x="0" y="'+Y(q.hi).toFixed(1)+'" width="'+(W-48)+'" height="'+Math.max(1.5,Y(q.lo)-Y(q.hi)).toFixed(1)+'" fill="'+col+'" fill-opacity=".1"/><line x1="0" x2="'+(W-48)+'" y1="'+Y(q.c).toFixed(1)+'" y2="'+Y(q.c).toFixed(1)+'" stroke="'+col+'" stroke-opacity=".7" stroke-dasharray="'+(q.old?'2 4':'5 3')+'"/><text x="'+(W-46)+'" y="'+(Y(q.c)+3).toFixed(1)+'" fill="'+col+'" font-size="8">'+fp(q.c)+'</text>'});
+  K.forEach(function(k,i){var up=k.c>=k.o,c=up?'#22e57a':'#ff4d5e',x=X(i);s+='<line x1="'+x.toFixed(1)+'" x2="'+x.toFixed(1)+'" y1="'+Y(k.h).toFixed(1)+'" y2="'+Y(k.l).toFixed(1)+'" stroke="'+c+'" stroke-width=".8"/><rect x="'+(x-bw/2).toFixed(1)+'" y="'+Y(Math.max(k.o,k.c)).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+Math.max(.8,Math.abs(Y(k.o)-Y(k.c))).toFixed(1)+'" fill="'+c+'"/>'});
+  s+='<line x1="0" x2="'+(W-48)+'" y1="'+Y(r.px).toFixed(1)+'" y2="'+Y(r.px).toFixed(1)+'" stroke="#eafff2" stroke-opacity=".5" stroke-dasharray="1 2"/>';
+  return '<svg class="ch2" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none">'+s+'</svg>'}
+function riga(q,i){var col=q.old?'#8a9bb0':q.sol>=70?'#22e57a':q.sol>=55?'#f5c542':'#ff9b4d',k=(q.side==='res'?'R':'S')+(i+1);
+  return '<div class="lv'+(q.old?' old':'')+'"><span class="k '+(q.old?'o':q.side==='res'?'r':'s')+'">'+(q.old?'🕰':k)+'</span><div><b>'+fp(q.c)+'</b> <span class="sm">· sol. <b style="color:'+col+'">'+q.sol+'</b> · rottura '+q.rott+'% · '+q.tocchi+' tocchi'+(q.old?' · '+eta(q.eta):'')+'</span><div class="bar"><i style="width:'+q.sol+'%;background:'+col+'"></i></div></div><span class="ds '+(q.side==='res'?'up':'dn')+'">'+pc(q.dist)+'</span></div>'}
+function scheda(sym){var r=RIS[sym],op=!!CFG.open[sym];
+  if(!r)return '<details class="cd" data-s="'+sym+'"'+(op?' open':'')+'><summary><span class="led pulse"></span><span class="sym">'+h(sym)+' <span class="px">carico…</span></span><span></span></summary></details>';
+  if(r.err)return '<details class="cd" data-s="'+sym+'"'+(op?' open':'')+'><summary><span class="led"></span><span class="sym">'+h(sym)+'</span><span class="sg y">—</span></summary><div class="bd"><div class="err">'+h(r.err)+'</div></div></details>';
+  var g=r.sg,led=g.c==='g'?'g':g.c==='r'?'r':'y',res=r.res.slice().reverse(),P=g.plan;
+  var body='<div class="why">'+h(g.why)+'</div>'
+   +(g.c==='g'&&P?'<div class="plan"><div>ENTRATA<b>'+fp(P.ent)+'</b></div><div>STOP<b class="dn">'+fp(P.stop)+'</b></div><div>OBIETTIVO<b class="up">'+(P.tgt?fp(P.tgt):'—')+'</b></div><div>G/R<b>'+(P.rr!=null?'1 : '+P.rr.toFixed(1):'aperto')+'</b></div></div>':'')
+   +grafico(r)
+   +(res.length?res.map(function(q){return riga(q,r.res.indexOf(q))}).join(''):'<div class="sm">nessuna resistenza solida sopra il prezzo</div>')
+   +'<div class="now">◆ '+fp(r.px)+' <span class="sm">ATR '+r.atrPct.toFixed(2)+'%</span></div>'
+   +(r.sup.length?r.sup.map(function(q,i){return riga(q,i)}).join(''):'<div class="sm">nessun supporto solido sotto il prezzo nelle ultime '+(CFG.mem?500:200)+' candele '+CFG.tf+': prova un timeframe più lungo</div>');
+  return '<details class="cd" data-s="'+sym+'"'+(op?' open':'')+'><summary><span class="led '+led+'"></span><span><span class="ar"></span> <span class="sym">'+h(sym)+'</span> <span class="px">'+fp(r.px)+' <span class="'+(r.ch24>=0?'up':'dn')+'">'+pc(r.ch24,1)+'</span></span></span><span class="sg '+g.c+'">'+g.t+(g.f?'<span class="dt">'+dots(g.f)+'</span>':'')+'</span></summary><div class="bd">'+body+'</div></details>'}
+function lista(){$('lista').innerHTML=CFG.fav.length?CFG.fav.map(scheda).join(''):'<div class="st">Nessun preferito: aggiungine uno in ⭐ PREFERITI.</div>';
+  var cs=CFG.fav.map(function(s){return RIS[s]&&RIS[s].sg?RIS[s].sg.c:null}),gl=$('gled');gl.className='led'+(BUSY?' pulse g':cs.indexOf('g')>=0?' g':cs.indexOf('r')>=0?' r':cs.some(Boolean)?' y':'')}
+function impost(){
+  $('r_tf').innerHTML=TFS.map(function(t){return '<button type="button" class="ch'+(CFG.tf===t?' on':'')+'" data-tf="'+t+'">'+t+'</button>'}).join('');
+  $('r_auto').innerHTML=AUTO.map(function(a){return '<button type="button" class="ch'+(CFG.auto===a?' on':'')+'" data-au="'+a+'">'+(a?a+' min':'spento')+'</button>'}).join('');
+  $('o_mem').className='ch'+(CFG.mem?' on':'');$('o_btc').className='ch'+(CFG.btc?' on':'');
+  $('r_fav').innerHTML=CFG.fav.map(function(s){return '<span class="fav">'+h(s)+'<button type="button" data-rm="'+s+'" aria-label="togli">×</button></span>'}).join('');$('nfav').textContent=CFG.fav.length?'('+CFG.fav.length+')':''}
+function stato(t){$('stato').textContent=t}
+async function aggiorna(){
+  if(BUSY)return;BUSY=true;lista();stato('⏳ aggiorno '+CFG.tf+'…');
+  var syms=CFG.fav.slice(),tic={};
+  try{var all=Array.from(new Set(syms.concat(['BTC']))).map(function(s){return s+'USDT'});
+    var tt=await get('/api/v3/ticker/24hr?symbols='+encodeURIComponent(JSON.stringify(all)));tt.forEach(function(x){tic[x.symbol.replace(/USDT$/,'')]=x});BTC24=tic.BTC?+tic.BTC.priceChangePercent:null}
+  catch(e){/* una crypto sbagliata fa fallire tutta la richiesta: le chiedo una per una */BTC24=null;await Promise.all(Array.from(new Set(syms.concat(['BTC']))).map(async function(q){try{tic[q]=await get('/api/v3/ticker/24hr?symbol='+q+'USDT')}catch(x){}}));if(tic.BTC)BTC24=+tic.BTC.priceChangePercent}
+  var lim=CFG.mem?620:330,errori=0,i=0;
+  async function una(s){try{var raw=await get('/api/v3/klines?symbol='+s+'USDT&interval='+CFG.tf+'&limit='+lim);RIS[s]=calcola(s,raw,tic[s])}catch(e){errori++;RIS[s]={sym:s,err:e.nonc?'non trovata su Binance (coppia '+s+'USDT)':'dati non scaricati: '+(e.message||'rete')}}lista()}
+  var code=syms.slice(),lavori=[];for(var k=0;k<3;k++)lavori.push((async function(){while(code.length){await una(code.shift())}})());
+  await Promise.all(lavori);
+  BUSY=false;ULT=Date.now();lista();
+  stato('aggiornato '+new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})+' · '+CFG.tf+(CFG.mem?' · memoria lunga':'')+(BTC24!=null?' · BTC '+pc(BTC24,1)+' 24h':'')+(errori?' · '+errori+(errori===1?' errore':' errori'):''));
+  programma()}
+function programma(){clearTimeout(TIM);if(CFG.auto)TIM=setTimeout(function(){if(document.visibilityState==='visible')aggiorna();else programma()},CFG.auto*60000)}
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&CFG.auto&&Date.now()-ULT>CFG.auto*60000)aggiorna()});
+function aggiungi(){var v=$('i_add').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'').replace(/USDT$/,'');if(!v)return;if(CFG.fav.indexOf(v)<0){if(CFG.fav.length>=30){stato('massimo 30 preferiti');return}CFG.fav.push(v);CFG.open[v]=true;sv()}$('i_add').value='';impost();aggiorna()}
+document.addEventListener('click',function(ev){var t=ev.target,x;if(!t||!t.closest)return;
+  if((x=t.closest('[data-q]'))){ev.preventDefault();ev.stopPropagation();var b=$(x.getAttribute('data-q'));if(b)b.hidden=!b.hidden;return}
+  if((x=t.closest('[data-tf]'))){CFG.tf=x.getAttribute('data-tf');sv();impost();RIS={};aggiorna();return}
+  if((x=t.closest('[data-au]'))){CFG.auto=+x.getAttribute('data-au');sv();impost();programma();return}
+  if((x=t.closest('[data-rm]'))){var s=x.getAttribute('data-rm');CFG.fav=CFG.fav.filter(function(y){return y!==s});delete RIS[s];delete CFG.open[s];sv();impost();lista();return}
+  if(t.closest('#o_mem')){CFG.mem=!CFG.mem;sv();impost();aggiorna();return}
+  if(t.closest('#o_btc')){CFG.btc=!CFG.btc;sv();impost();aggiorna();return}
+  if(t.closest('#b_add')){aggiungi();return}
+  if(t.closest('#bref')){aggiorna();return}
+},true);
+$('i_add').addEventListener('keydown',function(e){if(e.key==='Enter')aggiungi()});
+document.addEventListener('toggle',function(e){var d=e.target;if(d&&d.classList&&d.classList.contains('cd')){CFG.open[d.getAttribute('data-s')]=d.open;sv()}},true);
+impost();lista();aggiorna();
+if('serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js')}catch(e){}}
+})();
+</script>
+</body>
+</html>
