@@ -315,6 +315,12 @@ Gli script hanno i percorsi della vecchia sessione (`/home/claude/...`): vanno a
   - Dal codice (ipotesi, da verificare): `apri()` ha 4 attese (indice, tipo, conf, disegna) e nessun gettone. Se arrivano due aperture una sull'altra (l'AI che chiama `disegni.mostra` e `cavi.mostra` nello stesso giro, la frase capita dall'app più l'AI, la chiamata che ripete), quella partita prima può finire dopo. Allora rimette la pagina intera (`setVB(vbPagina())`) o un'altra tavola sopra quella col cavo acceso.
   - Altra causa possibile: un cavo che ha linee solo sulle pagine tolte (pezzi della penthouse) o nessuna linea. `apri` resta sulla pagina scelta, `evidenzia` non trova niente da accendere, ma il Capitano dice comunque «apro il cavo».
   - Proposta: un gettone per ogni apertura (vince l'ultima, le altre si fermano); una risposta che dice la verità («il 43 su questa tavola non è tracciato: è sul soffitto» oppure «non è tracciato»); il Capitano non dice «aperto» prima che il disegno sia davvero aperto; una prova con due aperture una sull'altra.
+- **Nota di Hafid, 9/12 08:44 (aspettare il «vai»): il Capitano non si ricorda un discorso appena fatto; bisogna rifare il percorso.** Dal codice:
+  - in chat scritta Gemini riceve solo `STORIA` tagliata a 12 voci; un giro con strumenti ne usa 3-4, quindi restano 3-4 scambi;
+  - le frasi capite dall'app senza AI (molte dalla v0.27: quadretto, evidenzia, sul soffitto, sigle) NON entrano in `STORIA`: l'AI non sa cosa è stato aperto;
+  - la chiamata parte con le ultime 6 righe della chat e quello che si dice in chiamata non entra in `STORIA`;
+  - il disegno aperto (tipo, tavola, zoom, cavo) non si salva: chiudendo si riparte da capo.
+  - Proposta: un diario unico (chat, chiamata, azioni dell'app) e un riassunto «di cosa stiamo parlando» mandato a ogni domanda e a ogni chiamata; `STORIA` più lunga ma compressa; «dove eravamo?» / bottone ↺ riapre l'ultimo disegno nello stesso punto col cavo acceso; tutto salvato sul telefono per la giornata.
 - **Chat scritta col Capitano lenta** (nota di Hafid, 6/12; aspettare il «vai»).
   - **Fatto, da Hafid:** quando scrive (senza voce) la risposta tarda e compare «provo il modello di riserva…».
   - **Dal codice:**
